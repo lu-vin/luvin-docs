@@ -5,7 +5,17 @@ sidebar:
   order: 12
 ---
 
-This page lists what Luvin can do and when each capability arrived. The newest is first. The current version is **0.2.0-beta.10**.
+This page lists what Luvin can do and when each capability arrived. The newest is first. The current version is **0.2.0-beta.16**.
+
+## 29 November 2026 · version 0.2.0-beta.16
+
+**Git inside Luvin.**
+
+- **Commit, push and pull without leaving Luvin.** Each collection has its repository: create or clone it from the **Git** panel. At the top you see your branch with what is left to push and pull. The **Commit** panel groups the changes like the tree, with the name of each thing, and checks that no value that looks like a secret goes into the commit. See [Git in Luvin](/git/overview/) and [Commit and push](/git/commit-and-push/).
+- **Changes in words.** A workflow's diff says «new step, receives `firstAbility` from step 1» instead of showing YAML lines; it is also shown on the canvas, with new parts in green and changed ones in amber, and as text. See [See changes in words](/git/changes/).
+- **The Repository tab:** the history with the branch graph and filters (also by workflow), and the branches, tags, stash and remotes with their actions. See [The Repository tab](/git/repository/).
+- **Step-by-step conflicts.** When you and someone else change the same step, Luvin combines the rest and asks only about that step, in three columns. See [Step-by-step conflicts](/git/conflicts/).
+- **Rebase and interactive rebase**, and pushing the new history with a protected force push. See [Rebase and interactive rebase](/git/rebase/).
 
 ## 25 November 2026 · version 0.2.0-beta.10
 

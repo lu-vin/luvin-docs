@@ -1,0 +1,62 @@
+---
+title: Ver los cambios en palabras
+description: El diff de un workflow, un request o un ambiente dicho en palabras, el workflow en el lienzo con lo nuevo en verde y lo cambiado en ámbar, y el texto que verá tu equipo.
+sidebar:
+  order: 3
+---
+
+import { Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Un cambio pequeño en un workflow son muchas líneas de YAML. Luvin lee las dos versiones y dice qué cambió con nombre: el paso nuevo con su número y su título, de qué paso recibe cada dato, el header nuevo, el input nuevo.
+
+Haz clic en un cambio del panel **Commit** para abrir la pestaña **Cambios** de ese archivo. Tiene tres vistas.
+
+## Cambios: en palabras
+
+Lo que cambió, en tarjetas por sección (Pasos, Inputs, Outputs del workflow…), con el número de cada paso como en el lienzo:
+
+![La pestaña Cambios de Pokemon card: un paso nuevo (5) «Consulta qué hace su primera habilidad» que recibe firstAbility del paso 1, un header nuevo Accept-Language en el paso 1 y un input nuevo lang](/media/es/git-diff.webp)
+
+Si un archivo tiene varios workflows y el cambio toca más de uno, cada workflow tiene su grupo.
+
+## En el lienzo
+
+El workflow dibujado como en el lienzo, con los pasos nuevos en verde y los cambiados en ámbar, cada uno con su marca («nuevo», «header nuevo»):
+
+![El workflow Pokemon card en el lienzo: el paso 1 con borde ámbar y la marca header nuevo](/media/es/git-diff-canvas.webp)
+
+El lienzo muestra el workflow como está ahora: lo que se quitó no se dibuja, pero está en **Cambios**.
+
+## Texto
+
+El diff de git, las mismas líneas que tu equipo verá en el pull request:
+
+![El diff de texto del archivo pokemon.arazzo.yaml con las líneas agregadas en verde y las quitadas en rojo](/media/es/git-diff-text.webp)
+
+<Aside type="tip" title="Cuando el texto exagera">
+Si un archivo solo cambió de formato (por ejemplo, una descripción partida en otras líneas), el texto lo muestra como un cambio y **Cambios** no, porque lo que significa es lo mismo.
+</Aside>
+
+## Qué entiende Luvin
+
+| Archivo | Qué cambios nombra |
+|---|---|
+| Workflows (`*.arazzo.yaml`) | Workflows nuevos o quitados; pasos nuevos, quitados o movidos; la operación de un paso, sus parámetros, headers, body, criterios de éxito, acciones (al tener éxito o al fallar) y outputs; de qué paso recibe cada dato; los inputs y outputs del workflow; las fuentes |
+| Requests | Nombre, método, URL, parámetros, headers, body, tipo de autorización, scripts, variables guardadas, comprobaciones y ejemplos |
+| Ambientes | Variables, servidores y secretos (solo su nombre: su valor nunca está en el archivo) |
+| Casos (`scenarios/`) | Casos nuevos, quitados o cambiados, y los valores por defecto |
+| Autorización de los workflows (`flow-auth.yaml`) | Qué API, workflow o paso cambió su autorización, y a qué tipo |
+| Contratos (OpenAPI, AsyncAPI) | Operaciones nuevas o quitadas, y sus parámetros y respuestas |
+
+Un archivo que Luvin no entiende, o que no se puede leer (por ejemplo, un YAML a medio escribir), se muestra solo como texto.
+
+## Historial de este workflow
+
+En el diff de un workflow, **Historial de este workflow** abre la [pestaña Repositorio](/es/git/repository/) ya filtrada: solo los commits que cambiaron ese workflow, aunque el archivo tenga otros.
+
+## Siguiente
+
+<CardGrid>
+  <LinkCard title="La pestaña Repositorio" href="/es/git/repository/" />
+  <LinkCard title="Commit y subir" href="/es/git/commit-and-push/" />
+</CardGrid>

@@ -1,0 +1,99 @@
+---
+title: Git en Luvin
+description: Crea o clona el repositorio de una colección, mira tu rama arriba y trae, haz commit y sube sin salir de Luvin, con el git de tu computadora.
+sidebar:
+  order: 1
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Luvin trae git adentro: haces commit de un workflow, subes, traes los cambios del equipo, cambias de rama y resuelves conflictos sin abrir otra aplicación. Cada cambio se explica en palabras («paso nuevo, recibe `ability` del paso 1») y no solo como líneas de YAML.
+
+Luvin usa **el git instalado en tu computadora**, con tus llaves SSH y tu gestor de credenciales. No guarda cuentas ni contraseñas.
+
+## Ejemplo: el repositorio de una colección
+
+Cada colección tiene su propio repositorio, como en Bruno. En el workspace de ejemplo, la colección Pokédex vive en su carpeta, y su repositorio es esa carpeta:
+
+```text
+Ejemplos/
+├── luvin.yaml
+└── pokedex/            ← el repositorio de la colección Pokédex
+    ├── .git/
+    ├── .gitignore
+    ├── collection.yaml
+    ├── pokemon.arazzo.yaml
+    ├── environments/
+    └── requests/
+```
+
+Si la colección ya está dentro de un repositorio más grande (por ejemplo, el de tu API), Luvin lo encuentra solo y usa ese. Entonces el panel muestra solo los cambios de la colección y dice cuántos hay fuera de ella.
+
+## Lo que necesitas
+
+- **git 2.30 o más nuevo.** Si no está instalado, el panel **Git** lo dice y enlaza a cómo instalarlo.
+- Para subir y traer: acceso al remoto desde tu computadora, como lo usas en la terminal (una llave SSH o el gestor de credenciales). Si git pide una contraseña, Luvin lo explica en palabras en vez de quedarse esperando.
+
+## Abrir el panel Git
+
+En la barra lateral, haz clic en el ícono de rama, el último de arriba. El número sobre el ícono es cuántos cambios sin commit tiene la colección abierta.
+
+Si la colección todavía no está en git, el panel ofrece crear el repositorio o clonar uno:
+
+![El panel Git de la colección Pokédex, que todavía no está en git, con Crear repositorio y Clonar un repositorio](/media/es/git-no-repo.webp)
+
+## Crear el repositorio de una colección
+
+<Steps>
+
+1. En el panel **Git**, haz clic en **Crear repositorio…**. También está arriba, a la izquierda del ambiente.
+2. Revisa la carpeta de la colección. La rama inicial es `main`, y Luvin agrega un `.gitignore` para los archivos del sistema, como `.DS_Store`.
+3. Deja marcado **Hacer el primer commit con todo**. Luvin revisa antes que ningún valor parezca un secreto.
+4. Si ya tienes un repositorio vacío en GitHub, GitLab u otro servidor, escribe su dirección en **Remoto**. Luvin lo agrega como `origin` y sube la rama al terminar.
+5. Haz clic en **Crear repositorio**.
+
+</Steps>
+
+![El diálogo Crear el repositorio de «Pokédex»: la carpeta, la rama main, el .gitignore, el primer commit revisado y un remoto opcional](/media/es/git-create.webp)
+
+## Clonar una colección
+
+Para trabajar en una colección que ya está en un repositorio, clónala dentro de tu workspace:
+
+<Steps>
+
+1. En el panel **Git** de cualquier colección sin repositorio, haz clic en **Clonar un repositorio…**.
+2. Pega la dirección del repositorio. Luvin propone el nombre de la carpeta.
+3. Haz clic en **Clonar y abrir**. La colección se suma al workspace y se abre.
+4. Escribe los valores de los secretos de tus ambientes: los archivos traen sus nombres, nunca sus valores. Mira [Llevar un workspace en git](/es/workspaces/git/#después-de-clonar-agrega-tus-secretos).
+
+</Steps>
+
+Los scripts de una colección clonada no corren hasta que confíes en ella, como con una colección importada.
+
+## Arriba: tu rama, traer, commit y subir
+
+Arriba, a la izquierda del ambiente, ves la rama de la colección abierta con lo que falta subir (↑) y traer (↓), y tres botones:
+
+| Botón | Atajo | Qué hace |
+|---|---|---|
+| **Traer cambios** (↓) | **⌘T** (**Ctrl+T**) | Trae lo nuevo del remoto y lo combina con tu rama. Si algo choca, abre el conflicto. |
+| **Commit** | **⌘⌥K** (**Ctrl+Alt+K**) | Abre el panel Commit con el cursor en el mensaje. |
+| **Subir** (↑) | **⌘⇧K** (**Ctrl+Shift+K**) | Muestra los commits que se van y los sube. |
+
+Haz clic en el nombre de la rama para abrir el **menú de ramas**: busca una rama, crea una nueva, mira las recientes, las locales y las remotas, y abre el repositorio (**⌘9**). Cada rama tiene sus acciones: checkout, nueva rama desde ahí y rebase de la tuya sobre esa.
+
+![El menú de ramas abierto: buscar una rama, Traer, Commit, Subir, Nueva rama, Abrir el repositorio, y las ramas recientes y locales con las acciones de una](/media/es/git-branch-menu.webp)
+
+<Aside type="tip" title="Antes y después de git, Luvin guarda y vuelve a leer">
+Antes de traer, cambiar de rama, descartar o hacer stash, Luvin guarda lo que estabas escribiendo. Después vuelve a leer la colección del disco. Un request recién creado no se pierde aunque traigas cambios un segundo después.
+</Aside>
+
+## Siguiente
+
+<CardGrid>
+  <LinkCard title="Commit y subir" href="/es/git/commit-and-push/" />
+  <LinkCard title="Ver los cambios en palabras" href="/es/git/changes/" />
+  <LinkCard title="La pestaña Repositorio" href="/es/git/repository/" />
+  <LinkCard title="Conflictos paso por paso" href="/es/git/conflicts/" />
+</CardGrid>

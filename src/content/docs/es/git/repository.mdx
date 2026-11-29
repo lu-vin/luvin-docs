@@ -1,0 +1,71 @@
+---
+title: La pestaña Repositorio
+description: El historial de la colección con el grafo de ramas y sus filtros, el detalle de cada commit en palabras, y las ramas, etiquetas, stash y remotos con sus acciones.
+sidebar:
+  order: 4
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+La pestaña **Repositorio** es para mirar y ordenar: el historial con el grafo de ramas, las ramas, las etiquetas, el stash y los remotos. Ábrela con el ícono de historial del panel **Commit**, con **Abrir el repositorio** en el menú de ramas o con **⌘9** (**Ctrl+9**).
+
+![La pestaña Repositorio de Pokédex: a la izquierda HEAD, las ramas, las etiquetas, el stash y los remotos; al centro el historial con el grafo de un merge; a la derecha el detalle de un commit con su paso nuevo en palabras](/media/es/git-repository.webp)
+
+## El historial
+
+Al centro, los commits de la colección, del más nuevo al más viejo, con el grafo de ramas a la izquierda:
+
+- **↑** marca un commit que todavía no está en el remoto.
+- Las etiquetas de color son las ramas (la tuya en verde), las ramas remotas y las etiquetas.
+- Arriba están los filtros: **Todas las ramas** o **Solo** la tuya, **Autor**, **Fecha** (los últimos días), **Workflow** y un buscador por mensaje, autor o hash. Con un filtro puesto, el grafo se esconde.
+
+El filtro **Workflow** deja solo los commits que cambiaron ese workflow, no todos los que tocaron su archivo.
+
+## El detalle de un commit
+
+Haz clic en un commit para ver a la derecha su autor, su fecha, su hash (con **Copiar**) y **qué cambió, en palabras**, archivo por archivo, como en [Ver los cambios](/es/git/changes/).
+
+**Comparar con lo actual** muestra qué cambia entre ese commit y tus archivos de ahora. **Acciones** tiene:
+
+| Acción | Qué hace |
+|---|---|
+| **Checkout de esta versión** | Deja tus archivos como en ese commit, sin rama, para mirar o probar. |
+| **Nueva rama desde aquí…** | Crea una rama que sale de ese commit y se cambia a ella. |
+| **Nueva etiqueta aquí…** | Pone una etiqueta (por ejemplo, `v1.0`) en ese commit. |
+| **Revertir** | Hace un commit nuevo que deshace ese. El historial no se borra. |
+| **Cherry-pick en «tu rama»** | Copia ese commit como uno nuevo en tu rama. |
+| **Rebase interactivo desde aquí…** | Reordena, junta o edita los commits desde ese hasta el último. Mira [Rebase](/es/git/rebase/#rebase-interactivo). |
+| **Volver «tu rama» a este commit…** | Mueve la rama a ese commit, y elige qué pasa con lo de después: **Conservar mis cambios** (soft), **Conservar los archivos** (mixed) o **Descartar todo** (hard). |
+| **Copiar el hash** | Copia el hash completo. |
+
+## Ramas
+
+Haz clic en una rama de la izquierda para ver sus acciones: **Checkout**, **Comparar** con la tuya, **Merge en «tu rama»**, **Rebase de «tu rama» sobre esta**, **Nueva rama desde aquí**, **Renombrar** y **Borrar**.
+
+- Con **Checkout** de una rama remota, Luvin crea la rama local que la sigue.
+- **Borrar** una rama con commits que no están en ninguna otra pide confirmar otra vez, porque esos commits se pierden.
+- El **+** junto a **Locales** crea una rama nueva desde donde estás.
+
+## Etiquetas
+
+Una etiqueta muestra a qué commit apunta. Desde ahí puedes hacer checkout, comparar, **subirla** al remoto o borrarla.
+
+## Stash
+
+Lo que guardaste aparte con **Guardar en un stash**. Haz clic en uno para ver qué cambios tiene, en palabras, y elige:
+
+- **Aplicar y quitar del stash**: trae los cambios a tus archivos y borra el stash.
+- **Aplicar**: trae los cambios y conserva el stash.
+- **Crear una rama…**: una rama nueva con esos cambios.
+- **Borrar**: con confirmación, porque no se puede recuperar desde Luvin.
+
+## Remotos
+
+Un remoto muestra su dirección y cuándo se trajo. **Buscar cambios (fetch)** mira si hay algo nuevo sin cambiar tus archivos. **Editar** y el **+** junto a **Remotos** prueban la conexión con las credenciales de tu computadora antes de guardar. **Quitar** pide confirmación: las ramas remotas dejan de verse, pero el repositorio del servidor no se toca.
+
+## Siguiente
+
+<CardGrid>
+  <LinkCard title="Conflictos paso por paso" href="/es/git/conflicts/" />
+  <LinkCard title="Rebase y rebase interactivo" href="/es/git/rebase/" />
+</CardGrid>

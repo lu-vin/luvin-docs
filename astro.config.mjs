@@ -110,6 +110,11 @@ const sidebar = [
     ['Documentation', 'Documentación', ['documentation']],
     ['Files and teams', 'Archivos y equipos', ['files', 'export-import', 'git', 'without-workspace']],
   ]),
+  section('Git', 'Git', 'git', [
+    ['Start here', 'Empieza aquí', ['overview', 'commit-and-push']],
+    ['Changes and history', 'Cambios e historial', ['changes', 'repository']],
+    ['Merge and rewrite history', 'Combinar y reescribir', ['conflicts', 'rebase']],
+  ]),
   section('Dev Tools', 'Dev Tools', 'dev-tools', ['overview', 'network', 'console-and-performance', 'terminal', 'connection-help']),
   section('Reference', 'Referencia', 'reference', [
     ['Specifications', 'Especificaciones', ['support', 'limitations']],

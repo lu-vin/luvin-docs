@@ -1,0 +1,62 @@
+---
+title: See changes in words
+description: The diff of a workflow, a request or an environment said in words, the workflow on the canvas with new steps in green and changed ones in amber, and the text your team will see.
+sidebar:
+  order: 3
+---
+
+import { Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+A small change to a workflow is many lines of YAML. Luvin reads both versions and says what changed by name: the new step with its number and title, which step each value comes from, the new header, the new input.
+
+Click a change in the **Commit** panel to open the **Changes** tab of that file. It has three views.
+
+## Changes: in words
+
+What changed, in cards by section (Steps, Inputs, Workflow outputs…), with each step's number as on the canvas:
+
+![The Changes tab of Pokemon card: a new step (5) «Looks up what its first ability does» that receives firstAbility from step 1, a new Accept-Language header on step 1 and a new lang input](/media/en/git-diff.webp)
+
+If a file has several workflows and the change touches more than one, each workflow gets its group.
+
+## On the canvas
+
+The workflow drawn as on the canvas, with new steps in green and changed ones in amber, each with its badge («new», «new header»):
+
+![The Pokemon card workflow on the canvas: step 1 with an amber border and the new header badge](/media/en/git-diff-canvas.webp)
+
+The canvas shows the workflow as it is now: what was removed is not drawn, but it is in **Changes**.
+
+## Text
+
+git's diff, the same lines your team will see in the pull request:
+
+![The text diff of pokemon.arazzo.yaml with added lines in green and removed lines in red](/media/en/git-diff-text.webp)
+
+<Aside type="tip" title="When the text exaggerates">
+If a file only changed its formatting (for example, a description split across other lines), the text shows it as a change and **Changes** does not, because it means the same.
+</Aside>
+
+## What Luvin understands
+
+| File | Which changes it names |
+|---|---|
+| Workflows (`*.arazzo.yaml`) | Workflows added or removed; steps added, removed or moved; a step's operation, parameters, headers, body, success criteria, actions (on success or on failure) and outputs; which step each value comes from; the workflow's inputs and outputs; the sources |
+| Requests | Name, method, URL, parameters, headers, body, authorization type, scripts, saved variables, checks and examples |
+| Environments | Variables, servers and secrets (only their name: their value is never in the file) |
+| Cases (`scenarios/`) | Cases added, removed or changed, and the default values |
+| Workflow authorization (`flow-auth.yaml`) | Which API, workflow or step changed its authorization, and to which type |
+| Contracts (OpenAPI, AsyncAPI) | Operations added or removed, and their parameters and responses |
+
+A file Luvin does not understand, or one that cannot be read (for example, a half-written YAML), shows only as text.
+
+## History of this workflow
+
+In a workflow's diff, **History of this workflow** opens the [Repository tab](/git/repository/) already filtered: only the commits that changed that workflow, even if the file has others.
+
+## Next
+
+<CardGrid>
+  <LinkCard title="The Repository tab" href="/git/repository/" />
+  <LinkCard title="Commit and push" href="/git/commit-and-push/" />
+</CardGrid>

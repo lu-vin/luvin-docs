@@ -1,0 +1,57 @@
+---
+title: Step-by-step conflicts
+description: When your changes and the incoming ones touch the same step, Luvin combines what does not clash and asks only about that step, in three columns.
+sidebar:
+  order: 5
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+A conflict happens when you and someone else changed the same thing differently. In a regular git client you see `<<<<<<<` markers in the YAML and fix them by hand. Luvin reads the three versions (the common one, yours and the incoming one), **combines only what does not clash** and asks only about what does: in a workflow, **per step**.
+
+## Example: both changed step 1
+
+You added a language header with `$inputs.lang` and a new step to «Pokemon card». Ana, on `main`, added the same header with `es-CL`. When you merge `main` into your branch, only step 1 clashes. Your new step is combined automatically.
+
+Luvin opens the **Conflict · Pokemon card** tab:
+
+![The Conflict tab of Pokemon card: what happened (you and Ana changed step 1's header, the rest was combined automatically) and the buttons Resolve step by step, Keep mine, Keep Ana's and Open the file; at the top, the Merge in progress banner](/media/en/git-conflict.webp)
+
+## Resolve step by step
+
+<Steps>
+
+1. In the conflict tab, click **Resolve step by step…**.
+2. On each row, choose **Use this** on the side you want: **yours** on the left or **the incoming one** on the right. The result is in the middle, and below it what Luvin already combined.
+3. Click **Mark as resolved**. Luvin writes the result over your version, without touching its comments or its formatting.
+4. When no conflicts are left, click **Finish the merge** in the **Commit** panel. You can change the merge message first.
+
+</Steps>
+
+![The Resolve step by step dialog with three columns: yours (feature/battle-tests), the result and Ana's (main), with step 1 chosen from your side and step 5 combined automatically](/media/en/git-conflict-resolve.webp)
+
+In Luvin's other files (requests, environments, cases and authorization), the conflict is **per field**: a header, a variable, a case.
+
+## Other ways to resolve
+
+- **Keep mine** or **Keep …'s**: for the whole file.
+- **Open the file**: the text with git's markers, to merge it by hand. Saving it without markers resolves it. This is the way for a file Luvin does not understand.
+
+## While the conflict lasts
+
+- **A banner at the top** says what is in progress and where: «Merge in progress: 1 conflict in «Pokemon card». Luvin does not run that workflow until it is resolved».
+- **The Commit panel** changes: it lists the **Conflicts** («both changed step 1 · Resolve…») and what was **Combined by git**, and its buttons become **Cancel the merge** and **Finish the merge**. Finish turns on when nothing is left to resolve.
+- **Cancel** returns your files and your branch to how they were before it started.
+
+The same happens when you **pull**, or with a **cherry-pick** or a **revert**. With a cherry-pick or a revert the buttons are **Cancel** and **Continue**. If you keep yours and nothing is left to apply, Luvin skips that commit.
+
+<Aside type="tip" title="A conflict with a teammate">
+If you both work on the same branch, the conflict shows up when you **pull**: Luvin combines what does not clash, asks you about the step and, after you finish, you push the merge so your teammate can pull it.
+</Aside>
+
+## Next
+
+<CardGrid>
+  <LinkCard title="Rebase and interactive rebase" href="/git/rebase/" />
+  <LinkCard title="See changes in words" href="/git/changes/" />
+</CardGrid>

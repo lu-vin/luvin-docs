@@ -5,7 +5,17 @@ sidebar:
   order: 12
 ---
 
-Esta página lista qué puede hacer Luvin y cuándo llegó cada capacidad. Lo más nuevo va primero. La versión actual es la **0.2.0-beta.10**.
+Esta página lista qué puede hacer Luvin y cuándo llegó cada capacidad. Lo más nuevo va primero. La versión actual es la **0.2.0-beta.16**.
+
+## 29 de noviembre de 2026 · versión 0.2.0-beta.16
+
+**Git dentro de Luvin.**
+
+- **Commit, subir y traer sin salir de Luvin.** Cada colección tiene su repositorio: créalo o clónalo desde el panel **Git**. Arriba ves tu rama con lo que falta subir y traer. El panel **Commit** agrupa los cambios como el árbol, con el nombre de cada cosa, y revisa que ningún valor parecido a un secreto vaya al commit. Mira [Git en Luvin](/es/git/overview/) y [Commit y subir](/es/git/commit-and-push/).
+- **Los cambios en palabras.** El diff de un workflow dice «paso nuevo, recibe `firstAbility` del paso 1» en vez de mostrar líneas de YAML; también se ve en el lienzo, con lo nuevo en verde y lo cambiado en ámbar, y como texto. Mira [Ver los cambios en palabras](/es/git/changes/).
+- **La pestaña Repositorio:** el historial con el grafo de ramas y filtros (también por workflow), y las ramas, etiquetas, stash y remotos con sus acciones. Mira [La pestaña Repositorio](/es/git/repository/).
+- **Conflictos paso por paso.** Cuando tú y otra persona cambian el mismo paso, Luvin combina lo demás y pregunta solo por ese paso, en tres columnas. Mira [Conflictos paso por paso](/es/git/conflicts/).
+- **Rebase y rebase interactivo**, y subir la historia nueva forzando con protección. Mira [Rebase y rebase interactivo](/es/git/rebase/).
 
 ## 25 de noviembre de 2026 · versión 0.2.0-beta.10
 

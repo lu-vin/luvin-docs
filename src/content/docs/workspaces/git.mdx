@@ -7,7 +7,7 @@ sidebar:
 
 import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-A workspace is a folder of text files, so you can keep it in git like code. Your team can then review a change to a workflow in a pull request, see its history and share one source of truth. Luvin does not run git for you: use your usual git client, or the terminal of Luvin (see [Terminal](/dev-tools/terminal/)).
+A workspace is a folder of text files, so you can keep it in git like code. Your team can then review a change to a workflow in a pull request, see its history and share one source of truth. Luvin has git built in: commit, push, pull, branches and conflicts without leaving the app (see [Git in Luvin](/git/overview/)). You can also use your usual git client, or [Luvin's terminal](/dev-tools/terminal/). This page explains what goes in the repository and why your secrets are safe.
 
 ## Example: a workflow change in a pull request
 
@@ -71,7 +71,7 @@ The files hold names and no values, so a teammate who clones the repository has 
 
 <Steps>
 
-1. Clone the repository with git.
+1. Clone the repository: with **Clone a repository…** in Luvin's **Git** panel (see [Clone a collection](/git/overview/#clone-a-collection)), or with your usual git.
 2. In Luvin, choose **Open a workspace** and pick the cloned folder (the one with `luvin.yaml`).
 3. In the **Environments** panel of the sidebar, open the environment you will use.
 4. In **Secrets**, type the **Value** of each secret. The names are already listed.
@@ -92,6 +92,7 @@ Which environment is active in each collection is also remembered per computer, 
 ## Next
 
 <CardGrid>
+  <LinkCard title="Git in Luvin" href="/git/overview/" />
   <LinkCard title="What is on disk" href="/workspaces/files/" />
   <LinkCard title="Privacy and security" href="/reference/privacy/" />
   <LinkCard title="Variables and secrets" href="/environments/variables-and-secrets/" />

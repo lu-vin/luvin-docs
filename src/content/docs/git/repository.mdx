@@ -1,0 +1,71 @@
+---
+title: The Repository tab
+description: The collection's history with the branch graph and its filters, each commit's details in words, and the branches, tags, stash and remotes with their actions.
+sidebar:
+  order: 4
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+The **Repository** tab is for looking and tidying up: the history with the branch graph, the branches, the tags, the stash and the remotes. Open it with the history icon in the **Commit** panel, with **Open the repository** in the branch menu, or with **⌘9** (**Ctrl+9**).
+
+![The Repository tab of Pokédex: on the left HEAD, the branches, tags, stash and remotes; in the middle the history with the graph of a merge; on the right a commit's details with its new step in words](/media/en/git-repository.webp)
+
+## The history
+
+In the middle, the collection's commits, newest first, with the branch graph on the left:
+
+- **↑** marks a commit that is not on the remote yet.
+- The colored labels are the branches (yours in green), the remote branches and the tags.
+- At the top are the filters: **All branches** or **Only** yours, **Author**, **Date** (the last days), **Workflow**, and a search by message, author or hash. With a filter on, the graph is hidden.
+
+The **Workflow** filter keeps only the commits that changed that workflow, not every commit that touched its file.
+
+## A commit's details
+
+Click a commit to see, on the right, its author, its date, its hash (with **Copy**) and **what changed, in words**, file by file, as in [See changes](/git/changes/).
+
+**Compare with now** shows what changes between that commit and your files now. **Actions** has:
+
+| Action | What it does |
+|---|---|
+| **Checkout this version** | Leaves your files as in that commit, without a branch, to look or test. |
+| **New branch from here…** | Creates a branch that starts at that commit and switches to it. |
+| **New tag here…** | Puts a tag (for example, `v1.0`) on that commit. |
+| **Revert** | Makes a new commit that undoes that one. History is not erased. |
+| **Cherry-pick into «your branch»** | Copies that commit as a new one on your branch. |
+| **Interactive rebase from here…** | Reorders, squashes or edits the commits from that one to the last. See [Rebase](/git/rebase/#interactive-rebase). |
+| **Reset «your branch» to this commit…** | Moves the branch to that commit, and you choose what happens to what came after: **Keep my changes** (soft), **Keep the files** (mixed) or **Discard everything** (hard). |
+| **Copy the hash** | Copies the full hash. |
+
+## Branches
+
+Click a branch on the left to see its actions: **Checkout**, **Compare** with yours, **Merge into «your branch»**, **Rebase «your branch» onto this one**, **New branch from here**, **Rename** and **Delete**.
+
+- **Checkout** of a remote branch creates the local branch that tracks it.
+- **Deleting** a branch with commits that are on no other branch asks again, because those commits are lost.
+- The **+** next to **Local** creates a new branch from where you are.
+
+## Tags
+
+A tag shows which commit it points to. From there you can check it out, compare, **push it** to the remote or delete it.
+
+## Stash
+
+What you set aside with **Save the changes in a stash**. Click one to see its changes in words, and choose:
+
+- **Apply and remove from the stash**: brings the changes to your files and deletes the stash.
+- **Apply**: brings the changes and keeps the stash.
+- **Create a branch…**: a new branch with those changes.
+- **Delete**: asks first, because it cannot be recovered from Luvin.
+
+## Remotes
+
+A remote shows its address and when it was fetched. **Look for changes (fetch)** checks for anything new without changing your files. **Edit** and the **+** next to **Remotes** test the connection with your computer's credentials before saving. **Remove** asks first: the remote branches are no longer shown, but the repository on the server is not touched.
+
+## Next
+
+<CardGrid>
+  <LinkCard title="Step-by-step conflicts" href="/git/conflicts/" />
+  <LinkCard title="Rebase and interactive rebase" href="/git/rebase/" />
+</CardGrid>
