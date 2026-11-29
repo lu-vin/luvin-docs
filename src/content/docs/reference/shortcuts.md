@@ -19,6 +19,18 @@ This page lists the keyboard shortcuts that Luvin has. On macOS the main key is 
 | **⌘,** (**Ctrl+,**) | Opens **Preferences**. |
 | **Esc** | Closes the dialog, menu or search that is open. |
 
+## Git
+
+With the collection's repository open (see [Git in Luvin](/git/overview/)):
+
+| Shortcut | What it does |
+|---|---|
+| **⌘T** (**Ctrl+T**) | Pulls the changes from the remote. |
+| **⌘⌥K** (**Ctrl+Alt+K**) | Opens the Commit panel with the cursor in the message. |
+| **⌘⇧K** (**Ctrl+Shift+K**) | Pushes your commits. |
+| **⌘9** (**Ctrl+9**) | Opens the Repository tab. |
+| **⌘Enter** (**Ctrl+Enter**) | In the commit message, commits. |
+
 ## Search
 
 **⌘K** (**Ctrl+K**) opens a search box. Type to find a workflow, step, environment, contract, request, mock server or collection, or an action.

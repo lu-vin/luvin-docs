@@ -1,0 +1,78 @@
+---
+title: Commit and push
+description: The Commit panel groups your changes like the tree, checks that no secret goes into the commit and pushes; also pull, undo, amend, stash and discard.
+sidebar:
+  order: 2
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+The **Commit** panel shows what changed in the collection since the last commit, grouped like the tree and with the name of each thing. You pick what goes, write the message and commit, or commit and push at once.
+
+## Example: a workflow, a request and an environment
+
+You added a step to the «Pokemon card» workflow, a language header, a request to search Pokémon and the `lang` variable in the `local` environment. The panel says it like this:
+
+![The Commit panel with the grouped changes: the Pokemon card workflow (1 new step · 1 new header), the Search Pokémon request (1 new request) and the local environment (1 new variable), the commit message and Reviewed: no value looks like a secret](/media/en/git-commit.webp)
+
+- **The groups are the tree's:** Workflows, Cases, Requests, Environments, Contracts and Other.
+- **Each change has its name**, the workflow's, the request's or the environment's, and a summary in words. The file path is in the tooltip, and git's letter is on the right: **M** changed, **A** new, **D** deleted.
+- **Click a change** to see its diff. See [See changes in words](/git/changes/).
+
+## Commit
+
+<Steps>
+
+1. Open the **Git** panel in the sidebar, or press **⌘⌥K** (**Ctrl+Alt+K**).
+2. Leave checked the changes that go into the commit. A group's checkbox checks or unchecks all of that group.
+3. Write the message. The counter warns when the first line goes over 72 characters, because that is how it reads best in any tool.
+4. Click **Commit (n)**, or **Commit and push…** to push it right away. **⌘Enter** in the message also commits.
+
+</Steps>
+
+After the commit, a notice offers **Undo**: the commit is undone and the changes go back to the list, without losing anything.
+
+## The secret review
+
+Environment and authorization secrets are never in the files: they live encrypted on your computer (see [Keep a workspace in git](/workspaces/git/#why-secrets-are-safe)). But a token **pasted** into a header, a body or a variable is in the file.
+
+Before every commit, Luvin reviews the files that go, the same way as when [exporting a collection](/workspaces/export-import/):
+
+- If nothing looks like a secret, it says so: **Reviewed: no value looks like a secret**.
+- If something looks like a secret, it warns below the message and, when you commit, shows where it is (for example, «Search Pokémon › header Authorization»). You can go back and review it, or commit anyway.
+
+## Amend the last commit
+
+Check **Amend the last commit** to change its message or add the chosen changes to it. If that commit was already on the remote, Luvin warns that you will need to force push afterwards, with protection.
+
+## Push
+
+Click **Push** (↑) at the top, **Commit and push…**, or press **⌘⇧K** (**Ctrl+Shift+K**). The dialog:
+
+- lists the commits that go and what changed in each, in words;
+- first looks for what is new on the remote: if someone pushed commits you do not have, Luvin pulls them before pushing;
+- the first time, creates the branch on the remote.
+
+If you rewrote the history of a branch that was already on the remote (a rebase, amending a commit or resetting the branch), Luvin **force pushes with protection** (`--force-with-lease`): it stops if someone pushed something new meanwhile. There is never a force push without protection.
+
+## Pull
+
+Click **Pull changes** (↓) at the top, or press **⌘T** (**Ctrl+T**). Luvin saves what is pending, pulls what is new on the remote, combines it with your branch and reads the collection again. If your changes and the incoming ones touch the same step, the conflict opens. See [Step-by-step conflicts](/git/conflicts/).
+
+## Stash and discard
+
+In the panel header:
+
+- **Save the changes in a stash** sets all your changes aside, new files included, and leaves your files as in the last commit. You get them back from the [Repository tab](/git/repository/#stash).
+- **Discard** returns the checked changes to the last commit and deletes new files. It always asks first and offers to stash them instead of losing them.
+
+<Aside type="note" title="Errors, in words">
+If git fails, Luvin says what happened and what to do. For example: «The remote has changes you do not have: pull first», or «git asked for a password: set up an SSH key or the credential manager on your computer». git's original text is under **See detail**.
+</Aside>
+
+## Next
+
+<CardGrid>
+  <LinkCard title="See changes in words" href="/git/changes/" />
+  <LinkCard title="Step-by-step conflicts" href="/git/conflicts/" />
+</CardGrid>

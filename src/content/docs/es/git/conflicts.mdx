@@ -1,0 +1,57 @@
+---
+title: Conflictos paso por paso
+description: Cuando tus cambios y los que llegan tocan el mismo paso, Luvin combina lo que no choca y pregunta solo por ese paso, en tres columnas.
+sidebar:
+  order: 5
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Un conflicto pasa cuando tú y otra persona cambiaron lo mismo de distinta forma. En un cliente de git común ves marcas `<<<<<<<` en el YAML y tienes que arreglarlo a mano. Luvin lee las tres versiones (la común, la tuya y la que llegó), **combina solo lo que no choca** y pregunta únicamente por lo que sí: en un workflow, **por paso**.
+
+## Ejemplo: los dos cambiaron el paso 1
+
+Agregaste a «Pokemon card» un header de idioma con `$inputs.lang` y un paso nuevo. Ana, en `main`, agregó el mismo header con `es-CL`. Al hacer merge de `main` en tu rama, choca solo el paso 1. Tu paso nuevo se combina solo.
+
+Luvin abre la pestaña **Conflicto · Pokemon card**:
+
+![La pestaña Conflicto de Pokemon card: lo que pasó (tú y Ana cambiaron el header del paso 1, lo demás se combinó solo) y los botones Resolver paso por paso, Quedarme con lo mío, Quedarme con lo de Ana y Abrir el archivo; arriba, la franja Merge en curso](/media/es/git-conflict.webp)
+
+## Resolver paso por paso
+
+<Steps>
+
+1. En la pestaña del conflicto, haz clic en **Resolver paso por paso…**.
+2. En cada fila, elige **Usar este** del lado que quieres: **lo tuyo** a la izquierda o **lo que llegó** a la derecha. Al centro se ve el resultado, y debajo lo que Luvin ya combinó solo.
+3. Haz clic en **Marcar como resuelto**. Luvin escribe el resultado sobre tu versión, sin tocar sus comentarios ni su formato.
+4. Cuando no quedan conflictos, haz clic en **Terminar el merge** en el panel **Commit**. Puedes cambiar antes el mensaje del merge.
+
+</Steps>
+
+![El diálogo Resolver paso por paso con tres columnas: lo tuyo (feature/battle-tests), el resultado y lo de Ana (main), con el paso 1 elegido de tu lado y el paso 5 combinado solo](/media/es/git-conflict-resolve.webp)
+
+En los demás archivos de Luvin (requests, ambientes, casos y autorización), el conflicto es **por campo**: un header, una variable, un caso.
+
+## Otras formas de resolver
+
+- **Quedarme con lo mío** o **Quedarme con lo de …**: para el archivo entero.
+- **Abrir el archivo**: el texto con las marcas de git, para mezclarlo a mano. Al guardarlo sin marcas queda resuelto. Es lo que se usa con un archivo que Luvin no entiende.
+
+## Mientras dura el conflicto
+
+- **Una franja arriba** dice qué está en curso y dónde: «Merge en curso: 1 conflicto en «Pokemon card». Luvin no ejecuta ese workflow hasta resolverlo».
+- **El panel Commit** cambia: lista los **Conflictos** («los dos cambiaron el paso 1 · Resolver…») y lo **Combinado por git**, y sus botones pasan a ser **Cancelar el merge** y **Terminar el merge**. Terminar se activa cuando no queda nada por resolver.
+- **Cancelar** devuelve tus archivos y tu rama a como estaban antes de empezar.
+
+Lo mismo pasa al **traer cambios**, con un **cherry-pick** o un **revert**. En un cherry-pick o un revert los botones son **Cancelar** y **Continuar**. Si te quedas con lo tuyo y no queda nada que aplicar, Luvin salta ese commit.
+
+<Aside type="tip" title="Un conflicto con un compañero">
+Si los dos trabajan en la misma rama, el conflicto aparece al **traer**: Luvin combina lo que no choca, te pregunta por el paso y, después de terminar, subes el merge para que tu compañero lo traiga.
+</Aside>
+
+## Siguiente
+
+<CardGrid>
+  <LinkCard title="Rebase y rebase interactivo" href="/es/git/rebase/" />
+  <LinkCard title="Ver los cambios en palabras" href="/es/git/changes/" />
+</CardGrid>

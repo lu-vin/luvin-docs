@@ -7,7 +7,7 @@ sidebar:
 
 import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Un workspace es una carpeta de archivos de texto, así que puedes llevarlo en git como si fuera código. Tu equipo puede entonces revisar el cambio de un workflow en un pull request, ver su historial y compartir una sola fuente de verdad. Luvin no ejecuta git por ti: usa tu cliente de git de siempre o la terminal de Luvin (mira [Terminal](/es/dev-tools/terminal/)).
+Un workspace es una carpeta de archivos de texto, así que puedes llevarlo en git como si fuera código. Tu equipo puede entonces revisar el cambio de un workflow en un pull request, ver su historial y compartir una sola fuente de verdad. Luvin trae git adentro: commit, subir, traer, ramas y conflictos sin salir de la app (mira [Git en Luvin](/es/git/overview/)). También puedes usar tu cliente de git de siempre o la [terminal de Luvin](/es/dev-tools/terminal/). Esta página explica qué va en el repositorio y por qué tus secretos están a salvo.
 
 ## Ejemplo: el cambio de un workflow en un pull request
 
@@ -71,7 +71,7 @@ Los archivos tienen nombres y ningún valor, así que un compañero que clona el
 
 <Steps>
 
-1. Clona el repositorio con git.
+1. Clona el repositorio: con **Clonar un repositorio…** en el panel **Git** de Luvin (mira [Clonar una colección](/es/git/overview/#clonar-una-colección)), o con tu git de siempre.
 2. En Luvin, elige **Abrir un workspace** y selecciona la carpeta clonada (la que tiene `luvin.yaml`).
 3. En el panel **Ambientes** de la barra lateral, abre el ambiente que vas a usar.
 4. En **Secretos**, escribe el **Valor** de cada secreto. Los nombres ya están listados.
@@ -92,6 +92,7 @@ Qué ambiente está activo en cada colección también se recuerda por computado
 ## Siguiente
 
 <CardGrid>
+  <LinkCard title="Git en Luvin" href="/es/git/overview/" />
   <LinkCard title="Qué hay en el disco" href="/es/workspaces/files/" />
   <LinkCard title="Privacidad y seguridad" href="/es/reference/privacy/" />
   <LinkCard title="Variables y secretos" href="/es/environments/variables-and-secrets/" />

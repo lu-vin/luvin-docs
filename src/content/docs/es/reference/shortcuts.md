@@ -19,6 +19,18 @@ Esta página lista los atajos de teclado que tiene Luvin. En macOS la tecla prin
 | **⌘,** (**Ctrl+,**) | Abre **Preferencias**. |
 | **Esc** | Cierra el diálogo, menú o buscador que está abierto. |
 
+## Git
+
+Con el repositorio de la colección abierto (mira [Git en Luvin](/es/git/overview/)):
+
+| Atajo | Qué hace |
+|---|---|
+| **⌘T** (**Ctrl+T**) | Trae los cambios del remoto. |
+| **⌘⌥K** (**Ctrl+Alt+K**) | Abre el panel Commit con el cursor en el mensaje. |
+| **⌘⇧K** (**Ctrl+Shift+K**) | Sube tus commits. |
+| **⌘9** (**Ctrl+9**) | Abre la pestaña Repositorio. |
+| **⌘Enter** (**Ctrl+Enter**) | En el mensaje del commit, hace el commit. |
+
 ## Buscador
 
 **⌘K** (**Ctrl+K**) abre un cuadro de búsqueda. Escribe para encontrar un workflow, paso, ambiente, contrato, request, mock server o colección, o una acción.

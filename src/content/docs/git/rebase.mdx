@@ -1,0 +1,67 @@
+---
+title: Rebase and interactive rebase
+description: Move your branch onto another, reorder, squash or edit commits, continue a rebase that stopped on a conflict and push the new history with protection.
+sidebar:
+  order: 6
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+A **rebase** applies your commits again, one by one, on top of another branch, and leaves a straight history without merge commits. An **interactive rebase** also lets you reorder, squash, reword or drop commits.
+
+Both **rewrite history**: if the branch was already on the remote, you need to force push afterwards. Luvin always does it **with protection** (`--force-with-lease`), which stops if someone pushed something new meanwhile.
+
+## Rebase your branch onto another
+
+<Steps>
+
+1. In the [Repository tab](/git/repository/), click the target branch (for example, `main`). It is also in the branch menu at the top, in each branch's actions.
+2. Click **Rebase «your branch» onto «main»** and confirm.
+3. If no commit clashes, Luvin says your branch now starts from `main`.
+
+</Steps>
+
+## A rebase that stopped
+
+If a commit clashes, the rebase stops there and its conflict opens, resolved [step by step](/git/conflicts/). Meanwhile:
+
+- at the top, the branch reads «your-branch · rebase»;
+- the banner says which commit clashed: «Rebase in progress: commit 2 of 3 has a conflict in «Pokemon card»»;
+- the **Commit** panel says «Rebase of «your branch» onto «main»: commit 2 of 3» with its message, and has **Continue**, **Skip this commit** and **Cancel the rebase**.
+
+**Continue** goes on with the next commit, and if that one clashes too, opens its conflict. **Cancel** leaves everything as it was before the rebase.
+
+## Interactive rebase
+
+<Steps>
+
+1. In the **Repository** tab, click the commit you want to start from, then **Actions** → **Interactive rebase from here…**.
+2. The commits are listed oldest first. Use ↑ and ↓ to change the order, and choose what to do with each one:
+   - **Use**: stays as it is.
+   - **Change the message**: type the new one.
+   - **Squash into the previous one**: joins the commit above. If you leave the message empty, both messages are joined.
+   - **Squash without its message**: joins the one above and keeps only that one's message.
+   - **Drop**: the commit disappears.
+3. Check how many commits are left («2 commits instead of 3») and the warning if any is already on the remote.
+4. Click **Start the rebase**.
+
+</Steps>
+
+![The Reorder, squash or edit commits dialog: three commits of feature/battle-tests, the third with Squash into the previous one and a result of 2 commits instead of 3](/media/en/git-interactive-rebase.webp)
+
+The first commit in the list cannot be squashed into a previous one. If there are merges between that commit and the last one, Luvin does not let you start, because the rebase would flatten them.
+
+## Push after rewriting history
+
+After a rebase, amending the last commit or resetting the branch, **Push** offers **Force push (with protection)**. If you rewrote history outside Luvin, in the terminal, check **I rewrote history** in the push dialog. If you do not check it, Luvin pulls from the remote first, as usual.
+
+<Aside type="caution" title="On a shared branch">
+Rewriting the history of a branch that other people use makes them pull again. Use it on your working branches, before the pull request.
+</Aside>
+
+## Next
+
+<CardGrid>
+  <LinkCard title="Step-by-step conflicts" href="/git/conflicts/" />
+  <LinkCard title="Commit and push" href="/git/commit-and-push/" />
+</CardGrid>
