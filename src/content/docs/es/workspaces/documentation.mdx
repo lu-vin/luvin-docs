@@ -7,7 +7,7 @@ sidebar:
 
 import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Luvin tiene tres tipos de documentación: el README del workspace, el README de cada colección y la vista de documentación de cada contrato. Los dos primeros son archivos Markdown que escribes en la app. Tus compañeros y partners los leen en Luvin o en git.
+Luvin tiene tres tipos de documentación: el README del workspace, el README de cada colección y la vista de documentación de cada contrato. Los dos primeros son archivos Markdown que escribes en la app con el [editor con formato](/es/document/editor/), el mismo de la pestaña **Docs** de los workflows y los requests. Tus compañeros y partners los leen en Luvin o en git.
 
 ## El README del workspace
 
@@ -17,7 +17,7 @@ Explica todo el workspace: para qué sirve, cómo preparar los ambientes, a qui�
 
 1. Haz clic en el ícono de casa, arriba a la izquierda, para abrir el **Inicio**.
 2. A la derecha, busca el panel **Documentación**. Cuando está vacío es una pestaña delgada en el borde: haz clic para abrirlo.
-3. Haz clic en **Agregar documentación**. El cuadro se llena con este esquema, con el nombre de tu workspace como título:
+3. Haz clic en **Agregar documentación**. El editor se llena con este esquema, con el nombre de tu workspace como título (así se ve en **Markdown**):
 
    ```md
    # Pruebas de la tienda
@@ -37,7 +37,7 @@ Explica todo el workspace: para qué sirve, cómo preparar los ambientes, a qui�
 
    - …
    ```
-4. Reemplaza el texto por el tuyo. Bajo el cuadro dice **Markdown · se guarda como README.md en la carpeta del workspace**.
+4. Reemplaza el texto por el tuyo, con la barra del editor o con «/». Bajo el editor dice **Markdown · se guarda como README.md en la carpeta del workspace**.
 5. Haz clic en **Guardar**. **Cancelar** sale sin guardar.
 
 </Steps>
@@ -56,7 +56,7 @@ Abre el [resumen de la colección](/es/workspaces/collection-overview/): el pane
 
 1. Abre el resumen de la colección.
 2. En **Documentación**, haz clic en **Generar documentación** (o **Agregar documentación**: en una colección hacen lo mismo).
-3. Lee el texto del cuadro. Es Markdown.
+3. Lee el texto en el editor.
 4. Cambia lo que necesites y haz clic en **Guardar**.
 
 </Steps>
@@ -102,7 +102,7 @@ Un `*` después de un input significa que es obligatorio. Si definiste una versi
 ### Editar y regenerar
 
 - Haz clic en **Editar** para cambiar el texto guardado.
-- En el cuadro, **Generar documentación** reemplaza el texto por uno generado nuevo. No se pierde nada hasta que haces clic en **Guardar**: **Cancelar** trae de vuelta el texto guardado.
+- En el editor, **Generar documentación** reemplaza el texto por uno generado nuevo. No se pierde nada hasta que haces clic en **Guardar**: **Cancelar** trae de vuelta el texto guardado.
 - Cuando agregues o cambies workflows, genera de nuevo.
 
 <Aside type="tip">
@@ -111,7 +111,7 @@ Generar siempre parte de cero. Copia tus propias notas antes de regenerar y pég
 
 ### Qué entiende el panel
 
-Títulos, párrafos, listas, bloques de código, **negrita**, *cursiva*, `código`, enlaces que empiezan con `https` e imágenes con una dirección `https`. No dibuja tablas. Si guardas un texto vacío, el archivo `README.md` se elimina.
+Markdown estándar con tablas: títulos, párrafos, listas, tablas, citas, bloques de código, **negrita**, *cursiva*, `código`, enlaces e imágenes. Las imágenes que pegas o eliges se guardan en `docs/images/` de la colección o del workspace. Mira [Imágenes en la documentación](/es/document/images/). Si guardas un texto vacío, el archivo `README.md` se elimina.
 
 Arrastra el divisor entre la página y el panel para cambiar su ancho. Luvin recuerda el ancho en este computador, para ambos paneles.
 

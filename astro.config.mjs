@@ -58,6 +58,7 @@ const sidebar = [
     ['Run', 'Ejecutar', ['run', 'run-on-canvas', 'probe-routes', 'debug', 'lists', 'simulation']],
     ['Results', 'Resultados', ['results', 'step-results', 'overview-tab', 'reports']],
   ]),
+  section('Document', 'Documentar', 'document', ['overview', 'editor', 'images', 'workflow-reference']),
   section('Runner', 'Runner', 'runner', [
     ['Start here', 'Empieza aquí', ['overview', 'open-and-environment', 'lifecycle']],
     ['Run requests', 'Ejecutar requests', ['requests', 'requests-settings', 'requests-results']],

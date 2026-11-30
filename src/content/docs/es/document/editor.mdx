@@ -1,0 +1,66 @@
+---
+title: El editor con formato
+description: Escribe la documentación con títulos, listas, tablas y enlaces sin escribir Markdown; el menú «/», el Markdown en crudo a un clic y por qué un texto se abre en Markdown.
+sidebar:
+  order: 2
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+La documentación es Markdown estándar, pero no hace falta escribirlo: el editor con formato muestra el texto como se va a leer y lo guarda en Markdown. Es el mismo en todos los lugares: el archivo Arazzo, el workflow, el request, la carpeta y los README.
+
+![El editor con formato abierto en la documentación del workflow «Pokemon card», con la barra arriba y el aviso de cambios sin guardar abajo](/media/es/docs-editor.webp)
+
+## La barra
+
+| Botón | Qué hace |
+|---|---|
+| **H1** · **H2** | Título y subtítulo |
+| **B** · *I* | Negrita y cursiva |
+| `<>` | Código en una línea |
+| Enlace | Pide la dirección; sin texto elegido, la dirección es el texto |
+| Lista · Lista numerada | Una lista con viñetas o numerada |
+| Tabla | Una tabla de dos columnas: **Tab** pasa a la celda siguiente |
+| Nota | Un bloque de cita, para avisos |
+| Imagen | Elige una imagen de la computadora. Mira [Imágenes en la documentación](/es/document/images/) |
+| **Markdown** | Cambia al Markdown en crudo |
+
+También funcionan los atajos de Markdown al escribir: `## ` al principio de una línea hace un subtítulo, `- ` empieza una lista y `**texto**` queda en negrita.
+
+## Insertar con «/»
+
+Escribe **/** al principio de una línea vacía: se abre el menú **Insertar** con **Subtítulo**, **Tabla**, **Lista**, **Lista numerada**, **Bloque de código** y **Nota**. Elige con las flechas y **Enter**, o con un clic.
+
+![El menú Insertar abierto con «/»: subtítulo, tabla, lista, lista numerada, bloque de código y nota](/media/es/docs-slash.webp)
+
+## El Markdown en crudo
+
+**Markdown** muestra el texto como está en el archivo, con colores, para editarlo a mano. Luvin recuerda tu elección: la próxima vez el editor se abre en el mismo modo. Vuelve a hacer clic en **Markdown** para regresar al editor con formato.
+
+![El mismo texto en Markdown en crudo, con la imagen como un enlace y las listas con su sintaxis](/media/es/docs-markdown.webp)
+
+## El editor no reescribe lo que no tocaste
+
+Al guardar, Luvin escribe solo los bloques que cambiaste (un párrafo, una lista, una tabla). El resto del texto queda igual que antes, con su estilo: si tu equipo escribe las listas con `*` o las tablas con otro espaciado, eso no cambia. Abrir el editor y cerrarlo sin escribir no toca el archivo.
+
+### Cuando un texto se abre en Markdown
+
+Si el texto tiene algo que el editor con formato escribiría distinto (HTML, o un enlace con su dirección definida aparte, como `[la API][api]`), Luvin lo abre directamente en Markdown y lo avisa:
+
+![Un request cuya documentación tiene un enlace por referencia: se abrió en Markdown, con el aviso y el botón Usar el editor con formato igual](/media/es/docs-unsupported.webp)
+
+Puedes editarlo así, o hacer clic en **Usar el editor con formato igual**. En ese caso, las partes que toques pueden quedar escritas de otra forma, con el mismo significado.
+
+## Guardar
+
+- **En el archivo Arazzo, el workflow, el request y la carpeta**, lo que escribes se guarda solo mientras editas; abajo dice dónde. **Listo** cierra el editor.
+- **En los README**, **Guardar** escribe el archivo y **Cancelar** sale sin guardar. Mira [El README del workspace y de la colección](/es/workspaces/documentation/).
+
+Una línea vacía de más no deja nada en el archivo: el Markdown queda limpio para cualquier otro visor.
+
+## Siguiente
+
+<CardGrid>
+  <LinkCard title="Imágenes en la documentación" href="/es/document/images/" />
+  <LinkCard title="Documentar workflows y requests" href="/es/document/overview/" />
+</CardGrid>

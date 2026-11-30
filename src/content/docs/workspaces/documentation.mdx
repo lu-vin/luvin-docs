@@ -7,7 +7,7 @@ sidebar:
 
 import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Luvin keeps three kinds of documentation: the README of the workspace, the README of each collection, and the documentation view of each contract. The first two are Markdown files that you write in the app. Your teammates and partners read them in Luvin or in git.
+Luvin keeps three kinds of documentation: the README of the workspace, the README of each collection, and the documentation view of each contract. The first two are Markdown files that you write in the app with the [formatted editor](/document/editor/), the same as in the **Docs** tab of workflows and requests. Your teammates and partners read them in Luvin or in git.
 
 ## The workspace README
 
@@ -17,7 +17,7 @@ It explains the whole workspace: what it is for, how to set up the environments,
 
 1. Click the house icon at the top left to open **Home**.
 2. On the right, find the panel **Documentation**. When it is empty it is a thin tab at the edge: click it to open it.
-3. Click **Add documentation**. The box fills with this outline, with the name of your workspace as title:
+3. Click **Add documentation**. The editor fills with this outline, with the name of your workspace as title (this is how it looks in **Markdown**):
 
    ```md
    # Shop tests
@@ -37,7 +37,7 @@ It explains the whole workspace: what it is for, how to set up the environments,
 
    - …
    ```
-4. Replace the text with yours. Under the box it says **Markdown · saved as README.md in the workspace folder**.
+4. Replace the text with yours, with the editor's toolbar or with «/». Under the editor it says **Markdown · saved as README.md in the workspace folder**.
 5. Click **Save**. **Cancel** leaves without saving.
 
 </Steps>
@@ -56,7 +56,7 @@ Open the [collection overview](/workspaces/collection-overview/): the **Document
 
 1. Open the overview of the collection.
 2. In **Documentation**, click **Generate docs** (or **Add documentation**: in a collection both do the same).
-3. Read the text in the box. It is Markdown.
+3. Read the text in the editor.
 4. Change what you need and click **Save**.
 
 </Steps>
@@ -102,7 +102,7 @@ A `*` after an input means it is required. If you set a version, a line `Version
 ### Edit and regenerate
 
 - Click **Edit** to change the saved text.
-- In the box, **Generate docs** replaces the text with a new generated one. Nothing is lost until you click **Save**: **Cancel** brings back the saved text.
+- In the editor, **Generate docs** replaces the text with a new generated one. Nothing is lost until you click **Save**: **Cancel** brings back the saved text.
 - After you add or change workflows, generate again.
 
 <Aside type="tip">
@@ -111,7 +111,7 @@ Generating always starts from scratch. Copy your own notes before you regenerate
 
 ### What the panel understands
 
-Headings, paragraphs, lists, code blocks, **bold**, *italic*, `code`, links that start with `https` and images with an `https` address. It does not draw tables. If you save an empty text, the `README.md` file is deleted.
+Standard Markdown with tables: headings, paragraphs, lists, tables, quotes, code blocks, **bold**, *italic*, `code`, links and images. Images you paste or choose are saved in `docs/images/` of the collection or the workspace. See [Images in documentation](/document/images/). If you save an empty text, the `README.md` file is deleted.
 
 Drag the divider between the page and the panel to change its width. Luvin remembers the width on this computer, for both panels.
 

@@ -1,0 +1,52 @@
+---
+title: La referencia del workflow
+description: El workflow como una referencia, armada con lo que ejecuta Luvin; las versiones, las APIs que usa, inputs, pasos y outputs; contraer y expandir todo, y verla junto al lienzo.
+sidebar:
+  order: 4
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+La pestaña **Referencia** muestra un workflow como se lee la referencia de una API: sus versiones, las APIs que usa, sus inputs, cada paso con su operación y de dónde viene cada dato, y sus outputs. No hay que escribirla: Luvin la arma con lo mismo que usa para ejecutar el workflow, así que nunca dice algo distinto de lo que pasa al ejecutarlo.
+
+![La referencia del workflow «Pokemon card»: el índice a la izquierda, las versiones v1.0.0 y Arazzo 1.1.0, las APIs que usa, los inputs y el primer paso](/media/es/reference.webp)
+
+## Qué muestra
+
+- **El encabezado:** el nombre del workflow con dos insignias. **v1.0.0** es la versión del archivo (`info.version`) y **Arazzo 1.1.0** es la versión del estándar. Debajo: el `workflowId`, el archivo y cuántos pasos tiene.
+- **APIs que usa:** cada fuente del archivo con su tipo y versión (**OpenAPI 3.0**, **AsyncAPI 3.0**), su archivo y cuántos pasos de este workflow la usan. Una fuente que este workflow no usa se ve atenuada: «en el archivo; este workflow no la usa».
+- **Inputs:** nombre, tipo, descripción y ejemplo. Un `*` marca los obligatorios.
+- **Pasos**, en una línea de tiempo con su número. Cada paso dice su método, su ruta, su título y la operación que usa («Usa la operación `getPokemon` de `pokeapi`»), o el workflow que llama. Sus secciones dicen cuántos elementos tienen:
+  - **Parámetros**, con de dónde viene cada dato, con las mismas palabras de los chips del lienzo: **← pokemon · Inicio** o **← id · de 1**.
+  - **Body**, **Es éxito si**, **Si funciona**, **Si falla** (cada acción en palabras: «termina el workflow, si `$statusCode == 404`») y **Outputs**.
+- **Outputs del workflow**, con el paso de donde sale cada uno.
+
+La documentación del workflow no aparece aquí: se lee en la pestaña **Docs**. Si el Arazzo tiene un problema, un aviso arriba lo dice y la referencia muestra lo que se pudo leer.
+
+## Recorrerla
+
+- El **índice** de la izquierda lleva al resumen, a las APIs, a los inputs, a cada paso o a los outputs.
+- Cada paso y cada sección se contrae con un clic en su título.
+- **Contraer todo** y **Expandir todo** los cambian a la vez. Luvin recuerda cómo la dejaste en cada workflow mientras la app está abierta.
+
+![La referencia con todos los pasos contraídos: cada uno en una línea, con su número, su método, su ruta y su título](/media/es/reference-collapsed.webp)
+
+## Junto al lienzo
+
+A la derecha de las pestañas, **Sola** y **Junto al lienzo** cambian cómo se ve. Luvin recuerda tu elección.
+
+**Junto al lienzo** pone el lienzo del workflow a la izquierda y la referencia a la derecha, sin el índice:
+
+- **Elige un paso en el lienzo:** la referencia salta a ese paso, lo abre si estaba contraído y lo marca en verde.
+- **Toca un paso en la referencia:** queda elegido en el lienzo, que lo trae a la vista.
+
+![El lienzo a la izquierda con el paso 2 elegido y la referencia a la derecha, en el paso 2 marcado en verde](/media/es/reference-beside.webp)
+
+Es la misma selección del panel del paso: si vuelves a **Diseño**, ese paso sigue elegido, y al revés. Junto al lienzo, el panel del paso no se abre, porque la referencia ya lo muestra.
+
+## Siguiente
+
+<CardGrid>
+  <LinkCard title="Documentar workflows y requests" href="/es/document/overview/" />
+  <LinkCard title="El lienzo" href="/es/design/canvas/" />
+</CardGrid>

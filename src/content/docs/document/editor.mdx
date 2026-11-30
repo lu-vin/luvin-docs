@@ -1,0 +1,66 @@
+---
+title: The formatted editor
+description: Write documentation with headings, lists, tables and links without writing Markdown; the «/» menu, raw Markdown one click away, and why a text opens in Markdown.
+sidebar:
+  order: 2
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Documentation is standard Markdown, but you do not have to write it: the formatted editor shows the text as it will read and saves it as Markdown. It is the same everywhere: the Arazzo file, the workflow, the request, the folder and the READMEs.
+
+![The formatted editor open on the documentation of the «Pokemon card» workflow, with the toolbar at the top and the unsaved-changes note at the bottom](/media/en/docs-editor.webp)
+
+## The toolbar
+
+| Button | What it does |
+|---|---|
+| **H1** · **H2** | Title and subtitle |
+| **B** · *I* | Bold and italic |
+| `<>` | Inline code |
+| Link | Asks for the address; with no text selected, the address is the text |
+| List · Numbered list | A bulleted or numbered list |
+| Table | A two-column table: **Tab** moves to the next cell |
+| Note | A quote block, for warnings |
+| Image | Choose an image from your computer. See [Images in documentation](/document/images/) |
+| **Markdown** | Switches to raw Markdown |
+
+Markdown shortcuts work while you type too: `## ` at the start of a line makes a subtitle, `- ` starts a list and `**text**` turns bold.
+
+## Insert with «/»
+
+Type **/** at the start of an empty line: the **Insert** menu opens with **Subtitle**, **Table**, **List**, **Numbered list**, **Code block** and **Note**. Pick with the arrows and **Enter**, or with a click.
+
+![The Insert menu opened with «/»: subtitle, table, list, numbered list, code block and note](/media/en/docs-slash.webp)
+
+## Raw Markdown
+
+**Markdown** shows the text as it is in the file, with colors, to edit it by hand. Luvin remembers your choice: next time the editor opens in the same mode. Click **Markdown** again to go back to the formatted editor.
+
+![The same text as raw Markdown, with the image as a link and the lists with their syntax](/media/en/docs-markdown.webp)
+
+## The editor does not rewrite what you did not touch
+
+When saving, Luvin writes only the blocks you changed (a paragraph, a list, a table). The rest of the text stays as it was, with its style: if your team writes lists with `*` or tables with other spacing, that does not change. Opening the editor and closing it without typing does not touch the file.
+
+### When a text opens in Markdown
+
+If the text has something the formatted editor would write differently (HTML, or a link whose address is defined apart, like `[the API][api]`), Luvin opens it straight in Markdown and says so:
+
+![A request whose documentation has a reference link: it opened in Markdown, with the note and the Use the formatted editor anyway button](/media/en/docs-unsupported.webp)
+
+You can edit it like that, or click **Use the formatted editor anyway**. Then the parts you touch may be written another way, with the same meaning.
+
+## Saving
+
+- **On the Arazzo file, the workflow, the request and the folder**, what you write saves by itself while you edit; the bottom line says where. **Done** closes the editor.
+- **On the READMEs**, **Save** writes the file and **Cancel** leaves without saving. See [The workspace and collection README](/workspaces/documentation/).
+
+An extra empty line leaves nothing in the file: the Markdown stays clean for any other viewer.
+
+## Next
+
+<CardGrid>
+  <LinkCard title="Images in documentation" href="/document/images/" />
+  <LinkCard title="Document workflows and requests" href="/document/overview/" />
+</CardGrid>

@@ -1,0 +1,68 @@
+---
+title: Document workflows and requests
+description: The Docs tab on the Arazzo file, the workflow, the request, the folder, the collection and the workspace; where each piece of documentation is saved and how it reads.
+sidebar:
+  order: 1
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Everything in a collection can be documented: which part of the product an Arazzo file covers, which app screen a workflow stands for, what a request expects and returns. Documentation is Markdown, it is written with a formatted editor, and it can carry images, such as the screens of the app being tested.
+
+![The Docs tab of an Arazzo file: a text, the app screen its workflows test and a table](/media/en/docs-arazzo.webp)
+
+## Where each piece of documentation lives
+
+Documentation is saved in the field each file already has for it. It travels with the file, it is reviewed in a pull request, and any tool that reads the file sees it.
+
+| What you document | Where you open it | Where it is saved |
+|---|---|---|
+| An Arazzo file | Click the file in the tree → **Docs** tab | The file's `info.description` (standard Arazzo) |
+| A workflow | The workflow's **Docs** tab | The workflow's `description` (standard Arazzo) |
+| A request | The request's **Docs** tab | The `description` of its `.request.yaml` file |
+| A request folder | The folder's **⋯** menu → **Docs** | The `description` of its `_folder.request.yaml` |
+| A collection | The **Documentation** panel of the [collection overview](/workspaces/collection-overview/) | `README.md` in the collection's folder |
+| The workspace | The **Documentation** panel of **Home** | `README.md` in the workspace's folder |
+
+What a collection imported from Postman or Bruno already had (the description of a request or a folder) shows in its **Docs** tab.
+
+## The Docs and Reference tabs
+
+In a workflow, the tabs for designing and testing come first (**Design**, **Inputs**, **Cases**, **Authorization**, **YAML**, **Overview**). After a line come the ones for reading:
+
+- **Docs**: the documentation your team writes. A green dot next to the name says it has text.
+- **Reference**: the workflow as a reference, built by itself from what Luvin runs. See [The workflow reference](/document/workflow-reference/).
+
+![The Docs tab of the «Pokemon card» workflow: the text, the canvas as an image and the list of steps](/media/en/docs-workflow.webp)
+
+In the tree, a document icon next to an Arazzo file, a workflow, a request or a folder says it has documentation.
+
+## Read the documentation
+
+The **Docs** tab shows the text with formatting. At the top it says what it is (**Workflow docs**, **Request docs**…) and in which field and file it is saved.
+
+![The Docs tab of a request: the text and the app screen it is used for](/media/en/docs-request.webp)
+
+Headings, lists, tables, quotes, code blocks, links and images show. Any HTML in the text does not run.
+
+## Write it
+
+<Steps>
+
+1. Open the **Docs** tab of what you want to document.
+2. Click **Edit** (or **Add documentation** if it has none yet).
+3. Write with the [formatted editor](/document/editor/): the toolbar at the top, or «/» to insert a table or a list.
+4. Click **Done**.
+
+</Steps>
+
+While you write, Luvin saves by itself. The editor never rewrites what you did not touch: the rest of the file stays the same, byte for byte.
+
+## Next
+
+<CardGrid>
+  <LinkCard title="The formatted editor" href="/document/editor/" />
+  <LinkCard title="Images in documentation" href="/document/images/" />
+  <LinkCard title="The workflow reference" href="/document/workflow-reference/" />
+  <LinkCard title="The workspace and collection README" href="/workspaces/documentation/" />
+</CardGrid>

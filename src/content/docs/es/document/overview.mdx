@@ -1,0 +1,68 @@
+---
+title: Documentar workflows y requests
+description: La pestaña Docs en el archivo Arazzo, el workflow, el request, la carpeta, la colección y el workspace; dónde se guarda cada documentación y cómo se lee.
+sidebar:
+  order: 1
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Cada cosa de una colección se puede documentar: qué parte del producto cubre un archivo Arazzo, qué pantalla de la app representa un workflow, qué espera y qué responde un request. La documentación es Markdown, se escribe con un editor con formato y puede llevar imágenes, como las pantallas de la app que se está probando.
+
+![La pestaña Docs de un archivo Arazzo: un texto, la pantalla de la app que prueban sus workflows y una tabla](/media/es/docs-arazzo.webp)
+
+## Dónde vive cada documentación
+
+La documentación se guarda en el campo que ya tiene cada archivo para eso. Viaja con el archivo, se revisa en un pull request y cualquier herramienta que lea el archivo la ve.
+
+| Qué documentas | Dónde lo abres | Dónde se guarda |
+|---|---|---|
+| Un archivo Arazzo | Haz clic en el archivo en el árbol → pestaña **Docs** | `info.description` del archivo (Arazzo estándar) |
+| Un workflow | Pestaña **Docs** del workflow | La `description` del workflow (Arazzo estándar) |
+| Un request | Pestaña **Docs** del request | La `description` del archivo `.request.yaml` |
+| Una carpeta de requests | Menú **⋯** de la carpeta → **Docs** | La `description` de su `_folder.request.yaml` |
+| Una colección | Panel **Documentación** del [resumen de la colección](/es/workspaces/collection-overview/) | `README.md` en la carpeta de la colección |
+| El workspace | Panel **Documentación** del **Inicio** | `README.md` en la carpeta del workspace |
+
+Lo que ya traía una colección importada de Postman o de Bruno (la descripción de un request o de una carpeta) aparece en su pestaña **Docs**.
+
+## Las pestañas Docs y Referencia
+
+En un workflow, las pestañas de diseñar y probar van primero (**Diseño**, **Inputs**, **Casos**, **Autorización**, **YAML**, **Resumen**). Después de una línea van las de leer:
+
+- **Docs**: la documentación que escribe tu equipo. Un punto verde junto al nombre dice que tiene texto.
+- **Referencia**: el workflow como una referencia, armada sola con lo que ejecuta Luvin. Mira [La referencia del workflow](/es/document/workflow-reference/).
+
+![La pestaña Docs del workflow «Pokemon card»: el texto, el lienzo como imagen y la lista de pasos](/media/es/docs-workflow.webp)
+
+En el árbol, un ícono de documento al lado de un archivo Arazzo, un workflow, un request o una carpeta dice que tiene documentación.
+
+## Leer la documentación
+
+La pestaña **Docs** muestra el texto con formato. Arriba dice qué es (**Docs del workflow**, **Docs del request**…) y en qué campo y archivo se guarda.
+
+![La pestaña Docs de un request: el texto y la pantalla de la app que usa](/media/es/docs-request.webp)
+
+Se ven títulos, listas, tablas, citas, bloques de código, enlaces e imágenes. El HTML que tenga el texto no se ejecuta.
+
+## Escribirla
+
+<Steps>
+
+1. Abre la pestaña **Docs** de lo que quieres documentar.
+2. Haz clic en **Editar** (o en **Agregar documentación** si todavía no tiene).
+3. Escribe con el [editor con formato](/es/document/editor/): la barra de arriba, o «/» para insertar una tabla o una lista.
+4. Haz clic en **Listo**.
+
+</Steps>
+
+Mientras escribes, Luvin guarda solo. El editor nunca reescribe lo que no tocaste: el resto del archivo queda igual, byte a byte.
+
+## Siguiente
+
+<CardGrid>
+  <LinkCard title="El editor con formato" href="/es/document/editor/" />
+  <LinkCard title="Imágenes en la documentación" href="/es/document/images/" />
+  <LinkCard title="La referencia del workflow" href="/es/document/workflow-reference/" />
+  <LinkCard title="El README del workspace y de la colección" href="/es/workspaces/documentation/" />
+</CardGrid>

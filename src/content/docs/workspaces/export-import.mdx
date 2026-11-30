@@ -53,7 +53,8 @@ Every file Luvin reads from the collection folder, as it is on disk:
 | Requests and folders (`requests/`), with their scripts and saved examples | The **values scripts save** with `pm.environment.set` and similar (current values) |
 | Arazzo files, OpenAPI and AsyncAPI contracts, mocks and `.proto` files | The chosen environment, which collection you trust, results and history |
 | Environments (`environments/`), with the **names** of their secret variables | **Files a request sends** (a body file): the request keeps its name, and whoever imports chooses the file again |
-| Cases of each workflow (`scenarios/`), `flow-auth.yaml`, `README.md` and the variables in `.luvin/` | Files in the folder that Luvin does not read, like images. The dialog names them |
+| Cases of each workflow (`scenarios/`), `flow-auth.yaml`, `README.md` and the variables in `.luvin/` | Files in the folder that Luvin does not read. The dialog names them |
+| The **documentation images** (`docs/images/`), if you leave **Take the documentation images** checked. See [Images in documentation](/document/images/#on-export-and-import) | |
 | The URLs of contracts that come from a URL, to download them again | |
 
 If the collection uses variables of the active **global environment** that it does not define itself, a box offers to take them along, checked. Secret ones go without a value. See [Where a variable lives](/environments/variable-levels/).

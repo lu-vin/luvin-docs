@@ -1,0 +1,98 @@
+---
+title: Images in documentation
+description: Paste, drag or choose an image; where it is saved and with what name, the 5 MB limit and Reduce, removing it, the missing image, and how images travel with git, on export and when copying to another collection.
+sidebar:
+  order: 3
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+A workflow's documentation often needs an image: the screen of the app it tests, or the diagram of the process. Images are files of the collection, so they show in Luvin, on GitHub and in any Markdown viewer.
+
+## Add an image
+
+In the formatted editor, in any of these ways:
+
+- **Paste** a screenshot (**⌘V** or **Ctrl+V**).
+- **Drag** a file into the text.
+- Click the **Image** button on the toolbar and choose it.
+
+The image lands where the cursor is, and the top says where it was saved and how much it weighs:
+
+![An image just added to the workflow's documentation, with the note Image saved in docs/images/pikachu-card-…png](/media/en/docs-image-added.webp)
+
+PNG, JPEG, GIF, WebP and SVG work.
+
+## Where it is saved
+
+In the collection's `docs/images/` folder (or the workspace's, for its README), with a name made of the file name and the first characters of its fingerprint:
+
+```text
+pokedex/
+├── pokemon.arazzo.yaml        ← ![The card](docs/images/pikachu-card-0f3a91.png)
+├── docs/
+│   └── images/
+│       └── pikachu-card-0f3a91.png
+└── requests/
+    └── pokemon/
+        └── search.request.yaml   ← ![The card](../../docs/images/pikachu-card-0f3a91.png)
+```
+
+The link is relative to the file that has the documentation.
+
+## Size
+
+- **Up to 5 MB per image.** A bigger one does not go in: Luvin says how much it weighs.
+- **Reduce.** If a PNG, JPEG or WebP image weighs more than 1 MB, the note offers **Reduce**: it turns it into WebP, 1920 px wide at most. The repository grows less.
+
+## Change the text or remove it
+
+Click the image inside the editor. Its size and actions show at the bottom:
+
+- **Change the text**: the text screen readers read and that shows if the image does not load.
+- **Remove**: takes it out of the text. If no other documentation uses it, the file goes to the Trash; if another one does, it stays in the collection.
+
+## The missing image
+
+If an image's file is not there (for example, the collection arrived without images), the documentation says so in its place:
+
+![A request's documentation with the note Missing image docs/images/resultados-0a1b2c.png and the Find it on this computer button](/media/en/docs-image-missing.webp)
+
+**Find it on this computer** puts it back: choose the image and Luvin saves it with the name the link expects.
+
+## Images travel with the collection
+
+### With git
+
+The READMEs and everything in `docs/` go in their own group, **Docs**, in the **Commit** panel, said in words: **New image · 48 KB**, **Changed image · 51 KB → 83 KB**, **Deleted image**. Before committing, Luvin shows the images as thumbnails so you check they have no tokens or private data.
+
+![The Commit panel with the Docs group, a changed image and the note to check the images with its thumbnail](/media/en/docs-git.webp)
+
+Click the image to see before and after:
+
+![Before and after of a changed image: Changed image · 51 KB → 83 KB](/media/en/docs-git-image.webp)
+
+Also:
+
+- **Conflicts:** if both branches changed the same image, you choose which one to keep.
+- **Git LFS:** if your repository stores images with LFS and it is not installed, Luvin explains it in words.
+- **.gitignore:** if your `.gitignore` ignores an image you add, the note says it will not reach the repository.
+
+### On export and import
+
+When you [export a collection](/workspaces/export-import/), the dialog counts the images and shows them as thumbnails. The **Take the documentation images** box comes checked; uncheck it if the file weighs too much to share.
+
+![The Export dialog with the Take the documentation images: 3 · 218 KB box and its thumbnails](/media/en/docs-export.webp)
+
+On import, Luvin checks every image before writing anything. A collection without images exports in the same format as before, so an earlier version of Luvin imports it too.
+
+### When copying or moving to another collection
+
+When you [copy or move](/workspaces/move-between-collections/) a request, a folder or an Arazzo file to another collection, its images go with it and the links fix themselves. When you move a request to another folder, its links adjust too.
+
+## Next
+
+<CardGrid>
+  <LinkCard title="The workflow reference" href="/document/workflow-reference/" />
+  <LinkCard title="See changes in words" href="/git/changes/" />
+</CardGrid>
