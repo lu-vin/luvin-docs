@@ -5,7 +5,17 @@ sidebar:
   order: 12
 ---
 
-This page lists what Luvin can do and when each capability arrived. The newest is first. The current version is **0.2.0-beta.16**.
+This page lists what Luvin can do and when each capability arrived. The newest is first. The current version is **0.2.0-beta.17**.
+
+## 30 November 2026 · version 0.2.0-beta.17
+
+**Document workflows and requests.**
+
+- **A Docs tab everywhere:** the Arazzo file, each workflow, each request and each request folder, on top of the workspace and collection READMEs. A workflow's documentation lives in its `description` (standard Arazzo), so it travels with the file. See [Document workflows and requests](/document/overview/).
+- **A formatted editor:** headings, lists, tables and links with the toolbar or with «/», without writing Markdown, and raw Markdown one click away. It never rewrites what you did not touch. See [The formatted editor](/document/editor/).
+- **Images:** paste, drag or choose the screen of the app a workflow tests. They stay in the collection's `docs/images/` and travel with git, on export and import, and when copying or moving to another collection. See [Images in documentation](/document/images/).
+- **The workflow reference:** the workflow as an API reference, with its versions, the APIs it uses, each step with where each value comes from, and its outputs; alone or beside the canvas, with the picked step in both. See [The workflow reference](/document/workflow-reference/).
+- **New Arazzo file** also in the tree's **WORKFLOWS** group.
 
 ## 29 November 2026 · version 0.2.0-beta.16
 

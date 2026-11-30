@@ -1,0 +1,52 @@
+---
+title: The workflow reference
+description: The workflow as a reference, built from what Luvin runs; the versions, the APIs it uses, inputs, steps and outputs; collapse and expand all, and seeing it beside the canvas.
+sidebar:
+  order: 4
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+The **Reference** tab shows a workflow the way an API reference reads: its versions, the APIs it uses, its inputs, each step with its operation and where each value comes from, and its outputs. You do not write it: Luvin builds it from the same things it uses to run the workflow, so it never says something different from what happens when it runs.
+
+![The reference of the «Pokemon card» workflow: the index on the left, the versions v1.0.0 and Arazzo 1.1.0, the APIs it uses, the inputs and the first step](/media/en/reference.webp)
+
+## What it shows
+
+- **The header:** the workflow's name with two badges. **v1.0.0** is the file's version (`info.version`) and **Arazzo 1.1.0** is the standard's version. Below: the `workflowId`, the file and how many steps it has.
+- **APIs it uses:** each source of the file with its type and version (**OpenAPI 3.0**, **AsyncAPI 3.0**), its file and how many steps of this workflow use it. A source this workflow does not use is dimmed: «in the file; this workflow does not use it».
+- **Inputs:** name, type, description and example. A `*` marks the required ones.
+- **Steps**, on a timeline with their numbers. Each step says its method, its path, its title and the operation it uses («Uses the operation `getPokemon` of `pokeapi`»), or the workflow it calls. Its sections say how many items they have:
+  - **Parameters**, with where each value comes from, in the same words as the canvas chips: **← pokemon · Start** or **← id · from 1**.
+  - **Body**, **Succeeds if**, **On success**, **On failure** (each action in words: «ends the workflow, if `$statusCode == 404`») and **Outputs**.
+- **Workflow outputs**, with the step each one comes from.
+
+The workflow's documentation does not show here: it reads in the **Docs** tab. If the Arazzo has a problem, a note at the top says so and the reference shows what could be read.
+
+## Get around
+
+- The **index** on the left goes to the summary, the APIs, the inputs, each step or the outputs.
+- Each step and each section collapses with a click on its title.
+- **Collapse all** and **Expand all** change them all at once. Luvin remembers how you left it in each workflow while the app is open.
+
+![The reference with every step collapsed: each one on a line, with its number, its method, its path and its title](/media/en/reference-collapsed.webp)
+
+## Beside the canvas
+
+To the right of the tabs, **Alone** and **Beside the canvas** change how it shows. Luvin remembers your choice.
+
+**Beside the canvas** puts the workflow's canvas on the left and the reference on the right, without the index:
+
+- **Pick a step on the canvas:** the reference jumps to that step, opens it if it was collapsed and marks it in green.
+- **Touch a step in the reference:** it gets picked on the canvas, which brings it into view.
+
+![The canvas on the left with step 2 picked, and the reference on the right, on step 2 marked in green](/media/en/reference-beside.webp)
+
+It is the same selection as the step panel: if you go back to **Design**, that step is still picked, and the other way around. Beside the canvas, the step panel does not open, because the reference already shows the step.
+
+## Next
+
+<CardGrid>
+  <LinkCard title="Document workflows and requests" href="/document/overview/" />
+  <LinkCard title="The canvas" href="/design/canvas/" />
+</CardGrid>

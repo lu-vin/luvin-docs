@@ -1,0 +1,98 @@
+---
+title: Imágenes en la documentación
+description: Pega, arrastra o elige una imagen; dónde se guarda y con qué nombre, el tope de 5 MB y Reducir, quitarla, la imagen que falta, y cómo viajan con git, al exportar y al copiar a otra colección.
+sidebar:
+  order: 3
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+La documentación de un workflow suele necesitar una imagen: la pantalla de la app que prueba, o el diagrama del proceso. Las imágenes son archivos de la colección, así que se ven en Luvin, en GitHub y en cualquier visor de Markdown.
+
+## Agregar una imagen
+
+En el editor con formato, de cualquiera de estas formas:
+
+- **Pega** una captura (**⌘V** o **Ctrl+V**).
+- **Arrastra** un archivo al texto.
+- Haz clic en el botón **Imagen** de la barra y elígela.
+
+La imagen queda donde está el cursor, y arriba aparece dónde se guardó y cuánto pesa:
+
+![Una imagen recién agregada a la documentación del workflow, con el aviso Imagen guardada en docs/images/ficha-de-pikachu-d72507.png · 48 KB](/media/es/docs-image-added.webp)
+
+Sirven PNG, JPEG, GIF, WebP y SVG.
+
+## Dónde se guarda
+
+En la carpeta `docs/images/` de la colección (o del workspace, para su README), con un nombre hecho del nombre del archivo y los primeros caracteres de su huella:
+
+```text
+pokedex/
+├── pokemon.arazzo.yaml        ← ![La ficha](docs/images/ficha-de-pikachu-d72507.png)
+├── docs/
+│   └── images/
+│       └── ficha-de-pikachu-d72507.png
+└── requests/
+    └── pokemon/
+        └── buscar.request.yaml   ← ![La ficha](../../docs/images/ficha-de-pikachu-d72507.png)
+```
+
+El enlace es relativo al archivo que tiene la documentación.
+
+## El tamaño
+
+- **Hasta 5 MB por imagen.** Una más grande no entra: Luvin dice cuánto pesa.
+- **Reducir.** Si una imagen PNG, JPEG o WebP pesa más de 1 MB, el aviso ofrece **Reducir**: la pasa a WebP de 1920 px de ancho como máximo. El repositorio crece menos.
+
+## Cambiar el texto o quitarla
+
+Haz clic en la imagen dentro del editor. Abajo aparecen su peso y sus acciones:
+
+- **Cambiar el texto**: el texto que leen los lectores de pantalla y que se ve si la imagen no carga.
+- **Quitar**: la saca del texto. Si ninguna otra documentación la usa, el archivo va a la Papelera; si otra la usa, se queda en la colección.
+
+## La imagen que falta
+
+Si el archivo de una imagen no está (por ejemplo, la colección llegó sin imágenes), la documentación lo dice en su lugar:
+
+![La documentación de un request con el aviso Falta la imagen docs/images/resultados-0a1b2c.png y el botón Buscar en la computadora](/media/es/docs-image-missing.webp)
+
+**Buscar en la computadora** la pone en su lugar: elige la imagen y Luvin la guarda con el nombre que espera el enlace.
+
+## Las imágenes viajan con la colección
+
+### En git
+
+Los README y todo lo de `docs/` van en su propio grupo, **Docs**, en el panel **Commit**, dichos en palabras: **Imagen nueva · 48 KB**, **Imagen cambiada · 51 KB → 83 KB**, **Imagen borrada**. Antes de hacer commit, Luvin muestra las imágenes en miniatura para que revises que no tengan tokens ni datos privados.
+
+![El panel Commit con el grupo Docs, una imagen cambiada y el aviso para revisar las imágenes con su miniatura](/media/es/docs-git.webp)
+
+Haz clic en la imagen para ver el antes y el después:
+
+![El antes y el después de una imagen cambiada: Imagen cambiada · 51 KB → 83 KB](/media/es/docs-git-image.webp)
+
+Además:
+
+- **Conflictos:** si las dos ramas cambiaron la misma imagen, eliges con cuál te quedas.
+- **Git LFS:** si tu repositorio guarda las imágenes con LFS y no está instalado, Luvin lo explica en palabras.
+- **.gitignore:** si al agregar una imagen tu `.gitignore` la ignora, el aviso dice que no va a llegar al repositorio.
+
+### Al exportar e importar
+
+Al [exportar una colección](/es/workspaces/export-import/), el diálogo cuenta las imágenes y las muestra en miniatura. La casilla **Llevar las imágenes de la documentación** viene marcada; desmárcala si el archivo pesa mucho para compartirlo.
+
+![El diálogo Exportar con la casilla Llevar las imágenes de la documentación: 3 · 218 KB y sus miniaturas](/media/es/docs-export.webp)
+
+Al importar, Luvin revisa cada imagen antes de escribir nada. Una colección sin imágenes se exporta en el mismo formato de antes, así que también la importa una versión anterior de Luvin.
+
+### Al copiar o mover a otra colección
+
+Al [copiar o mover](/es/workspaces/move-between-collections/) un request, una carpeta o un archivo Arazzo a otra colección, sus imágenes van con él y los enlaces se corrigen solos. Al mover un request a otra carpeta, sus enlaces también se ajustan.
+
+## Siguiente
+
+<CardGrid>
+  <LinkCard title="La referencia del workflow" href="/es/document/workflow-reference/" />
+  <LinkCard title="Ver los cambios en palabras" href="/es/git/changes/" />
+</CardGrid>
