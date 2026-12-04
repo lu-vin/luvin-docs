@@ -1,6 +1,6 @@
 ---
 title: Build from saved requests
-description: Build a workflow without contracts from your saved requests. Luvin keeps their names, wires the data their Postman or Bruno scripts pass along and suggests the rest.
+description: Build a workflow without contracts from your saved requests. Luvin keeps their names, wires the data their Variables tabs and scripts pass along and suggests the rest.
 sidebar:
   order: 11
 ---
@@ -13,11 +13,13 @@ A *request* is one saved API call: a method, a URL, headers and a body. See [Req
 
 ## Example: Create order and Get order
 
-You saved two requests, **Create order** and **Get order**. The script of **Create order** saves the new id, as many Postman collections do:
+You saved two requests, **Create order** and **Get order**. The **After response** script of **Create order** saves the new id:
 
 ```js
-pm.collectionVariables.set("order_id", pm.response.json().id);
+lu.set('order_id', lu.response.json().id)
 ```
+
+The row `order_id` ← `$response.body#/id` in its **Variables** tab works the same, without code.
 
 You add both requests to the canvas.
 
@@ -26,13 +28,13 @@ You add both requests to the canvas.
 | Request **Create order** | A step titled **Create order**, with the id `createOrder` | The same URL, headers and body, with the `{{variables}}` of the environment |
 | Request **Get order** | A step titled **Get order**, with the id `getOrder` | The path, where `{{order_id}}` now comes from `createOrder` |
 
-Luvin read the script without running it: `{{order_id}}` in **Get order** is the `id` that **Create order** returns. The step `getOrder` takes it from there, and `createOrder` gets a new output, `order_id`. You did not have to send anything first.
+Luvin read the script without running it, or the row of the **Variables** tab: `{{order_id}}` in **Get order** is the `id` that **Create order** returns. The step `getOrder` takes it from there, and `createOrder` gets a new output, `order_id`. You did not have to send anything first.
 
-Without that script, Luvin learns the responses on the first run and then suggests the connection. See [Accept the suggested connections](#accept-the-suggested-connections).
+Without that script or that row, Luvin learns the responses on the first run and then suggests the connection. See [Accept the suggested connections](#accept-the-suggested-connections).
 
 <video controls muted playsinline preload="metadata" poster="/media/en/design-from-requests.webp" src="/media/en/design-from-requests.mp4"></video>
 
-![The workflow built from the Postman requests Create order and Get order: the orderId of Get order shows ← order_id · from 1, read from the script, without sending anything](/media/en/design-script-wiring.webp)
+![The workflow built from the requests Create order and Get order: the orderId of Get order shows ← order_id · from 1, read from the script, without sending anything](/media/en/design-script-wiring.webp)
 
 ## Add a request as a step
 
@@ -50,7 +52,7 @@ Only HTTP requests with a URL can be added. For anything else Luvin says **Only 
 
 The step is sent exactly like the request: same URL, parameters, headers and body, with the `{{variables}}` of the environment kept. Luvin does not create inputs: what does not come from an earlier step keeps the value of the request.
 
-**Its title is the name of the request.** The canvas, the sidebar, the results and the reports show **01 - Login**, as you named it in Postman.
+**Its title is the name of the request.** The canvas, the sidebar, the results and the reports show **01 - Login**, as you named the request.
 
 **Its id is short and readable.** Luvin takes the name of the request without its leading numbering (`01 - `, `1.`, `#3`), drops filler words (*the*, *of*, *and*, *is*, *de*, *la*, *y*…) and keeps up to four words in camelCase:
 
@@ -62,20 +64,20 @@ The step is sent exactly like the request: same URL, parameters, headers and bod
 
 If the id is already taken, a number goes at the end: `login2`. The id appears under the title in the step panel and in the YAML, because expressions such as `$steps.login.outputs.token` use it. Ids that already exist never change, even if you rename the request.
 
-**Its success criterion** comes from the request's script when the script expects one status. A request that checks `pm.response.to.have.status(400)`, or `expect(res.status).to.equal(400)` in Bruno, gets `$statusCode == 400`: the step passes when the API answers the error it expects. See [Expect an error](/recipes/expected-error/#from-a-postman-request-that-expects-an-error). Otherwise it is the lowest 2xx status Luvin knows for the request, or `$statusCode < 400` if it knows none.
+**Its success criterion** comes from the request when it expects one status: a check `$statusCode` **equals** `400` in its **Checks** tab, or a script check such as `lu.check('rejects it', () => lu.response.status === 400)`. The step gets `$statusCode == 400`: it passes when the API answers the error it expects. The tests of an imported script count too. See [Expect an error](/recipes/expected-error/#from-a-request-that-expects-an-error). Otherwise it is the lowest 2xx status Luvin knows for the request, or `$statusCode < 400` if it knows none.
 
 ## How Luvin wires the data
 
 When you add a request, Luvin looks at the earlier steps and replaces the values that come from them. It does not run anything.
 
-1. **What the scripts save.** If an earlier request's script saves a value from its response, a later `{{variable}}` with that name comes from that step. For example, **Products by category** has `pm.collectionVariables.set("productId", json.products[0].id)`, and **Product detail** uses `/products/{{productId}}`. Then `productId` in **Product detail** comes from `products/0/id` of the step `productsByCategory`, with a new output there. This works before Luvin knows any response.
+1. **What the requests save.** If an earlier request saves a value from its response, a later `{{variable}}` with that name comes from that step. For example, **Products by category** has `lu.set('productId', json.products[0].id)` in its script, and **Product detail** uses `/products/{{productId}}`. Then `productId` in **Product detail** comes from `products/0/id` of the step `productsByCategory`, with a new output there. A row of the **Variables** tab with an Arazzo expression, such as `productId` ← `$response.body#/products/0/id`, becomes an output of the step as it is. This works before Luvin knows any response.
 2. **What the responses say.** Once Luvin knows what an earlier step answers, a value takes an output or a response field with the same name, or a composed one: `customerId` takes `customer/id`.
 3. **An id in the path.** A path parameter such as `orderId` can take the `id` of the step right before it. Only if that step is about the same thing: a `userId` never takes the id of a step about products.
 4. **An input with the same name**, if the workflow already has one.
 
 Generated data is never replaced. A `{{$randomFirstName}}`, `{{$randomEmail}}` or `{{$guid}}` stays as it is, so each run sends a new value.
 
-The login token is wired the same way: Luvin reads the login's script and passes its token to the next steps. See [Pass the login token to the next steps](/authorization/token-from-login/#luvin-connects-it-while-you-build).
+The login token is wired the same way: Luvin reads the login's **Variables** tab or its script and passes its token to the next steps. See [Pass the login token to the next steps](/authorization/token-from-login/#luvin-connects-it-while-you-build).
 
 <video controls muted playsinline preload="metadata" poster="/media/en/token-from-script.webp" src="/media/en/token-from-script.mp4"></video>
 

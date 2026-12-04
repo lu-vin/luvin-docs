@@ -1,6 +1,6 @@
 ---
 title: Pass the login token to the next steps
-description: A login step gives its token to the steps of the same API, written in standard Arazzo. Luvin reads it from a Postman or Bruno script and connects it as you build.
+description: A login step gives its token to the steps of the same API, written in standard Arazzo. Luvin reads it from the login's Variables tab or its script, and connects it as you build.
 sidebar:
   order: 23
 ---
@@ -130,21 +130,52 @@ A step exists only in its workflow, so under **All workflows** this type is not 
 
 ## Luvin connects it while you build
 
-When you build a workflow from the requests of a Postman or Bruno collection, you usually do nothing: Luvin recognizes the token and connects it. It works even if you never sent the login.
+When you build a workflow from your saved requests, you usually do nothing: Luvin recognizes the token of the login request and connects it. It works even if you never sent the login. Luvin only needs to know which field of the login's response is the token, and the login request already says it.
 
-Luvin reads the script of the login request. It does not run it. Take a login whose script is:
+### Without code: the Variables tab of the login
 
-```js
-const body = pm.response.json();
-pm.environment.set("accessToken", body.data.access_token);
+The simplest way to save the token needs no script. In the login request, the **Variables** tab saves it, only when the login answers `200`:
+
+<Steps>
+
+1. Open the login request and press **Send** once.
+2. In its **Variables** tab, click the field of the token under **From the last response:**, such as `access_token`. The row reads `$response.body#/access_token`, with the lock on.
+3. Change the name to the variable the other requests use, such as `accessToken` in `Bearer {{accessToken}}`.
+4. In **When**, choose **If it responds 200**.
+
+</Steps>
+
+The request file keeps that row:
+
+```yaml
+vars:
+  - name: accessToken
+    from: $response.body#/data/access_token
+    when: $statusCode == 200
+    secret: true
 ```
 
-and other requests that use `Bearer {{accessToken}}`. Luvin follows the variable `accessToken` to the field `data/access_token` of the response. When you add the first step after the login that needs authorization, the notice says *Luvin connected the token from «01 - Login»: it read it from the login script (without running it). 1 step(s) use it: 02 - Instrument. «01 - Login» goes without authorization.* **Undo** reverts it.
+When you add the first step after the login that needs authorization, the notice says *Luvin connected the token from «01 - Login»: its Variables tab saves it. 1 step(s) use it: 02 - Instrument. «01 - Login» goes without authorization.* **Undo** reverts it. See [Save values from a response](/requests/save-variables/#save-only-with-some-responses).
 
-How Luvin recognizes the token, from most to least sure:
+![The Variables tab of Log in: the row token ← $response.body#/accessToken, with If it responds 200 in the When column and the lock on, and the note The login token needs no script](/media/en/request-vars-token.webp)
 
-1. **The login script.** It reads `pm.environment.set`, `pm.collectionVariables.set`, `pm.globals.set`, `pm.variables.set`, `bru.setEnvVar` and `bru.setVar`, and follows the value through simple variables up to the response (`pm.response.json()`, `res.body`, `res.getBody()`, `JSON.parse(responseBody)`). If the other requests use a variable in their authorization, only the `set` of that variable counts.
-2. **The name of the field**, once Luvin knows the response: `access_token`, `accessToken`, `token`, `jwt`, `id_token`, `authToken` and similar, at any depth. Never `refresh_token`, `token_type` or an expiry.
+### With a script
+
+If the login has an **After response** script that saves the token, Luvin reads the script. It does not run it:
+
+```js
+if (lu.response.status === 200) lu.set('accessToken', lu.response.json().data.access_token)
+```
+
+Luvin follows the variable `accessToken` to the field `data/access_token` of the response. The notice then says *Luvin connected the token from «01 - Login»: it read it from the login script (without running it). 1 step(s) use it: 02 - Instrument. «01 - Login» goes without authorization.*
+
+### How Luvin recognizes the token
+
+From most to least sure:
+
+1. **The login script.** It reads `lu.set`, and follows the value through simple variables up to the response: `lu.response.json()`, or `lu.response.get('$response.body#/…')`. If the other requests use a variable in their authorization, only the `set` of that variable counts. The scripts of an imported collection are read too, with the [compatibility API](/requests/compatibility-api/).
+2. **The Variables tab of the login.** A row with an Arazzo expression of the body, such as `accessToken` ← `$response.body#/data/access_token`. Its **When** does not change where the token comes from. If the other requests use a variable in their authorization, only that row counts; if not, a row with a token name.
+3. **The name of the field**, once Luvin knows the response: `access_token`, `accessToken`, `token`, `jwt`, `id_token`, `authToken` and similar, at any depth. Never `refresh_token`, `token_type` or an expiry.
 
 A script it does not understand is ignored. If two fields are equally good, Luvin does not choose: the **Authorization** tab of the next step proposes it, for example *«Log in» returns a token (access_token).*, with the button **Use the token from «Log in» in this and the following steps**.
 

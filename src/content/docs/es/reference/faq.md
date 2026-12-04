@@ -49,7 +49,7 @@ Sí. Arrastra requests guardados al canvas en lugar de operaciones de un contrat
 
 ### ¿Luvin corre mis scripts de Postman o Bruno?
 
-Sí. Los scripts de antes del request y de después de la respuesta se traen completos al importar, y corren como en Postman o Bruno, con la misma API `pm.*` y `bru.*`, cuando confías en la colección. Corren cuando envías un request, en el runner y en las pruebas de rendimiento, pero no en los pasos de un workflow. Mira [Scripts](/es/requests/scripts/).
+Sí. Los scripts de antes del request y de después de la respuesta se traen completos al importar, y corren sin cambios con la API de compatibilidad cuando confías en la colección. Corren cuando envías un request, en el runner y en las pruebas de rendimiento, pero no en los pasos de un workflow. La API de scripts propia de Luvin es `lu`, y la pestaña **Scripts** puede pasar un script importado a `lu`, solo si se lo pides. Mira [La API de compatibilidad](/es/requests/compatibility-api/).
 
 ### ¿Tengo que escribir YAML?
 

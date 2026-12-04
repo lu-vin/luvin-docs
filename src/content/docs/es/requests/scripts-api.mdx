@@ -1,222 +1,224 @@
 ---
 title: La API de los scripts
-description: Cada objeto y método de pm, bru, req y res que puede usar un script de Luvin, las librerías que trae y lo que no está disponible.
+description: Cada nombre de lu, la API de scripts de Luvin, con lo que hace y un ejemplo. Las variables y sus niveles, el request, la respuesta con expresiones de Arazzo, las comprobaciones, enviar otro request, las librerías y los mensajes que puede mostrar un script.
 sidebar:
   order: 15
 ---
 
 import { Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Los scripts de Luvin usan la API de Postman (`pm.*`) y la de Bruno (`bru.*`, `req`, `res`). Esta página lista todo lo que un script puede usar. Lo que no está aquí falla con un mensaje claro, por ejemplo `` `pm.vault.get` todavía no está en Luvin. ``
+Un script de Luvin usa `lu`: *La API de scripts de Luvin: variables, el request, la respuesta, comprobaciones y enviar otro request.* Esta página lista cada nombre de `lu`, con la misma explicación que muestra la pestaña **Scripts** cuando escribes `lu.`, y un ejemplo.
 
-Para saber dónde van los scripts y cuándo corren, mira [Scripts](/es/requests/scripts/).
+Para saber dónde van los scripts y cuándo corren, mira [Scripts](/es/requests/scripts/). Los scripts que trae una colección importada siguen corriendo como están: mira [La API de compatibilidad](/es/requests/compatibility-api/).
 
-## Postman: pm
+## Ejemplo: guarda el token del login solo con un 200
 
-### Variables
+En el script **Después de la respuesta** del request **Log in**:
 
-| Objeto | Métodos | Lee y escribe |
+```js
+if (lu.response.status === 200) lu.set('token', lu.response.json().access_token)
+```
+
+Con una expresión de Arazzo, la misma línea queda así:
+
+```js
+if (lu.response.status === 200) lu.set('token', lu.response.get('$response.body#/access_token'))
+```
+
+`lu.set` sin nivel guarda donde `token` ya vive. Si `token` es un secreto del ambiente `qa`, su valor actual queda ahí, cifrado en este equipo, y se tapa en el historial.
+
+<Aside type="tip" title="Para esto no necesitas código">
+La pestaña **Variables** hace lo mismo sin un script: una fila `token` ← `$response.body#/access_token` con **Cuándo** en **Si responde 200**. Mira [Guarda valores de una respuesta](/es/requests/save-variables/#guardar-solo-con-algunas-respuestas).
+</Aside>
+
+## Variables
+
+| Nombre | Qué hace | Ejemplo |
 |---|---|---|
-| `pm.variables` | `get`, `has`, `set`, `unset`, `clear`, `toObject`, `replaceIn` | `get` encuentra el valor en cualquier nivel, como lo haría `{{nombre}}`. `set` dura solo este envío. |
-| `pm.environment` | `get`, `has`, `set`, `unset`, `clear`, `toObject`, `replaceIn`, `name` | El ambiente activo. `set` guarda un valor actual en este equipo. |
-| `pm.collectionVariables` | `get`, `has`, `set`, `unset`, `clear`, `toObject`, `replaceIn` | Las variables de la colección. `set` guarda un valor actual en este equipo. |
-| `pm.globals` | `get`, `has`, `set`, `unset`, `clear`, `toObject`, `replaceIn` | El ambiente global activo. `set` guarda un valor actual en este equipo. |
-| `pm.iterationData` | `get`, `has`, `toObject` | La fila del archivo de datos en el runner. Vacío cuando pulsas **Enviar**. |
+| `lu.get(name, level?)` | El valor de una variable. Sin nivel, el que usaría `{{name}}` (todos los niveles y los archivos .env); con nivel (`'environment'`, `'collection'`, `'global'`, `'run'` o `'request'`), solo el de ese nivel. | `const token = lu.get('token')` |
+| `lu.set(name, value, level?)` | Guarda un valor actual en este equipo. Sin nivel, donde la variable ya vive; si no existe, en el ambiente activo. `'run'` vale solo para este envío o esta corrida. Un secreto queda cifrado y tapado. | `lu.set('token', lu.response.json().access_token)` |
+| `lu.unset(name, level?)` | Quita el valor actual de una variable. Sin nivel, del nivel donde vive. | `lu.unset('token')` |
+| `lu.has(name)` | Si la variable tiene un valor en algún nivel. | `if (!lu.has('token')) lu.request.skip()` |
+| `lu.fill(text)` | El texto con sus `{{variables}}` reemplazadas. | `lu.fill('{{baseUrl}}/users/{{userId}}')` |
 
-`replaceIn("{{baseUrl}}/orders")` devuelve el texto con sus `{{variables}}` reemplazadas. Los valores siempre se guardan como texto: un objeto se guarda como JSON. Mira [Las variables que guarda un script](/es/requests/scripts/#las-variables-que-guarda-un-script).
+### Los niveles
 
-### El request
+Los niveles son los de la tarjeta de variables. Mira [Dónde vive una variable](/es/environments/variable-levels/).
 
-En un script **Antes del request**, los cambios a `pm.request` se envían. En uno **Después de la respuesta**, es el request que se envió, para leerlo.
+| Nivel | Qué es | `lu.set` escribe ahí |
+|---|---|---|
+| `'environment'` | El ambiente activo de la colección | Sí: un valor actual en este equipo |
+| `'collection'` | Las variables de la colección | Sí: un valor actual en este equipo |
+| `'global'` | El ambiente global activo. Si no hay ninguno, Luvin crea uno con el nombre del ambiente activo | Sí: un valor actual en este equipo |
+| `'run'` | Solo para este envío o esta corrida: por ejemplo, lo lee el script **Después de la respuesta** del mismo request | Sí, y no se conserva |
+| `'request'` | Las variables de este request | No: `lu.get` lo lee, y su valor está en el archivo del request |
 
-| Miembro | Qué hace |
-|---|---|
-| `pm.request.name` | El nombre del request. |
-| `pm.request.method` | El método. Puedes asignar otro: `pm.request.method = "POST"`. |
-| `pm.request.url` | La URL como está escrita, con sus `{{variables}}`. `toString()`, `getHost()`, `getPath()`, `getQueryString()`, `update(url)` y `query` (una lista, mira abajo). También puedes asignarle una URL nueva. |
-| `pm.request.headers` | Los headers, como lista (mira abajo). |
-| `pm.request.addHeader`, `upsertHeader`, `removeHeader`, `getHeaders` | Atajos para los headers. |
-| `pm.request.body` | `mode` (`raw`, `urlencoded`, `formdata`, `file` o `none`), `raw` (se puede asignar), `urlencoded` y `formdata` (listas), `update(…)` y `toString()`. |
+Sin nivel, `lu.set` escribe donde la variable ya vive: `'run'`, el ambiente, la colección o el ambiente global, en ese orden. Si no vive en ninguno, va al ambiente activo y, sin ambiente activo, a la colección.
 
-Una lista (`headers`, `url.query`, `body.urlencoded`, `body.formdata`) tiene `get`, `has`, `all`, `toObject`, `each`, `count`, `add`, `upsert` y `remove`. Los nombres se comparan sin importar mayúsculas: `headers.get("content-type")` encuentra `Content-Type`.
+Los valores se guardan como texto: un objeto se guarda como JSON. Mira [Las variables que guarda un script](/es/requests/scripts/#las-variables-que-guarda-un-script).
+
+### Secretos
+
+- Un secreto solo vive en un ambiente. `lu.get` y `lu.set` de un secreto con el nivel `'collection'` lo leen y lo escriben en el ambiente donde vive.
+- Su valor actual queda cifrado en este equipo, nunca en los archivos.
+- Lo que un script guarda con un nombre de credencial (`token`, `password`…) o en una variable secreta se tapa en el historial, la consola y los reportes.
+- `lu.get` de un secreto da el valor real, porque un script lo necesita para firmar un request. Por eso una colección que no escribiste no corre ningún script hasta que confías en ella: mira [Confiar en una colección](/es/requests/scripts/#confiar-en-una-colección).
+
+## El request
+
+`lu.request` es *el request como está escrito, con sus `{{variables}}`. Antes del request se puede cambiar; después, solo se lee.* No tiene la autorización ni los headers automáticos: Luvin los agrega después de los scripts.
+
+| Nombre | Qué hace | Ejemplo |
+|---|---|---|
+| `lu.request.name` | El nombre del request. | `if (lu.request.name !== 'Login') lu.request.headers.set('Authorization', 'Bearer ' + lu.get('token'))` |
+| `lu.request.method` | El método (GET, POST…). Antes del request se puede cambiar. | `lu.request.method = 'PUT'` |
+| `lu.request.url` | La URL con su query. Antes del request se puede cambiar. | `lu.request.url = lu.request.url.replace('/v1/', '/v2/')` |
+| `lu.request.body` | El body como texto. Antes del request se puede cambiar; un objeto va como JSON. | `lu.request.body = { ...lu.request.json(), sentAt: Date.now() }` |
+| `lu.request.json()` | El body del request como objeto. | `const sent = lu.request.json()` |
+| `lu.request.headers.get(name)` | El valor de un header (sin importar mayúsculas). | `lu.request.headers.get('Content-Type')` |
+| `lu.request.headers.set(name, value)` | Reemplaza un header o lo agrega. Antes del request. | `lu.request.headers.set('X-Request-Id', require('uuid').v4())` |
+| `lu.request.headers.remove(name)` | Quita un header. Antes del request. | `lu.request.headers.remove('X-Debug')` |
+| `lu.request.headers.all()` | Todos los headers, como un objeto `{ nombre: valor }`. | `console.log(lu.request.headers.all())` |
+| `lu.request.query.get(name)` | El valor de un parámetro de la query. | `lu.request.query.get('page')` |
+| `lu.request.query.set(name, value)` | Reemplaza un parámetro de la query o lo agrega. Antes del request. | `lu.request.query.set('page', '2')` |
+| `lu.request.query.remove(name)` | Quita un parámetro de la query. Antes del request. | `lu.request.query.remove('debug')` |
+| `lu.request.query.all()` | Todos los parámetros de la query, como un objeto `{ nombre: valor }`. | `console.log(lu.request.query.all())` |
+| `lu.request.skip()` | No enviar este request. Antes del request. | `if (!lu.has('token')) lu.request.skip()` |
 
 ```js
 // Antes del request: un header con la firma del body
-const secret = pm.environment.get("clientSecret");
-const signature = CryptoJS.HmacSHA256(pm.request.body.raw, secret).toString();
-pm.request.headers.upsert({ key: "X-Signature", value: signature });
+const secret = lu.get('clientSecret', 'environment')
+const signature = CryptoJS.HmacSHA256(lu.request.body, secret).toString()
+lu.request.headers.set('X-Signature', signature)
 ```
 
-### La respuesta
+En un request GraphQL, un script puede leer el body, pero sus cambios no se envían.
 
-Solo en un script **Después de la respuesta**.
+## La respuesta
 
-| Miembro | Qué da |
+`lu.response` es *la respuesta. Existe después de la respuesta.* Úsala solo en un script **Después de la respuesta**.
+
+| Nombre | Qué hace | Ejemplo |
+|---|---|---|
+| `lu.response.status` | El status HTTP (200, 404…). | `if (lu.response.status === 200) lu.set('token', lu.response.json().access_token)` |
+| `lu.response.time` | Lo que tardó la respuesta, en milisegundos. | `lu.check('responde en menos de 500 ms', () => lu.response.time < 500)` |
+| `lu.response.headers.get(name)` | El valor de un header de la respuesta (sin importar mayúsculas). | `lu.response.headers.get('X-Request-Id')` |
+| `lu.response.headers.all()` | Todos los headers de la respuesta, como un objeto `{ nombre: valor }`. | `console.log(lu.response.headers.all())` |
+| `lu.response.cookies.get(name)` | El valor de una cookie que puso la respuesta. | `lu.set('session', lu.response.cookies.get('session'))` |
+| `lu.response.json()` | El body de la respuesta como objeto. | `const user = lu.response.json().user` |
+| `lu.response.text()` | El body de la respuesta como texto. | `lu.check('dice OK', () => lu.response.text().includes('OK'))` |
+| `lu.response.get(expression)` | Un valor de la respuesta con una expresión de Arazzo, la misma del workflow: `'$response.body#/user/id'`, `'$statusCode'`, `'$response.header.X-Request-Id'`. | `lu.set('token', lu.response.get('$response.body#/access_token'))` |
+
+Si el body no es un JSON válido, `lu.response.json()` falla con *la respuesta no es un JSON válido*, seguido del motivo. Usa `lu.response.text()` para un body que no es JSON.
+
+### Expresiones de Arazzo
+
+`lu.response.get` lee la respuesta con las mismas expresiones que un paso de un workflow y que las pestañas **Variables** y **Comprobaciones**:
+
+| Expresión | Qué lee |
 |---|---|
-| `pm.response.code` | El status, por ejemplo `200`. |
-| `pm.response.status` | El texto del status, por ejemplo `OK`. |
-| `pm.response.responseTime` | El tiempo en milisegundos. |
-| `pm.response.responseSize` | El tamaño del body. |
-| `pm.response.headers` | Los headers, como lista. |
-| `pm.response.json()` | El body como objeto. Falla si el body no es JSON. |
-| `pm.response.text()` | El body como texto. |
-| `pm.cookies` | `get`, `has` y `toObject`: las cookies que puso esta respuesta. |
+| `$statusCode` | El status, como número |
+| `$response.header.X-Request-Id` | Un header, sin importar mayúsculas |
+| `$response.body` | El body entero: un JSON como objeto, lo demás como texto |
+| `$response.body#/user/id` | Un campo del body, con un JSON Pointer: cada `/` baja un nivel |
+| `$response.body#/items/0/id` | Un campo del primer elemento de una lista: los índices empiezan en `0` |
 
-### Pruebas
+Un camino que no está en la respuesta da `undefined`. Cualquier otra cosa falla con *`…` no es una expresión de Arazzo de la respuesta. Por ejemplo: '$statusCode', '$response.body#/id' o '$response.header.X-Request-Id'.* Mira [Expresiones de la respuesta](/es/requests/check-expressions/).
 
-| Miembro | Qué hace |
-|---|---|
-| `pm.test(nombre, fn)` | Una prueba. Pasa si `fn` no lanza un error. `fn` puede ser `async`. |
-| `pm.test.skip(nombre, fn)` | Una prueba que no corre. |
-| `pm.expect(valor)` | El `expect` de Chai, con todas sus cadenas: `.to.eql()`, `.to.have.property()`, `.to.have.lengthOf()`, `.to.be.oneOf()`… |
+## Comprobaciones
 
-Afirmaciones sobre la respuesta completa:
+| Nombre | Qué hace | Ejemplo |
+|---|---|---|
+| `lu.check(name, fn)` | Una comprobación con nombre. Falla si `fn` lanza un error o devuelve `false`. | `lu.check('responde 200', () => lu.response.status === 200)` |
+| `lu.expect(value)` | Afirmaciones de chai, la librería abierta: `lu.expect(x).to.eql(y)`. | `lu.check('trae el usuario', () => lu.expect(lu.response.json().user).to.be.an('object'))` |
 
-| Afirmación | Pasa cuando |
-|---|---|
-| `pm.response.to.have.status(201)` | El status es `201`. Con texto, como `status("Created")`, compara el texto del status. |
-| `pm.response.to.have.header("X-Id")`, `header("X-Id", "7")` | El header está, y tiene ese valor. |
-| `pm.response.to.have.body()`, `body("texto")`, `body(/regex/)` | El body no está vacío, es ese texto o coincide. |
-| `pm.response.to.have.jsonBody()`, `jsonBody("data.id")`, `jsonBody("data.id", 7)` | El body es JSON, tiene esa ruta, o ese valor en la ruta. |
-| `pm.response.to.have.responseTime.below(500)`, `.above(…)` | El tiempo está debajo o encima del número. |
-| `pm.response.to.be.ok`, `.success` | El status es `2XX`. |
-| `.info`, `.redirection`, `.clientError`, `.serverError`, `.error` | `1XX`, `3XX`, `4XX`, `5XX`, `4XX` o `5XX`. |
-| `.accepted`, `.badRequest`, `.unauthorized`, `.forbidden`, `.notFound`, `.rateLimited` | `202`, `400`, `401`, `403`, `404`, `429`. |
-| `pm.response.to.be.json` | El body es un JSON válido. |
-
-### Otros miembros
-
-| Miembro | Qué hace |
-|---|---|
-| `pm.info.requestName` | El nombre del request. |
-| `pm.info.eventName` | `prerequest` o `test`, como en Postman. |
-| `pm.info.iteration` | La iteración del runner, desde `0`. |
-| `pm.sendRequest(request, callback)` | Envía otro request. Mira abajo. |
-| `pm.execution.skipRequest()` | En un script **Antes del request**: el request no se envía. |
-
-### pm.sendRequest
-
-Funciona con un callback `(err, res)` y también como promesa, así que `await` también sirve.
+- `fn` puede ser `async`.
+- Una comprobación que devuelve `false` falla con *la comprobación devolvió false*.
+- `lu.expect` tiene todas las cadenas de chai: `.to.eql()`, `.to.equal()`, `.to.have.property()`, `.to.have.lengthOf()`, `.to.be.oneOf()`, `.to.include()`, `.to.match()`…
+- Las comprobaciones de un script se ven en la pestaña **Pruebas** de la respuesta, y en el runner cuentan junto a las de la pestaña **Comprobaciones**. Mira [Dónde ves los resultados](/es/requests/scripts/#dónde-ves-los-resultados).
 
 ```js
-// Antes del request: pide un token y úsalo
-const res = await pm.sendRequest({
-  url: pm.variables.replaceIn("{{baseUrl}}/auth/token"),
-  method: "POST",
-  header: { "Content-Type": "application/json" },
-  body: { mode: "raw", raw: JSON.stringify({ user: "ana" }) },
-});
-pm.environment.set("token", res.json().access_token);
+// Después de la respuesta: dos comprobaciones
+const user = lu.response.json().user
+lu.check('responde 200', () => lu.response.status === 200)
+lu.check('el usuario es Ana', () => lu.expect(user.name).to.equal('Ana'))
 ```
 
-- `request` puede ser una URL como texto, o un objeto con `url`, `method`, `header` (una lista de `{ key, value }`, un objeto, o un texto con un `Nombre: valor` por línea) y `body`.
-- `body.mode` puede ser `raw`, `urlencoded`, `graphql` o `formdata`. Un `formdata` envía solo campos de texto, no archivos.
-- La respuesta tiene `code`, `status`, `responseTime`, `headers`, `json()` y `text()`.
-- Las `{{variables}}` del request no se reemplazan: usa `pm.variables.replaceIn` o `get`.
-- Cada uno tiene un límite de 30 segundos. Aparece en la pestaña **Network** de las Dev Tools, con los secretos tapados.
+## Enviar otro request
 
-### La API antigua de Postman
-
-Muchas colecciones todavía usan la API que tenía Postman antes de `pm`. Luvin también la corre:
-
-| API antigua | Qué es |
-|---|---|
-| `tests["nombre"] = condición` | Una prueba que pasa cuando la condición es verdadera. |
-| `responseBody`, `responseCode.code`, `responseHeaders`, `responseTime`, `responseCookies` | La respuesta. |
-| `postman.setEnvironmentVariable`, `getEnvironmentVariable`, `clearEnvironmentVariable`, `clearEnvironmentVariables` | Como `pm.environment`. |
-| `postman.setGlobalVariable`, `getGlobalVariable`, `clearGlobalVariable`, `clearGlobalVariables` | Como `pm.globals`. |
-| `postman.getResponseHeader(nombre)`, `postman.getResponseCookie(nombre)` | Un header o una cookie de la respuesta. |
-| `environment`, `globals`, `data`, `iteration`, `request` | Las variables, la fila de datos, la iteración y el request, para leerlos. |
-| `xml2Json(texto)` | Un texto XML como objeto. |
-
-## Bruno: bru, req y res
-
-### bru
-
-| Método | Qué hace |
-|---|---|
-| `bru.getVar`, `setVar`, `hasVar`, `deleteVar` | Variables de ejecución: valores guardados que duran mientras la colección está abierta. |
-| `bru.getEnvVar`, `setEnvVar` | El ambiente activo. `setEnvVar` guarda un valor actual en este equipo. |
-| `bru.getEnvName()` | El nombre del ambiente activo. |
-| `bru.getCollectionVar` | Una variable de la colección. |
-| `bru.getGlobalEnvVar`, `setGlobalEnvVar` | El ambiente global activo. |
-| `bru.getRequestVar` | Una variable del request. |
-| `bru.getRequestName()` | El nombre del request. |
-| `bru.interpolate(texto)` | El texto con sus `{{variables}}` reemplazadas. |
-| `bru.sleep(ms)` | Espera. Úsalo con `await`. |
-| `bru.sendRequest(config, callback)` | Envía otro request, con `method`, `url`, `headers` y `data`. La respuesta tiene `status`, `statusText`, `headers` y `data`. |
-| `bru.cookies.get`, `has` | Las cookies que puso esta respuesta. |
-| `bru.isSafeMode()` | Siempre `true`: Luvin siempre corre los scripts aislados, como el modo seguro de Bruno. |
-
-### req
-
-`req.url`, `req.method`, `req.headers`, `req.body`, y los métodos `getUrl`, `setUrl`, `getMethod`, `setMethod`, `getName`, `getHeader`, `getHeaders`, `setHeader`, `setHeaders`, `deleteHeader`, `getBody` y `setBody`. `getBody()` devuelve el body JSON como objeto. `req.getExecutionMode()` devuelve `runner` en el runner y en las pruebas de rendimiento, y `standalone` cuando pulsas **Enviar**.
-
-### res
-
-Solo después de la respuesta: `res.status`, `res.statusText`, `res.headers`, `res.body` (el JSON como objeto, o el texto), `res.responseTime`, y `getStatus`, `getStatusText`, `getHeader`, `getHeaders`, `getBody` y `getResponseTime`.
-
-### test y expect
-
-`test(nombre, fn)` y `expect(valor)` funcionan como `pm.test` y `pm.expect`.
+| Nombre | Qué hace | Ejemplo |
+|---|---|---|
+| `await lu.send(method, url, { headers, body })` | Envía otro request y devuelve su respuesta, con la misma forma que `lu.response`. Resuelve las `{{variables}}`; un body objeto va como JSON. Lo envía la app, con su historial y sus secretos tapados. | `const r = await lu.send('POST', '{{baseUrl}}/auth/login', { body: { user: lu.get('user') } })` |
 
 ```js
-// Después de la respuesta, al estilo de Bruno
-test("order created", () => {
-  expect(res.getStatus()).to.equal(201);
-  expect(res.getBody().id).to.be.a("number");
-});
-bru.setVar("orderId", res.getBody().id);
+// Antes del request: pide un token primero y úsalo
+const r = await lu.send('POST', '{{baseUrl}}/auth/login', { body: { user: 'ana', password: lu.get('password') } })
+if (r.status === 200) lu.request.headers.set('Authorization', 'Bearer ' + r.json().access_token)
 ```
+
+- `headers` es un objeto `{ nombre: valor }`. Un `body` objeto agrega `Content-Type: application/json` si no pusiste uno.
+- La respuesta tiene `status`, `time`, `headers`, `cookies`, `json()`, `text()` y `get(expression)`, igual que `lu.response`.
+- Cada request tiene un límite de 30 segundos. Aparece en la pestaña **Network** de las [Dev Tools](/es/dev-tools/network/), con el nombre del request y `· sendRequest`.
+
+## La corrida
+
+| Nombre | Qué hace | Ejemplo |
+|---|---|---|
+| `lu.iteration` | La vuelta del runner o de la prueba de carga (0 enviado a mano). | `console.log('vuelta', lu.iteration)` |
+| `lu.data` | La fila de datos de la vuelta en el runner y las pruebas de carga (`{}` enviado a mano). | `lu.request.query.set('id', lu.data.id)` |
 
 ## Librerías y globales
 
-Luvin trae las librerías que más usan los scripts de Postman y Bruno. Cárgalas con `require`:
+Un script es JavaScript estándar. Luvin trae estas librerías abiertas. Cárgalas con `require`:
 
 | `require(…)` | Qué es |
 |---|---|
-| `chai` | Afirmaciones. `pm.expect` y `expect` ya la usan. |
+| `chai` | Afirmaciones. `lu.expect` ya la usa. |
 | `crypto-js` | Hashes y firmas (HMAC, SHA-256, MD5, AES…). También está como el global `CryptoJS`. |
 | `lodash` | Utilidades para listas y objetos. También está como el global `_`. |
 | `moment` | Fechas. |
 | `uuid` | `v4()` da un UUID al azar. |
 | `nanoid` | `nanoid()` da un id al azar. |
-| `axios` | El cliente HTTP de Bruno, sobre el mismo envío que `bru.sendRequest`: `axios.get`, `post`, `put`, `patch`, `delete`, `head` y `axios(config)`. |
+| `axios` | Un cliente HTTP, sobre el mismo envío que `lu.send`: `axios.get`, `post`, `put`, `patch`, `delete`, `head` y `axios(config)`. |
 | `atob`, `btoa` | Base64. También están como globales. |
 
-Otros globales: `console` (`log`, `info`, `warn`, `error`, `debug`), `setTimeout`, `setInterval`, `clearTimeout` y `clearInterval`. Una sola espera dura como máximo 30 segundos. Un script puede usar `await` suelto, como en Postman.
+Otros globales: `console` (`log`, `info`, `warn`, `error`, `debug`), `setTimeout`, `setInterval`, `clearTimeout` y `clearInterval`. Una sola espera dura como máximo 30 segundos. Un script puede usar `await` suelto.
 
 <Aside type="caution">
 `uuid` y `nanoid` usan `Math.random`. Sirven para datos de prueba, no para crear secretos.
 </Aside>
 
-## Lo que no está disponible
+No hay `fetch` ni `XMLHttpRequest`: usa `lu.send`. Un script no puede leer archivos ni correr programas: mira [Qué puede y qué no puede hacer un script](/es/requests/scripts/#qué-puede-y-qué-no-puede-hacer-un-script).
 
-Esto falla con el mensaje `` `nombre` todavía no está en Luvin. ``:
+## Escríbelo con ayuda
 
-| No disponible | En su lugar |
+La pestaña **Scripts** te ayuda a escribir `lu`:
+
+- **Autocompletado.** Escribe `lu.` para ver lo que puede hacer un script. Cada nombre tiene su explicación al lado y, cuando el request tiene una respuesta, su valor en esa respuesta, como `200` junto a `status`. Después de `lu.response.json().` lista los campos del body de la última respuesta.
+- **Fragmentos para empezar.** Un script vacío muestra fragmentos, como **Guardar un dato de la respuesta**, **Solo si respondió 200** o **No enviar si falta algo**. Haz clic en uno para escribirlo. Cuando hay una forma sin código, el fragmento lo dice, como **Sin código: pestaña Variables**.
+- **Consejos mientras escribes.** La barra de abajo del editor muestra un consejo a la vez, con **Usar** y **Otro consejo**. Por ejemplo, un campo leído con `lu.response.json()` que no está en la última respuesta: *Consejo: el body tiene `access_token`, no `token`. ¿Usar `lu.response.json().access_token`?*
+
+![El script Después de la respuesta de Log in: lu.response. escrito, la lista del autocompletado con json(), get(expression), status 200, headers, time y text(), y la explicación de lu.response.json() con el body de la última respuesta](/media/es/scripts-autocomplete.webp)
+
+![Un script Antes del request vacío: los fragmentos Agregar un header, Leer una variable, Un valor solo para este envío y No enviar si falta algo, y Escribe lu. para ver todo lo que puede hacer un script, con su explicación](/media/es/scripts-snippets.webp)
+
+## Mensajes
+
+| Mensaje | Cuándo |
 |---|---|
-| `pm.execution.setNextRequest`, `postman.setNextRequest`, `bru.setNextRequest`, `bru.runner` | Elige el orden en [el runner](/es/runner/requests/), o arma un [workflow](/es/design/from-requests/) para ramas y repeticiones. |
-| `pm.vault` | Guarda el valor como [secreto](/es/environments/variables-and-secrets/) del ambiente y léelo con `pm.environment.get`. |
-| `pm.visualizer` | Lee la respuesta en su pestaña **Body**. |
-| `pm.cookies.jar()`, `bru.cookies.jar()` | Lee las cookies de la respuesta con `pm.cookies.get`. Luvin guarda las cookies de cada respuesta para los requests siguientes: mira [Cookies y ejemplos guardados](/es/requests/cookies-and-examples/). |
-| `require` de cualquier otra librería, como `ajv`, `tv4`, `xml2js` o `cheerio` | Para XML, `xml2Json`. Para un esquema, revisa la respuesta contra su [contrato](/es/contracts/response-check/). |
-
-Lo mismo pasa con cualquier otro miembro de `pm`, `bru`, `req` o `res` que no esté en esta página, como `pm.response.to.have.jsonSchema` o `bru.getProcessEnv`. Tampoco hay `fetch` ni `XMLHttpRequest`: usa `pm.sendRequest`, `bru.sendRequest` o `axios`.
-
-Otras diferencias con Postman:
-
-- `pm.request.url` y `pm.request.headers` muestran el request como está escrito, con sus `{{variables}}`. La autorización y los headers automáticos todavía no están: Luvin los agrega después de los scripts.
-- En un request GraphQL, un script puede leer el body, pero sus cambios no se envían.
-- `pm.info.iterationCount` siempre vale `1`.
-
-Cuando importas una colección, su resumen avisa de muchas de estas cosas antes de importar. Mira [Importar de Postman o Bruno](/es/get-started/import/#los-scripts-se-traen-completos).
+| `` `lu.foo` no existe. Escribe `lu.` para ver lo que puede hacer un script. `` | El script usa un nombre que `lu` no tiene. La barra de abajo del editor propone el más parecido: *`lu.respose` no existe. ¿Usar `lu.response`?* |
+| `` `lu.response` existe después de la respuesta. `` | Un script **Antes del request** lee `lu.response`. |
+| `` `lu.request.url` se cambia antes del request; después de la respuesta solo se lee. `` | Un script **Después de la respuesta** cambia el request, o llama a `lu.request.skip()`. |
+| *«prod» no es un nivel. Los niveles: 'environment', 'collection', 'global' y 'run' ('request', solo para leer).* | `lu.get` o `lu.set` con otro nivel. |
+| *El nivel 'request' se lee y no se escribe: su valor está en el archivo del request.* | `lu.set` o `lu.unset` con `'request'`. |
+| *la comprobación devolvió false* | La función de `lu.check` devolvió `false`. |
+| *el body del request no es un JSON válido* | `lu.request.json()` con un body que no es JSON. |
 
 ## Relacionado
 
 <CardGrid>
   <LinkCard title="Scripts" href="/es/requests/scripts/" description="Dónde van, en qué orden corren, la confianza y la seguridad." />
-  <LinkCard title="Variables y comprobaciones" href="/es/requests/variables-and-checks/" />
-  <LinkCard title="Asserts de Bruno y tests de Postman" href="/es/requests/checks-from-postman/" />
-  <LinkCard title="Niveles de las variables" href="/es/environments/variable-levels/" />
+  <LinkCard title="La API de compatibilidad" href="/es/requests/compatibility-api/" description="Los scripts de una colección importada, y cómo pasarlos a lu." />
+  <LinkCard title="Variables y comprobaciones" href="/es/requests/variables-and-checks/" description="Guarda valores y comprueba la respuesta sin código." />
+  <LinkCard title="Dónde vive una variable" href="/es/environments/variable-levels/" />
 </CardGrid>

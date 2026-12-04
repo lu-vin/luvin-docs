@@ -7,7 +7,7 @@ sidebar:
 
 import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Cuando importas una colección, sus pruebas siguen funcionando. Los tests de Postman y los scripts de Bruno se traen completos, a la pestaña **Scripts**, y corren como en el original cuando confías en la colección. Los bloques `vars:post-response` y `assert` de Bruno, que no tienen código, pasan a las pestañas **Variables** y **Comprobaciones** de cada request.
+Cuando importas una colección, sus pruebas siguen funcionando. Los tests de Postman y los scripts de Bruno se traen completos, a la pestaña **Scripts**, y corren sin cambios con la [API de compatibilidad](/es/requests/compatibility-api/) cuando confías en la colección. Los bloques `vars:post-response` y `assert` de Bruno, que no tienen código, pasan a las pestañas **Variables** y **Comprobaciones** de cada request.
 
 Esta página lista qué pasa a ser una comprobación, y cómo pasar a mano una prueba de un script a una comprobación, si prefieres comprobaciones sin código.
 
@@ -42,23 +42,26 @@ Después de importar, el request tiene:
 
 | Pestaña | Fila |
 |---|---|
-| **Variables** | `token` ← `res.body.token` |
-| **Comprobaciones** | `res.status` **es igual a** `200` |
-| **Comprobaciones** | `res.body.name` **es texto** |
-| **Comprobaciones** | `res.body.types` **no está vacío** |
-| **Comprobaciones** | `res.body.order` **es mayor que** `0`, desmarcada (estaba desactivada en Bruno con `~`) |
+| **Variables** | `token` ← `$response.body#/token` |
+| **Comprobaciones** | `$statusCode` **es igual a** `200` |
+| **Comprobaciones** | `$response.body#/name` **es texto** |
+| **Comprobaciones** | `$response.body#/types` **no está vacío** |
+| **Comprobaciones** | `$response.body#/order` **es mayor que** `0`, desmarcada (estaba desactivada en Bruno con `~`) |
 
-El operador de cada línea de `assert` tiene que ser uno de los [nombres en el archivo](/es/requests/check-operators/#todas-las-comprobaciones) de Luvin, que son los mismos de Bruno. Una línea con un operador que Luvin no tiene, como `between`, se omite.
+Luvin escribe cada línea con una [expresión de Arazzo](/es/requests/check-expressions/) cuando lee exactamente el mismo valor. El operador de cada línea de `assert` tiene que ser uno de los [nombres en el archivo](/es/requests/check-operators/#todas-las-comprobaciones) de Luvin. Una línea con un operador que Luvin no tiene, como `between`, se omite.
 
 El lado izquierdo tiene que ser algo que Luvin pueda leer de la respuesta:
 
 | En Bruno | En Luvin |
 |---|---|
-| `res.body.id`, `res.getBody().id`, `res("id")` | `res.body.id` |
-| `res.body.items[0].id` | `res.body.items[0].id` |
-| `res.status`, `res.getStatus()` | `res.status` |
-| `res.responseTime`, `res.getResponseTime()` | `res.responseTime` |
-| `res.getHeader("X-Id")`, `res.headers["X-Id"]` | `res.headers.x-id` |
+| `res.body.id`, `res.getBody().id`, `res("id")` | `$response.body#/id` |
+| `res.body.items[0].id` | `$response.body#/items/0/id` |
+| `res.status`, `res.getStatus()` | `$statusCode` |
+| `res.responseTime`, `res.getResponseTime()` | **Tiempo de respuesta (ms)** |
+| `res.getHeader("X-Id")`, `res.headers["X-Id"]` | `$response.header.x-id` |
+| `res.body.items.length: eq 2` | `$response.body#/items` **tiene N elementos** `2` |
+
+Una línea sin una forma exacta, como `res.body.tags.length: gt 1` o `res.statusText`, queda tal como se escribió, con la sintaxis de antes. Sigue funcionando, y la pestaña lo dice debajo de la fila: mira [Filas con la sintaxis de antes](/es/requests/check-expressions/#filas-con-la-sintaxis-de-antes).
 
 ### Qué dice el resumen
 
@@ -82,27 +85,27 @@ equivale a estas comprobaciones:
 
 | De la respuesta | Comprobación | Valor esperado |
 |---|---|---|
-| `res.status` | **es igual a** | `200` |
-| `res.body.name` | **es igual a** | `pikachu` |
-| `res.body.types` | **es una lista** | |
-| `res.responseTime` | **es menor que** | `1000` |
+| `$statusCode` | **es igual a** | `200` |
+| `$response.body#/name` | **es igual a** | `pikachu` |
+| `$response.body#/types` | **es una lista** | |
+| **Tiempo de respuesta (ms)** | **es menor que** | `1000` |
 
 ### Lo que lee el script
 
 | En el script | De la respuesta |
 |---|---|
-| `pm.response.json().id`, `jsonData.id` (después de `const jsonData = pm.response.json()`) | `res.body.id` |
-| `pm.response.code` | `res.status` |
-| `pm.response.responseTime` | `res.responseTime` |
-| `pm.response.headers.get("X-Id")` | `res.headers.x-id` (los nombres de los headers en minúsculas) |
+| `pm.response.json().id`, `jsonData.id` (después de `const jsonData = pm.response.json()`) | `$response.body#/id` |
+| `pm.response.code` | `$statusCode` |
+| `pm.response.responseTime` | **Tiempo de respuesta (ms)** |
+| `pm.response.headers.get("X-Id")` | `$response.header.x-id` |
 
 ### La cadena
 
 | Cadena | Comprobación |
 |---|---|
-| `pm.response.to.have.status(201)` | `res.status` **es igual a** `201` |
-| `pm.response.to.be.ok`, `pm.response.to.be.success` | `res.status` **es mayor o igual a** `200` y **es menor que** `300` |
-| `pm.response.to.have.header("X-Id")` | `res.headers.x-id` **existe** |
+| `pm.response.to.have.status(201)` | `$statusCode` **es igual a** `201` |
+| `pm.response.to.be.ok`, `pm.response.to.be.success` | `$statusCode` **es mayor o igual a** `200` y **es menor que** `300` |
+| `pm.response.to.have.header("X-Id")` | `$response.header.x-id` **existe** |
 | `.to.eql(x)`, `.to.equal(x)` | **es igual a** |
 | `.to.not.eql(x)` | **no es igual a** |
 | `.to.be.above(x)`, `.to.be.at.least(x)` | **es mayor que**, **es mayor o igual a** |
@@ -113,24 +116,27 @@ equivale a estas comprobaciones:
 | `.to.be.null`, `.to.be.empty`, `.to.not.be.empty` | **es null**, **está vacío**, **no está vacío** |
 | `.to.be.ok` | **es verdadero** |
 | `.to.be.a("string")`, `"number"`, `"boolean"`, `"array"`, `"object"` | **es texto**, **es número**, **es true/false**, **es una lista**, **es un objeto** |
-| `pm.expect(jsonData).to.have.property("id")` | `res.body.id` **existe** |
-| `pm.expect(jsonData.items).to.have.lengthOf(3)` | `res.body.items.length` **es igual a** `3` |
-| `pm.expect(jsonData.id).to.eql(pm.environment.get("orderId"))` | `res.body.id` **es igual a** `{{orderId}}` |
+| `pm.expect(jsonData).to.have.property("id")` | `$response.body#/id` **existe** |
+| `pm.expect(jsonData.items).to.have.lengthOf(3)` | `$response.body#/items` **tiene N elementos** `3` |
+| `pm.expect(jsonData.id).to.eql(pm.environment.get("orderId"))` | `$response.body#/id` **es igual a** `{{orderId}}` |
 
 ### Qué dejar como script
 
 Déjala en el script cuando la prueba:
 
-- solo tiene sentido con una condición, como `if (pm.response.code === 404)`;
 - recorre una lista, como cada elemento de `jsonData.items`;
 - calcula el valor esperado, como una suma o una fecha;
-- guarda un valor que tiene que seguir ahí después de cerrar Luvin (`pm.environment.set`). La pestaña **Variables** conserva los valores solo mientras la colección está abierta.
+- guarda un valor que tiene que seguir ahí después de cerrar Luvin (`pm.environment.set`, o `lu.set` en Luvin). La pestaña **Variables** conserva los valores solo mientras la colección está abierta.
+
+Un valor que se guarda solo con una condición ya no necesita un script: `if (pm.response.code === 200) pm.environment.set("token", …)` es una fila de la pestaña **Variables** con **Cuándo** en **Si responde 200**. Mira [Guardar solo con algunas respuestas](/es/requests/save-variables/#guardar-solo-con-algunas-respuestas).
+
+Para conservar el script pero escribirlo con `lu`, usa **Pasar todo el script a `lu`** en la pestaña **Scripts**: mira [La API de compatibilidad](/es/requests/compatibility-api/#pasar-todo-el-script).
 
 ## Relacionado
 
 <CardGrid>
   <LinkCard title="Scripts" href="/es/requests/scripts/" />
-  <LinkCard title="La API de los scripts" href="/es/requests/scripts-api/" />
+  <LinkCard title="La API de compatibilidad" href="/es/requests/compatibility-api/" />
   <LinkCard title="Comprueba la respuesta" href="/es/requests/checks/" />
   <LinkCard title="Las comprobaciones, una por una" href="/es/requests/check-operators/" />
 </CardGrid>

@@ -7,7 +7,7 @@ sidebar:
 
 import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-When you import a collection, its tests keep working. Postman tests and Bruno scripts come over whole, to the **Scripts** tab, and run as in the original once you trust the collection. Bruno's `vars:post-response` and `assert` blocks, which have no code, become the **Variables** and **Checks** tabs of each request.
+When you import a collection, its tests keep working. Postman tests and Bruno scripts come over whole, to the **Scripts** tab, and run unchanged with the [compatibility API](/requests/compatibility-api/) once you trust the collection. Bruno's `vars:post-response` and `assert` blocks, which have no code, become the **Variables** and **Checks** tabs of each request.
 
 This page lists what becomes a check, and how to turn a script test into a check by hand if you prefer checks without code.
 
@@ -42,23 +42,26 @@ After the import, the request has:
 
 | Tab | Row |
 |---|---|
-| **Variables** | `token` ← `res.body.token` |
-| **Checks** | `res.status` **equals** `200` |
-| **Checks** | `res.body.name` **is text** |
-| **Checks** | `res.body.types` **is not empty** |
-| **Checks** | `res.body.order` **is greater than** `0`, unticked (it was turned off in Bruno with `~`) |
+| **Variables** | `token` ← `$response.body#/token` |
+| **Checks** | `$statusCode` **equals** `200` |
+| **Checks** | `$response.body#/name` **is text** |
+| **Checks** | `$response.body#/types` **is not empty** |
+| **Checks** | `$response.body#/order` **is greater than** `0`, unticked (it was turned off in Bruno with `~`) |
 
-The operator of each `assert` line must be one of the [names in the file](/requests/check-operators/#all-the-checks) of Luvin, which are the same as Bruno's. A line with an operator Luvin does not have, such as `between`, is skipped.
+Luvin writes each line with an [Arazzo expression](/requests/check-expressions/) when it reads exactly the same value. The operator of each `assert` line must be one of the [names in the file](/requests/check-operators/#all-the-checks) of Luvin. A line with an operator Luvin does not have, such as `between`, is skipped.
 
 The left side must be something Luvin can read from the response:
 
 | In Bruno | In Luvin |
 |---|---|
-| `res.body.id`, `res.getBody().id`, `res("id")` | `res.body.id` |
-| `res.body.items[0].id` | `res.body.items[0].id` |
-| `res.status`, `res.getStatus()` | `res.status` |
-| `res.responseTime`, `res.getResponseTime()` | `res.responseTime` |
-| `res.getHeader("X-Id")`, `res.headers["X-Id"]` | `res.headers.x-id` |
+| `res.body.id`, `res.getBody().id`, `res("id")` | `$response.body#/id` |
+| `res.body.items[0].id` | `$response.body#/items/0/id` |
+| `res.status`, `res.getStatus()` | `$statusCode` |
+| `res.responseTime`, `res.getResponseTime()` | **Response time (ms)** |
+| `res.getHeader("X-Id")`, `res.headers["X-Id"]` | `$response.header.x-id` |
+| `res.body.items.length: eq 2` | `$response.body#/items` **has N items** `2` |
+
+A line without an exact form, such as `res.body.tags.length: gt 1` or `res.statusText`, stays as it was written, with the earlier syntax. It keeps working, and the tab says so below the row: see [Rows with the earlier syntax](/requests/check-expressions/#rows-with-the-earlier-syntax).
 
 ### What the summary says
 
@@ -82,27 +85,27 @@ is the same as these checks:
 
 | From the response | Check | Expected value |
 |---|---|---|
-| `res.status` | **equals** | `200` |
-| `res.body.name` | **equals** | `pikachu` |
-| `res.body.types` | **is a list** | |
-| `res.responseTime` | **is less than** | `1000` |
+| `$statusCode` | **equals** | `200` |
+| `$response.body#/name` | **equals** | `pikachu` |
+| `$response.body#/types` | **is a list** | |
+| **Response time (ms)** | **is less than** | `1000` |
 
 ### What the script reads
 
 | In the script | From the response |
 |---|---|
-| `pm.response.json().id`, `jsonData.id` (after `const jsonData = pm.response.json()`) | `res.body.id` |
-| `pm.response.code` | `res.status` |
-| `pm.response.responseTime` | `res.responseTime` |
-| `pm.response.headers.get("X-Id")` | `res.headers.x-id` (header names in lower case) |
+| `pm.response.json().id`, `jsonData.id` (after `const jsonData = pm.response.json()`) | `$response.body#/id` |
+| `pm.response.code` | `$statusCode` |
+| `pm.response.responseTime` | **Response time (ms)** |
+| `pm.response.headers.get("X-Id")` | `$response.header.x-id` |
 
 ### The chain
 
 | Chain | Check |
 |---|---|
-| `pm.response.to.have.status(201)` | `res.status` **equals** `201` |
-| `pm.response.to.be.ok`, `pm.response.to.be.success` | `res.status` **is at least** `200` and **is less than** `300` |
-| `pm.response.to.have.header("X-Id")` | `res.headers.x-id` **exists** |
+| `pm.response.to.have.status(201)` | `$statusCode` **equals** `201` |
+| `pm.response.to.be.ok`, `pm.response.to.be.success` | `$statusCode` **is at least** `200` and **is less than** `300` |
+| `pm.response.to.have.header("X-Id")` | `$response.header.x-id` **exists** |
 | `.to.eql(x)`, `.to.equal(x)` | **equals** |
 | `.to.not.eql(x)` | **does not equal** |
 | `.to.be.above(x)`, `.to.be.at.least(x)` | **is greater than**, **is at least** |
@@ -113,24 +116,27 @@ is the same as these checks:
 | `.to.be.null`, `.to.be.empty`, `.to.not.be.empty` | **is null**, **is empty**, **is not empty** |
 | `.to.be.ok` | **is truthy** |
 | `.to.be.a("string")`, `"number"`, `"boolean"`, `"array"`, `"object"` | **is text**, **is a number**, **is true/false**, **is a list**, **is an object** |
-| `pm.expect(jsonData).to.have.property("id")` | `res.body.id` **exists** |
-| `pm.expect(jsonData.items).to.have.lengthOf(3)` | `res.body.items.length` **equals** `3` |
-| `pm.expect(jsonData.id).to.eql(pm.environment.get("orderId"))` | `res.body.id` **equals** `{{orderId}}` |
+| `pm.expect(jsonData).to.have.property("id")` | `$response.body#/id` **exists** |
+| `pm.expect(jsonData.items).to.have.lengthOf(3)` | `$response.body#/items` **has N items** `3` |
+| `pm.expect(jsonData.id).to.eql(pm.environment.get("orderId"))` | `$response.body#/id` **equals** `{{orderId}}` |
 
 ### What to keep as a script
 
 Keep it in the script when the test:
 
-- only makes sense under a condition, such as `if (pm.response.code === 404)`;
 - loops over a list, such as every item of `jsonData.items`;
 - computes the expected value, such as a sum or a date;
-- saves a value that must stay after closing Luvin (`pm.environment.set`). The **Variables** tab keeps values only while the collection is open.
+- saves a value that must stay after closing Luvin (`pm.environment.set`, or `lu.set` in Luvin). The **Variables** tab keeps values only while the collection is open.
+
+A value saved only under a condition no longer needs a script: `if (pm.response.code === 200) pm.environment.set("token", …)` is a row of the **Variables** tab with **When** set to **If it responds 200**. See [Save only with some responses](/requests/save-variables/#save-only-with-some-responses).
+
+To keep the script but write it with `lu`, use **Move the whole script to `lu`** in the **Scripts** tab: see [The compatibility API](/requests/compatibility-api/#move-the-whole-script).
 
 ## Related
 
 <CardGrid>
   <LinkCard title="Scripts" href="/requests/scripts/" />
-  <LinkCard title="The script API" href="/requests/scripts-api/" />
+  <LinkCard title="The compatibility API" href="/requests/compatibility-api/" />
   <LinkCard title="Check the response" href="/requests/checks/" />
   <LinkCard title="The checks, one by one" href="/requests/check-operators/" />
 </CardGrid>

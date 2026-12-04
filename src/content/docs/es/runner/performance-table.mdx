@@ -106,7 +106,7 @@ La pestaña **Errores**, junto a **Resumen**, agrupa las fallas por motivo. Su t
 | Falla | Motivo |
 |---|---|
 | Un request respondió un status de error, sin comprobaciones | El status: `503` |
-| Una comprobación del request no se cumplió | La comprobación: su expresión y su condición, por ejemplo `res.status eq` |
+| Una comprobación del request no se cumplió | La comprobación: su expresión y su condición, por ejemplo `$statusCode eq` |
 | Un request no respondió | El error, hasta 80 caracteres, por ejemplo un tiempo agotado |
 | Un paso de un workflow falló con respuesta | El status de la respuesta, aunque lo que falló hayan sido los criterios de éxito: `200` |
 | Un paso de un workflow falló sin respuesta | El motivo de la falla, hasta 80 caracteres |

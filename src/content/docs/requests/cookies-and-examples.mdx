@@ -26,7 +26,7 @@ Luvin keeps the cookie in its jar. The **Cookies** tab of that response shows it
 
 ## The cookie jar
 
-A cookie is a small piece of data that an API asks the client to remember, for example a session. The API sends it in a `Set-Cookie` header. Luvin keeps those cookies in a **cookie jar** and sends them back, on its own, in the next requests to the same domain, as Postman does.
+A cookie is a small piece of data that an API asks the client to remember, for example a session. The API sends it in a `Set-Cookie` header. Luvin keeps those cookies in a **cookie jar** and sends them back, on its own, in the next requests to the same domain.
 
 - The jar lives in memory while the collection is open. It is not saved to disk. Switching environments empties it.
 - A cookie is sent only to requests that match its domain and path. A cookie marked `Secure` is sent only over `https`. An expired cookie is not sent.

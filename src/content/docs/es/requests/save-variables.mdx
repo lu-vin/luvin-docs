@@ -1,6 +1,6 @@
 ---
 title: Guarda valores de una respuesta
-description: Guarda un token, un id o cualquier valor de una respuesta como {{variable}}, márcalo como secreto y úsalo en los requests siguientes, el runner y los workflows.
+description: Guarda un token, un id o cualquier valor de una respuesta como {{variable}} con una expresión de Arazzo, solo con las respuestas que elijas, márcalo como secreto y úsalo en los requests siguientes, el runner y los workflows.
 sidebar:
   order: 8
 ---
@@ -9,7 +9,7 @@ import { Steps, Tabs, TabItem, Aside, LinkCard, CardGrid } from '@astrojs/starli
 
 La pestaña **Variables** de un request guarda valores de su respuesta, como un token o el id de lo que acabas de crear. Cada valor se convierte en un `{{nombre}}` que puedes usar en los requests siguientes, en el runner y en las ejecuciones de workflows. Úsala siempre que una llamada necesite algo que devolvió la anterior.
 
-## Ejemplo: inicia sesión en una tienda y reutiliza el token
+## Ejemplo: guarda el token del login solo cuando responde 200
 
 La API de una tienda responde su login con un token:
 
@@ -19,17 +19,24 @@ POST https://api.shop.test/login
 { "access_token": "eyJhbGciOiJIUzI1NiJ9.c2hvcA.k3y", "expires_in": 3600 }
 ```
 
+Quieres `{{token}}` para los requests siguientes, pero solo de un login que salió bien: un `401` no debe pisar el token que tienes. No hace falta un script.
+
 <Steps>
 
-1. Abre el request **Log in** y haz clic en la pestaña **Variables**.
-2. Haz clic en **Variable**. Aparece una fila marcada, con el nombre vacío y la expresión `res.body.`.
-3. Escribe el nombre `token`.
-4. Completa la expresión: `res.body.access_token`.
-5. Haz clic en el candado de la fila. Queda resaltado: el valor ahora es **Secreto**.
-6. Pulsa **Enviar** (⌘/Ctrl + Enter). En la respuesta, la pestaña **Comprobaciones** lista `{{token}}` en **Variables guardadas**, con el valor `••••`.
-7. Abre el request **List orders**, `GET https://api.shop.test/orders`, y usa `{{token}}` como token Bearer en su pestaña **Autorización**. Pulsa **Enviar**: sale con el token real, y el token no aparece en su pestaña **Request enviado**.
+1. Abre el request **Log in** y pulsa **Enviar** (⌘/Ctrl + Enter) una vez, para que Luvin conozca su respuesta.
+2. Haz clic en la pestaña **Variables**. Debajo de **Variable**, **De la última respuesta:** ofrece los campos del body.
+3. Haz clic en `access_token`. Aparece una fila: `access_token` ← `$response.body#/access_token`, con el candado encendido, porque el nombre es una credencial.
+4. Cambia el nombre a `token`.
+5. Haz clic en **Siempre**, en la columna **Cuándo**, y elige **Si responde 200**.
+6. Debajo de las filas, una nota dice: **Para el token del login no hace falta un script.** *La fila token lo guarda solo si responde 200, y el candado lo trata como secreto: va tapado en lo enviado y en el historial.*
+7. Pulsa **Enviar**. En la respuesta, la pestaña **Comprobaciones** lista `{{token}}` en **Variables guardadas**, con el valor `••••`.
+8. Abre el request **List orders**, `GET https://api.shop.test/orders`, y usa `{{token}}` como token Bearer en su pestaña **Autorización**. Pulsa **Enviar**: sale con el token real, y el token no aparece en su pestaña **Request enviado**.
 
 </Steps>
+
+Si el login responde `401`, `{{token}}` conserva el valor que tenía, y **Variables guardadas** dice *token: no se guardó (respondió 401)*.
+
+![La pestaña Variables de Log in: la fila token ← $response.body#/accessToken, con Si responde 200 en la columna Cuándo y el candado encendido, y la nota Para el token del login no hace falta un script](/media/es/request-vars-token.webp)
 
 ## La fila, campo por campo
 
@@ -38,16 +45,17 @@ Cada fila de la pestaña **Variables** se lee de izquierda a derecha:
 | Parte | Qué es |
 |---|---|
 | Casilla (**Activa**) | Marcada, la fila guarda su valor en cada envío. Desmarcada, se conserva en el request pero no hace nada. |
-| Nombre (texto de ayuda `nombre`) | El nombre de la variable, que se usa como `{{nombre}}`. |
+| **Nombre** (texto de ayuda `nombre`) | El nombre de la variable, que se usa como `{{nombre}}`. |
 | ← | Se lee "toma su valor de". |
-| Expresión (**De la respuesta**, texto de ayuda `res.body.token`) | Qué leer de la respuesta. Las filas nuevas empiezan con `res.body.`. Mira [Expresiones de la respuesta](/es/requests/check-expressions/). |
-| Vista previa | Lo que lee la expresión en la última respuesta, mientras escribes (mira abajo). |
-| Candado (**Secreto**) | Tapa el valor fuera de la respuesta. Su tooltip dice **Marcar como secreto (por ejemplo, un token)**, o **Secreto: su valor no se muestra (va tapado en lo enviado y en el historial)** cuando está encendido. |
+| **De la respuesta** (texto de ayuda `$response.body#/token`) | Qué leer de la respuesta, con una expresión de Arazzo. Las filas nuevas empiezan con `$response.body#/`. Mira [Expresiones de la respuesta](/es/requests/check-expressions/). |
+| **Cuándo** | Con qué respuestas guarda la fila su valor: **Siempre** por defecto. Mira [Guardar solo con algunas respuestas](#guardar-solo-con-algunas-respuestas). |
+| **Vista previa** | Lo que lee la expresión en la última respuesta, mientras escribes (mira abajo). |
+| Candado (**Secreto**) | Tapa el valor fuera de la respuesta. Su tooltip dice **Marcar como secreto (por ejemplo, un token)**, o **Secreto: su valor no se muestra (va tapado en lo enviado y en el historial)** cuando está encendido. Una fila nueva cuyo nombre es una credencial, como `token` o `password`, empieza con el candado encendido. |
 | Papelera (**Eliminar**) | Quita la fila. |
 
 El número de la pestaña **Variables** cuenta las filas activas que tienen nombre.
 
-![La pestaña Variables de GET products con dos filas activas: firstSku, que lee el sku del primer item, con la vista previa SKU-100, y total, que lee res.body.total, con 10; cada una tiene su candado y su papelera, y debajo está el botón + Variable](/media/es/request-vars.webp)
+![La pestaña Variables de GET products con dos filas activas: firstSku ← $response.body#/items/0/sku, con la vista previa SKU-100, y total ← $response.body#/total, con 10, las dos con Cuándo en Siempre; cada una tiene su candado y su papelera, y debajo está el botón + Variable](/media/es/request-vars.webp)
 
 ### Reglas del nombre
 
@@ -67,9 +75,10 @@ Cuando el request ya tiene una respuesta, cada fila muestra lo que su expresión
 | La vista previa muestra | Significa |
 |---|---|
 | El valor, como `25` o `pikachu` | La expresión funciona. Los valores largos se cortan; apunta para leer más. |
-| `••••` | La fila es secreta. |
+| `••••••••` | La fila es secreta. |
 | **no está en la última respuesta** | La expresión es válida pero ese campo no está en la respuesta. Revisa cómo está escrito y las mayúsculas. |
-| **expresión no válida** | Luvin no entiende la expresión. Apunta para ver por qué, por ejemplo **Usa res.status, res.body…, res.headers.nombre o res.responseTime**. |
+| **no se guarda: respondió 401** | La última respuesta no cumple el **Cuándo** de la fila. Apunta: *Conserva el valor que tenía: se guarda solo si responde 200.* |
+| **expresión no válida** | Luvin no entiende la expresión. Apunta para ver por qué, por ejemplo *Usa una expresión de Arazzo de la respuesta ($statusCode, $response.body#/token, $response.header.nombre) o del request enviado ($request.header.nombre, $request.query.nombre, $request.body#/…, $url, $method)*. |
 | Nada | El request todavía no tiene respuesta. Envíalo una vez. |
 
 ### Agrega un campo con un clic
@@ -77,9 +86,30 @@ Cuando el request ya tiene una respuesta, cada fila muestra lo que su expresión
 Con una respuesta, **De la última respuesta:** ofrece hasta ocho campos del body como chips, como `id` o `name`. Haz clic en uno para agregar una fila con ese nombre y su expresión.
 
 - Ofrece campos con un texto, un número o `true`/`false` (no `null`, ni listas, ni objetos).
-- Mira el primer nivel del body y un nivel más abajo: `res.body.species.name` se ofrece como `name`.
+- Mira hasta tres niveles dentro del body, y dentro del primer elemento de una lista: `$response.body#/species/name` se ofrece como `name`.
 - Un campo cuya expresión ya está en una fila no se vuelve a ofrecer.
 - El nombre del chip es el nombre del campo. Si dos chips se llamarían `name`, cambia el nombre de una de las filas.
+
+### Elige de la lista
+
+Al hacer clic en **De la respuesta** se abre una lista: **De la última respuesta**. Tiene *los campos del body que respondió este request, con la expresión de Arazzo: la misma que usa el workflow*, con su valor, más `$statusCode` y `$response.header.…` (un header). Escribe para filtrar y pulsa ↵ para elegir. En una fila sin nombre, elegir un campo también escribe su nombre. Antes del primer envío, la lista dice *Envía el request para ver aquí los campos de su respuesta.*
+
+## Guardar solo con algunas respuestas
+
+**Cuándo** dice con qué respuestas guarda la fila su valor. Haz clic para elegir:
+
+| Opción | Guarda el valor cuando | Se guarda en el archivo como |
+|---|---|---|
+| **Siempre** | Llega cualquier respuesta. Es lo que viene por defecto | Sin `when` |
+| **Si responde 2xx** | El status va de `200` a `299` | `when: $statusCode >= 200 && $statusCode < 300` |
+| **Si responde 200** | El status es `200` | `when: $statusCode == 200` |
+| **Si responde…** | El status es uno de los que escribes, separados por comas, como `200, 201`. Pulsa **Listo** | `when: $statusCode == 200 \|\| $statusCode == 201` |
+
+Con otra respuesta, la variable conserva su valor: el menú dice *Con otra respuesta (un 401), la variable conserva su valor.* La respuesta también lo dice, en **Variables guardadas**: *token: no se guardó (respondió 401)*.
+
+La condición es una condición de Arazzo, la misma que los criterios de éxito de un paso de un workflow. Una condición escrita a mano en el archivo que el menú no ofrece, como `$statusCode == 200 && $response.header.x-env == "qa"`, se muestra como **Si se cumple: …** y funciona igual. Mira [Criterios](/es/reference/criteria/).
+
+![El menú Cuándo de una fila de la pestaña Variables, abierto, con Siempre, Si responde 2xx, Si responde 200 y Si responde…, y la nota Con otra respuesta (un 401), la variable conserva su valor](/media/es/request-vars-when.webp)
 
 ## Qué valor se guarda
 
@@ -124,7 +154,7 @@ Los valores guardados viven **en memoria** mientras la colección está abierta.
 - Se borran al cambiar de ambiente, así un token obtenido con `local` nunca se manda a `production`.
 - Son de la colección, no de un request: lo que guarda **Log in** lo ven todos los demás requests de la colección.
 
-Un [script](/es/requests/scripts/) que guarda con `pm.environment.set` o `pm.collectionVariables.set` funciona distinto: deja un valor actual en este equipo, que sobrevive al cierre de la app. Mira [Las variables que guarda un script](/es/requests/scripts/#las-variables-que-guarda-un-script).
+Un [script](/es/requests/scripts/) que guarda con `lu.set` funciona distinto: deja un valor actual en este equipo, que sobrevive al cierre de la app. Mira [Las variables que guarda un script](/es/requests/scripts/#las-variables-que-guarda-un-script).
 
 La pestaña **Variables** de cualquier request los lista en **Guardadas ahora**, con la nota **las de todos los requests de la colección**. Cada línea muestra `{{nombre}}` y su valor (apunta para leerlo completo, salvo los secretos). Haz clic en **Borrar todas** para olvidar todos los valores. La lista aparece solo cuando hay al menos un valor guardado.
 
@@ -165,8 +195,9 @@ En una prueba de rendimiento, cada usuario virtual tiene sus propios valores gua
 | Lo que ves | Por qué | Qué hacer |
 |---|---|---|
 | El request envía `{{token}}` tal cual | El valor no está guardado: no se envió el primer request desde que abriste la app, se hizo clic en **Borrar todas**, quedó activo otro ambiente o se abrió otra colección | Vuelve a enviar el request que lo guarda |
-| **no estaba en la respuesta** después de un envío | El campo no está: un error de tipeo, otras mayúsculas (`res.body.Id`) o la API respondió un error con otro body | Abre la pestaña **Body** de la respuesta y copia el camino exacto |
-| El valor es `{"name":…}` en vez de un texto | La expresión apunta a un objeto | Agrega el campo: `res.body.species.name` |
+| **no estaba en la respuesta** después de un envío | El campo no está: un error de tipeo, otras mayúsculas (`$response.body#/Id`) o la API respondió un error con otro body | Elige el campo de la lista **De la última respuesta**, o usa **Cuándo** para que un error no intente guardarlo |
+| **no se guardó (respondió 401)** | La respuesta no cumple el **Cuándo** de la fila, así que la variable conservó su valor | Es lo esperado: guarda solo con las respuestas que elegiste |
+| El valor es `{"name":…}` en vez de un texto | La expresión apunta a un objeto | Agrega el campo: `$response.body#/species/name` |
 | Se usa un valor viejo | La última respuesta no traía el campo, así que la variable conservó su valor anterior | Busca **no estaba en la respuesta** en la pestaña **Comprobaciones** de la respuesta |
 | Desaparece un carácter del nombre | Solo se admiten letras sin tildes, números, `_`, `.` y `-` | Usa `order_id` en vez de `order id` |
 | Se ignora el valor del ambiente | Gana un valor guardado con el mismo nombre | Haz clic en **Borrar todas**, o usa otro nombre |

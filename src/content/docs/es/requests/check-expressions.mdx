@@ -1,6 +1,6 @@
 ---
 title: Expresiones de la respuesta
-description: Cómo leer el status, el tiempo, un header, un campo del body o un elemento de una lista en las pestañas Variables y Comprobaciones, y qué pasa cuando el camino no está en la respuesta.
+description: Cómo leer el status, el tiempo, un header, un campo del body o un elemento de una lista con expresiones de Arazzo en las pestañas Variables y Comprobaciones, qué pasa cuando el camino no está en la respuesta, y las filas escritas con la sintaxis de antes.
 sidebar:
   order: 11
 ---
@@ -8,6 +8,8 @@ sidebar:
 import { Steps, Tabs, TabItem, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
 Una expresión dice qué parte de la respuesta leer: el status, un header, un campo del body. Las mismas expresiones sirven en la pestaña **Variables** (qué guardar) y en la pestaña **Comprobaciones** (qué comprobar). Son caminos cortos, no código.
+
+Son **expresiones de Arazzo**, del estándar abierto Arazzo: las mismas que usa un paso de un workflow en sus outputs y en sus criterios de éxito, y las mismas que lee un script con [`lu.response.get`](/es/requests/scripts-api/#expresiones-de-arazzo). Una expresión que escribes para un request funciona igual en un workflow.
 
 ## La respuesta de los ejemplos
 
@@ -38,70 +40,76 @@ x-request-id: 9f2c
 
 | Expresión | Qué lee | En el ejemplo |
 |---|---|---|
-| `res.status` | El código de status, como número | `200` |
-| `res.statusText` | El texto del status (vacío si el servidor no envía ninguno) | `OK` |
-| `res.responseTime` | El tiempo total, en milisegundos, redondeado | `180` |
-| `res.headers.content-type` | Un header | `application/json; charset=utf-8` |
-| `res.headers["content-type"]` | El mismo header, escrito entre corchetes | `application/json; charset=utf-8` |
-| `res.headers` | Todos los headers, como un objeto | |
-| `res.body` | Todo el body | El objeto de arriba |
-| `res.body.name` | Un campo del body | `Red T-shirt` |
-| `$.name` | Lo mismo: `$` es la forma corta de `res.body` | `Red T-shirt` |
-| `$` | Todo el body | El objeto de arriba |
+| `$statusCode` | El código de status, como número | `200` |
+| `$response.header.content-type` | Un header, escrito con mayúsculas o minúsculas | `application/json; charset=utf-8` |
+| `$response.body` | Todo el body | El objeto de arriba |
+| `$response.body#/name` | Un campo del body | `Red T-shirt` |
+| `$response.body#/variants/1/size` | Un campo dentro de otro, o dentro de un elemento de una lista | `M` |
+| **Tiempo de respuesta (ms)** | El tiempo total, en milisegundos, redondeado. Solo en la pestaña **Comprobaciones** | `180` |
 
-Cualquier otra cosa, como `status` o `res.Status`, falla con **Usa res.status, res.body…, res.headers.nombre o res.responseTime**. El principio de la expresión va en minúsculas, exactamente como en la tabla.
+Del request que se envió:
+
+| Expresión | Qué lee |
+|---|---|
+| `$request.header.x-tenant` | Un header del request enviado |
+| `$request.query.page` | Un parámetro de la query del request enviado |
+| `$request.path.sku` | Una variable de la ruta del request enviado |
+| `$request.body#/customer` | Un campo del body del request enviado |
+| `$url` | La URL que se envió, con sus `{{variables}}` reemplazadas |
+| `$method` | El método que se envió, como `GET` |
+
+Cualquier otra cosa, como `status` o `response.body.id`, falla con *Usa una expresión de Arazzo de la respuesta ($statusCode, $response.body#/token, $response.header.nombre) o del request enviado ($request.header.nombre, $request.query.nombre, $request.body#/…, $url, $method)*.
+
+No tienes que recordarlas. Haz clic en **De la respuesta** y la lista **De la última respuesta** muestra los campos del body con su expresión y su valor, `$statusCode`, `$response.header.…` y, en la pestaña **Comprobaciones**, **Tiempo de respuesta (ms)**.
 
 ## El body
 
-Luvin lee el body como JSON cuando es JSON válido. Entonces `res.body` es ese valor y puedes seguir caminos dentro de él.
+Luvin lee el body como JSON cuando su `content-type` dice JSON, o cuando empieza con `{` o `[`. Entonces `$response.body` es ese valor y puedes seguir un camino dentro de él.
 
-- Si el body no es JSON (HTML, XML, texto plano), `res.body` es todo el texto. Un camino dentro de él, como `res.body.name`, no lee nada. `res.body.length` da la cantidad de caracteres.
-- Si el body está vacío, `res.body` no lee nada: **existe** falla y **está vacío** pasa.
-- Si el body es una lista, empieza el camino con un índice: `res.body[0].id` o `$[0].id`.
+- Si el body no es JSON (HTML, XML, texto plano), `$response.body` es todo el texto. Un camino dentro de él, como `$response.body#/name`, no lee nada.
+- Si el body está vacío, `$response.body` no lee nada: **existe** falla y **está vacío** pasa.
+- Si el body es una lista, empieza el camino con un índice: `$response.body#/0/id`.
 
 ### Caminos
 
-Une las partes una detrás de otra: `res.body.variants[0].size`.
+Después de `$response.body`, un `#` y un JSON Pointer: cada `/` baja un nivel, a un campo de un objeto o a un elemento de una lista.
 
 | Parte | Qué lee | Ejemplo | En el ejemplo |
 |---|---|---|---|
-| `.campo` | Un campo de un objeto | `res.body.dimensions.weight` | `200` |
-| `["campo"]` o `['campo']` | Un campo cuyo nombre tiene espacios, puntos o corchetes | `res.body["first name"]` | `Ana` |
-| `[0]` | El primer elemento de una lista | `res.body.tags[0]` | `clothes` |
-| `[1]`, `[2]`… | Los elementos siguientes | `res.body.variants[1].size` | `M` |
-| `[-1]` | El último elemento. `[-2]` es el penúltimo | `res.body.tags[-1]` | `sale` |
-| `.length` | Cuántos elementos tiene una lista, o cuántos caracteres tiene un texto | `res.body.tags.length` | `2` |
+| `/campo` | Un campo de un objeto | `$response.body#/dimensions/weight` | `200` |
+| `/0` | El primer elemento de una lista | `$response.body#/tags/0` | `clothes` |
+| `/1`, `/2`… | Los elementos siguientes | `$response.body#/variants/1/size` | `M` |
+| Un nombre con espacios | El campo, tal como está escrito | `$response.body#/first name` | `Ana` |
+| `~1` y `~0` | Una `/` y una `~` dentro del nombre de un campo | `$response.body#/a~1b` lee el campo `a/b` | |
 
-- Los nombres de los campos distinguen mayúsculas: `res.body.Name` no lee nada.
-- Después de un punto, un nombre puede tener cualquier carácter salvo `.`, `[` y `]`: `res.body.first-name` funciona. Para los demás, usa corchetes.
-- `.length` sobre un objeto lee su campo llamado `length`, si lo tiene.
+- Los nombres de los campos distinguen mayúsculas: `$response.body#/Name` no lee nada.
+- Los índices empiezan en `0` y cuentan desde el principio. No hay un índice para el último elemento.
 
 ### Listas
 
 | Para leer… | Expresión | En el ejemplo |
 |---|---|---|
-| El primer elemento | `res.body.tags[0]` | `clothes` |
-| El último elemento | `res.body.tags[-1]` | `sale` |
-| Cuántos elementos hay | `res.body.variants.length` | `2` |
-| Un campo de un elemento | `res.body.variants[1].stock` | `0` |
-| Toda la lista (se guarda como JSON) | `res.body.tags` | `["clothes","sale"]` |
-| Un elemento que no está | `res.body.tags[5]` | Nada |
+| El primer elemento | `$response.body#/tags/0` | `clothes` |
+| Un campo de un elemento | `$response.body#/variants/1/stock` | `0` |
+| Toda la lista (se guarda como JSON) | `$response.body#/tags` | `["clothes","sale"]` |
+| Un elemento que no está | `$response.body#/tags/5` | Nada |
 
-Para saber si una lista tiene un valor, comprueba la lista con **contiene**: `res.body.tags` **contiene** `sale`. En una lista de objetos, **contiene** necesita el objeto completo, con sus campos en el mismo orden: `{"size":"M","stock":0}`. Para comprobar un campo, usa su índice: `res.body.variants[1].stock` **es igual a** `0`.
-
-Las expresiones leen caminos fijos. No hay filtros (`[?(@.size=="M")]`), comodines (`[*]`) ni búsqueda en profundidad (`$..size`): fallan con **No se entiende el camino «…»**.
+- Para comprobar cuántos elementos tiene una lista, usa la comprobación **tiene N elementos** sobre la lista: `$response.body#/variants` **tiene N elementos** `2`. Mira [tiene N elementos](/es/requests/check-operators/#tiene-n-elementos).
+- Para saber si una lista tiene un valor, comprueba la lista con **contiene**: `$response.body#/tags` **contiene** `sale`. En una lista de objetos, **contiene** necesita el objeto completo, con sus campos en el mismo orden: `{"size":"M","stock":0}`. Para comprobar un campo, usa su índice: `$response.body#/variants/1/stock` **es igual a** `0`.
+- Las expresiones leen caminos fijos. No hay filtros ni comodines: `$response.body#/variants/*/size` no lee nada. Para recorrer una lista, usa un [script](/es/requests/scripts/) con `lu.check`.
 
 ## Headers
 
-- El nombre se puede escribir con mayúsculas o minúsculas: `res.headers.Content-Type` y `res.headers.content-type` leen el mismo header.
-- Después del punto, el nombre puede tener letras, números, `_` y `-`. Para otros caracteres, usa corchetes: `res.headers["x.trace"]`.
-- Los valores de los headers son siempre texto. **es mayor que** y similares igual los comparan como números: `res.headers.content-length` **es menor que** `1000`.
+- El nombre se puede escribir con mayúsculas o minúsculas: `$response.header.Content-Type` y `$response.header.content-type` leen el mismo header.
+- Los valores de los headers son siempre texto. **es mayor que** y similares igual los comparan como números: `$response.header.content-length` **es menor que** `1000`.
 - Un header que llega varias veces se lee como un solo texto, con sus valores unidos por comas.
 - Un header que no está no lee nada.
 
 ## El tiempo de respuesta
 
-`res.responseTime` es el tiempo total del request en milisegundos, redondeado. Es el mismo total que muestra la tarjeta **Tiempo de respuesta**, e incluye las redirecciones que siguió Luvin. Úsalo con **es menor que** o **es menor o igual a**: `res.responseTime` **es menor o igual a** `800`.
+Arazzo no tiene una expresión para el tiempo, así que la pestaña **Comprobaciones** tiene un dato propio: **Tiempo de respuesta (ms)**, guardado en el archivo como `responseTime`. Es el tiempo total del request en milisegundos, redondeado: el mismo total que muestra la tarjeta **Tiempo de respuesta**, con las redirecciones que siguió Luvin. Úsalo con **es menor que** o **es menor o igual a**: **Tiempo de respuesta (ms)** **es menor o igual a** `800`.
+
+El atajo **tarda menos de 1 s** lo agrega. También puedes elegirlo, como la última opción de la lista **De la última respuesta**.
 
 ## Cuando el camino no existe
 
@@ -109,35 +117,58 @@ Un camino no lee nada cuando:
 
 | Caso | Ejemplo |
 |---|---|
-| El campo no está | `res.body.color` |
-| Una parte del medio es `null` | `res.body.discount.amount` |
-| El índice pasa del final de la lista | `res.body.tags[5]` |
-| Se usa un índice sobre algo que no es una lista | `res.body.dimensions[0]` |
-| Se lee un campo de un texto o de un número | `res.body.name.first` |
-| El body no es JSON, o está vacío | `res.body.id` sobre una página HTML |
+| El campo no está | `$response.body#/color` |
+| Una parte del medio es `null` | `$response.body#/discount/amount` |
+| El índice pasa del final de la lista | `$response.body#/tags/5` |
+| Se usa un índice sobre algo que no es una lista | `$response.body#/dimensions/0` |
+| Se lee un campo de un texto o de un número | `$response.body#/name/first` |
+| El body no es JSON, o está vacío | `$response.body#/id` sobre una página HTML |
 
 Qué pasa entonces:
 
 | En | Resultado |
 |---|---|
 | **Variables** | El valor no se guarda y la variable conserva su valor anterior. La respuesta dice **no estaba en la respuesta** y el chip junto al status se pone rojo. La vista previa de la fila dice **no está en la última respuesta**. |
-| **Comprobaciones** | La fila que falló dice **Llegó: (no está)**. **existe**, **es null**, las de tipo, **es igual a**, **contiene**, **empieza con** y **termina con** fallan. **no existe**, **está vacío**, **no es igual a** y **no contiene** pasan. **es mayor que** y similares fallan con **No son números**. **coincide con (regex)** lee un texto vacío, así que un patrón como `.*` igual pasa. |
+| **Comprobaciones** | La fila que falló dice **Llegó: (no está)**. **existe**, **es null**, las de tipo, **es igual a**, **contiene**, **empieza con**, **termina con** y **tiene N elementos** fallan. **no existe**, **está vacío**, **no es igual a** y **no contiene** pasan. **es mayor que** y similares fallan con **No son números**. **coincide con (regex)** lee un texto vacío, así que un patrón como `.*` igual pasa. |
 
-Un camino que lee `null` sí está: `res.body.discount` **existe** y **es null**.
+Un camino que lee `null` sí está: `$response.body#/discount` **existe** y **es null**.
 
 ## Expresiones que Luvin no entiende
 
-| Escribes | Mensaje | Escribe en cambio |
-|---|---|---|
-| `status`, `res.Status`, `response.body.id` | **Usa res.status, res.body…, res.headers.nombre o res.responseTime** | `res.status`, `res.body.id` |
-| `res.headers.content type` | **Usa res.status, res.body…, res.headers.nombre o res.responseTime** | `res.headers["content type"]` |
-| `res.body.tags[first]` | **No se entiende el camino «.tags[first]»** | `res.body.tags[0]` |
-| `$..size` | **No se entiende el camino «..size»** | `$.variants[0].size` |
-| `$.variants[*].size` | **No se entiende el camino «.variants[*].size»** | Un índice por comprobación |
+| Escribes | Escribe en cambio |
+|---|---|
+| `status`, `statusCode` | `$statusCode` |
+| `response.body.id`, `body.id` | `$response.body#/id` |
+| `$response.headers.content-type` | `$response.header.content-type` |
+| `$response.body#/tags/{{i}}` | Un índice por comprobación, como `$response.body#/tags/0` |
 
 En **Variables**, la vista previa de la fila dice **expresión no válida**; apunta para leer el mensaje. En **Comprobaciones**, la fila falla con el mensaje.
 
-Las expresiones no admiten `{{variables}}`: `res.body.tags[{{i}}]` no se puede leer. Solo el valor esperado de una comprobación las admite.
+Las expresiones no admiten `{{variables}}`. Solo el valor esperado de una comprobación las admite.
+
+## Filas con la sintaxis de antes
+
+Las filas escritas antes, como `res.status` o `res.body.user.id`, siguen funcionando como siempre. Vienen de una colección importada de Bruno, o de un request guardado por una versión anterior de Luvin. Debajo de cada una, la pestaña dice:
+
+> Esta fila usa la sintaxis de antes (`res.body.user.id`) y sigue funcionando. **Pasar a la expresión de Arazzo**
+
+**Pasar a la expresión de Arazzo** cambia la fila por la expresión que lee exactamente el mismo valor:
+
+| Sintaxis de antes | Expresión de Arazzo |
+|---|---|
+| `res.status` | `$statusCode` |
+| `res.headers.content-type` | `$response.header.content-type` |
+| `res.body` | `$response.body` |
+| `res.body.user.id`, `$.user.id` | `$response.body#/user/id` |
+| `res.body.items[0].id` | `$response.body#/items/0/id` |
+| `res.responseTime` | **Tiempo de respuesta (ms)** |
+| `res.body.items.length` **es igual a** `3` | `$response.body#/items` **tiene N elementos** `3` |
+
+Una fila sin forma exacta sigue funcionando, sin el botón: `res.statusText`, un índice negativo como `res.body.tags[-1]`, un `$.` con filtros, o `.length` en una variable o con otra comprobación que **es igual a**. Escríbela otra vez con una expresión de Arazzo si quieres, o déjala así.
+
+El cambio es una edición más del request, así que se ve en su diff de git. Al importar de Bruno, Luvin ya escribe la expresión de Arazzo para cada línea de `vars:post-response` y `assert` que tiene forma exacta: mira [Asserts de Bruno y tests de Postman](/es/requests/checks-from-postman/).
+
+![La pestaña Variables con una fila total ← res.body.total y, debajo, Esta fila usa la sintaxis de antes (res.body.total) y sigue funcionando, con Pasar a la expresión de Arazzo](/media/es/request-vars-legacy.webp)
 
 ## Relacionado
 

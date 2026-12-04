@@ -19,13 +19,13 @@ Una comprobación dice qué tiene que cumplir la respuesta: un status, un campo 
 
 | De la respuesta | Comprobación | Valor esperado |
 |---|---|---|
-| `res.status` | **es igual a** | `200` |
-| `res.body.id` | **es igual a** | `7` |
-| `res.body.name` | **es igual a** | `Red T-shirt` |
-| `res.body.stock` | **es mayor que** | `0` |
-| `res.body.tags` | **contiene** | `sale` |
-| `res.headers.content-type` | **contiene** | `json` |
-| `res.responseTime` | **es menor que** | `500` |
+| `$statusCode` | **es igual a** | `200` |
+| `$response.body#/id` | **es igual a** | `7` |
+| `$response.body#/name` | **es igual a** | `Red T-shirt` |
+| `$response.body#/stock` | **es mayor que** | `0` |
+| `$response.body#/tags` | **contiene** | `sale` |
+| `$response.header.content-type` | **contiene** | `json` |
+| **Tiempo de respuesta (ms)** | **es menor que** | `500` |
 
 Si la tienda vende la última camiseta y `stock` llega en `0`, el chip junto al status se pone rojo: **✕ 1 de 7 comprobaciones fallaron**. La fila que falló dice **Llegó: 0**.
 
@@ -34,9 +34,9 @@ Si la tienda vende la última camiseta y `stock` llega en `0`, el chip junto al 
 <Steps>
 
 1. Abre el request y haz clic en la pestaña **Comprobaciones**.
-2. Haz clic en **Comprobación**. Aparece una fila marcada, con `res.status`, **es igual a** y `200`.
-3. En **De la respuesta**, escribe qué leer, por ejemplo `res.body.name`. Mira [Expresiones de la respuesta](/es/requests/check-expressions/).
-4. En el menú **Comprobación**, elige cómo comparar, por ejemplo **es igual a**. Las 22 comprobaciones están en [Las comprobaciones, una por una](/es/requests/check-operators/).
+2. Haz clic en **Comprobación**. Aparece una fila marcada, con `$statusCode`, **es igual a** y `200`.
+3. Haz clic en **De la respuesta** y elige qué leer de la lista **De la última respuesta**, o escríbelo, por ejemplo `$response.body#/name`. Mira [Expresiones de la respuesta](/es/requests/check-expressions/).
+4. En el menú **Comprobación**, elige cómo comparar, por ejemplo **es igual a**. Las 23 comprobaciones están en [Las comprobaciones, una por una](/es/requests/check-operators/).
 5. En **valor esperado**, escribe lo que tiene que llegar, por ejemplo `Red T-shirt`. Comprobaciones como **existe** no llevan valor esperado: el campo desaparece.
 6. Pulsa **Enviar** (⌘/Ctrl + Enter). Cada fila muestra ✓ o ✕. El chip junto al status las resume.
 
@@ -44,14 +44,14 @@ Si la tienda vende la última camiseta y `stock` llega en `0`, el chip junto al 
 
 El número de la pestaña **Comprobaciones** cuenta las filas activas que tienen expresión.
 
-![La pestaña Comprobaciones de GET products con cuatro comprobaciones activas: tres con ✓ y la última, el stock del primer item es mayor que 50, con ✕; el menú de esa fila está abierto con es mayor que resaltado, y debajo están las chips Rápidas](/media/es/request-checks.webp)
+![La pestaña Comprobaciones de GET products con cuatro comprobaciones activas: $statusCode es igual a 200, $response.body#/items tiene N elementos 10, Tiempo de respuesta (ms) es menor que 1000, las tres con ✓, y el stock del primer item es mayor que 50, con ✕; el menú de esa fila está abierto con es mayor que resaltado, y debajo están las chips Rápidas](/media/es/request-checks.webp)
 
 ## La fila, campo por campo
 
 | Parte | Qué es |
 |---|---|
 | Casilla (**Activa**) | Marcada, la comprobación se revisa y cuenta. Desmarcada, se conserva pero no se revisa. |
-| Expresión (**De la respuesta**, texto de ayuda `res.status`) | Qué leer de la respuesta. |
+| Expresión (**De la respuesta**, texto de ayuda `$statusCode`) | Qué leer de la respuesta, con una expresión de Arazzo, o **Tiempo de respuesta (ms)**. |
 | Menú (**Comprobación**) | Cómo comparar. |
 | Valor esperado (texto de ayuda `valor esperado`) | Lo que tiene que llegar. Se oculta en las comprobaciones que no lo necesitan. |
 | ✓ o ✕ | El resultado frente a la última respuesta. Apunta para ver **Llegó:** y el valor, o por qué falló. |
@@ -67,9 +67,11 @@ Junto a **Rápidas:**, tres chips agregan una comprobación común con un clic:
 
 | Chip | Comprobación que agrega | Cuándo aparece |
 |---|---|---|
-| **status es 200** (con el status de la última respuesta) | `res.status` **es igual a** ese status | Solo cuando hay una respuesta |
-| **tarda menos de 1 s** | `res.responseTime` **es menor que** `1000` | Siempre |
-| **responde JSON** | `res.headers.content-type` **contiene** `json` | Siempre |
+| **status es 200** (con el status de la última respuesta) | `$statusCode` **es igual a** ese status | Solo cuando hay una respuesta |
+| **tarda menos de 1 s** | **Tiempo de respuesta (ms)** **es menor que** `1000` | Siempre |
+| **responde JSON** | `$response.header.content-type` **contiene** `json` | Siempre |
+
+**Tiempo de respuesta (ms)** es un valor de Luvin, no una expresión de Arazzo: Arazzo no tiene una para el tiempo. La fila lo muestra como un botón; haz clic en él para escribir otra expresión en su lugar. En la lista **De la última respuesta** de la pestaña **Comprobaciones**, es la última opción, con el tiempo de la última respuesta.
 
 Los chips agregan una fila nueva cada vez que haces clic. Después cambia la fila como cualquier otra.
 
@@ -114,22 +116,23 @@ Se revisan todas, aunque una anterior haya fallado. El orden de las filas solo c
 
 ### Un request sin comprobaciones
 
-Cuando lo envías solo, no se marca nada: lees el status tú. En el runner, un status de error (`400` o más) cuenta como fallo. Si un error es lo esperado, agrega una comprobación como `res.status` **es igual a** `404`.
+Cuando lo envías solo, no se marca nada: lees el status tú. En el runner, un status de error (`400` o más) cuenta como fallo. Si un error es lo esperado, agrega una comprobación como `$statusCode` **es igual a** `404`.
 
 ## Comprobaciones comunes
 
 | Para asegurarte de que… | De la respuesta | Comprobación | Valor esperado |
 |---|---|---|---|
-| Se creó | `res.status` | **es igual a** | `201` |
-| Respondió con cualquier éxito | `res.status` | **es menor que** | `300` |
-| Volvió el id | `res.body.id` | **existe** | |
-| La lista no está vacía | `res.body.items` | **no está vacío** | |
-| Hay exactamente 3 elementos | `res.body.items.length` | **es igual a** | `3` |
-| El error explica por qué | `res.body.error` | **contiene** | `not found` |
-| Está un header | `res.headers.x-request-id` | **existe** | |
-| Responde a tiempo | `res.responseTime` | **es menor o igual a** | `800` |
-| El pedido es el que creaste | `res.body.id` | **es igual a** | `{{orderId}}` |
-| El email tiene buena forma | `res.body.email` | **coincide con (regex)** | `^[^@]+@[^@]+$` |
+| Se creó | `$statusCode` | **es igual a** | `201` |
+| Respondió con cualquier éxito | `$statusCode` | **es menor que** | `300` |
+| Volvió el id | `$response.body#/id` | **existe** | |
+| La lista no está vacía | `$response.body#/items` | **no está vacío** | |
+| Hay exactamente 3 elementos | `$response.body#/items` | **tiene N elementos** | `3` |
+| El error explica por qué | `$response.body#/error` | **contiene** | `not found` |
+| Está un header | `$response.header.x-request-id` | **existe** | |
+| Responde a tiempo | **Tiempo de respuesta (ms)** | **es menor o igual a** | `800` |
+| El pedido es el que creaste | `$response.body#/id` | **es igual a** | `{{orderId}}` |
+| El email tiene buena forma | `$response.body#/email` | **coincide con (regex)** | `^[^@]+@[^@]+$` |
+| El request envió el header correcto | `$request.header.x-tenant` | **es igual a** | `{{tenant}}` |
 
 ## Solución de problemas
 

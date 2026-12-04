@@ -106,7 +106,7 @@ GraphQL is not a body type. It is its own kind of request: see [GraphQL](/reques
 
 ### Comments in a JSON body
 
-A JSON body accepts comments, as in Postman: `//` until the end of the line, and `/* … */` for a block. Luvin removes them when it sends the request, and also in **Copy as cURL**. A `//` inside a string, such as `"https://shop.test"`, is text, not a comment.
+A JSON body accepts comments: `//` until the end of the line, and `/* … */` for a block. Luvin removes them when it sends the request, and also in **Copy as cURL**. A `//` inside a string, such as `"https://shop.test"`, is text, not a comment.
 
 ```json
 {

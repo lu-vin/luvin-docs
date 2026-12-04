@@ -7,7 +7,7 @@ sidebar:
 
 import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Una `{{variable}}` puede vivir en cuatro lugares, como en Bruno. Si pones cada valor donde corresponde, lo escribes una sola vez: un valor que cambia por ambiente va en un ambiente, uno que es igual en todos lados va en la colección, y uno que solo usa un request se queda en ese request.
+Una `{{variable}}` puede vivir en cuatro lugares. Si pones cada valor donde corresponde, lo escribes una sola vez: un valor que cambia por ambiente va en un ambiente, uno que es igual en todos lados va en la colección, y uno que solo usa un request se queda en ese request.
 
 | Nivel | Para valores que… | Ejemplo | ¿Puede ser secreto? |
 |---|---|---|---|
@@ -43,7 +43,7 @@ Cuando un nombre está en varios lugares, gana el más específico. Del que gana
 | 4 | Variables de la colección | Siempre |
 | 5 | El ambiente global activo | Siempre |
 
-Un **valor actual** que guarda un script (por ejemplo `pm.environment.set("token", …)`) no cambia este orden: reemplaza, solo en tu computadora, el valor del archivo en su mismo nivel. Consulta [Scripts](/es/requests/scripts/).
+Un **valor actual** que guarda un script (por ejemplo `lu.set('token', …, 'environment')`) no cambia este orden: reemplaza, solo en tu computadora, el valor del archivo en su mismo nivel. Consulta [Scripts](/es/requests/scripts/).
 
 En el [runner](/es/runner/open-and-environment/) y en las pruebas de carga, la fila de datos y los valores que se guardan durante la corrida van encima de todos estos. Los pasos de un workflow usan los niveles 1, 3, 4 y 5: no son requests guardados, así que no tienen variables de request.
 

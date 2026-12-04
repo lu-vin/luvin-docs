@@ -1,6 +1,6 @@
 ---
 title: Scripts
-description: Run JavaScript before a request and after its response, as in Postman and Bruno, at request, folder and collection level. Where they go, the order they run in, where you see their tests and console, trust and security.
+description: Run JavaScript with lu before a request and after its response, at request, folder and collection level. Where they go, the order they run in, where you see their checks and console, trust and security.
 sidebar:
   order: 14
 ---
@@ -9,9 +9,9 @@ import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components'
 
 A script is JavaScript that runs **before a request** is sent or **after its response** arrives. Use one when the **Variables** and **Checks** tabs are not enough: sign a request, build a value from several fields, call another endpoint first, or write a test with logic.
 
-Scripts use the same API as Postman (`pm.*`) and Bruno (`bru.*`, `req`, `res`). A script you copy from Postman or Bruno runs in Luvin as it is, in most cases. Collections you import keep their scripts whole: see [Import from Postman or Bruno](/get-started/import/#scripts-come-over-whole).
+A script uses `lu`, Luvin's script API: variables and their levels, the request, the response, checks and sending another request. Every name is in [The script API](/requests/scripts-api/). The scripts of a collection you import keep running as they are, with [the compatibility API](/requests/compatibility-api/).
 
-## Example: test Pikachu and log its species
+## Example: check Pikachu and log its species
 
 <Steps>
 
@@ -20,17 +20,13 @@ Scripts use the same API as Postman (`pm.*`) and Bruno (`bru.*`, `req`, `res`). 
 3. Paste this script:
 
    ```js
-   const pokemon = pm.response.json();
+   const pokemon = lu.response.json()
 
-   pm.test("status is 200", () => {
-     pm.response.to.have.status(200);
-   });
-   pm.test("it is electric", () => {
-     pm.expect(pokemon.types[0].type.name).to.eql("electric");
-   });
+   lu.check('status is 200', () => lu.response.status === 200)
+   lu.check('it is electric', () => lu.expect(pokemon.types[0].type.name).to.equal('electric'))
 
-   pm.collectionVariables.set("speciesName", pokemon.species.name);
-   console.log("Species:", pokemon.species.name);
+   lu.set('speciesName', pokemon.species.name, 'collection')
+   console.log('Species:', pokemon.species.name)
    ```
 
 4. Press **Send** (⌘/Ctrl + Enter).
@@ -38,6 +34,18 @@ Scripts use the same API as Postman (`pm.*`) and Bruno (`bru.*`, `req`, `res`). 
 6. Write `{{speciesName}}` in another request of the collection. It is `pikachu`.
 
 </Steps>
+
+## Write a script
+
+The **Scripts** tab helps you write `lu`:
+
+- An empty script shows **snippets to start**, such as **Save a value from the response** or **Add a header**. Click one to write it.
+- Type `lu.` to see everything a script can do, with the explanation of each name and its value in the last response.
+- The bar below the editor shows a tip when something does not match the last response, such as a field that is not in the body.
+
+See [Write it with help](/requests/scripts-api/#write-it-with-help).
+
+When a script uses [the compatibility API](/requests/compatibility-api/), for example one that came with an imported collection, the lines that have a form in `lu` are underlined. The script runs as it is; **Change this line** and **Move the whole script to `lu`** rewrite it only if you ask.
 
 ## Where scripts go
 
@@ -60,12 +68,12 @@ When a request also has folder or collection scripts, its **Scripts** tab says s
 Scripts run in HTTP and GraphQL requests. gRPC and WebSocket requests do not have them.
 
 <Aside type="note" title="Not in workflow steps">
-Scripts run when you send a request, in the runner and in load tests of requests. They do not run in the steps of a workflow: a workflow passes data with its own outputs and inputs. When you build a workflow from requests, Luvin reads every `set` of their after-response scripts, without running them, and wires the data between steps with them. For example, if a step's script does `pm.collectionVariables.set("productId", json.products[0].id)`, a later step that uses `{{productId}}` takes it from that step's response. The same works for the login token. See [Build from saved requests](/design/from-requests/) and [The token from a login](/authorization/token-from-login/).
+Scripts run when you send a request, in the runner and in load tests of requests. They do not run in the steps of a workflow: a workflow passes data with its own outputs and inputs. When you build a workflow from requests, Luvin reads every `set` of their after-response scripts, without running them, and wires the data between steps with them. For example, if a step's script does `lu.set('productId', lu.response.json().products[0].id)`, a later step that uses `{{productId}}` takes it from that step's response. The same works for the login token. See [Build from saved requests](/design/from-requests/) and [The token from a login](/authorization/token-from-login/).
 </Aside>
 
 ## The order they run in
 
-Luvin follows Postman's order. When you press **Send**:
+When you press **Send**:
 
 <Steps>
 
@@ -84,20 +92,23 @@ A script sees the request as it is written, with its `{{variables}}`. It does no
 | What happens | Result |
 |---|---|
 | A **Before request** script throws an error | The request is **not sent**. The response area says **The before-request script failed, so the request was not sent.**, with the script and the line, such as **Before request · collection, line 2**, and what the script wrote to the console. |
-| A **Before request** script calls `pm.execution.skipRequest()` | The request is not sent: *Not sent: the before-request script (collection) skipped it with pm.execution.skipRequest().* |
+| A **Before request** script calls `lu.request.skip()` | The request is not sent: *Not sent: the before-request script (collection) asked not to send it.* |
 | An **After response** script throws an error | The response shows as usual. The error appears in the **Tests** tab and counts as a failed test. The other after-response scripts still run. |
-| A script runs for more than 10 seconds | It stops: **Stopped: it took more than 10 seconds.** Time spent waiting for `pm.sendRequest` or `setTimeout` does not count. |
+| A script runs for more than 10 seconds | It stops: **Stopped: it took more than 10 seconds.** Time spent waiting for `lu.send` or `setTimeout` does not count. |
 | A script uses more than 64 MB | **Stopped: it used more than 64 MB of memory.** |
-| A script waits for more than 60 seconds in total | **Stopped: it waited more than 60 seconds (pm.sendRequest or setTimeout).** |
-| A script uses something Luvin does not have | That line fails with `` `pm.vault.get` is not in Luvin yet. `` (with the name it used). See [The script API](/requests/scripts-api/#what-is-not-available). |
+| A script waits for more than 60 seconds in total | **Stopped: it waited more than 60 seconds (a request sent from the script, or a setTimeout).** |
+| A script uses a name that `lu` does not have | That line fails with `` `lu.foo` does not exist. Type `lu.` to see what a script can do. `` (with the name it used). See [Messages](/requests/scripts-api/#messages). |
+| An imported script uses something Luvin does not have | That line fails with `` `name` is not in Luvin. ``, with the name it used. See [What is not in Luvin](/requests/compatibility-api/#what-is-not-in-luvin). |
 
 A collection script can stop every request on purpose. For example, this **Before request** script of the collection stops any request sent before logging in:
 
 ```js
-if (!pm.collectionVariables.get("token") && pm.info.requestName !== "Log in") {
-  throw new Error('Missing token. Send "Log in" first.');
+if (!lu.has('token') && lu.request.name !== 'Log in') {
+  throw new Error('Missing token. Send "Log in" first.')
 }
 ```
+
+The same script could call `lu.request.skip()` instead of throwing an error: then the request is not sent, and it does not count as a failure.
 
 ![The response area of Get orders: the before-request script failed, so the request was not sent, at Before request · collection, line 2, with Missing token. Send "Log in" first.](/media/en/scripts-before-failed.webp)
 
@@ -105,10 +116,10 @@ if (!pm.collectionVariables.get("token") && pm.info.requestName !== "Log in") {
 
 | What | Where |
 |---|---|
-| `pm.test`, `test` (Bruno), `tests["…"]` | The **Tests** tab of the response: ✓ or ✕ with the name of each test and, if it failed, why. The tab shows how many failed in red, or how many passed in green. When tests come from several levels, each one says which. |
+| `lu.check`, and the tests of the [compatibility API](/requests/compatibility-api/) | The **Tests** tab of the response: ✓ or ✕ with the name of each test and, if it failed, why. The tab shows how many failed in red, or how many passed in green. When tests come from several levels, each one says which. |
 | `console.log`, `info`, `warn`, `error`, `debug` | The **Console** tab of the response, in order. Each line says which script wrote it, such as **Before request · folder “Customers”**. With nothing written: *The scripts wrote nothing (console.log).* |
 | An error | At the top of **Tests**, or in the response area if the request was not sent. |
-| `pm.sendRequest` | The **Network** tab of [Dev Tools](/dev-tools/network/), as one more request named after the request plus `· sendRequest`, with the secrets masked. |
+| `lu.send` | The **Network** tab of [Dev Tools](/dev-tools/network/), as one more request named after the request plus `· sendRequest`, with the secrets masked. |
 
 The **Tests** tab appears when the send had tests or an error. The **Console** tab appears whenever a script ran.
 
@@ -118,21 +129,21 @@ The **Tests** tab appears when the send had tests or an error. The **Console** t
 
 ## Variables a script saves
 
-A script can save values with `set`. Where the value goes depends on what it calls:
+A script saves values with `lu.set(name, value, level?)`. Where the value goes depends on the level:
 
 | Call | Where the value goes | How long it lasts |
 |---|---|---|
-| `pm.environment.set`, `bru.setEnvVar` | The **current value** of the variable in the active environment | Until you reset it |
-| `pm.collectionVariables.set` | The current value of the collection variable | Until you reset it |
-| `pm.globals.set`, `bru.setGlobalEnvVar` | The current value in the active global environment. If there is none, Luvin creates one named like the active environment | Until you reset it |
-| `pm.variables.set` | Only this send: the after-response script of the same request reads it | This send |
-| `bru.setVar` | A saved value, like the ones of the **Variables** tab | While the collection is open |
+| `lu.set('token', value, 'environment')` | The **current value** of the variable in the active environment | Until you reset it |
+| `lu.set('token', value, 'collection')` | The current value of the collection variable | Until you reset it |
+| `lu.set('token', value, 'global')` | The current value in the active global environment. If there is none, Luvin creates one named like the active environment | Until you reset it |
+| `lu.set('token', value, 'run')` | Only this send or this run: the after-response script of the same request reads it | This send or this run |
+| `lu.set('token', value)` | Where `token` already lives. If it lives nowhere, the active environment and, with no active environment, the collection | Until you reset it |
 
-The **current value** works as in Postman:
+The **current value**:
 
 - It is kept **on this computer**, encrypted. It is not written to the files of the workspace, so it never reaches git. Your teammates keep their own.
 - It survives closing Luvin. A token saved by a login script is still there the next day.
-- It wins over the value in the file at the same level. The order between levels does not change: a `pm.collectionVariables.set` does not win over an environment variable with the same name. See [Variable levels](/environments/variable-levels/).
+- It wins over the value in the file at the same level. The order between levels does not change: a `lu.set` at the level `'collection'` does not win over an environment variable with the same name. See [Variable levels](/environments/variable-levels/).
 - If the variable does not exist at that level, the `set` creates it only as a current value.
 - A variable with a current value has a **Reset** button (↺) in the **Variables** panel. Its tooltip says **Reset: go back to the file's value**. The **Variables** tab of the collection also has **Reset all**. When you point at a `{{variable}}` in a field, the card says *Current value on this computer: the script of “Log in” saved it. It is not in the files or in git.*, with **Reset**.
 - You can also type a current value by hand in those two places.
@@ -140,11 +151,11 @@ The **current value** works as in Postman:
 
 ![The card of the variable token in a header of Get customer: Current value on this computer: the script of “Log in” saved it. It is not in the files or in git., with Reset](/media/en/variables-current-value.webp)
 
-A secret collection variable from Postman lives in an environment, because in Luvin secrets only live in environments. `pm.collectionVariables.get` and `set` still find it there, so the script runs without changes.
+A secret only lives in an environment. `lu.get` and `lu.set` with the level `'collection'` still find it there, in the environment where it lives.
 
 ## Trust a collection
 
-A script can read the variables and the secrets of the active environment, and it can send them somewhere with `pm.sendRequest`. That is why the scripts of a collection you did not write do not run until you trust it.
+A script can read the variables and the secrets of the active environment, and it can send them somewhere with `lu.send`. That is why the scripts of a collection you did not write do not run until you trust it.
 
 When you open a collection with scripts that this computer does not trust yet, for example right after importing it or cloning it from git, Luvin asks **Do you trust this collection?**:
 
@@ -172,15 +183,15 @@ Good to know:
 - If a `git pull` changes the scripts of a collection you already trust, Luvin does not ask again. Review script changes in the pull request, as you review code.
 
 <Aside type="tip">
-Not sure about a collection? Choose **Not now**, open the **Scripts** tab of the collection, of its folders and of a few requests, and read them. Look for `pm.sendRequest`, `bru.sendRequest` or `axios` calls to addresses you do not know.
+Not sure about a collection? Choose **Not now**, open the **Scripts** tab of the collection, of its folders and of a few requests, and read them. Look for requests sent from a script (`lu.send`, `axios`, or the send calls of the [compatibility API](/requests/compatibility-api/)) to addresses you do not know.
 </Aside>
 
 ## In the runner and in load tests
 
 Scripts also run in [the runner](/runner/requests/) and in [load tests](/runner/performance/) of requests, in the same order, on every iteration.
 
-- `pm.iterationData` holds the row of the data file for that iteration, and `pm.info.iteration` its number, starting at `0`.
-- What one request saves goes to the next requests of the run. A script reads it at its level: what “Log in” saves with `pm.collectionVariables.set`, “Get orders” reads with `pm.collectionVariables.get`.
+- `lu.data` holds the row of the data file for that iteration, and `lu.iteration` its number, starting at `0`.
+- What one request saves goes to the next requests of the run: what “Log in” saves with `lu.set('token', …)`, “Get orders” reads with `lu.get('token')`.
 - The current values a script saves are kept only if **Keep variable values at the end** is on. In a load test they are never kept: each virtual user has its own.
 - Each request of the run lists its tests next to its checks, such as `5/6`. The totals add a **tests** counter.
 - A request with a failed test fails, even with a `200`. A request with tests that all pass and no checks passes.
@@ -197,10 +208,10 @@ Scripts run isolated, in a separate JavaScript engine, in its own thread. The **
 | Read and change the request before it is sent | Read or write files on your computer |
 | Read the response | Run programs or commands |
 | Read and save variables, including the secrets of the active environment | Open connections by itself: there is no `fetch` or `XMLHttpRequest` |
-| Send other requests with `pm.sendRequest`, `bru.sendRequest` or `axios`, which Luvin sends like any request | Load libraries other than the ones Luvin includes |
+| Send other requests with `lu.send` or `axios`, which Luvin sends like any request | Load libraries other than the ones Luvin includes |
 | Use the libraries Luvin includes: `chai`, `crypto-js`, `lodash`, `moment`, `uuid` and others | Run for more than 10 seconds of work, use more than 64 MB, or wait for more than 60 seconds |
 
-Each `pm.sendRequest` has a limit of 30 seconds. `{{variables}}` in its URL or body are not replaced: build them with `pm.variables.get` or `pm.variables.replaceIn`.
+Each `lu.send` has a limit of 30 seconds, and it replaces the `{{variables}}` of its URL, headers and body.
 
 ## How scripts are saved
 
@@ -214,9 +225,7 @@ method: GET
 url: https://pokeapi.co/api/v2/pokemon/pikachu
 scripts:
   after: |-
-    pm.test("status is 200", () => {
-      pm.response.to.have.status(200);
-    });
+    lu.check('status is 200', () => lu.response.status === 200)
 ```
 
 `before` holds the **Before request** script and `after` the **After response** one. A file with scripts is written with `version: 2`, so an older version of Luvin that does not know scripts opens it but does not overwrite it. The current values that scripts save are never written to these files. See [How a request is saved](/requests/files/).
@@ -227,20 +236,20 @@ Both work together on the same request. The **Variables** and **Checks** tabs ne
 
 | You want to | Use |
 |---|---|
-| Save a token or an id from the response | The **Variables** tab |
+| Save a token or an id from the response, also only when it responds 200 | The **Variables** tab, with **When** |
 | Check the status, a field, a header or the time | The **Checks** tab |
 | Sign the request, add a computed header or a timestamp | A **Before request** script |
-| Call a login endpoint before the request | A **Before request** script with `pm.sendRequest` |
+| Call a login endpoint before the request | A **Before request** script with `lu.send` |
 | Check something only under a condition, or loop over a list | An **After response** script |
-| Keep a value after closing Luvin | A script with `pm.environment.set` or `pm.collectionVariables.set` |
+| Keep a value after closing Luvin | A script with `lu.set` |
 
 See [Variables and checks](/requests/variables-and-checks/).
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="The script API" href="/requests/scripts-api/" description="Every pm and bru object, and what is not available." />
+  <LinkCard title="The script API" href="/requests/scripts-api/" description="Every name of lu, with its explanation and an example." />
   <LinkCard title="Variables and checks" href="/requests/variables-and-checks/" description="Save values and check the response without code." />
-  <LinkCard title="Import from Postman or Bruno" href="/get-started/import/" />
+  <LinkCard title="The compatibility API" href="/requests/compatibility-api/" description="The scripts of an imported collection, and how to move them to lu." />
   <LinkCard title="Run requests" href="/runner/requests/" />
 </CardGrid>

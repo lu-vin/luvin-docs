@@ -15,16 +15,16 @@ Después de un envío, Luvin te dice en tres lugares si la respuesta cumplió su
 
 | De la respuesta | Comprobación | Valor esperado |
 |---|---|---|
-| `res.status` | **es igual a** | `200` |
-| `res.body.name` | **es igual a** | `pikachu` |
-| `res.body.types[0].type.name` | **es igual a** | `fire` |
-| `res.responseTime` | **es menor que** | `1000` |
+| `$statusCode` | **es igual a** | `200` |
+| `$response.body#/name` | **es igual a** | `pikachu` |
+| `$response.body#/types/0/type/name` | **es igual a** | `fire` |
+| **Tiempo de respuesta (ms)** | **es menor que** | `1000` |
 
 <Steps>
 
 1. Pulsa **Enviar**. Junto al status `200 OK`, un chip rojo dice **✕ 1 de 4 comprobaciones fallaron**.
 2. Haz clic en el chip. Se abre la pestaña **Comprobaciones** de la respuesta. Su número, `1`, está en rojo.
-3. Lee la tercera línea: ✕, `res.body.types[0].type.name`, **es igual a**, `fire`, y **Llegó: electric**, el valor que vino.
+3. Lee la tercera línea: ✕, `$response.body#/types/0/type/name`, **es igual a**, `fire`, y **Llegó: electric**, el valor que vino.
 4. Corrige el valor esperado en la pestaña **Comprobaciones** del request: escribe `electric`. La fila pasa a ✓ al instante, frente a la última respuesta.
 5. Pulsa **Enviar** de nuevo. El chip dice **✓ 4 de 4 comprobaciones**, en verde.
 
@@ -57,7 +57,7 @@ Una línea por cada comprobación activa, en el orden de las filas:
 | Parte | Ejemplo |
 |---|---|
 | ✓ o ✕ | ✕ |
-| La expresión | `res.body.types[0].type.name` |
+| La expresión, o **Tiempo de respuesta (ms)** | `$response.body#/types/0/type/name` |
 | La comprobación | **es igual a** |
 | El valor esperado, tal como lo escribiste | `fire` |
 | En qué se convirtieron las `{{variables}}`, entre paréntesis, solo si tenía | (25) |
@@ -70,8 +70,8 @@ Los valores largos se cortan. Los motivos por los que una comprobación falla si
 | **Llegó: (no está)** | La expresión no leyó nada | [Cuando el camino no existe](/es/requests/check-expressions/#cuando-el-camino-no-existe) |
 | **No son números** | Una comprobación de números recibió un texto o nada | [Compara números](/es/requests/check-operators/#compara-números) |
 | **La expresión regular no es válida** | El patrón de **coincide con (regex)** tiene un error | [coincide con (regex)](/es/requests/check-operators/#coincide-con-regex) |
-| **No se entiende el camino «…»** | El camino tiene una parte que Luvin no entiende | [Expresiones que Luvin no entiende](/es/requests/check-expressions/#expresiones-que-luvin-no-entiende) |
-| **Usa res.status, res.body…, res.headers.nombre o res.responseTime** | La expresión no empieza como una de esas | [Lo que puedes leer](/es/requests/check-expressions/#lo-que-puedes-leer) |
+| **Usa una expresión de Arazzo de la respuesta…** | La expresión no es una expresión de Arazzo que Luvin pueda leer | [Expresiones que Luvin no entiende](/es/requests/check-expressions/#expresiones-que-luvin-no-entiende) |
+| **No se entiende el camino «…»** | Una fila con la sintaxis de antes tiene una parte que Luvin no entiende | [Filas con la sintaxis de antes](/es/requests/check-expressions/#filas-con-la-sintaxis-de-antes) |
 
 ### Variables guardadas
 
@@ -79,6 +79,7 @@ Debajo de las comprobaciones, **Variables guardadas** lista cada variable activa
 
 - `{{pokemonId}}` y el valor que guardó, como `25`. Una secreta muestra `••••`.
 - `{{token}}` y **no estaba en la respuesta**, cuando su expresión no leyó nada. Esa variable no se guardó y conserva su valor anterior.
+- *token: no se guardó (respondió 401)*, cuando la respuesta no cumplió el **Cuándo** de la fila. La variable conserva el valor que tenía, y esto no pone el chip en rojo: es lo que pediste. Mira [Guardar solo con algunas respuestas](/es/requests/save-variables/#guardar-solo-con-algunas-respuestas).
 
 ![La pestaña Comprobaciones de la respuesta, con 1 en rojo: tres comprobaciones con ✓ y la del stock del primer item, es mayor que 50, con ✕ y Llegó: 40; debajo, Variables guardadas lista firstSku con SKU-100 y total con 10](/media/es/response-checks-tab.webp)
 
@@ -110,7 +111,7 @@ Lo que guarda un request pasa a los requests siguientes de la corrida. Mira [Gua
 
 ### En una prueba de rendimiento
 
-En una prueba de rendimiento de requests, un request con una comprobación o una prueba que falló cuenta como fallido, aunque responda `200`. Su error es la expresión y el nombre de la comprobación en el archivo, como `res.body.name eq`. Mira [Lee una prueba de rendimiento](/es/runner/performance-results/).
+En una prueba de rendimiento de requests, un request con una comprobación o una prueba que falló cuenta como fallido, aunque responda `200`. Su error es la expresión y el nombre de la comprobación en el archivo, como `$response.body#/name eq`. Mira [Lee una prueba de rendimiento](/es/runner/performance-results/).
 
 ## En el historial
 
@@ -129,7 +130,7 @@ Mira [Historial](/es/workspaces/history/).
 | El chip está en rojo pero todas las líneas tienen ✓ | Una variable no se guardó | Busca **no estaba en la respuesta** en **Variables guardadas** |
 | **Llegó:** muestra el valor esperado pero la comprobación falló | No es texto frente a número (esos son iguales): son las mayúsculas, los espacios, el orden de una lista, o un texto `"true"` frente a `true` | Mira [Compara valores](/es/requests/check-operators/#compara-valores) |
 | No está la pestaña **Comprobaciones** de la respuesta | El request no tiene comprobaciones ni variables activas, o no recibió respuesta | Agrega una comprobación, o mira el error |
-| El runner marca un `404` como fallido | No tiene comprobaciones, así que un status de error es un fallo | Agrega `res.status` **es igual a** `404` |
+| El runner marca un `404` como fallido | No tiene comprobaciones, así que un status de error es un fallo | Agrega `$statusCode` **es igual a** `404` |
 | El runner marca un `200` como fallido | Falló una de sus comprobaciones | Abre la fila para ver cuál |
 
 ## Relacionado

@@ -67,7 +67,7 @@ What each step uses when it calls the API: the contract, the environment and the
 
 | Step | Card | What the tour does | What it highlights |
 |---|---|---|---|
-| 1 | **Contracts like in Swagger Editor** | Opens the contract `pokeapi` from the sidebar. | The contract editor, next to Swagger UI. |
+| 1 | **OpenAPI contracts, edited and in view** | Opens the contract `pokeapi` from the sidebar. | The contract editor, next to Swagger UI. |
 | 2 | **A step in detail** | Opens **Pokemon card** and its step `getPokemon`. | The step, with its operation, criteria, actions and **▶ Try alone**. The tour does not press it. |
 | 3 | **Environments** | Switches the sidebar to the **Environments** panel and opens the active environment. | The environment: URLs, credentials, variables and secrets. The card says the active one shows, and changes, at the top right. |
 | 4 | **Another example: charging with PayPal** | The first time, creates the collection **PayPal** with its files, the **Sandbox** environment and the authorization of its workflows, and switches to **Simulation**. Then opens **Create order** on its **Overview** tab. | The diagram of **Create order**. |
@@ -80,12 +80,12 @@ Read more: [Contracts](/contracts/overview/), [Environments](/environments/overv
 
 ## 4. Requests
 
-Standalone requests, like in Postman, and how one becomes a step. 3 steps, about 2 minutes.
+Standalone requests, next to your workflows, and how one becomes a step. 3 steps, about 2 minutes.
 
 | Step | Card | What the tour does | What it highlights |
 |---|---|---|---|
-| 1 | **Standalone requests, like Postman** | The first time, creates a request from `curl https://pokeapi.co/api/v2/pokemon/pikachu`. Then opens it. | The request. |
-| 2 | **Variables and checks, no scripts** | Gives the request a variable, `pokemonId` from `res.body.id`, and two checks, status 200 and name `pikachu`, and sends it. | The response, with the summary of the checks. |
+| 1 | **Standalone requests, next to your workflows** | The first time, creates a request from `curl https://pokeapi.co/api/v2/pokemon/pikachu`. Then opens it. | The request. |
+| 2 | **Variables and checks, no scripts** | Gives the request a variable, `pokemonId` from `$response.body#/id`, and two checks, status 200 and name `pikachu`, and sends it. | The response, with the summary of the checks. |
 | 3 | **The request, inside the workflow** | Opens **Pokemon card** on the **Design** tab. | The palette, where your requests show up as steps to add. |
 
 **What it runs.** Step 2 sends the request to the real PokéAPI and waits up to 15 seconds for the answer. Each time the step runs, it sets that variable and those two checks again, replacing what you changed in them.

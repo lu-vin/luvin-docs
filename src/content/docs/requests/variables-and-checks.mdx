@@ -11,13 +11,15 @@ After a response arrives, a request can do two more things. It can **save values
 
 Use them when one request feeds the next (log in, then call with the token) and when "it answered" is not enough to say "it worked".
 
-For what these tabs cannot do, such as signing a request or a test with a condition, a request also has a **Scripts** tab, with JavaScript as in Postman. Both work together: see [Scripts or the Variables and Checks tabs?](/requests/scripts/#scripts-or-the-variables-and-checks-tabs)
+Both tabs read the response with **Arazzo expressions**, such as `$statusCode` or `$response.body#/token`: the same ones a workflow step uses for its outputs and success criteria. What you write here works the same in a workflow.
+
+For what these tabs cannot do, such as signing a request or a test that loops over a list, a request also has a **Scripts** tab, with JavaScript and `lu`. Both work together: see [Scripts or the Variables and Checks tabs?](/requests/scripts/#scripts-or-the-variables-and-checks-tabs)
 
 ## The two tabs
 
 | Tab | What it does | When it runs | Where you see the result |
 |---|---|---|---|
-| **Variables** | Reads a value of the response and keeps it as `{{name}}` | After every response | **Saved variables**, in the **Checks** tab of the response, and **Saved now**, in the **Variables** tab |
+| **Variables** | Reads a value of the response and keeps it as `{{name}}` | After every response, or only with the responses you choose in **When** | **Saved variables**, in the **Checks** tab of the response, and **Saved now**, in the **Variables** tab |
 | **Checks** | Compares a value of the response with what you expect | After every response, in the runner and in load tests | A chip next to the status, such as **✓ 4 of 4 checks**, and the **Checks** tab of the response |
 
 They work in HTTP and GraphQL requests. gRPC and WebSocket requests do not have them.
@@ -33,21 +35,21 @@ Two requests against the [PokéAPI](https://pokeapi.co). The first one reads a P
 <Steps>
 
 1. Create a request **Get pokemon**: `GET https://pokeapi.co/api/v2/pokemon/pikachu`.
-2. In its **Variables** tab, click **Variable** twice and fill the two rows:
+2. In its **Variables** tab, click **Variable** twice and fill the two rows. Leave **When** on **Always**:
 
    | Name | From the response |
    |---|---|
-   | `pokemonId` | `res.body.id` |
-   | `speciesName` | `res.body.species.name` |
+   | `pokemonId` | `$response.body#/id` |
+   | `speciesName` | `$response.body#/species/name` |
 
-3. In its **Checks** tab, click **Check** four times and fill the rows:
+3. In its **Checks** tab, click **Check** three times and fill the rows. Then click the quick chip **takes less than 1 s**:
 
    | From the response | Check | Expected value |
    |---|---|---|
-   | `res.status` | **equals** | `200` |
-   | `res.body.name` | **equals** | `pikachu` |
-   | `res.body.types[0].type.name` | **equals** | `electric` |
-   | `res.responseTime` | **is less than** | `1000` |
+   | `$statusCode` | **equals** | `200` |
+   | `$response.body#/name` | **equals** | `pikachu` |
+   | `$response.body#/types/0/type/name` | **equals** | `electric` |
+   | **Response time (ms)** | **is less than** | `1000` |
 
 4. Press **Send** (⌘/Ctrl + Enter). Next to the status you see **✓ 4 of 4 checks**. The **Checks** tab of the response lists the four checks and, under **Saved variables**, `{{pokemonId}}` with `25` and `{{speciesName}}` with `pikachu`.
 5. Create a request **Get species**: `GET https://pokeapi.co/api/v2/pokemon-species/{{pokemonId}}`.
@@ -55,9 +57,9 @@ Two requests against the [PokéAPI](https://pokeapi.co). The first one reads a P
 
    | From the response | Check | Expected value |
    |---|---|---|
-   | `res.status` | **equals** | `200` |
-   | `res.body.id` | **equals** | `{{pokemonId}}` |
-   | `res.body.name` | **equals** | `{{speciesName}}` |
+   | `$statusCode` | **equals** | `200` |
+   | `$response.body#/id` | **equals** | `{{pokemonId}}` |
+   | `$response.body#/name` | **equals** | `{{speciesName}}` |
 
 7. Press **Send**. Luvin sends `GET https://pokeapi.co/api/v2/pokemon-species/25` and the chip says **✓ 3 of 3 checks**. In the **Checks** tab of the response, each expected value shows what it became, for example `{{pokemonId}}` (25).
 
@@ -73,7 +75,7 @@ To send both in order with one click, use the runner: see [Read the check result
 
 1. Luvin sends the request with every `{{name}}` replaced: the variables of the active environment and the values saved before.
 2. The response arrives. If there is no response (the API did not answer in time, the connection failed), nothing else happens: no variable is saved and no check runs.
-3. Each active row of **Variables** that has a name and an expression reads the response. What it finds is saved. A row that finds nothing is reported as not saved.
+3. Each active row of **Variables** that has a name and an expression, and whose **When** the response meets, reads the response. What it finds is saved. A row that finds nothing is reported as not saved. A row whose **When** the response does not meet keeps the value it had.
 4. Each active row of **Checks** reads the response and compares the value with its expected value. The `{{variables}}` of the expected value are replaced first, including the ones this same response just saved.
 5. The response shows the summary next to the status and the details in its **Checks** tab. The send goes to the history with the secret values masked.
 
@@ -86,43 +88,51 @@ If the request, its folder or its collection has [scripts](/requests/scripts/), 
 Variables and checks are saved in the request file, so they travel with the collection in git. The value a variable saved is never written there. For **Get pokemon**:
 
 ```yaml
+version: 11
 vars:
   - name: pokemonId
-    from: res.body.id
+    from: $response.body#/id
   - name: speciesName
-    from: res.body.species.name
+    from: $response.body#/species/name
 asserts:
-  - expr: res.status
+  - expr: $statusCode
     op: eq
     value: "200"
-  - expr: res.body.name
+  - expr: $response.body#/name
     op: eq
     value: pikachu
-  - expr: res.body.types[0].type.name
+  - expr: $response.body#/types/0/type/name
     op: eq
     value: electric
-  - expr: res.responseTime
+  - expr: responseTime
     op: lt
     value: "1000"
 ```
 
 - A row you turned off is saved with `enabled: false`.
 - A secret variable has `secret: true`.
+- A variable that saves only with some responses has `when`, an Arazzo condition such as `$statusCode == 200`.
+- **Response time (ms)** is saved as `responseTime`, and **has N items** as `hasLength`. Arazzo has no expression for them, so they have names of their own.
+- A request whose rows use Arazzo expressions, `responseTime`, `hasLength` or `when` is written with `version: 11`, so an older version of Luvin opens it but does not overwrite it. A request without them keeps its version.
 - Checks without an expected value, such as **exists**, have no `value`.
 - A variable row with no name and no expression, or a check with no expression, is not saved.
 
 The name of each `op` is in [The checks, one by one](/requests/check-operators/). See also [How a request is saved](/requests/files/).
 
+## Rows written with the earlier syntax
+
+Rows written as `res.status` or `res.body.user.id`, for example in a collection imported from Bruno or in a request saved by an earlier version, keep working. Below each one, the tab says *This row uses the earlier syntax (`res.body.user.id`) and keeps working.*, with **Switch to the Arazzo expression** when it has an exact form. See [Rows with the earlier syntax](/requests/check-expressions/#rows-with-the-earlier-syntax).
+
 ## Learn each part
 
 | To… | Read |
 |---|---|
-| Save a token or an id, mark it as secret and know where it lives | [Save values from a response](/requests/save-variables/) |
+| Save a token or an id, only with a `200`, mark it as secret and know where it lives | [Save values from a response](/requests/save-variables/) |
 | Add checks, use the quick chips and write the expected value | [Check the response](/requests/checks/) |
 | Know exactly when each check passes, with examples | [The checks, one by one](/requests/check-operators/) |
-| Read the status, a header, a field or an item of a list | [Response expressions](/requests/check-expressions/) |
+| Read the status, a header, a field or an item of a list with an Arazzo expression | [Response expressions](/requests/check-expressions/) |
 | Understand the chip, the **Checks** tab, the runner and the history | [Read the check results](/requests/check-results/) |
-| Write JavaScript before the request or after the response, as in Postman | [Scripts](/requests/scripts/) |
+| Write JavaScript with `lu` before the request or after the response | [Scripts](/requests/scripts/) |
 | Know what a Bruno `assert` becomes, or turn a Postman test into a check | [Bruno asserts and Postman tests](/requests/checks-from-postman/) |
 
 ## Related

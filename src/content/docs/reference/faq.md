@@ -49,7 +49,7 @@ Yes. Drag saved requests onto the canvas instead of contract operations. You can
 
 ### Does Luvin run my Postman or Bruno scripts?
 
-Yes. Pre-request and post-response scripts come over whole when you import, and run as in Postman or Bruno, with the same `pm.*` and `bru.*` API, once you trust the collection. They run when you send a request, in the runner and in load tests, but not in workflow steps. See [Scripts](/requests/scripts/).
+Yes. Pre-request and post-response scripts come over whole when you import, and run unchanged with the compatibility API once you trust the collection. They run when you send a request, in the runner and in load tests, but not in workflow steps. Luvin's own script API is `lu`, and the **Scripts** tab can move an imported script to it, only if you ask. See [The compatibility API](/requests/compatibility-api/).
 
 ### Do I have to write YAML?
 

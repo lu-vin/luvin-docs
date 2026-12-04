@@ -1,13 +1,13 @@
 ---
 title: Las comprobaciones, una por una
-description: Cada una de las 22 comprobaciones de un request, con su nombre en español y en inglés, su nombre en el archivo, qué compara y ejemplos que pasan y que fallan.
+description: Cada una de las 23 comprobaciones de un request, con su nombre en español y en inglés, su nombre en el archivo, qué compara y ejemplos que pasan y que fallan.
 sidebar:
   order: 10
 ---
 
 import { Steps, Tabs, TabItem, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-El menú **Comprobación** de una fila tiene 22 formas de comparar lo que trae la respuesta con lo que esperas. Esta página dice exactamente cuándo pasa cada una, para que elijas la correcta y entiendas un ✕. Para agregar comprobaciones, mira [Comprueba la respuesta](/es/requests/checks/).
+El menú **Comprobación** de una fila tiene 23 formas de comparar lo que trae la respuesta con lo que esperas. Esta página dice exactamente cuándo pasa cada una, para que elijas la correcta y entiendas un ✕. Para agregar comprobaciones, mira [Comprueba la respuesta](/es/requests/checks/).
 
 ![El menú Comprobación abierto en una fila de la pestaña Comprobaciones, con es igual a, no es igual a, es mayor que (resaltado), es mayor o igual a, es menor que, es menor o igual a, contiene y las siguientes hasta está vacío](/media/es/request-checks.webp)
 
@@ -35,7 +35,7 @@ content-length: 213
 }
 ```
 
-Tardó 180 ms. No tiene un campo `color`: los ejemplos usan `res.body.color` para un campo que no está.
+Tardó 180 ms. No tiene un campo `color`: los ejemplos usan `$response.body#/color` para un campo que no está.
 
 ## Todas las comprobaciones
 
@@ -63,8 +63,9 @@ Tardó 180 ms. No tiene un campo `color`: los ejemplos usan `res.body.color` par
 | **es true/false** | **is true/false** | `isBoolean` | No |
 | **es una lista** | **is a list** | `isArray` | No |
 | **es un objeto** | **is an object** | `isObject` | No |
+| **tiene N elementos** | **has N items** | `hasLength` | Sí |
 
-Los nombres del archivo son los mismos que los operadores de assert de Bruno. Antes de comparar, el valor esperado se lee como número, `true`/`false`, `null`, texto o JSON: mira [El valor esperado](/es/requests/checks/#el-valor-esperado).
+Antes de comparar, el valor esperado se lee como número, `true`/`false`, `null`, texto o JSON: mira [El valor esperado](/es/requests/checks/#el-valor-esperado).
 
 ## Compara valores
 
@@ -73,22 +74,22 @@ Los nombres del archivo son los mismos que los operadores de assert de Bruno. An
 Pasa cuando lo que lee la expresión es el valor esperado.
 
 - Un número y el mismo número escrito como texto son iguales: `19.9` es igual a `"19.9"`.
-- Un `true`/`false` y el texto `"true"`/`"false"` son iguales, esté el texto del lado que esté: `res.body.active` es igual a `"true"`, y un texto `"true"` en la respuesta es igual a `true`.
+- Un `true`/`false` y el texto `"true"`/`"false"` son iguales, esté el texto del lado que esté: `$response.body#/active` es igual a `"true"`, y un texto `"true"` en la respuesta es igual a `true`.
 - El texto se compara exacto: cuentan las mayúsculas, las minúsculas y los espacios.
 - Las listas y los objetos se comparan completos, como JSON: los elementos tienen que estar en el mismo orden, y los campos de un objeto también.
 - Un campo que no está nunca es igual a nada, ni siquiera a un valor esperado vacío.
 
 | Expresión | Valor esperado | Resultado | Por qué |
 |---|---|---|---|
-| `res.status` | `200` | ✓ | |
-| `res.body.price` | `"19.9"` | ✓ | Número y texto con el mismo número |
-| `res.body.active` | `"true"` | ✓ | `true` y el texto `"true"` |
-| `res.body.name` | `red t-shirt` | ✕ | Cambian las mayúsculas |
-| `res.body.tags` | `["clothes","sale"]` | ✓ | Misma lista, mismo orden |
-| `res.body.tags` | `["sale","clothes"]` | ✕ | Otro orden |
-| `res.body.dimensions` | `{"weight":200}` | ✓ | Mismo objeto |
-| `res.body.discount` | `null` | ✓ | |
-| `res.body.color` | `red` | ✕ | **Llegó: (no está)** |
+| `$statusCode` | `200` | ✓ | |
+| `$response.body#/price` | `"19.9"` | ✓ | Número y texto con el mismo número |
+| `$response.body#/active` | `"true"` | ✓ | `true` y el texto `"true"` |
+| `$response.body#/name` | `red t-shirt` | ✕ | Cambian las mayúsculas |
+| `$response.body#/tags` | `["clothes","sale"]` | ✓ | Misma lista, mismo orden |
+| `$response.body#/tags` | `["sale","clothes"]` | ✕ | Otro orden |
+| `$response.body#/dimensions` | `{"weight":200}` | ✓ | Mismo objeto |
+| `$response.body#/discount` | `null` | ✓ | |
+| `$response.body#/color` | `red` | ✕ | **Llegó: (no está)** |
 
 ### no es igual a
 
@@ -96,9 +97,9 @@ Pasa exactamente cuando **es igual a** fallaría. Un campo que no está pasa, po
 
 | Expresión | Valor esperado | Resultado | Por qué |
 |---|---|---|---|
-| `res.body.stock` | `0` | ✕ | Es `0` |
-| `res.body.sku` | `TSHIRT-BLUE-M` | ✓ | |
-| `res.body.color` | `red` | ✓ | No está: agrega una comprobación **existe** si el campo tiene que estar |
+| `$response.body#/stock` | `0` | ✕ | Es `0` |
+| `$response.body#/sku` | `TSHIRT-BLUE-M` | ✓ | |
+| `$response.body#/color` | `red` | ✓ | No está: agrega una comprobación **existe** si el campo tiene que estar |
 
 ## Compara números
 
@@ -106,14 +107,14 @@ Pasa exactamente cuando **es igual a** fallaría. Un campo que no está pasa, po
 
 | Comprobación | Expresión | Valor esperado | Resultado | Por qué |
 |---|---|---|---|---|
-| **es mayor que** | `res.body.price` | `10` | ✓ | 19.9 es mayor que 10 |
-| **es mayor que** | `res.body.stock` | `0` | ✕ | 0 no es mayor que 0 |
-| **es mayor o igual a** | `res.body.stock` | `0` | ✓ | 0 es mayor o igual a 0 |
-| **es menor que** | `res.responseTime` | `1000` | ✓ | 180 ms |
-| **es menor o igual a** | `res.body.price` | `19.9` | ✓ | |
-| **es menor que** | `res.headers.content-length` | `1000` | ✓ | El header `213` cuenta como número |
-| **es mayor que** | `res.body.name` | `1` | ✕ | **No son números** |
-| **es menor que** | `res.body.color` | `5` | ✕ | **No son números**: el campo no está |
+| **es mayor que** | `$response.body#/price` | `10` | ✓ | 19.9 es mayor que 10 |
+| **es mayor que** | `$response.body#/stock` | `0` | ✕ | 0 no es mayor que 0 |
+| **es mayor o igual a** | `$response.body#/stock` | `0` | ✓ | 0 es mayor o igual a 0 |
+| **es menor que** | **Tiempo de respuesta (ms)** | `1000` | ✓ | 180 ms |
+| **es menor o igual a** | `$response.body#/price` | `19.9` | ✓ | |
+| **es menor que** | `$response.header.content-length` | `1000` | ✓ | El header `213` cuenta como número |
+| **es mayor que** | `$response.body#/name` | `1` | ✕ | **No son números** |
+| **es menor que** | `$response.body#/color` | `5` | ✕ | **No son números**: el campo no está |
 
 ## Busca en textos, listas y objetos
 
@@ -131,15 +132,15 @@ Depende de lo que lee la expresión:
 
 | Expresión | Valor esperado | Resultado | Por qué |
 |---|---|---|---|
-| `res.body.name` | `T-shirt` | ✓ | |
-| `res.body.name` | `t-shirt` | ✕ | Cambian las mayúsculas |
-| `res.body.tags` | `sale` | ✓ | Un elemento es `sale` |
-| `res.body.tags` | `sal` | ✕ | En una lista, un elemento tiene que ser igual, no solo empezar igual |
-| `res.body.dimensions` | `weight` | ✓ | Tiene un campo `weight` |
-| `res.body.dimensions` | `200` | ✕ | En un objeto mira los nombres de los campos, no los valores |
-| `res.headers.content-type` | `json` | ✓ | |
-| `res.status` | `20` | ✓ | `200` leído como texto |
-| `res.body.color` | `red` | ✕ | No está |
+| `$response.body#/name` | `T-shirt` | ✓ | |
+| `$response.body#/name` | `t-shirt` | ✕ | Cambian las mayúsculas |
+| `$response.body#/tags` | `sale` | ✓ | Un elemento es `sale` |
+| `$response.body#/tags` | `sal` | ✕ | En una lista, un elemento tiene que ser igual, no solo empezar igual |
+| `$response.body#/dimensions` | `weight` | ✓ | Tiene un campo `weight` |
+| `$response.body#/dimensions` | `200` | ✕ | En un objeto mira los nombres de los campos, no los valores |
+| `$response.header.content-type` | `json` | ✓ | |
+| `$statusCode` | `20` | ✓ | `200` leído como texto |
+| `$response.body#/color` | `red` | ✕ | No está |
 
 <Aside type="caution">
 Un valor esperado vacío pasa con cualquier texto, incluso con un campo que no está. Escribe siempre lo que buscas.
@@ -151,9 +152,9 @@ Pasa exactamente cuando **contiene** fallaría. Un campo que no está pasa.
 
 | Expresión | Valor esperado | Resultado |
 |---|---|---|
-| `res.body.tags` | `outlet` | ✓ |
-| `res.body.tags` | `sale` | ✕ |
-| `res.body.color` | `red` | ✓ (no está) |
+| `$response.body#/tags` | `outlet` | ✓ |
+| `$response.body#/tags` | `sale` | ✕ |
+| `$response.body#/color` | `red` | ✓ (no está) |
 
 ### empieza con, termina con
 
@@ -161,12 +162,12 @@ Comparan el principio o el final del texto, con las mismas mayúsculas. Un núme
 
 | Comprobación | Expresión | Valor esperado | Resultado |
 |---|---|---|---|
-| **empieza con** | `res.body.sku` | `TSHIRT` | ✓ |
-| **empieza con** | `res.body.sku` | `tshirt` | ✕ |
-| **empieza con** | `res.body.price` | `19` | ✓ |
-| **termina con** | `res.body.sku` | `-M` | ✓ |
-| **termina con** | `res.headers.content-type` | `utf-8` | ✓ |
-| **empieza con** | `res.body.color` | `r` | ✕ |
+| **empieza con** | `$response.body#/sku` | `TSHIRT` | ✓ |
+| **empieza con** | `$response.body#/sku` | `tshirt` | ✕ |
+| **empieza con** | `$response.body#/price` | `19` | ✓ |
+| **termina con** | `$response.body#/sku` | `-M` | ✓ |
+| **termina con** | `$response.header.content-type` | `utf-8` | ✓ |
+| **empieza con** | `$response.body#/color` | `r` | ✕ |
 
 ### coincide con (regex)
 
@@ -174,11 +175,11 @@ Pasa cuando el texto coincide con una expresión regular. Escribe el patrón tal
 
 | Expresión | Valor esperado | Resultado | Por qué |
 |---|---|---|---|
-| `res.body.sku` | `^TSHIRT-[A-Z]+-[SML]$` | ✓ | |
-| `res.body.sku` | `/^tshirt/i` | ✓ | La opción `i` ignora las mayúsculas |
-| `res.body.sku` | `RED` | ✓ | Lo encuentra en el medio |
-| `res.body.id` | `^\d+$` | ✓ | `7` leído como texto |
-| `res.body.sku` | `[A-Z` | ✕ | **La expresión regular no es válida** |
+| `$response.body#/sku` | `^TSHIRT-[A-Z]+-[SML]$` | ✓ | |
+| `$response.body#/sku` | `/^tshirt/i` | ✓ | La opción `i` ignora las mayúsculas |
+| `$response.body#/sku` | `RED` | ✓ | Lo encuentra en el medio |
+| `$response.body#/id` | `^\d+$` | ✓ | `7` leído como texto |
+| `$response.body#/sku` | `[A-Z` | ✕ | **La expresión regular no es válida** |
 
 El valor no se lee como número ni como JSON, y las comillas son parte del patrón. Admite `{{variables}}`.
 
@@ -193,29 +194,29 @@ Estas comprobaciones no llevan valor esperado.
 | **es null** | Es exactamente `null` |
 | **está vacío** | No está, es `null`, un texto vacío `""`, una lista vacía `[]` o un objeto vacío `{}` |
 | **no está vacío** | Es cualquier otra cosa. `0`, `false` y un texto con un espacio no están vacíos |
-| **es verdadero** | Está y no es `false`, `0`, `""` ni `null`. Una lista `[]` o un objeto `{}` vacíos son verdaderos. Es lo que comprueba `.to.be.ok` de Postman |
+| **es verdadero** | Está y no es `false`, `0`, `""` ni `null`. Una lista `[]` o un objeto `{}` vacíos son verdaderos. Es lo que comprueba `lu.expect(x).to.be.ok` |
 
 | Comprobación | Expresión | Resultado | Por qué |
 |---|---|---|---|
-| **existe** | `res.body.id` | ✓ | |
-| **existe** | `res.body.discount` | ✓ | Es `null`, pero está |
-| **existe** | `res.body.color` | ✕ | |
-| **existe** | `res.body.reviews[0]` | ✕ | La lista está vacía |
-| **no existe** | `res.body.color` | ✓ | |
-| **no existe** | `res.body.discount` | ✕ | Un campo `null` está |
-| **es null** | `res.body.discount` | ✓ | |
-| **es null** | `res.body.color` | ✕ | No estar no es `null` |
-| **es null** | `res.body.note` | ✕ | `""` no es `null` |
-| **está vacío** | `res.body.reviews` | ✓ | `[]` |
-| **está vacío** | `res.body.note` | ✓ | `""` |
-| **está vacío** | `res.body.color` | ✓ | No está |
-| **está vacío** | `res.body.stock` | ✕ | `0` es un número, no está vacío |
-| **no está vacío** | `res.body.tags` | ✓ | |
-| **es verdadero** | `res.body.active` | ✓ | `true` |
-| **es verdadero** | `res.body.stock` | ✕ | `0` no es verdadero |
-| **es verdadero** | `res.body.reviews` | ✓ | `[]` es verdadero, aunque esté vacío |
+| **existe** | `$response.body#/id` | ✓ | |
+| **existe** | `$response.body#/discount` | ✓ | Es `null`, pero está |
+| **existe** | `$response.body#/color` | ✕ | |
+| **existe** | `$response.body#/reviews/0` | ✕ | La lista está vacía |
+| **no existe** | `$response.body#/color` | ✓ | |
+| **no existe** | `$response.body#/discount` | ✕ | Un campo `null` está |
+| **es null** | `$response.body#/discount` | ✓ | |
+| **es null** | `$response.body#/color` | ✕ | No estar no es `null` |
+| **es null** | `$response.body#/note` | ✕ | `""` no es `null` |
+| **está vacío** | `$response.body#/reviews` | ✓ | `[]` |
+| **está vacío** | `$response.body#/note` | ✓ | `""` |
+| **está vacío** | `$response.body#/color` | ✓ | No está |
+| **está vacío** | `$response.body#/stock` | ✕ | `0` es un número, no está vacío |
+| **no está vacío** | `$response.body#/tags` | ✓ | |
+| **es verdadero** | `$response.body#/active` | ✓ | `true` |
+| **es verdadero** | `$response.body#/stock` | ✕ | `0` no es verdadero |
+| **es verdadero** | `$response.body#/reviews` | ✓ | `[]` es verdadero, aunque esté vacío |
 
-Una expresión que Luvin no entiende no cuenta como "no está": **no existe** falla con el motivo, como **Usa res.status, res.body…, res.headers.nombre o res.responseTime**.
+Una expresión que Luvin no entiende no cuenta como "no está": **no existe** falla con el motivo, como *Usa una expresión de Arazzo de la respuesta ($statusCode, $response.body#/token, $response.header.nombre) o del request enviado (…)*.
 
 ## ¿De qué tipo es?
 
@@ -223,13 +224,31 @@ Estas comprobaciones no llevan valor esperado. Miran el tipo del valor en la res
 
 | Comprobación | Pasa con | Ejemplo que pasa | Ejemplo que falla |
 |---|---|---|---|
-| **es texto** | Un texto, aunque esté vacío | `res.body.name`, `res.body.note`, `res.headers.content-length` | `res.body.id` |
-| **es número** | Un número | `res.body.price`, `res.status`, `res.responseTime` | `res.headers.content-length` (los headers son texto) |
-| **es true/false** | `true` o `false` | `res.body.active` | `res.body.discount` |
-| **es una lista** | Una lista, aunque esté vacía | `res.body.tags`, `res.body.reviews` | `res.body.dimensions` |
-| **es un objeto** | Un objeto, que no sea lista ni `null` | `res.body.dimensions` | `res.body.tags`, `res.body.discount` |
+| **es texto** | Un texto, aunque esté vacío | `$response.body#/name`, `$response.body#/note`, `$response.header.content-length` | `$response.body#/id` |
+| **es número** | Un número | `$response.body#/price`, `$statusCode`, **Tiempo de respuesta (ms)** | `$response.header.content-length` (los headers son texto) |
+| **es true/false** | `true` o `false` | `$response.body#/active` | `$response.body#/discount` |
+| **es una lista** | Una lista, aunque esté vacía | `$response.body#/tags`, `$response.body#/reviews` | `$response.body#/dimensions` |
+| **es un objeto** | Un objeto, que no sea lista ni `null` | `$response.body#/dimensions` | `$response.body#/tags`, `$response.body#/discount` |
 
 Un campo que no está falla en todas las comprobaciones de tipo.
+
+## ¿Cuántos elementos?
+
+### tiene N elementos
+
+Pasa cuando una lista tiene exactamente esa cantidad de elementos, o un texto tiene esa cantidad de caracteres. El valor esperado es un número. Arazzo no tiene una expresión para el largo de una lista, así que esta comprobación lo cuenta.
+
+| Expresión | Valor esperado | Resultado | Por qué |
+|---|---|---|---|
+| `$response.body#/tags` | `2` | ✓ | Dos elementos |
+| `$response.body#/reviews` | `0` | ✓ | Una lista vacía |
+| `$response.body#/variants` | `3` | ✕ | Tiene 2 |
+| `$response.body#/sku` | `12` | ✓ | `TSHIRT-RED-M` tiene 12 caracteres |
+| `$response.body#/dimensions` | `1` | ✕ | Un objeto no es una lista |
+| `$response.body#/tags` | `dos` | ✕ | **No son números** |
+| `$response.body#/color` | `0` | ✕ | No está |
+
+Para más o menos que un número, usa un [script](/es/requests/scripts/): `lu.check('al menos 3 elementos', () => lu.response.json().items.length >= 3)`.
 
 ## Elige la comprobación correcta
 
@@ -239,7 +258,7 @@ Un campo que no está falla en todas las comprobaciones de tipo.
 | Que un campo está, sea cual sea su valor | **existe** |
 | Que una lista tiene algo | **no está vacío** |
 | Que un campo está y no es `false`, `0`, `""` ni `null` | **es verdadero** |
-| Cuántos elementos tiene una lista | **es igual a** sobre `res.body.items.length` |
+| Cuántos elementos tiene una lista | **tiene N elementos** sobre la lista |
 | Que una lista incluye un valor | **contiene** sobre la lista |
 | Que un texto incluye una palabra | **contiene**, o **coincide con (regex)** con `/palabra/i` para ignorar las mayúsculas |
 | Que un valor está en un rango | Dos comprobaciones: **es mayor o igual a** y **es menor o igual a** |

@@ -1,6 +1,6 @@
 ---
 title: Scripts
-description: Corre JavaScript antes de un request y después de su respuesta, como en Postman y Bruno, en el request, la carpeta y la colección. Dónde van, en qué orden corren, dónde ves sus pruebas y su consola, la confianza y la seguridad.
+description: Corre JavaScript con lu antes de un request y después de su respuesta, en el request, la carpeta y la colección. Dónde van, en qué orden corren, dónde ves sus comprobaciones y su consola, la confianza y la seguridad.
 sidebar:
   order: 14
 ---
@@ -9,9 +9,9 @@ import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components'
 
 Un script es JavaScript que corre **antes de enviar un request** o **después de que llega su respuesta**. Úsalo cuando las pestañas **Variables** y **Comprobaciones** no alcanzan: firmar un request, armar un valor con varios campos, llamar antes a otro endpoint o escribir una prueba con lógica.
 
-Los scripts usan la misma API que Postman (`pm.*`) y Bruno (`bru.*`, `req`, `res`). Un script que copias de Postman o Bruno corre en Luvin tal cual, en la mayoría de los casos. Las colecciones que importas conservan sus scripts completos: mira [Importar de Postman o Bruno](/es/get-started/import/#los-scripts-se-traen-completos).
+Un script usa `lu`, la API de scripts de Luvin: las variables y sus niveles, el request, la respuesta, las comprobaciones y enviar otro request. Cada nombre está en [La API de los scripts](/es/requests/scripts-api/). Los scripts de una colección que importas siguen corriendo tal cual, con [la API de compatibilidad](/es/requests/compatibility-api/).
 
-## Ejemplo: prueba a Pikachu y muestra su especie
+## Ejemplo: comprueba a Pikachu y muestra su especie
 
 <Steps>
 
@@ -20,17 +20,13 @@ Los scripts usan la misma API que Postman (`pm.*`) y Bruno (`bru.*`, `req`, `res
 3. Pega este script:
 
    ```js
-   const pokemon = pm.response.json();
+   const pokemon = lu.response.json()
 
-   pm.test("status is 200", () => {
-     pm.response.to.have.status(200);
-   });
-   pm.test("it is electric", () => {
-     pm.expect(pokemon.types[0].type.name).to.eql("electric");
-   });
+   lu.check('status is 200', () => lu.response.status === 200)
+   lu.check('it is electric', () => lu.expect(pokemon.types[0].type.name).to.equal('electric'))
 
-   pm.collectionVariables.set("speciesName", pokemon.species.name);
-   console.log("Species:", pokemon.species.name);
+   lu.set('speciesName', pokemon.species.name, 'collection')
+   console.log('Species:', pokemon.species.name)
    ```
 
 4. Pulsa **Enviar** (⌘/Ctrl + Enter).
@@ -38,6 +34,18 @@ Los scripts usan la misma API que Postman (`pm.*`) y Bruno (`bru.*`, `req`, `res
 6. Escribe `{{speciesName}}` en otro request de la colección. Vale `pikachu`.
 
 </Steps>
+
+## Escribir un script
+
+La pestaña **Scripts** te ayuda a escribir `lu`:
+
+- Un script vacío muestra **fragmentos para empezar**, como **Guardar un dato de la respuesta** o **Agregar un header**. Haz clic en uno para escribirlo.
+- Escribe `lu.` para ver todo lo que puede hacer un script, con la explicación de cada nombre y su valor en la última respuesta.
+- La barra de abajo del editor muestra un consejo cuando algo no coincide con la última respuesta, como un campo que no está en el body.
+
+Mira [Escríbelo con ayuda](/es/requests/scripts-api/#escríbelo-con-ayuda).
+
+Cuando un script usa [la API de compatibilidad](/es/requests/compatibility-api/), por ejemplo uno que llegó con una colección importada, las líneas que tienen una forma en `lu` se subrayan. El script corre tal cual; **Cambiar esta línea** y **Pasar todo el script a `lu`** lo reescriben solo si lo pides.
 
 ## Dónde van los scripts
 
@@ -60,12 +68,12 @@ Cuando un request también tiene scripts de carpeta o de colección, su pestaña
 Los scripts corren en los requests HTTP y GraphQL. Los requests gRPC y WebSocket no los tienen.
 
 <Aside type="note" title="No en los pasos de un workflow">
-Los scripts corren cuando envías un request, en el runner y en las pruebas de rendimiento de requests. No corren en los pasos de un workflow: un workflow pasa los datos con sus propios outputs e inputs. Cuando armas un workflow desde requests, Luvin lee cada `set` de sus scripts de después de la respuesta, sin correrlos, y con ellos conecta los datos entre pasos. Por ejemplo, si el script de un paso hace `pm.collectionVariables.set("productId", json.products[0].id)`, un paso posterior que usa `{{productId}}` lo toma de la respuesta de ese paso. Lo mismo vale para el token del login. Mira [Armar desde requests guardados](/es/design/from-requests/) y [El token de un login](/es/authorization/token-from-login/).
+Los scripts corren cuando envías un request, en el runner y en las pruebas de rendimiento de requests. No corren en los pasos de un workflow: un workflow pasa los datos con sus propios outputs e inputs. Cuando armas un workflow desde requests, Luvin lee cada `set` de sus scripts de después de la respuesta, sin correrlos, y con ellos conecta los datos entre pasos. Por ejemplo, si el script de un paso hace `lu.set('productId', lu.response.json().products[0].id)`, un paso posterior que usa `{{productId}}` lo toma de la respuesta de ese paso. Lo mismo vale para el token del login. Mira [Armar desde requests guardados](/es/design/from-requests/) y [El token de un login](/es/authorization/token-from-login/).
 </Aside>
 
 ## En qué orden corren
 
-Luvin sigue el orden de Postman. Cuando pulsas **Enviar**:
+Cuando pulsas **Enviar**:
 
 <Steps>
 
@@ -84,20 +92,23 @@ Un script ve el request como está escrito, con sus `{{variables}}`. No ve la au
 | Qué pasa | Resultado |
 |---|---|
 | Un script **Antes del request** lanza un error | El request **no se envía**. El área de la respuesta dice **El script de antes del request falló, así que el request no se envió.**, con el script y la línea, por ejemplo **Antes del request · colección, línea 2**, y lo que el script escribió en la consola. |
-| Un script **Antes del request** llama a `pm.execution.skipRequest()` | El request no se envía: *No se envió: el script de antes del request (colección) lo saltó con pm.execution.skipRequest().* |
+| Un script **Antes del request** llama a `lu.request.skip()` | El request no se envía: *No se envió: el script de antes del request (colección) pidió no enviarlo.* |
 | Un script **Después de la respuesta** lanza un error | La respuesta se ve igual. El error aparece en la pestaña **Pruebas** y cuenta como una prueba fallida. Los demás scripts de después de la respuesta corren igual. |
-| Un script trabaja más de 10 segundos | Se corta: **Se detuvo: tardó más de 10 segundos.** El tiempo que espera a `pm.sendRequest` o a `setTimeout` no cuenta. |
+| Un script trabaja más de 10 segundos | Se corta: **Se detuvo: tardó más de 10 segundos.** El tiempo que espera a `lu.send` o a `setTimeout` no cuenta. |
 | Un script usa más de 64 MB | **Se detuvo: usó más de 64 MB de memoria.** |
-| Un script espera más de 60 segundos en total | **Se detuvo: esperó más de 60 segundos (pm.sendRequest o setTimeout).** |
-| Un script usa algo que Luvin no tiene | Esa línea falla con `` `pm.vault.get` todavía no está en Luvin. `` (con el nombre que usó). Mira [La API de los scripts](/es/requests/scripts-api/#lo-que-no-está-disponible). |
+| Un script espera más de 60 segundos en total | **Se detuvo: esperó más de 60 segundos (un request enviado desde el script o un setTimeout).** |
+| Un script usa un nombre que `lu` no tiene | Esa línea falla con `` `lu.algo` no existe. Escribe `lu.` para ver lo que puede hacer un script. `` (con el nombre que usó). Mira [Mensajes](/es/requests/scripts-api/#mensajes). |
+| Un script importado usa algo que Luvin no tiene | Esa línea falla con `` `nombre` no está en Luvin. ``, con el nombre que usó. Mira [Lo que no está en Luvin](/es/requests/compatibility-api/#lo-que-no-está-en-luvin). |
 
 Un script de colección puede detener todos los requests a propósito. Por ejemplo, este script **Antes del request** de la colección detiene cualquier request que se envíe antes de iniciar sesión:
 
 ```js
-if (!pm.collectionVariables.get("token") && pm.info.requestName !== "Log in") {
-  throw new Error('Missing token. Send "Log in" first.');
+if (!lu.has('token') && lu.request.name !== 'Log in') {
+  throw new Error('Missing token. Send "Log in" first.')
 }
 ```
+
+El mismo script podría llamar a `lu.request.skip()` en vez de lanzar un error: entonces el request no se envía, y no cuenta como un fallo.
 
 ![La respuesta de Get orders: el script de antes del request falló, así que el request no se envió, en Antes del request · colección, línea 2, con Missing token. Send "Log in" first.](/media/es/scripts-before-failed.webp)
 
@@ -105,10 +116,10 @@ if (!pm.collectionVariables.get("token") && pm.info.requestName !== "Log in") {
 
 | Qué | Dónde |
 |---|---|
-| `pm.test`, `test` (Bruno), `tests["…"]` | La pestaña **Pruebas** de la respuesta: ✓ o ✕ con el nombre de cada prueba y, si falló, por qué. La pestaña muestra cuántas fallaron en rojo, o cuántas pasaron en verde. Cuando las pruebas vienen de varios niveles, cada una dice de cuál. |
+| `lu.check`, y las pruebas de la [API de compatibilidad](/es/requests/compatibility-api/) | La pestaña **Pruebas** de la respuesta: ✓ o ✕ con el nombre de cada prueba y, si falló, por qué. La pestaña muestra cuántas fallaron en rojo, o cuántas pasaron en verde. Cuando las pruebas vienen de varios niveles, cada una dice de cuál. |
 | `console.log`, `info`, `warn`, `error`, `debug` | La pestaña **Consola** de la respuesta, en orden. Cada línea dice qué script la escribió, por ejemplo **Antes del request · carpeta «Clientes»**. Si no hay nada: *Los scripts no escribieron nada (console.log).* |
 | Un error | Arriba en **Pruebas**, o en el área de la respuesta si el request no se envió. |
-| `pm.sendRequest` | La pestaña **Network** de las [Dev Tools](/es/dev-tools/network/), como un request más con el nombre del request seguido de `· sendRequest`, con los secretos tapados. |
+| `lu.send` | La pestaña **Network** de las [Dev Tools](/es/dev-tools/network/), como un request más con el nombre del request seguido de `· sendRequest`, con los secretos tapados. |
 
 La pestaña **Pruebas** aparece cuando el envío tuvo pruebas o un error. La pestaña **Consola** aparece siempre que corrió un script.
 
@@ -118,21 +129,21 @@ La pestaña **Pruebas** aparece cuando el envío tuvo pruebas o un error. La pes
 
 ## Las variables que guarda un script
 
-Un script puede guardar valores con `set`. Dónde queda el valor depende de lo que llama:
+Un script guarda valores con `lu.set(nombre, valor, nivel?)`. Dónde queda el valor depende del nivel:
 
 | Llamada | Dónde queda el valor | Cuánto dura |
 |---|---|---|
-| `pm.environment.set`, `bru.setEnvVar` | El **valor actual** de la variable en el ambiente activo | Hasta que lo restableces |
-| `pm.collectionVariables.set` | El valor actual de la variable de la colección | Hasta que lo restableces |
-| `pm.globals.set`, `bru.setGlobalEnvVar` | El valor actual en el ambiente global activo. Si no hay ninguno, Luvin crea uno con el nombre del ambiente activo | Hasta que lo restableces |
-| `pm.variables.set` | Solo este envío: lo lee el script de después de la respuesta del mismo request | Este envío |
-| `bru.setVar` | Un valor guardado, como los de la pestaña **Variables** | Mientras la colección está abierta |
+| `lu.set('token', valor, 'environment')` | El **valor actual** de la variable en el ambiente activo | Hasta que lo restableces |
+| `lu.set('token', valor, 'collection')` | El valor actual de la variable de la colección | Hasta que lo restableces |
+| `lu.set('token', valor, 'global')` | El valor actual en el ambiente global activo. Si no hay ninguno, Luvin crea uno con el nombre del ambiente activo | Hasta que lo restableces |
+| `lu.set('token', valor, 'run')` | Solo este envío o esta corrida: lo lee el script de después de la respuesta del mismo request | Este envío o esta corrida |
+| `lu.set('token', valor)` | Donde `token` ya vive. Si no vive en ninguno, el ambiente activo y, sin ambiente activo, la colección | Hasta que lo restableces |
 
-El **valor actual** funciona como en Postman:
+El **valor actual**:
 
 - Se guarda **en este equipo**, cifrado. No se escribe en los archivos del workspace, así que nunca llega a git. Cada persona del equipo tiene el suyo.
 - Sobrevive al cierre de Luvin. El token que guardó un script de login sigue ahí al día siguiente.
-- Le gana al valor del archivo en el mismo nivel. El orden entre niveles no cambia: un `pm.collectionVariables.set` no le gana a una variable del ambiente con el mismo nombre. Mira [Niveles de las variables](/es/environments/variable-levels/).
+- Le gana al valor del archivo en el mismo nivel. El orden entre niveles no cambia: un `lu.set` con el nivel `'collection'` no le gana a una variable del ambiente con el mismo nombre. Mira [Niveles de las variables](/es/environments/variable-levels/).
 - Si la variable no existe en ese nivel, el `set` la crea solo como valor actual.
 - Una variable con valor actual tiene un botón **Restablecer** (↺) en el panel **Variables**. Su tooltip dice **Restablecer: volver al valor del archivo**. La pestaña **Variables** de la colección también tiene **Restablecer todos**. Cuando pasas el mouse por una `{{variable}}` en un campo, la tarjeta dice *Valor actual de este equipo: lo guardó el script de «Log in». No está en los archivos ni en git.*, con **Restablecer**.
 - También puedes escribir un valor actual a mano en esos dos lugares.
@@ -140,11 +151,11 @@ El **valor actual** funciona como en Postman:
 
 ![La tarjeta de la variable token en una cabecera de Get customer: Valor actual de este equipo: lo guardó el script de «Log in». No está en los archivos ni en git., con Restablecer](/media/es/variables-current-value.webp)
 
-Una variable de colección secreta de Postman vive en un ambiente, porque en Luvin los secretos solo viven en los ambientes. `pm.collectionVariables.get` y `set` la encuentran igual ahí, así que el script corre sin cambios.
+Un secreto solo vive en un ambiente. `lu.get` y `lu.set` con el nivel `'collection'` lo encuentran igual ahí, en el ambiente donde vive.
 
 ## Confiar en una colección
 
-Un script puede leer las variables y los secretos del ambiente activo, y puede mandarlos a otro lado con `pm.sendRequest`. Por eso los scripts de una colección que no escribiste no corren hasta que confíes en ella.
+Un script puede leer las variables y los secretos del ambiente activo, y puede mandarlos a otro lado con `lu.send`. Por eso los scripts de una colección que no escribiste no corren hasta que confíes en ella.
 
 Cuando abres una colección con scripts en la que este equipo todavía no confía, por ejemplo justo después de importarla o de clonarla desde git, Luvin pregunta **¿Confías en esta colección?**:
 
@@ -172,15 +183,15 @@ Ten en cuenta:
 - Si un `git pull` cambia los scripts de una colección en la que ya confías, Luvin no vuelve a preguntar. Revisa los cambios de los scripts en el pull request, como revisas el código.
 
 <Aside type="tip">
-¿No estás seguro de una colección? Elige **Ahora no**, abre la pestaña **Scripts** de la colección, de sus carpetas y de algunos requests, y léelos. Busca llamadas a `pm.sendRequest`, `bru.sendRequest` o `axios` hacia direcciones que no conoces.
+¿No estás seguro de una colección? Elige **Ahora no**, abre la pestaña **Scripts** de la colección, de sus carpetas y de algunos requests, y léelos. Busca requests enviados desde un script (`lu.send`, `axios` o los envíos de la [API de compatibilidad](/es/requests/compatibility-api/)) hacia direcciones que no conoces.
 </Aside>
 
 ## En el runner y en las pruebas de rendimiento
 
 Los scripts también corren en [el runner](/es/runner/requests/) y en las [pruebas de rendimiento](/es/runner/performance/) de requests, en el mismo orden, en cada iteración.
 
-- `pm.iterationData` tiene la fila del archivo de datos de esa iteración, y `pm.info.iteration` su número, desde `0`.
-- Lo que guarda un request pasa a los requests siguientes de la corrida. Un script lo lee en su nivel: lo que «Log in» guarda con `pm.collectionVariables.set`, «Get orders» lo lee con `pm.collectionVariables.get`.
+- `lu.data` tiene la fila del archivo de datos de esa iteración, y `lu.iteration` su número, desde `0`.
+- Lo que guarda un request pasa a los requests siguientes de la corrida: lo que «Log in» guarda con `lu.set('token', …)`, «Get orders» lo lee con `lu.get('token')`.
 - Los valores actuales que guarda un script se conservan solo si **Conservar las variables al terminar** está activado. En una prueba de rendimiento nunca se conservan: cada usuario virtual tiene los suyos.
 - Cada request de la corrida lista sus pruebas junto a sus comprobaciones, por ejemplo `5/6`. Los totales suman un contador de **pruebas**.
 - Un request con una prueba fallida falla, aunque responda `200`. Un request sin comprobaciones cuyas pruebas pasan todas, pasa.
@@ -197,10 +208,10 @@ Los scripts corren aislados, en un motor de JavaScript aparte, en su propio hilo
 | Leer y cambiar el request antes de enviarlo | Leer ni escribir archivos de tu equipo |
 | Leer la respuesta | Ejecutar programas ni comandos |
 | Leer y guardar variables, incluidos los secretos del ambiente activo | Abrir conexiones por su cuenta: no hay `fetch` ni `XMLHttpRequest` |
-| Enviar otros requests con `pm.sendRequest`, `bru.sendRequest` o `axios`, que Luvin envía como cualquier request | Cargar librerías aparte de las que trae Luvin |
+| Enviar otros requests con `lu.send` o `axios`, que Luvin envía como cualquier request | Cargar librerías aparte de las que trae Luvin |
 | Usar las librerías que trae Luvin: `chai`, `crypto-js`, `lodash`, `moment`, `uuid` y otras | Trabajar más de 10 segundos, usar más de 64 MB o esperar más de 60 segundos |
 
-Cada `pm.sendRequest` tiene un límite de 30 segundos. Las `{{variables}}` de su URL o de su body no se reemplazan: ármalas con `pm.variables.get` o `pm.variables.replaceIn`.
+Cada `lu.send` tiene un límite de 30 segundos, y reemplaza las `{{variables}}` de su URL, sus headers y su body.
 
 ## Cómo se guardan los scripts
 
@@ -214,9 +225,7 @@ method: GET
 url: https://pokeapi.co/api/v2/pokemon/pikachu
 scripts:
   after: |-
-    pm.test("status is 200", () => {
-      pm.response.to.have.status(200);
-    });
+    lu.check('status is 200', () => lu.response.status === 200)
 ```
 
 `before` tiene el script **Antes del request** y `after` el de **Después de la respuesta**. Un archivo con scripts se escribe con `version: 2`, así una versión anterior de Luvin que no conoce los scripts lo abre pero no lo sobrescribe. Los valores actuales que guardan los scripts nunca se escriben en estos archivos. Mira [Cómo se guarda un request](/es/requests/files/).
@@ -227,20 +236,20 @@ Los dos trabajan juntos en el mismo request. Las pestañas **Variables** y **Com
 
 | Quieres | Usa |
 |---|---|
-| Guardar un token o un id de la respuesta | La pestaña **Variables** |
+| Guardar un token o un id de la respuesta, también solo cuando responde 200 | La pestaña **Variables**, con **Cuándo** |
 | Revisar el status, un campo, un header o el tiempo | La pestaña **Comprobaciones** |
 | Firmar el request, agregar un header calculado o una fecha | Un script **Antes del request** |
-| Llamar a un endpoint de login antes del request | Un script **Antes del request** con `pm.sendRequest` |
+| Llamar a un endpoint de login antes del request | Un script **Antes del request** con `lu.send` |
 | Revisar algo solo bajo una condición, o recorrer una lista | Un script **Después de la respuesta** |
-| Conservar un valor después de cerrar Luvin | Un script con `pm.environment.set` o `pm.collectionVariables.set` |
+| Conservar un valor después de cerrar Luvin | Un script con `lu.set` |
 
 Mira [Variables y comprobaciones](/es/requests/variables-and-checks/).
 
 ## Relacionado
 
 <CardGrid>
-  <LinkCard title="La API de los scripts" href="/es/requests/scripts-api/" description="Cada objeto de pm y bru, y lo que no está disponible." />
+  <LinkCard title="La API de los scripts" href="/es/requests/scripts-api/" description="Cada nombre de lu, con su explicación y un ejemplo." />
   <LinkCard title="Variables y comprobaciones" href="/es/requests/variables-and-checks/" description="Guarda valores y revisa la respuesta sin código." />
-  <LinkCard title="Importar de Postman o Bruno" href="/es/get-started/import/" />
+  <LinkCard title="La API de compatibilidad" href="/es/requests/compatibility-api/" description="Los scripts de una colección importada, y cómo pasarlos a lu." />
   <LinkCard title="Ejecuta requests" href="/es/runner/requests/" />
 </CardGrid>

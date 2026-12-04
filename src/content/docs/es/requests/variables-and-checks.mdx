@@ -11,13 +11,15 @@ Cuando llega la respuesta, un request puede hacer dos cosas más. Puede **guarda
 
 Úsalas cuando un request alimenta al siguiente (inicias sesión y después llamas con el token) y cuando "respondió" no alcanza para decir "funcionó".
 
-Para lo que estas pestañas no pueden hacer, como firmar un request o una prueba con una condición, un request también tiene una pestaña **Scripts**, con JavaScript como en Postman. Las dos cosas trabajan juntas: mira [¿Scripts o las pestañas Variables y Comprobaciones?](/es/requests/scripts/#scripts-o-las-pestañas-variables-y-comprobaciones)
+Las dos pestañas leen la respuesta con **expresiones de Arazzo**, como `$statusCode` o `$response.body#/token`: las mismas que usa un paso de un workflow en sus outputs y sus criterios de éxito. Lo que escribes aquí funciona igual en un workflow.
+
+Para lo que estas pestañas no pueden hacer, como firmar un request o una prueba que recorre una lista, un request también tiene una pestaña **Scripts**, con JavaScript y `lu`. Las dos cosas trabajan juntas: mira [¿Scripts o las pestañas Variables y Comprobaciones?](/es/requests/scripts/#scripts-o-las-pestañas-variables-y-comprobaciones)
 
 ## Las dos pestañas
 
 | Pestaña | Qué hace | Cuándo se ejecuta | Dónde ves el resultado |
 |---|---|---|---|
-| **Variables** | Lee un valor de la respuesta y lo guarda como `{{nombre}}` | Después de cada respuesta | **Variables guardadas**, en la pestaña **Comprobaciones** de la respuesta, y **Guardadas ahora**, en la pestaña **Variables** |
+| **Variables** | Lee un valor de la respuesta y lo guarda como `{{nombre}}` | Después de cada respuesta, o solo con las respuestas que elijas en **Cuándo** | **Variables guardadas**, en la pestaña **Comprobaciones** de la respuesta, y **Guardadas ahora**, en la pestaña **Variables** |
 | **Comprobaciones** | Compara un valor de la respuesta con lo que esperas | Después de cada respuesta, en el runner y en las pruebas de rendimiento | Un chip junto al status, como **✓ 4 de 4 comprobaciones**, y la pestaña **Comprobaciones** de la respuesta |
 
 Funcionan en los requests HTTP y GraphQL. Los requests gRPC y WebSocket no las tienen.
@@ -33,21 +35,21 @@ Dos requests contra la [PokéAPI](https://pokeapi.co). El primero lee un Pokémo
 <Steps>
 
 1. Crea un request **Get pokemon**: `GET https://pokeapi.co/api/v2/pokemon/pikachu`.
-2. En su pestaña **Variables**, haz clic dos veces en **Variable** y completa las dos filas:
+2. En su pestaña **Variables**, haz clic dos veces en **Variable** y completa las dos filas. Deja **Cuándo** en **Siempre**:
 
    | Nombre | De la respuesta |
    |---|---|
-   | `pokemonId` | `res.body.id` |
-   | `speciesName` | `res.body.species.name` |
+   | `pokemonId` | `$response.body#/id` |
+   | `speciesName` | `$response.body#/species/name` |
 
-3. En su pestaña **Comprobaciones**, haz clic cuatro veces en **Comprobación** y completa las filas:
+3. En su pestaña **Comprobaciones**, haz clic tres veces en **Comprobación** y completa las filas. Después haz clic en el chip rápido **tarda menos de 1 s**:
 
    | De la respuesta | Comprobación | Valor esperado |
    |---|---|---|
-   | `res.status` | **es igual a** | `200` |
-   | `res.body.name` | **es igual a** | `pikachu` |
-   | `res.body.types[0].type.name` | **es igual a** | `electric` |
-   | `res.responseTime` | **es menor que** | `1000` |
+   | `$statusCode` | **es igual a** | `200` |
+   | `$response.body#/name` | **es igual a** | `pikachu` |
+   | `$response.body#/types/0/type/name` | **es igual a** | `electric` |
+   | **Tiempo de respuesta (ms)** | **es menor que** | `1000` |
 
 4. Pulsa **Enviar** (⌘/Ctrl + Enter). Junto al status ves **✓ 4 de 4 comprobaciones**. La pestaña **Comprobaciones** de la respuesta lista las cuatro comprobaciones y, en **Variables guardadas**, `{{pokemonId}}` con `25` y `{{speciesName}}` con `pikachu`.
 5. Crea un request **Get species**: `GET https://pokeapi.co/api/v2/pokemon-species/{{pokemonId}}`.
@@ -55,9 +57,9 @@ Dos requests contra la [PokéAPI](https://pokeapi.co). El primero lee un Pokémo
 
    | De la respuesta | Comprobación | Valor esperado |
    |---|---|---|
-   | `res.status` | **es igual a** | `200` |
-   | `res.body.id` | **es igual a** | `{{pokemonId}}` |
-   | `res.body.name` | **es igual a** | `{{speciesName}}` |
+   | `$statusCode` | **es igual a** | `200` |
+   | `$response.body#/id` | **es igual a** | `{{pokemonId}}` |
+   | `$response.body#/name` | **es igual a** | `{{speciesName}}` |
 
 7. Pulsa **Enviar**. Luvin envía `GET https://pokeapi.co/api/v2/pokemon-species/25` y el chip dice **✓ 3 de 3 comprobaciones**. En la pestaña **Comprobaciones** de la respuesta, cada valor esperado muestra en qué se convirtió, por ejemplo `{{pokemonId}}` (25).
 
@@ -73,7 +75,7 @@ Para enviar los dos en orden con un clic, usa el runner: mira [Lee los resultado
 
 1. Luvin envía el request con cada `{{nombre}}` reemplazado: las variables del ambiente activo y los valores guardados antes.
 2. Llega la respuesta. Si no hay respuesta (la API no respondió a tiempo, falló la conexión), no pasa nada más: no se guarda ninguna variable y no se revisa ninguna comprobación.
-3. Cada fila activa de **Variables** que tiene nombre y expresión lee la respuesta. Lo que encuentra se guarda. Una fila que no encuentra nada se informa como no guardada.
+3. Cada fila activa de **Variables** que tiene nombre y expresión, y cuyo **Cuándo** cumple la respuesta, lee la respuesta. Lo que encuentra se guarda. Una fila que no encuentra nada se informa como no guardada. Una fila cuyo **Cuándo** no cumple la respuesta conserva el valor que tenía.
 4. Cada fila activa de **Comprobaciones** lee la respuesta y compara el valor con su valor esperado. Las `{{variables}}` del valor esperado se reemplazan primero, incluidas las que esta misma respuesta acaba de guardar.
 5. La respuesta muestra el resumen junto al status y el detalle en su pestaña **Comprobaciones**. El envío pasa al historial con los valores secretos tapados.
 
@@ -86,43 +88,51 @@ Si el request, su carpeta o su colección tienen [scripts](/es/requests/scripts/
 Las variables y las comprobaciones se guardan en el archivo del request, así que viajan con la colección en git. El valor que guardó una variable nunca se escribe ahí. Para **Get pokemon**:
 
 ```yaml
+version: 11
 vars:
   - name: pokemonId
-    from: res.body.id
+    from: $response.body#/id
   - name: speciesName
-    from: res.body.species.name
+    from: $response.body#/species/name
 asserts:
-  - expr: res.status
+  - expr: $statusCode
     op: eq
     value: "200"
-  - expr: res.body.name
+  - expr: $response.body#/name
     op: eq
     value: pikachu
-  - expr: res.body.types[0].type.name
+  - expr: $response.body#/types/0/type/name
     op: eq
     value: electric
-  - expr: res.responseTime
+  - expr: responseTime
     op: lt
     value: "1000"
 ```
 
 - Una fila que desmarcaste se guarda con `enabled: false`.
 - Una variable secreta lleva `secret: true`.
+- Una variable que se guarda solo con algunas respuestas lleva `when`, una condición de Arazzo como `$statusCode == 200`.
+- **Tiempo de respuesta (ms)** se guarda como `responseTime`, y **tiene N elementos** como `hasLength`. Arazzo no tiene una expresión para ellos, así que tienen nombre propio.
+- Un request cuyas filas usan expresiones de Arazzo, `responseTime`, `hasLength` o `when` se escribe con `version: 11`, así una versión anterior de Luvin lo abre pero no lo sobrescribe. Un request sin ellos conserva su versión.
 - Las comprobaciones sin valor esperado, como **existe**, no llevan `value`.
 - Una fila de variable sin nombre ni expresión, o una comprobación sin expresión, no se guarda.
 
 El nombre de cada `op` está en [Las comprobaciones, una por una](/es/requests/check-operators/). Mira también [Cómo se guarda un request](/es/requests/files/).
 
+## Filas con la sintaxis de antes
+
+Las filas escritas como `res.status` o `res.body.user.id`, por ejemplo en una colección importada de Bruno o en un request que guardó una versión anterior, siguen funcionando. Debajo de cada una, la pestaña dice *Esta fila usa la sintaxis de antes (`res.body.user.id`) y sigue funcionando.*, con **Pasar a la expresión de Arazzo** cuando tiene una forma exacta. Mira [Filas con la sintaxis de antes](/es/requests/check-expressions/#filas-con-la-sintaxis-de-antes).
+
 ## Aprende cada parte
 
 | Para… | Lee |
 |---|---|
-| Guardar un token o un id, marcarlo como secreto y saber dónde vive | [Guarda valores de una respuesta](/es/requests/save-variables/) |
+| Guardar un token o un id, solo con un `200`, marcarlo como secreto y saber dónde vive | [Guarda valores de una respuesta](/es/requests/save-variables/) |
 | Agregar comprobaciones, usar los chips rápidos y escribir el valor esperado | [Comprueba la respuesta](/es/requests/checks/) |
 | Saber exactamente cuándo pasa cada comprobación, con ejemplos | [Las comprobaciones, una por una](/es/requests/check-operators/) |
-| Leer el status, un header, un campo o un elemento de una lista | [Expresiones de la respuesta](/es/requests/check-expressions/) |
+| Leer el status, un header, un campo o un elemento de una lista con una expresión de Arazzo | [Expresiones de la respuesta](/es/requests/check-expressions/) |
 | Entender el chip, la pestaña **Comprobaciones**, el runner y el historial | [Lee los resultados de las comprobaciones](/es/requests/check-results/) |
-| Escribir JavaScript antes del request o después de la respuesta, como en Postman | [Scripts](/es/requests/scripts/) |
+| Escribir JavaScript con `lu` antes del request o después de la respuesta | [Scripts](/es/requests/scripts/) |
 | Saber en qué se convierte un `assert` de Bruno, o pasar un test de Postman a una comprobación | [Asserts de Bruno y tests de Postman](/es/requests/checks-from-postman/) |
 
 ## Relacionado
