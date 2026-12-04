@@ -74,7 +74,7 @@ const sidebar = [
     ]],
   ]),
   section('Send requests', 'Enviar requests', 'requests', [
-    ['Basics', 'Lo básico', ['overview', 'http', 'params-headers-body', 'auto-headers', 'send-files', 'response-details', 'files', 'cookies-and-examples']],
+    ['Basics', 'Lo básico', ['overview', 'http', 'params-headers-body', 'auto-headers', 'send-files', 'response-details', 'files', 'cookies-and-examples', 'contract']],
     ['Variables and checks', 'Variables y comprobaciones', ['variables-and-checks', 'save-variables', 'checks', 'check-operators', 'check-expressions', 'check-results', 'checks-from-postman']],
     ['Scripts', 'Scripts', ['scripts', 'scripts-api']],
     ['Other protocols', 'Otros protocolos', ['graphql', 'grpc', 'websocket']],
@@ -87,6 +87,7 @@ const sidebar = [
   ]),
   section('Contracts', 'Contratos', 'contracts', [
     ['Start here', 'Empieza aquí', ['overview', 'add', 'list']],
+    ['Contracts from your requests', 'Contratos desde tus requests', ['from-requests', 'what-it-learns', 'header', 'suggestions']],
     ['Edit and validate', 'Editar y validar', ['edit', 'lint-errors', 'impact', 'try-it-out']],
     ['How Luvin uses a contract', 'Cómo usa Luvin un contrato', ['operations-and-steps', 'schemas-and-cases', 'servers-and-credentials', 'examples', 'response-check']],
     ['Events, references and URLs', 'Eventos, referencias y URLs', ['asyncapi', 'references', 'remote-and-refs']],

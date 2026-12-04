@@ -1,6 +1,6 @@
 ---
 title: Read a response in detail
-description: "Everything in the response area of a request: status, time and size with their details, the body views, headers, cookies, the request that was sent, and how to copy or save the response."
+description: "Everything in the response area of a request: below or beside the request, status, time and size with their details, the body views, headers, cookies, the request that was sent, and how to copy or save the response."
 sidebar:
   order: 4
 ---
@@ -34,6 +34,23 @@ The rest of the page explains each part.
 
 When a call fails this way, a fold-out **Sent request** under the message shows the URL and the headers that were sent. See [Connection help](/dev-tools/connection-help/).
 
+## Below or beside
+
+The response goes below the request or beside it. Choose **Below** or **Beside** at the end of the response bar; before the first response, the buttons are already there. Luvin remembers your choice on this computer, for every request.
+
+![Create order with the response beside the request: the Body tab on the left and 201 Created on the right, with Below and Beside](/media/en/request-response-beside.webp)
+
+| Layout | How to resize |
+|---|---|
+| **Below** | Drag the line between the request and the response up or down. |
+| **Beside** | Drag the line between them left or right, or click it and use ← and →. Double-click it to go back to the original width. |
+
+With the response beside, the tabs of the request may not fit: the row scrolls, and an arrow, **More tabs**, shows the rest.
+
+When the request area is narrower than 720 pixels, the response goes below even if you chose **Beside**. Its tooltip says *Not enough room for the response beside: it shows below until the window is wider (or you close a side panel).* It goes back beside as soon as there is room.
+
+The layout applies to HTTP, GraphQL and gRPC requests and to saved examples.
+
 ## The bar above the response
 
 When the API answers, a bar shows, from left to right:
@@ -43,6 +60,7 @@ When the API answers, a bar shows, from left to right:
 - **The time**, for example `985 ms`.
 - **The size**, for example `1.26 KB`.
 - **A globe icon**, when Luvin knows the address of the server.
+- **Below** and **Beside**, which place the response. See [Below or beside](#below-or-beside).
 - **Copy** and **Save response**, on the right.
 
 Move the mouse over the time, the size or the globe, or reach them with the keyboard, to open a card with the details.
@@ -106,6 +124,8 @@ Click inside the body and press ⌘ + F (Ctrl + F). A search box opens. Use it t
 ### The expandable table
 
 In **Preview**, a JSON response is a table of **key** and **value**. Objects and lists have an arrow. Click a row to open it and see what it holds. The badge says how much it contains: `{3}` is an object with three fields and `[2]` is a list with two items. Empty ones say **empty**.
+
+In an HTTP request, each field also has **Describe**: what you write goes to the contract Luvin builds from your requests, as the description of that field of the response. See [Describe a request for its contract](/requests/contract/#describe-each-field).
 
 ### A page drawn
 

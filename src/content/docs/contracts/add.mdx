@@ -17,7 +17,7 @@ You have an empty collection and the file `pokeapi.openapi.yaml`.
 
 1. Drag `pokeapi.openapi.yaml` from your computer onto the Luvin window. The window says *Drop to add to «collection»*.
 2. Release it. You see *Added 1 file(s) to the collection*.
-3. In the **Contracts** section of the sidebar, the row `pokeapi.openapi.yaml` appears with the mark ○ and the type `openapi`. No workflow uses it yet.
+3. In the **Contracts** section of the sidebar, the row `pokeapi.openapi.yaml` appears with a faint icon and the type `openapi`. No workflow uses it yet.
 4. Click **+** (**Create or import**) to the right of the tabs and choose **New Arazzo**.
 
 </Steps>
@@ -28,7 +28,7 @@ Luvin creates `new.arazzo.yaml` and lists the contract in it:
 <TabItem label="Before">
 
 ```text title="Contracts"
-○ pokeapi.openapi.yaml   openapi
+{ }  pokeapi.openapi.yaml   openapi
 ```
 
 </TabItem>
@@ -42,13 +42,13 @@ sourceDescriptions:
 ```
 
 ```text title="Contracts"
-✓ pokeapi   openapi
+{ }  pokeapi   openapi
 ```
 
 </TabItem>
 </Tabs>
 
-The row now shows ✓ and the name of the source, `pokeapi`. Its operations are in **＋ Step**, in the **Design** tab.
+The row now shows the name of the source, `pokeapi`, with its normal icon. Its operations are in **＋ Step**, in the **Design** tab.
 
 ## Create a new contract
 
@@ -155,9 +155,9 @@ A workflow file names its contracts in `sourceDescriptions`, each with an addres
 |---|---|
 | A file of the collection has the same name as the end of the address | Uses it. `./pokeapi.openapi.yaml`, `pokeapi.openapi.yaml` and `https://example.com/specs/pokeapi.openapi.yaml` all find `pokeapi.openapi.yaml`. |
 | Several files have that name, in different folders | Uses the one at the exact path, relative to the workflow file. Without an exact match, the one whose folders match the end of the address best. |
-| The address is a URL and no file has its name | The row shows ✕ and a **Download** button. See [Remote contracts and references](/contracts/remote-and-refs/). |
+| The address is a URL and no file has its name | The row shows a faint icon and a **Download** button. See [Remote contracts and references](/contracts/remote-and-refs/). |
 | No file has its name, but the collection has exactly one contract of that kind that no workflow file names | Uses that contract. This saves you from renaming a file that has a slightly different name. |
-| The only file with that name is of the other kind, for example an AsyncAPI for `type: openapi` | Does not use it, and the row shows ✕. If you pick that file with **Attach**, the row says *"name" does not look like an OpenAPI document.* (or AsyncAPI). |
+| The only file with that name is of the other kind, for example an AsyncAPI for `type: openapi` | Does not use it, and the row shows a faint icon. If you pick that file with **Attach**, the row says *"name" does not look like an OpenAPI document.* (or AsyncAPI). |
 
 `type` can be `openapi` or `asyncapi`. Without `type`, Luvin reads the source as OpenAPI. A source of another type shows the warning *Source "x" is of type "y"; only OpenAPI and AsyncAPI contracts are executed.*
 
@@ -170,7 +170,7 @@ A workflow file names its contracts in `sourceDescriptions`, each with an addres
 
 ### A contract added after the workflow file
 
-A workflow file that already exists doesn't list contracts you add later, so the new contract shows ○. You don't need to edit the YAML: its operations are in **＋ Step** of every workflow, in their own group with the mark **new**. Add one and Luvin adds the contract to the `sourceDescriptions` of that workflow file, with its path relative to the file:
+A workflow file that already exists doesn't list contracts you add later, so the new contract shows a faint icon. You don't need to edit the YAML: its operations are in **＋ Step** of every workflow, in their own group with the mark **new**. Add one and Luvin adds the contract to the `sourceDescriptions` of that workflow file, with its path relative to the file:
 
 ```yaml title="pokemon.arazzo.yaml" {5-7}
 sourceDescriptions:
@@ -182,7 +182,7 @@ sourceDescriptions:
     type: openapi
 ```
 
-The row of the contract changes from ○ to ✓, with the name of the group. From then on it gets a base URL in the environment and its credentials, like any other contract. You can still list it by hand in the [YAML tab](/design/arazzo-editor/), or create a workflow file with **New Arazzo**, which lists every contract.
+The icon of the contract is no longer faint, and the row shows the name of the group. From then on it gets a base URL in the environment and its credentials, like any other contract. You can still list it by hand in the [YAML tab](/design/arazzo-editor/), or create a workflow file with **New Arazzo**, which lists every contract.
 
 ## Related
 

@@ -50,14 +50,14 @@ NamedResource:
 <TabItem label="Lista Contratos">
 
 ```text title="Contratos"
-✓ pokeapi                 openapi
-○ pokemon-schemas.yaml    schemas
+{ }  pokeapi                 openapi
+{ }  pokemon-schemas.yaml    schemas
 ```
 
 </TabItem>
 </Tabs>
 
-La parte antes del `#` es el archivo. La parte después es la ruta dentro de ese archivo. `#/NamedResource`, escrito dentro de `pokemon-schemas.yaml`, apunta a ese mismo archivo. Suelta los dos archivos juntos en Luvin y el contrato carga con ✓.
+La parte antes del `#` es el archivo. La parte después es la ruta dentro de ese archivo. `#/NamedResource`, escrito dentro de `pokemon-schemas.yaml`, apunta a ese mismo archivo. Suelta los dos archivos juntos en Luvin y el contrato carga, con su ícono normal.
 
 ## Cómo encuentra Luvin el archivo
 
@@ -78,19 +78,19 @@ Como las carpetas no cuentan, dos archivos llamados `errors.yaml` en carpetas di
 
 | Dónde | Qué muestra |
 |---|---|
-| La lista **Contratos** | El contrato principal con ✓ cuando están todos los archivos. Un archivo que solo tiene schemas, sin `openapi:` ni `asyncapi:`, aparece con ○ y el tipo `schemas`, porque ningún archivo de workflow lo nombra. |
+| La lista **Contratos** | El contrato principal con su ícono normal cuando están todos los archivos. Un archivo que solo tiene schemas, sin `openapi:` ni `asyncapi:`, aparece con un ícono tenue y el tipo `schemas`, porque ningún archivo de workflow lo nombra. |
 | El editor del contrato principal | Un botón **$ref: archivo** por cada archivo de la colección que el contrato menciona. Haz clic para abrir ese archivo. |
-| La vista previa del contrato principal | El contrato unido: los schemas del otro archivo aparecen en Swagger UI como si estuvieran escritos ahí. |
+| La vista del contrato principal | El contrato unido: los schemas del otro archivo aparecen en la vista como si estuvieran escritos ahí. |
 | El editor de un archivo de schemas | Una sección **Schemas** con cada entrada de primer nivel como un árbol. |
 | **＋ Paso**, la simulación, los casos y la comprobación del contrato | Todos usan el contrato unido. |
 
-Edita el archivo de schemas y cada contrato que lo referencia se vuelve a unir. La barra sobre la vista previa de ese archivo cuenta los workflows de esos contratos. Mira [Cuando un cambio rompe un workflow](/es/contracts/impact/).
+Edita el archivo de schemas y cada contrato que lo referencia se vuelve a unir. La línea de estado de ese archivo cuenta los workflows de esos contratos. Mira [Cuando un cambio rompe un workflow](/es/contracts/impact/).
 
 El editor solo revisa las referencias dentro del mismo archivo: un `#/...` que no apunta a nada es un error ahí. Las referencias a otros archivos se revisan cuando el contrato carga.
 
 ## Referencias que faltan
 
-Un contrato puede cargar y aun así faltarle algunos de sus archivos. Su fila muestra ✕ y, al pasar el mouse sobre ella:
+Un contrato puede cargar y aun así faltarle algunos de sus archivos. Su fila muestra un ícono tenue y, al pasar el mouse sobre ella:
 
 *Faltan archivos referenciados con $ref: pokemon-schemas.yaml. Arrástralos a la zona de carga.*
 
@@ -108,7 +108,7 @@ Para corregirlo:
 
 1. Lee los nombres del mensaje.
 2. Busca esos archivos. Suelen estar junto al contrato.
-3. Agrégalos: arrástralos a Luvin, o elige **Importar contrato…**. Luvin los une solo y la marca cambia a ✓.
+3. Agrégalos: arrástralos a Luvin, o elige **Importar contrato…**. Luvin los une solo y el ícono deja de verse tenue.
 4. Si el mensaje nombra un archivo *y* una ruta, como `pokemon-schemas.yaml#/Pokemon`, el archivo está pero esa ruta no. Abre el archivo y revisa el nombre: distingue mayúsculas de minúsculas.
 
 </Steps>

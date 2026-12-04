@@ -1,0 +1,133 @@
+---
+title: Describe a request for its contract
+description: The description under the request's title, the request's Contract tab, and how to describe each parameter, header and JSON field so it reaches the contract Luvin builds.
+sidebar:
+  order: 7
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+When a workflow uses your requests, Luvin builds a contract from them (see [Contracts from your requests](/contracts/from-requests/)). Whatever you describe in a request reaches that contract: the description of the request is the description of its operation, and each field you describe is the description of that field.
+
+You describe everything where you see it, in the request. You never write YAML for it.
+
+## Example: Create order
+
+The request **Create order**, in the folder `orders`, sends a JSON body with a customer and its lines. To document it:
+
+<Steps>
+
+1. Under its title, write what it does: *Creates an order for a customer with one or more lines. Answers **201** with the order id, or **400** when the customer is missing.*
+2. In the **Body** tab, choose **Describe fields** and describe `customer`: *Who places the order*.
+3. Open the **Contract** tab: it shows which fields still have no description, and what the contract already knows about the operation.
+
+</Steps>
+
+![The Contract tab of Create order: Operation in the contract orders, its operation id and summary, Field descriptions with 11 fields without a description, and What the contract knows about this operation](/media/en/request-contract-tab.webp)
+
+## The description under the title
+
+The description of a request sits right under its title. It shows up to two lines; when it is longer, **See more** opens the **Docs** tab with the whole text.
+
+<Steps>
+
+1. Click the description, or the pencil next to it. A request without a description shows **Add a description…** instead. Its tooltip says *Goes to the contract as the operation's description*.
+2. Write the text. Markdown works: **bold**, `code`, lists and links.
+3. Press **Save**, or ⌘+Enter (Ctrl+Enter).
+
+</Steps>
+
+Press Esc, or **Cancel**, to leave it as it was. While you write, the right of the title says **Unsaved** instead of **Saved automatically**.
+
+![The description of Create order in edit mode, under the request's title, with Save and the hint that it is the same description as the Docs tab](/media/en/request-description-edit.webp)
+
+It is the same description as the **Docs** tab: change it in one place and the other one changes too. In the contract, it is the `description` of the operation.
+
+## The Contract tab
+
+The **Contract** tab is in HTTP requests, after **Docs**. It says what the contract publishes about this request and where each part comes from.
+
+### Operation in the contract
+
+The card shows the contract of the request, such as **orders**. Click its name to open it.
+
+| Field | What it is |
+|---|---|
+| **Operation id** | The `operationId` of the operation, such as `createOrder`. Type a new one, such as `placeOrder`, and press **Change**: the contract and the workflows that use it change in one step. A notice says *Done: the contract and the workflows that use it now call it “placeOrder”.* |
+| **Summary** | The name of the request, with *(the request name)*. To change it, rename the request. If you changed the `summary` in the YAML, the card says *The contract says “…”: it was edited in the YAML and is kept.* |
+
+An id must start with a letter and use only letters, numbers, `_`, `.` and `-`, and no other operation of the contract can have it.
+
+A request that no workflow uses yet has no contract. The tab then says *This request is not in a contract yet: Luvin builds its folder's contract (“orders”) when a workflow uses it. Its id will be createOrder.*
+
+### Field descriptions
+
+This card lists each field of the request that has no description yet, with where it is: `customer (body)`, `orderId (path)`, `id (response 201)`. Click one to go to it and describe it.
+
+When there is nothing left, it says *Every field of this request has a description.*
+
+A description whose field is no longer in the request or its responses is listed under **No field**. Luvin keeps it in case the field comes back. **Remove** deletes it.
+
+### Published examples
+
+Each example you saved in the request is listed with what it has, such as *body and 201 response*, and a switch. Turn the switch off and the example leaves the contract; turn it on and it comes back. The choice is kept in `.luvin/contracts.yaml`.
+
+Before publishing, Luvin hides tokens, passwords and secret values. The card says which ones, for example *Tokens, passwords and secret values are hidden before publishing: access_token.* See [No secrets in the contract](/contracts/from-requests/#no-secrets-in-the-contract).
+
+Without saved examples, it says *This request has no saved examples. Save a response as an example and it shows up here.*
+
+### What the contract knows about this operation
+
+A list of what Luvin learned from the request, each with its origin:
+
+| Line | Origin |
+|---|---|
+| *Authorization: API Key in the X-Api-Key header* | **from the request**, or **from the collection** when the request inherits it |
+| *201 Created* | **from your saved example “201 - Order created”** |
+| *200 OK* | **answered when run**: what the request answered when you sent it, on its own or as a step of a workflow |
+
+Without responses, it says *It does not know any response yet: send the request or save an example.*
+
+## Describe each field
+
+Every place where you see a field lets you describe it. Each description goes to the contract.
+
+| Where | How |
+|---|---|
+| **Params** tab, **Path variables** | The **Description** column of each variable, such as `orderId`. |
+| **Params** tab, **Query params**, and the **Headers** tab | The **Description** column of each row. |
+| **Body** tab, form fields | The **Description** column of each field. |
+| **Body** tab, JSON body | Choose **Describe fields** instead of **Edit**. The body shows as a tree. |
+| The response, in **Preview** | The JSON of the response shows as a tree, with the same **Describe** on each field. |
+| A saved example | Its response shows as a tree too. |
+
+![The Body tab of Create order in Describe fields: the field customer with its description Who places the order, Save, and the note that it goes to the body schema](/media/en/request-describe-fields.webp)
+
+To describe a field of a tree:
+
+<Steps>
+
+1. Point at the field and click **Describe**, on the right.
+2. Type what the field is for.
+3. Press **Save**.
+
+</Steps>
+
+The line under the field says where the description goes, for example *What you describe here goes to the contract, in the body schema. It is yours: Luvin never changes it.* A field with a description shows it in its row; click it to change it.
+
+The items of a list are described once: `lines[].qty` describes the `qty` of every line.
+
+While a request has fields without a description, the tree of the body and the tree of the response end with a note such as *11 fields without a description in this request: customer (body), lines (body), lines[].qty (body) and 8 more.* **See in Contract** opens the **Contract** tab.
+
+<Aside type="note">
+The descriptions of a JSON body and of the responses are saved in the request file, in `fieldDocs`. A request with them is written with the new format version, so an earlier version of Luvin can read it but does not overwrite it. See [How a request is saved](/requests/files/).
+</Aside>
+
+## Related
+
+<CardGrid>
+  <LinkCard title="What a contract learns from your requests" href="/contracts/what-it-learns/" />
+  <LinkCard title="Contracts from your requests" href="/contracts/from-requests/" />
+  <LinkCard title="Suggestions to improve a contract" href="/contracts/suggestions/" />
+  <LinkCard title="Cookies and saved examples" href="/requests/cookies-and-examples/" />
+</CardGrid>

@@ -1,0 +1,103 @@
+---
+title: The contract header
+description: The title, version, description, image and contact of a contract built from your requests, edited where you see them, and what Luvin writes in the YAML.
+sidebar:
+  order: 6
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+The header is the first thing whoever gets your contract sees: what the API does, who it is for and who to ask. In a contract built from your requests, the header always has the same layout, and you edit it where you see it, without writing YAML:
+
+- on the left, the **title**, the **version** and the **description**, as plain paragraphs;
+- on the right, an **image or logo**;
+- below, the **contact**: a name and an email.
+
+![The header of the orders contract in edit mode: title, version, two paragraphs of description, the Insert image or logo box and the contact](/media/en/contract-header-edit.webp)
+
+## Example: a new contract
+
+When Luvin has just built a contract, its header has only the name of the folder and the version `1.0.0`. The view says *No description or contact yet.* and *It’s the first thing whoever gets this contract sees: what this API does, who it’s for and who to ask.*, with a **No image** box and **Edit header** as the main button.
+
+After you fill it in, the view shows:
+
+![The orders contract in the Visual mode: its header with title, version, OAS 3.0, two paragraphs and the contact, the Server and Authorization card, and the operations of the orders folder](/media/en/contract-visual.webp)
+
+And the YAML says:
+
+```yaml title="requests/_contracts/orders.openapi.yaml"
+info:
+  title: orders
+  version: 1.0.0
+  description: |-
+    <div style="text-align: justify;">
+      <h3>orders</h3>
+      <p>
+        The orders API of the shop. It creates orders and looks them up by their id.
+      </p>
+      <p>
+        Every operation asks for an API key in the X-Api-Key header.
+      </p>
+    </div>
+  contact:
+    name: Orders team
+    email: orders@example.com
+```
+
+## Edit the header
+
+<Steps>
+
+1. Open the contract and click **Edit header**, under its header. You can also choose **Edit header** in the **⋯** menu of the contract in the sidebar.
+2. Change the **Title** and the **Version**. The title starts with the name of the contract.
+3. Write the **Description**. Leave a blank line between paragraphs.
+4. Click **Insert image or logo** to choose an image, or drag one onto the box. With an image, **Change** replaces it and **Remove** takes it out.
+5. Fill **Contact: name** and **Contact: email**.
+6. Press **Save**, or **Cancel** to leave it as it was.
+
+</Steps>
+
+The note at the bottom says *The header is yours: Luvin does not change it when it updates the contract.* Luvin keeps updating the operations, but never your header. See [What you edit is kept](/contracts/from-requests/#what-you-edit-is-kept).
+
+| Message | Why |
+|---|---|
+| *The contract needs a title.* | The title is empty. |
+| *Check the contact email.* | The email has no `@` or has spaces. |
+
+### The image
+
+- It always goes on the right of the text, 400 pixels wide. There are no alignment or size options.
+- It can be a PNG, JPEG, GIF, WebP or SVG of up to 5 MB.
+- Luvin saves it in the collection, in `docs/images/`, like the images of the documentation. It needs a workspace: without one, you see *Images are saved in the collection: open a workspace to add them.*
+- An image you remove, or that you added and then cancelled, goes to the Trash if nothing else uses it.
+
+In the **Split** mode the view is narrow, so the image shows under the text. In the **Visual** mode it sits on the right. See [The three modes](/contracts/edit/#the-three-modes).
+
+## What Luvin writes
+
+The header is written in the YAML with a fixed format, in a block of several lines:
+
+- the description is a `div` with justified text;
+- its title is an `<h3>`;
+- the image is an `<img align="right" width="400">` with its path in the collection;
+- each paragraph is a `<p>`;
+- the contact goes in `contact`.
+
+HTML is valid in an OpenAPI description, and it is the only way to place an image to the right of the text. You never see this HTML unless you open the code.
+
+### A header written by hand
+
+If you write the description in the YAML with a format the header cannot show, such as a table, Luvin keeps it as it is. When you edit the header, the description says *The description has formatting the header cannot show: it is kept as is. You can change it in the YAML.* **Go to the YAML** takes you to it. You can still change the title, version and contact.
+
+## The header of a contract you added
+
+A contract you imported or wrote shows its header with the same layout, read-only, with its license if it has one. The note says *It’s your contract: Luvin doesn’t change it.*, and **Edit in the code** takes you to its `info` in the YAML.
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Edit a contract" href="/contracts/edit/" />
+  <LinkCard title="Contracts from your requests" href="/contracts/from-requests/" />
+  <LinkCard title="Suggestions to improve a contract" href="/contracts/suggestions/" />
+  <LinkCard title="Images in documentation" href="/document/images/" />
+</CardGrid>

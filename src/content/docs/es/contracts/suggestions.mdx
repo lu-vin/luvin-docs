@@ -1,0 +1,80 @@
+---
+title: Sugerencias para mejorar un contrato
+description: La lista de sugerencias de un contrato armado desde tus requests, qué revisa cada una, su arreglo, y las que van primero porque no son de estilo.
+sidebar:
+  order: 7
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Un contrato armado desde tus requests trae **sugerencias**: lo que se puede mejorar, en palabras, cada una con su arreglo. No hay puntaje ni aprobado o reprobado. Qué es un buen contrato depende de cada equipo; las sugerencias solo señalan lo que falta.
+
+Son una guía: nada deja de funcionar porque un contrato tenga sugerencias.
+
+## Ejemplo: el contrato de pedidos
+
+Después de completar su encabezado, el contrato `pedidos` tiene 3 sugerencias:
+
+![El contrato pedidos con el panel Sugerencias abierto: 18 datos sin descripción, Ningún error documentado en Consultar pedido y Consultar pedido no tiene un ejemplo guardado](/media/es/contract-suggestions.webp)
+
+| Sugerencia | Arreglo |
+|---|---|
+| *18 datos sin descripción* | **Ver cuáles** abre la pestaña **Contrato** del primer request, con la lista de datos por describir. |
+| *Ningún error documentado en «Consultar pedido»* | **Guardar un ejemplo de error** abre **Consultar pedido**, para que mandes una llamada que falle y guardes su respuesta. |
+| *«Consultar pedido» no tiene un ejemplo guardado* | **Guardar un ejemplo** abre **Consultar pedido**. |
+
+## Dónde las ves
+
+- **En la barra lateral.** Junto a cada contrato, la sección **Contratos** muestra cuántas sugerencias tiene, como `3`. El número es gris, y se pone ámbar cuando una de ellas es un secreto o un OpenAPI no válido. Su tooltip dice *3 sugerencias para mejorar este contrato. Ábrelo para verlas.*
+- **En la vista del contrato.** A la derecha de la línea de estado, **3 sugerencias · Ver** abre el panel **Sugerencias**. Sin ninguna, dice **Sin sugerencias**.
+
+El panel empieza con *Lo que se puede mejorar en este contrato, con su arreglo. Es una guía: nada deja de funcionar por esto.* Ciérralo con **×**.
+
+## Revisa primero
+
+Hay sugerencias que no son de estilo. Van primero, bajo **Revisa primero**, marcadas en ámbar:
+
+| Sugerencia | Qué significa | Arreglo |
+|---|---|---|
+| *Un ejemplo de «Iniciar sesión» tiene un valor que parece secreto* | Un valor de un ejemplo coincide con un secreto de una ejecución, o está en un campo con nombre de credencial. | **Ocultar** lo reemplaza con `<valor oculto>`. **Ver en el código** muestra la línea. |
+| *Un ejemplo de «Crear pedido» tiene un valor que parece personal* | Un valor parece un dato de una persona: un correo, un teléfono como `+56912345678`, un número de tarjeta, o un número largo en un campo como `customerId`, `document` o `account`. Los correos de `example.com` no cuentan. | Lo mismo: **Ocultar** o **Ver en el código**. |
+| *El contrato no es un OpenAPI válido* | El contrato no pasa el esquema oficial de OpenAPI 3.0. El error viene en palabras, por ejemplo *En el encabezado falta «title».*, o *El YAML tiene un error de formato y no se puede leer.* | **Ver en el código** va a la línea. |
+
+## Para mejorar
+
+| Sugerencia | Arreglo |
+|---|---|
+| *El encabezado no tiene descripción* | **Editar encabezado**. Ver [El encabezado del contrato](/es/contracts/header/). |
+| *El encabezado no tiene contacto* | **Agregar contacto** abre el encabezado para editarlo. |
+| *2 operaciones sin descripción* | **Ver cuáles** abre la pestaña **Docs** del request. La descripción de un request es la descripción de su operación. |
+| *18 datos sin descripción* | **Ver cuáles** abre la pestaña **Contrato** del request, con cada dato por describir. Ver [Describir un request para su contrato](/es/requests/contract/). |
+| *1 operación manda credenciales y el contrato no lo dice* | Se arregla solo cuando Luvin vuelve a armar el contrato. **Ver** muestra la operación en el código. |
+| *Ningún error documentado en «Consultar pedido»* | **Guardar un ejemplo de error** abre el request. Manda una llamada que falle y guarda su respuesta como ejemplo. |
+| *«Consultar pedido» no tiene un ejemplo guardado* | **Guardar un ejemplo** abre el request. Su respuesta sale solo de lo que respondió al ejecutar. |
+| *Una respuesta sin esquema* | **Ejecutar el request** abre el request y lo envía, para que Luvin conozca la respuesta. |
+| *1 paso apunta a una operación que ya no está* | **Ver paso** abre el workflow en ese paso. |
+
+Cuando una sugerencia abarca varias operaciones, su texto las nombra, por ejemplo *Crear pedido, Consultar pedido y 3 más.*
+
+## Ver en el código
+
+**Ver en el código** te lleva a la línea del YAML y la marca en ámbar, con lo que está mal justo debajo. En el modo **Visual**, el contrato pasa primero a **Dividido**, para que veas las dos cosas.
+
+Para un valor que parece secreto o personal, la nota bajo la línea dice *Parece un valor secreto. Viene de tu ejemplo guardado «201 - Pedido creado».* y tiene un botón **Ocultar**. La marca se va apenas escribes.
+
+<Aside type="tip">
+**Ocultar** cambia solo el contrato. El valor sigue en el ejemplo guardado del request: para quitarlo también ahí, abre el ejemplo y cámbialo. Ver [Guardar una respuesta como ejemplo](/es/requests/cookies-and-examples/#guardar-una-respuesta-como-ejemplo).
+</Aside>
+
+## Contratos que agregaste
+
+Un contrato que importaste o escribiste es tuyo, y Luvin no juzga su estilo. Solo te avisa cuando no es un OpenAPI válido, con *El contrato no es un OpenAPI válido*.
+
+## Relacionado
+
+<CardGrid>
+  <LinkCard title="Contratos desde tus requests" href="/es/contracts/from-requests/" />
+  <LinkCard title="Lo que un contrato aprende de tus requests" href="/es/contracts/what-it-learns/" />
+  <LinkCard title="El encabezado del contrato" href="/es/contracts/header/" />
+  <LinkCard title="Editar un contrato" href="/es/contracts/edit/" />
+</CardGrid>

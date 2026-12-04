@@ -1,6 +1,6 @@
 ---
 title: Contract errors and warnings
-description: Every message the contract editor shows, for OpenAPI and AsyncAPI, what each one means for your workflows and how to fix it.
+description: Every message the contract editor marks in the code, for OpenAPI and AsyncAPI, what each one means for your workflows and how to fix it.
 sidebar:
   order: 5
 ---
@@ -8,6 +8,8 @@ sidebar:
 import { Tabs, TabItem, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
 The contract editor checks your contract as you type. It does not check everything the OpenAPI or AsyncAPI specifications say. It checks what matters for a workflow: that each operation can be found, that its URL can be built, and that its answers can be checked. This page lists every message, grouped by topic.
+
+Each problem is underlined in the YAML, with a mark in the margin. Point at the line or at the mark to read its message.
 
 Each message has a level:
 
@@ -50,9 +52,9 @@ paths:
       responses: {}
 ```
 
-The panel above the preview says:
+The code marks four lines. Pointing at each one, you read:
 
-```text title="Errors (4)"
+```text title="Problems in pokeapi.openapi.yaml"
 Error    Line 8   The path “pokemon/{idOrName}” must start with /.
 Error    Line 12  The path parameter “idOrName” must have required: true.
 Warning  Line 19  GET /pokemon-species/{idOrName} doesn’t document any response.
@@ -93,7 +95,7 @@ paths:
           description: No existe
 ```
 
-The panel disappears.
+The marks disappear.
 
 </TabItem>
 </Tabs>
@@ -138,7 +140,7 @@ Parameters shared by all the operations of a path, written next to `get` or `pos
 |---|---|---|---|
 | *The $ref “x” doesn’t point to anything in the contract.* | Error | A `$ref` that starts with `#`, such as `#/components/schemas/Pokemon`, points to a place that does not exist. Often a typo, or a schema that was renamed. | Fix the path after `#`, or add what it points to. |
 
-The editor only checks references inside the same file. A `$ref` to another file is checked when the contract loads: if that file is missing, the row of the **Contracts** list shows ✕ and names it. See [References between files](/contracts/references/).
+The editor only checks references inside the same file. A `$ref` to another file is checked when the contract loads: if that file is missing, the row of the **Contracts** list shows a faint icon, and its tooltip names the file. See [References between files](/contracts/references/).
 
 ## AsyncAPI
 
@@ -153,18 +155,22 @@ See [AsyncAPI contracts](/contracts/asyncapi/).
 
 ## YAML that cannot be read
 
-Before checking the contract, Luvin reads the YAML. A syntax error, such as a bad indentation, a missing space after `:` or a tab, is listed as an **Error** with its line and the reader's message, in English. Fix it first: the other checks wait until the YAML can be read.
+Before checking the contract, Luvin reads the YAML. A syntax error, such as a bad indentation, a missing space after `:` or a tab, is marked as an **Error** on its line, with the reader's message, in English. Fix it first: the other checks wait until the YAML can be read.
 
 <Aside type="tip">
 A message can come from a line above the one you are looking at. A key with the wrong indentation, for example, moves everything below it. When the line number seems wrong, look one or two lines up.
 </Aside>
+
+## The official OpenAPI 3.0 schema
+
+Besides these messages, Luvin checks each OpenAPI 3.0 contract against the official OpenAPI 3.0 schema. When it does not pass, the contract has the suggestion *The contract isn’t a valid OpenAPI*, with the first problem in words, such as *In the header, “title” is missing.*, and **View in the code** takes you to its line. See [Suggestions to improve a contract](/contracts/suggestions/).
 
 ## What the editor does not check
 
 These are checked elsewhere, or not at all:
 
 - **Files of `$ref`**: when the contract loads, in the **Contracts** list. See [References between files](/contracts/references/).
-- **Your workflows**: the bar above the preview shows what your change breaks in them. See [When a change breaks a workflow](/contracts/impact/).
+- **Your workflows**: the status line of the view shows what your change breaks in them. See [When a change breaks a workflow](/contracts/impact/).
 - **Examples against their schema**: an example that does not match its own schema is not flagged. In **Simulation** it is the answer anyway, and the step then ends with a contract warning. See [Examples, simulation and mocks](/contracts/examples/).
 - **Real responses**: each response of a run is checked against the contract. See [Does the response match the contract?](/contracts/response-check/).
 

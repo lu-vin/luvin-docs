@@ -50,14 +50,14 @@ NamedResource:
 <TabItem label="Contracts list">
 
 ```text title="Contracts"
-✓ pokeapi                 openapi
-○ pokemon-schemas.yaml    schemas
+{ }  pokeapi                 openapi
+{ }  pokemon-schemas.yaml    schemas
 ```
 
 </TabItem>
 </Tabs>
 
-The part before `#` is the file. The part after it is the path inside that file. `#/NamedResource`, written inside `pokemon-schemas.yaml`, points to that same file. Drop both files on Luvin together and the contract loads with ✓.
+The part before `#` is the file. The part after it is the path inside that file. `#/NamedResource`, written inside `pokemon-schemas.yaml`, points to that same file. Drop both files on Luvin together and the contract loads, with its normal icon.
 
 ## How Luvin finds the file
 
@@ -78,19 +78,19 @@ Because folders do not count, two files called `errors.yaml` in different folder
 
 | Where | What it shows |
 |---|---|
-| The **Contracts** list | The main contract with ✓ when every file is there. A file that only holds schemas, with neither `openapi:` nor `asyncapi:`, is listed with ○ and the type `schemas`, because no workflow file names it. |
+| The **Contracts** list | The main contract with its normal icon when every file is there. A file that only holds schemas, with neither `openapi:` nor `asyncapi:`, is listed with a faint icon and the type `schemas`, because no workflow file names it. |
 | The editor of the main contract | A **$ref: file** button for each file of the collection that the contract mentions. Click it to open that file. |
-| The preview of the main contract | The joined contract: the schemas of the other file appear in Swagger UI as if they were written there. |
+| The view of the main contract | The joined contract: the schemas of the other file appear in the view as if they were written there. |
 | The editor of a file of schemas | A **Schemas** section with each top-level entry as a tree. |
 | **＋ Step**, simulation, cases and the contract check | They all use the joined contract. |
 
-Edit the file of schemas and every contract that references it is joined again. The bar above the preview of that file counts the workflows of those contracts. See [When a change breaks a workflow](/contracts/impact/).
+Edit the file of schemas and every contract that references it is joined again. The status line of that file counts the workflows of those contracts. See [When a change breaks a workflow](/contracts/impact/).
 
 The editor checks only the references inside the same file: a `#/...` that points to nothing is an error there. References to other files are checked when the contract loads.
 
 ## Missing references
 
-A contract can load and still miss some of its files. Its row shows ✕ and, when you move the mouse over it:
+A contract can load and still miss some of its files. Its row shows a faint icon and, when you move the mouse over it:
 
 *Files referenced with $ref are missing: pokemon-schemas.yaml. Drop them into the upload area.*
 
@@ -108,7 +108,7 @@ To fix it:
 
 1. Read the names in the message.
 2. Find those files. They are usually next to the contract.
-3. Add them: drag them onto Luvin, or choose **Import contract…**. Luvin joins them by itself and the mark changes to ✓.
+3. Add them: drag them onto Luvin, or choose **Import contract…**. Luvin joins them by itself and the icon is no longer faint.
 4. If the message names a file *and* a path, as in `pokemon-schemas.yaml#/Pokemon`, the file is there but that path is not. Open the file and check the name: it is case-sensitive.
 
 </Steps>

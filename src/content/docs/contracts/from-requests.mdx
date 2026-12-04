@@ -1,0 +1,211 @@
+---
+title: Contracts from your requests
+description: How Luvin builds one OpenAPI contract per folder of requests, what it keeps from your edits, how it hides secrets, and how to rename, delete and export these contracts.
+sidebar:
+  order: 4
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+When you add saved requests to a workflow, the workflow file needs a contract to point to. If your collection has no OpenAPI for those calls, Luvin builds one for you, from your requests. It builds **one contract per folder of requests**, with the name of the folder, so the contract follows the order you already gave your requests.
+
+The contract is a real OpenAPI 3.0 file that you can share with another team or another tool: it validates against the official OpenAPI 3.0 schema, declares the authorization your requests send, and never holds a secret.
+
+## Example: a shop with two folders
+
+A collection **Shop** has three requests in two folders:
+
+```text title="Requests · Shop"
+auth/
+  POST  Log in
+orders/
+  POST  Create order
+  GET   Get order
+```
+
+You build a workflow with the three requests. Luvin writes two contracts in the collection, and the **Contracts** section of the sidebar lists them:
+
+```text title="Contracts · Shop"
+{ }  auth    openapi
+{ }  orders  openapi
+```
+
+![The Contracts section with auth and orders, and the menu of orders open with Open, Edit header, Rename…, Export… and Delete…](/media/en/contracts-tree-menu.webp)
+
+The file `requests/_contracts/orders.openapi.yaml` starts like this:
+
+```yaml title="requests/_contracts/orders.openapi.yaml"
+openapi: 3.0.3
+info:
+  title: orders
+  version: 1.0.0
+servers:
+  - url: "{api_url}"
+    variables:
+      api_url:
+        default: https://example.invalid
+tags:
+  - name: orders
+    description: "The orders of the shop: create them and look them up."
+paths:
+  /orders:
+    post:
+      operationId: createOrder
+      summary: Create order
+      description: Creates an order for a customer with one or more lines. …
+      tags:
+        - orders
+      security:
+        - xApiKey: []
+```
+
+Each request is an operation. Its name is the `summary`, its description is the `description`, and the request's folder is its tag.
+
+## How Luvin groups the requests
+
+| Your requests | The contract |
+|---|---|
+| A folder right under the requests, such as `orders/` | One contract with the name of the folder: `orders`. Its file is `requests/_contracts/orders.openapi.yaml`. |
+| A subfolder, such as `orders/returns/` | A tag of the same contract, with the description of the subfolder. |
+| Requests at the root, outside any folder | One contract with the name of the collection. |
+| Two requests of a folder with the same method and path, such as two variants of `GET /orders` | One operation. Their parameters are joined and each request is a named example. |
+| Requests of a folder that call more than one base URL | The base URL most of them use is the server of the contract. An operation with another base URL has its own `servers`. |
+| An OpenAPI of yours with the same server, method and path | The step uses your operation, and the generated contract leaves it out. |
+
+Luvin creates the contract of a folder the first time a workflow uses one of its requests. A folder that no workflow uses has no contract yet.
+
+<Aside type="note" title="The Authorization tab still groups by base URL">
+The workflow's **Authorization** tab shows one card per base URL, not per folder. Two folders that call `{{api_url}}` are one API there, and what you choose applies to both contracts. See [Authorization of a workflow](/authorization/workflow/).
+</Aside>
+
+## The server
+
+The server of a generated contract is a valid OpenAPI template. A request URL such as `{{api_url}}/orders` becomes the server `{api_url}`, with a `default` value:
+
+| The active environment has | `default` of the server |
+|---|---|
+| A public URL in `api_url`, such as `https://api.example.com` | That URL. |
+| A local URL: `localhost`, `127.x`, a private network or a `.local` name | `https://example.invalid`, so your local address is not published. |
+| A secret value | `https://example.invalid`. |
+
+This only changes what the contract says to others. When you run a workflow, Luvin still uses the value of `{{api_url}}` in the active environment.
+
+## Authorization is declared
+
+The authorization of each request becomes a security scheme of the contract, and each operation says which one it asks for:
+
+| The request sends | In the contract |
+|---|---|
+| Basic Auth | `http` with `scheme: basic` |
+| A Bearer token | `http` with `scheme: bearer` |
+| An API key | `apiKey`, in its header or its query, with its name, for example `X-Api-Key` |
+| OAuth 2.0 of the collection | `oauth2`, with its flow and its token URL |
+
+A request that inherits the authorization of the collection declares it too. This does not change how a step sends its authorization: each step still sends the one of its request. See [Where authorization applies](/authorization/where-it-applies/).
+
+## No secrets in the contract
+
+Before Luvin writes an example into the contract, it replaces with `<valor oculto>` every value that:
+
+- is in a field with a credential name, such as `token`, `access_token`, `password`, `secret`, `client_secret` or `authorization`;
+- is the value of a secret variable, a secret from a secret manager or a credential of the environment;
+- equals a secret used in a run.
+
+A reference such as `{{password}}` stays as it is: it says where the value comes from and reveals nothing.
+
+```yaml title="The response of Log in, in the auth contract"
+example:
+  access_token: <valor oculto>
+  token_type: Bearer
+  expires_in: 3600
+```
+
+Contracts built by an earlier version of Luvin may hold real values. Luvin cleans them when you open the collection, and says so once: *Luvin hid 2 secret values (tokens, passwords or values of secret variables) in the contracts it builds from the requests. In their place, the files say &lt;valor oculto&gt;.*
+
+A personal value without a credential name, such as a phone number in an example, is not hidden on its own. The contract's [suggestions](/contracts/suggestions/) point it out, first in the list, with **Hide**.
+
+## What you edit is kept
+
+You can edit a generated contract: its header, in the view, or anything in its YAML. Luvin keeps updating what it learns from your requests and never overwrites what you wrote.
+
+| Part of the contract | Who writes it | What Luvin does |
+|---|---|---|
+| The header (`info`), the descriptions of operations and tags, `summary` and `operationId` | You, starting from the requests | Writes them when it creates the contract and follows the request's name, description and operation id. If you edit them in the YAML, your text wins. |
+| Parameters, body, servers, `security` and security schemes | Luvin, from the requests | Updates them when a request changes. |
+| Responses, schemas, examples and `required` | Luvin, from the requests | Joins what is new with what it already knew. See [What a contract learns from your requests](/contracts/what-it-learns/). |
+| Anything you add in the YAML that Luvin does not write, such as a response, a field description or an extension | You | Keeps it as it is. |
+
+To know what you changed, Luvin keeps a copy of what it last generated in `.luvin/contracts-generated.yaml`, inside the collection. If that file is lost, Luvin treats every difference as yours: nothing is lost, but the parts you changed stop updating.
+
+<Aside type="caution">
+Comments you write in the YAML of a generated contract are lost when Luvin rewrites the file. Your data edits are kept.
+</Aside>
+
+## Rename a contract
+
+<Steps>
+
+1. In the **Contracts** section, point at the contract and open its **⋯** menu. **Rename…** and **Delete…** are also in the **⋯** button of the contract's top bar.
+2. Choose **Rename…**.
+3. In **Rename the contract «orders»**, type the new **Name**. Use only letters, numbers, `-` and `_`.
+4. Tick **Also rename the «orders» request folder** if you want the folder to follow.
+5. Press **Rename**.
+
+</Steps>
+
+![The dialog Rename the contract «orders», with its Name, the option Also rename the «orders» request folder, and 1 workflow(s) use it](/media/en/contract-rename.webp)
+
+The dialog says how many workflows use the contract, for example *1 workflow(s) use it: they update on their own.* In one change, Luvin renames the file and the title, and updates the workflow files, `flow-auth.yaml`, the environments and the files in `.luvin/`. A notice says *You renamed the contract:* with the old and new names, and **Undo** reverts everything.
+
+If the name is taken, the dialog says *There is already a contract or a source named «name».*
+
+## Delete a contract
+
+<Steps>
+
+1. Open the **⋯** menu of the contract and choose **Delete…**.
+2. Read which workflows use it, for example *1 workflow uses it: «My workflow» (steps 2 and 3).*
+3. Choose what to delete and press **Delete**, or **Cancel**.
+
+</Steps>
+
+![The dialog Delete the contract «orders»? with its two options](/media/en/contract-delete.webp)
+
+| Option | What happens |
+|---|---|
+| **Delete only the contract** | The requests stay. Luvin builds the contract again from the folder when a workflow needs it, without the header or what you edited. |
+| **Delete the contract and the «orders» folder with its 2 requests** | The folder and its requests go too. The steps that used them are marked: *its request is missing*. |
+
+Everything goes to the Trash.
+
+Luvin also cleans up on its own: a generated contract that has no operations left and that no workflow uses is deleted.
+
+## Contracts from an earlier version
+
+Earlier versions of Luvin built one contract per base URL, with names such as `baseUrl`, `apiUrl` or `baseUrl2`. The first time you open such a collection, Luvin sorts them by folder, once:
+
+1. it builds one contract per folder of requests;
+2. it moves to them what you had edited;
+3. it updates the workflow files, `flow-auth.yaml` and the environments;
+4. it hides the secrets of the examples.
+
+A notice lists what changed, for example *Luvin sorted your contracts by folders: apiUrl → auth, …* and *Your workflows keep calling the same operations.* A contract that no request used any more is listed as *(no requests) → deleted*. **Undo** puts everything back, while the app is open.
+
+Every step keeps calling the same operation with the same authorization. Files that change are written with the new format version, so an earlier version of Luvin can read them but does not overwrite them.
+
+## Export a contract
+
+Open the **⋯** menu of the contract and choose **Export…**. Luvin saves its YAML to a file you choose. **Export…** is also in the menu of the contracts you added yourself.
+
+## A contract you added is never changed
+
+All of this applies only to the contracts in `requests/_contracts/`. An OpenAPI you imported or wrote stays as you wrote it: Luvin never changes it, and its menu has no **Rename…**. See [Edit a contract](/contracts/edit/).
+
+## Related
+
+<CardGrid>
+  <LinkCard title="What a contract learns from your requests" href="/contracts/what-it-learns/" />
+  <LinkCard title="The contract header" href="/contracts/header/" />
+  <LinkCard title="Suggestions to improve a contract" href="/contracts/suggestions/" />
+  <LinkCard title="Build from saved requests" href="/design/from-requests/" />
+</CardGrid>

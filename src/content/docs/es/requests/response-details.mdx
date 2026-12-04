@@ -1,6 +1,6 @@
 ---
 title: Lee una respuesta en detalle
-description: "Todo lo que hay en el área de respuesta de un request: estado, tiempo y tamaño con sus detalles, las vistas del body, headers, cookies, el request que se envió y cómo copiar o guardar la respuesta."
+description: "Todo lo que hay en el área de respuesta de un request: abajo o al lado del request, estado, tiempo y tamaño con sus detalles, las vistas del body, headers, cookies, el request que se envió y cómo copiar o guardar la respuesta."
 sidebar:
   order: 4
 ---
@@ -34,6 +34,23 @@ El resto de la página explica cada parte.
 
 Cuando una llamada falla así, un desplegable **Request enviado** bajo el mensaje muestra la URL y los headers que se enviaron. Mira [Ayuda de conexión](/es/dev-tools/connection-help/).
 
+## Abajo o al lado
+
+La respuesta va debajo del request o a su lado. Elige **Abajo** o **Al lado** al final de la barra de la respuesta; antes de la primera respuesta, los botones ya están ahí. Luvin recuerda tu elección en este equipo, para todos los requests.
+
+![Crear pedido con la respuesta al lado del request: la pestaña Body a la izquierda y 201 Created a la derecha, con Abajo y Al lado](/media/es/request-response-beside.webp)
+
+| Disposición | Cómo cambiar el tamaño |
+|---|---|
+| **Abajo** | Arrastra la línea entre el request y la respuesta hacia arriba o hacia abajo. |
+| **Al lado** | Arrastra la línea entre ellos a la izquierda o a la derecha, o haz clic en ella y usa ← y →. Haz doble clic para volver al ancho original. |
+
+Con la respuesta al lado, puede que las pestañas del request no quepan: la fila se desplaza, y una flecha, **Más pestañas**, muestra el resto.
+
+Cuando el área del request mide menos de 720 píxeles de ancho, la respuesta va abajo aunque hayas elegido **Al lado**. Su tooltip dice *No hay espacio para la respuesta al lado: se muestra abajo hasta que la ventana sea más ancha (o cierres un panel lateral).* Vuelve al lado apenas hay espacio.
+
+La disposición vale para los requests HTTP, GraphQL y gRPC, y para los ejemplos guardados.
+
 ## La barra sobre la respuesta
 
 Cuando la API responde, una barra muestra, de izquierda a derecha:
@@ -43,6 +60,7 @@ Cuando la API responde, una barra muestra, de izquierda a derecha:
 - **El tiempo**, por ejemplo `985 ms`.
 - **El tamaño**, por ejemplo `1.26 KB`.
 - **Un ícono de globo**, cuando Luvin conoce la dirección del servidor.
+- **Abajo** y **Al lado**, que ubican la respuesta. Mira [Abajo o al lado](#abajo-o-al-lado).
 - **Copiar** y **Guardar respuesta**, a la derecha.
 
 Pasa el mouse sobre el tiempo, el tamaño o el globo, o llega a ellos con el teclado, para abrir una tarjeta con el detalle.
@@ -106,6 +124,8 @@ Haz clic dentro del body y pulsa ⌘ + F (Ctrl + F). Se abre un cuadro de búsqu
 ### La tabla que se expande
 
 En **Preview**, una respuesta JSON es una tabla de **clave** y **valor**. Los objetos y las listas tienen una flecha. Haz clic en una fila para abrirla y ver qué contiene. La insignia dice cuánto tiene: `{3}` es un objeto con tres campos y `[2]` es una lista con dos elementos. Los vacíos dicen **vacío**.
+
+En un request HTTP, cada dato también tiene **Describir**: lo que escribes va al contrato que Luvin arma desde tus requests, como la descripción de ese dato de la respuesta. Mira [Describir un request para su contrato](/es/requests/contract/#describir-cada-dato).
 
 ### Una página dibujada
 

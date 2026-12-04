@@ -32,17 +32,25 @@ La tabla y la URL se mantienen sincronizadas:
 
 Por ejemplo, con la URL `{{baseUrl}}/pokemon` y las filas `limit = 20` y `offset = 40`, Luvin envía `{{baseUrl}}/pokemon?limit=20&offset=40`.
 
-## Valores en la ruta
+## Variables de ruta
 
-Luvin no tiene una tabla aparte para los valores de la ruta. Escribe el valor directamente en la URL, como texto o como variable:
+Escribe `:nombre` en la ruta de la URL, y la pestaña **Params** lo muestra bajo **Variables de ruta**, con su **Valor** y una **Descripción** opcional:
 
 ```text
-{{baseUrl}}/customers/{{customerId}}/cards
+{{baseUrl}}/customers/:customerId/cards
 ```
 
-:::caution
-Los marcadores como `:id` o `{id}` no se reemplazan. Se envían tal cual los escribes. Usa `{{id}}` con una variable del ambiente activo.
-:::
+| Variable | Valor | Descripción |
+|---|---|---|
+| `:customerId` | `{{customerId}}` | El id del cliente |
+
+El valor puede ser fijo o salir del ambiente con `{{variable}}`. Una variable de ruta sin valor se marca *Falta el valor (obligatorio)*. Las filas siguen a la URL: agrega o quita `:nombre` en la URL para agregarlas o quitarlas. En un workflow, una variable de ruta se puede conectar a un dato de un paso anterior.
+
+Cuando una parte de la ruta parece un dato, como un id escrito a mano, Luvin ofrece convertirla en una variable de ruta, para que la puedas conectar en un workflow y probar otros valores. **Convertir en :nombre** la cambia; **Es parte fija de la ruta** la deja como está.
+
+## Las descripciones van al contrato
+
+La columna **Descripción** de **Variables de ruta**, **Query params**, **Headers** y los campos de formulario no es solo una nota para ti. Cuando un workflow usa el request, Luvin arma un contrato con él, y cada descripción pasa a ser la `description` de ese parámetro o dato. Para un body JSON, **Describir datos** muestra el body como un árbol donde describes cada dato. Mira [Describir un request para su contrato](/es/requests/contract/).
 
 ## Headers
 

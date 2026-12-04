@@ -32,17 +32,25 @@ The table and the URL stay in sync:
 
 For example, with the URL `{{baseUrl}}/pokemon` and the rows `limit = 20` and `offset = 40`, Luvin sends `{{baseUrl}}/pokemon?limit=20&offset=40`.
 
-## Values in the path
+## Path variables
 
-Luvin has no separate table for path values. Write the value straight in the URL, as text or as a variable:
+Write `:name` in the path of the URL, and the **Params** tab shows it under **Path variables**, with its **Value** and an optional **Description**:
 
 ```text
-{{baseUrl}}/customers/{{customerId}}/cards
+{{baseUrl}}/customers/:customerId/cards
 ```
 
-:::caution
-Placeholders such as `:id` or `{id}` are not replaced. They are sent as written. Use `{{id}}` with a variable of the active environment.
-:::
+| Variable | Value | Description |
+|---|---|---|
+| `:customerId` | `{{customerId}}` | The id of the customer |
+
+The value can be fixed or come from the environment with `{{variable}}`. A path variable without a value is marked *Missing value (required)*. The rows follow the URL: add or remove `:name` in the URL to add or remove them. In a workflow, a path variable can be connected to data from an earlier step.
+
+When a part of the path looks like data, such as an id written by hand, Luvin offers to turn it into a path variable, so you can connect it in a workflow and try other values. **Turn into :name** changes it; **It’s a fixed part of the path** leaves it as it is.
+
+## Descriptions go to the contract
+
+The **Description** column of **Path variables**, **Query params**, **Headers** and form fields is not only a note for you. When a workflow uses the request, Luvin builds a contract from it, and each description becomes the `description` of that parameter or field. For a JSON body, **Describe fields** shows the body as a tree where you describe each field. See [Describe a request for its contract](/requests/contract/).
 
 ## Headers
 

@@ -15,33 +15,33 @@ After you update the PokéAPI contract, **Pokemon card** shows a red dot in the 
 
 <Steps>
 
-1. Look at the **Contracts** list. `pokeapi` shows ✓, so the contract loaded. The problem is inside it.
+1. Look at the **Contracts** list. `pokeapi` has its normal icon, so the contract loaded. The problem is inside it.
 2. Open `pokeapi` and search for `getPokemon` with ⌘F (Ctrl+F). The new version calls the operation `getPokemonByName`.
 3. Decide which name is right. To keep the contract as it is, open the step, go to the YAML tab and change `operationId` to `$sourceDescriptions.pokeapi.getPokemonByName`. To keep the workflows as they are, rename the operation back in the contract.
 4. The red dot goes away. Run the workflow once in **Simulation** to check that its outputs still find their fields.
 
 </Steps>
 
-If `pokeapi` had shown ✕, the problem would have been the file, not the operation: see the first table.
+If `pokeapi` had shown a faint icon, the problem would have been the file, not the operation: see the first table.
 
 ## The contract does not load
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| The row shows ✕ and **Attach**, and the workflows say *The contract for source "x" (url) is missing.* | No file of the collection has the name at the end of `url` in the workflow file. | Import the file with that name, use **Attach**, or fix `url`. See [How a workflow finds its file](/contracts/add/#how-a-workflow-finds-its-file). |
-| ✕ with *Files referenced with $ref are missing: …* | The contract uses `$ref` to files that are not in the collection. | Add those files. See [References between files](/contracts/references/#missing-references). |
-| ✕ on the contract, and its file listed apart with ○ and the type `schemas`. The tooltip of that file says *Could not read as YAML or JSON:* | The file has a syntax error, so Luvin cannot tell it is a contract. | Click the ○ row and fix the line the editor points to. As soon as it reads as a contract, the workflow file finds it: the mark changes to ✓. |
-| ✕ with *"name" does not look like an OpenAPI document.* | The file you attached is an AsyncAPI, or not a contract, or the workflow file says the wrong `type`. | Attach the right file, or fix `type` in `sourceDescriptions`. |
-| ✕ with *Could not download: …* | The contract lives at a URL that could not be downloaded. | See [Remote contracts and references](/contracts/remote-and-refs/#download-a-contract). |
-| The counter shows `2/3` in a warning color | One of the contracts that workflow files name did not load. | Hover over the rows with ✕ to read why. |
-| A contract that loaded yesterday shows ✕ today | It was downloaded and could not be downloaded again this time (no network, or the address changed), or it was attached and Luvin did not save it in the collection (outside a workspace, or a `url` that is an address or a path outside the collection). | Click **Download** or **Attach** again, or **Make a local copy** to keep it. |
+| The row shows a faint icon and **Attach**, and the workflows say *The contract for source "x" (url) is missing.* | No file of the collection has the name at the end of `url` in the workflow file. | Import the file with that name, use **Attach**, or fix `url`. See [How a workflow finds its file](/contracts/add/#how-a-workflow-finds-its-file). |
+| A faint icon, and the tooltip says *Files referenced with $ref are missing: …* | The contract uses `$ref` to files that are not in the collection. | Add those files. See [References between files](/contracts/references/#missing-references). |
+| A faint icon on the contract, and its file listed apart with the type `schemas`. The tooltip of that file says *Could not read as YAML or JSON:* | The file has a syntax error, so Luvin cannot tell it is a contract. | Click the `schemas` row and fix the line the editor marks. As soon as it reads as a contract, the workflow file finds it and its icon is no longer faint. |
+| A faint icon, and the tooltip says *"name" does not look like an OpenAPI document.* | The file you attached is an AsyncAPI, or not a contract, or the workflow file says the wrong `type`. | Attach the right file, or fix `type` in `sourceDescriptions`. |
+| A faint icon, and the tooltip says *Could not download: …* | The contract lives at a URL that could not be downloaded. | See [Remote contracts and references](/contracts/remote-and-refs/#download-a-contract). |
+| The counter shows `2/3` in a warning color | One of the contracts that workflow files name did not load. | Hover over the rows with a faint icon and **Attach** to read why. |
+| A contract that loaded yesterday shows a faint icon and **Attach** today | It was downloaded and could not be downloaded again this time (no network, or the address changed), or it was attached and Luvin did not save it in the collection (outside a workspace, or a `url` that is an address or a path outside the collection). | Click **Download** or **Attach** again, or **Make a local copy** to keep it. |
 | A contract you imported replaced another one | Both files had the same name. A file with the same name replaces the one in the collection. | Rename one of them, and import it again. |
 
 ## The contract loads, but is not used
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| The row shows ○ | No workflow file lists the contract in `sourceDescriptions`. | Add one of its operations with **＋ Step** (group marked **new**): Luvin lists the contract for you. Or create a workflow file with **New Arazzo**, or add it to `sourceDescriptions` in the YAML tab. See [A contract added after the workflow file](/contracts/add/#a-contract-added-after-the-workflow-file). |
+| The row has a faint icon and no **Attach** | No workflow file lists the contract in `sourceDescriptions`. | Add one of its operations with **＋ Step** (group marked **new**): Luvin lists the contract for you. Or create a workflow file with **New Arazzo**, or add it to `sourceDescriptions` in the YAML tab. See [A contract added after the workflow file](/contracts/add/#a-contract-added-after-the-workflow-file). |
 | The row shows the type `schemas` | The file starts with neither `openapi:` nor `asyncapi:`. Often a file of shared schemas, which is fine. Sometimes a typo such as `openApi:`. | If it is a contract, fix the first key. |
 | Its operations are not in **＋ Step** | The contract did not load, or the search box filters them out. | Check the mark in the list and clear the search. See [Where operations are listed](/contracts/operations-and-steps/#where-operations-are-listed). |
 | **＋ Step** says *The collection has no OpenAPI or AsyncAPI contracts. Add one to see its operations here.* | No OpenAPI or AsyncAPI contract of the collection has loaded. | Add one, or fix the one that does not load. |
@@ -51,10 +51,10 @@ If `pokeapi` had shown ✕, the problem would have been the file, not the operat
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| You cannot type, and the bar shows **Read-only** | The contract was downloaded or attached. | **Make a local copy**. See [Edit a contract](/contracts/edit/#make-a-local-copy). |
-| The preview stops changing while you type | The YAML cannot be read. The preview keeps the last readable version. | Fix the error that the panel lists with its line. |
-| *Couldn’t load Swagger UI:* | The preview could not start. | Close the contract tab and open it again. The editor and its errors keep working meanwhile. |
-| **Servers** in Swagger UI does not list the environment | The contract is ○, or the environment has no base URL for it. | List the contract in a workflow file, and check **Base URLs** in the environment. |
+| You cannot type, and the top bar says *remote, read-only* | The contract was downloaded or attached. | **Make a local copy**. See [Edit a contract](/contracts/edit/#make-a-local-copy). |
+| The view stops changing while you type | The YAML cannot be read. The view keeps the last readable version. | Fix the error marked on its line in the code. |
+| *Couldn’t load Swagger UI:* | The view could not start. | Close the contract tab and open it again. The editor and its errors keep working meanwhile. |
+| **Server**, in the contract view, does not list the environment | No workflow file lists the contract, or the environment has no base URL for it. | List the contract in a workflow file, and check **Base URLs** in the environment. |
 | The bar says *no new problems*, but a workflow shows errors | The workflow already had those problems when you first opened the contract, before your edits. Only problems your edits add are new. | Look at the workflow itself. See [When a change breaks a workflow](/contracts/impact/#what-counts-as-a-new-problem). |
 | A message points to a line that looks fine | A wrong indentation above moves everything below it. | Look one or two lines up. See [Contract errors and warnings](/contracts/lint-errors/). |
 

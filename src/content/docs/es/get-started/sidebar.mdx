@@ -100,15 +100,17 @@ En la interfaz Simple la misma pestaña muestra nombres legibles y palabras en l
 
 ## Los contratos en la barra lateral
 
-Cada fila de contrato empieza con una marca:
+Cada fila de contrato empieza con el ícono de contrato:
 
-| Marca | Significado |
+| La fila | Significado |
 |---|---|
-| ✓ | El contrato está cargado. |
-| ✕ | No cargó. Apúntalo para leer el motivo. La fila ofrece **Adjuntar**, para elegir el archivo, y **Descargar** cuando el contrato tiene una URL. |
-| ○ | El archivo está en la colección, pero ningún Arazzo lo usa todavía. Su tooltip dice *Ningún Arazzo de la colección usa este archivo todavía*. |
+| Ícono normal | El contrato está cargado. |
+| Ícono tenue, con **Adjuntar** | No cargó. Apúntalo para leer el motivo. **Adjuntar** elige el archivo, y **Descargar** aparece cuando el contrato tiene una URL. |
+| Ícono tenue, sin **Adjuntar** | El archivo está en la colección, pero ningún Arazzo lo usa todavía. Su tooltip dice *Ningún Arazzo de la colección usa este archivo todavía*. |
 
-El número junto a **Contratos** es cuántos están cargados, o `1/2` cuando falta uno. Un **+** en un contrato OpenAPI ejecuta **Generar requests**. Consulta [Generar requests desde un contrato](/es/requests/generate-from-contract/).
+Un número a la derecha de un contrato dice cuántas sugerencias tiene para mejorar. Consulta [Sugerencias para mejorar un contrato](/es/contracts/suggestions/).
+
+El número junto a **Contratos** es cuántos están cargados, o `1/2` cuando falta uno. Un **+** en un contrato OpenAPI que agregaste ejecuta **Generar requests**. Consulta [Generar requests desde un contrato](/es/requests/generate-from-contract/).
 
 El **+** del encabezado de **Contratos** (**Agregar contrato**) ofrece **Nuevo contrato OpenAPI**, **Nuevo contrato AsyncAPI** e **Importar contrato…**. El **⋯** de una fila ofrece **Eliminar contrato…** (o **Quitar contrato…** cuando no hay archivo). Luvin pregunta antes. Consulta [Contratos](/es/contracts/overview/).
 

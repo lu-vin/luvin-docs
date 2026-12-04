@@ -1,0 +1,80 @@
+---
+title: Suggestions to improve a contract
+description: The list of suggestions of a contract built from your requests, what each one checks, its fix, and the ones that come first because they are not about style.
+sidebar:
+  order: 7
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+A contract built from your requests comes with **suggestions**: what can be improved, in words, each with its fix. There is no score and no pass or fail. What counts as a good contract depends on each team; the suggestions only point out what is missing.
+
+They are a guide: nothing stops working because a contract has suggestions.
+
+## Example: the orders contract
+
+After you fill in its header, the contract `orders` has 3 suggestions:
+
+![The orders contract with the Suggestions panel open: 18 fields without a description, No error documented in Get order, and Get order has no saved example](/media/en/contract-suggestions.webp)
+
+| Suggestion | Fix |
+|---|---|
+| *18 fields without a description* | **See which ones** opens the **Contract** tab of the first request, with the list of fields to describe. |
+| *No error documented in “Get order”* | **Save an error example** opens **Get order**, so you can send a call that fails and save its response. |
+| *“Get order” has no saved example* | **Save an example** opens **Get order**. |
+
+## Where you see them
+
+- **In the sidebar.** Next to each contract, the **Contracts** section shows how many suggestions it has, such as `3`. The number is gray, and turns amber when one of them is a secret or an invalid OpenAPI. Its tooltip says *3 suggestions to improve this contract. Open it to see them.*
+- **In the contract view.** On the right of the status line, **3 suggestions · View** opens the **Suggestions** panel. With none, it says **No suggestions**.
+
+The panel starts with *What can be improved in this contract, with its fix. It’s a guide: nothing stops working because of it.* Close it with **×**.
+
+## Check first
+
+Some suggestions are not about style. They come first, under **Check first**, marked in amber:
+
+| Suggestion | What it means | Fix |
+|---|---|---|
+| *An example of “Log in” has a value that looks secret* | A value in an example matches a secret of a run, or is in a field with a credential name. | **Hide** replaces it with `<valor oculto>`. **View in the code** shows the line. |
+| *An example of “Create order” has a value that looks personal* | A value looks like data about a person: an email, a phone number such as `+56912345678`, a card number, or a long number in a field such as `customerId`, `document` or `account`. Emails at `example.com` do not count. | The same: **Hide** or **View in the code**. |
+| *The contract isn’t a valid OpenAPI* | The contract does not pass the official OpenAPI 3.0 schema. The error comes in words, for example *In the header, “title” is missing.*, or *The YAML has a format error and can’t be read.* | **View in the code** goes to the line. |
+
+## To improve
+
+| Suggestion | Fix |
+|---|---|
+| *The header has no description* | **Edit header**. See [The contract header](/contracts/header/). |
+| *The header has no contact* | **Add contact** opens the header to edit. |
+| *2 operations without a description* | **See which ones** opens the **Docs** tab of the request. The description of a request is the description of its operation. |
+| *18 fields without a description* | **See which ones** opens the request's **Contract** tab, with each field to describe. See [Describe a request for its contract](/requests/contract/). |
+| *1 operation sends credentials and the contract doesn’t say so* | It fixes itself when Luvin builds the contract again. **View** shows the operation in the code. |
+| *No error documented in “Get order”* | **Save an error example** opens the request. Send a call that fails and save its response as an example. |
+| *“Get order” has no saved example* | **Save an example** opens the request. Its response only comes from what it answered when run. |
+| *A response without a schema* | **Run the request** opens the request and sends it, so Luvin learns the response. |
+| *1 step points to an operation that no longer exists* | **See step** opens the workflow at that step. |
+
+When a suggestion covers several operations, its text names them, for example *Create order, Get order and 3 more.*
+
+## View in the code
+
+**View in the code** takes you to the YAML line and marks it in amber, with what is wrong right under it. In the **Visual** mode, the contract switches to **Split** first, so you see both.
+
+For a value that looks secret or personal, the note under the line says *Looks like a secret value. It comes from your saved example “201 - Order created”.* and has a **Hide** button. The mark goes away as soon as you type.
+
+<Aside type="tip">
+**Hide** changes only the contract. The value is still in the saved example of the request: to remove it there too, open the example and change it. See [Save a response as an example](/requests/cookies-and-examples/#save-a-response-as-an-example).
+</Aside>
+
+## Contracts you added
+
+A contract you imported or wrote is yours, and Luvin does not judge its style. It only tells you when it is not a valid OpenAPI, with *The contract isn’t a valid OpenAPI*.
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Contracts from your requests" href="/contracts/from-requests/" />
+  <LinkCard title="What a contract learns from your requests" href="/contracts/what-it-learns/" />
+  <LinkCard title="The contract header" href="/contracts/header/" />
+  <LinkCard title="Edit a contract" href="/contracts/edit/" />
+</CardGrid>

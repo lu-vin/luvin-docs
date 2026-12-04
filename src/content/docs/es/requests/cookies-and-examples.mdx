@@ -74,7 +74,7 @@ El ejemplo se guarda en el archivo del request, así que viaja con la colección
 **Descargar como archivo**, en el mismo diálogo, guarda solo el body de la respuesta en un archivo y no crea un ejemplo.
 
 :::caution
-Un ejemplo conserva la respuesta tal como llegó. Revisa que no contenga ningún token ni datos personales antes de compartir la colección.
+Un ejemplo conserva la respuesta tal como llegó. Revisa que no contenga ningún token ni datos personales antes de compartir la colección. En el contrato que Luvin arma desde tus requests, los secretos se ocultan, y las sugerencias del contrato señalan los valores que parecen personales.
 :::
 
 ### Ver y usar un ejemplo
@@ -90,6 +90,12 @@ Haz clic en un ejemplo para abrirlo. Muestra el request arriba y la respuesta gu
 | **⋯** → **Renombrar** | Cambia el nombre. También puedes editar el nombre en la parte de arriba del ejemplo. |
 
 El ejemplo también muestra cuándo se guardó (*Guardado el* y la fecha).
+
+Su respuesta puede ir debajo o al lado de su request, igual que en un request. Con una respuesta JSON, su árbol tiene **Describir** en cada dato, para el contrato. Mira [Lee una respuesta en detalle](/es/requests/response-details/#abajo-o-al-lado).
+
+### Los ejemplos en el contrato
+
+Cuando un workflow usa el request, sus ejemplos entran al contrato que Luvin arma desde tus requests, con sus nombres: el body como ejemplo del request, y la respuesta como ejemplo de su status. Antes se ocultan los tokens, las contraseñas y los valores secretos. Para dejar uno fuera, apaga su interruptor en la pestaña **Contrato** del request. Mira [Lo que un contrato aprende de tus requests](/es/contracts/what-it-learns/#los-ejemplos-guardados-pasan-a-ser-ejemplos-con-nombre).
 
 ## Tiempo, tamaño y red de una respuesta
 

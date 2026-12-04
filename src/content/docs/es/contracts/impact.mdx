@@ -1,13 +1,13 @@
 ---
 title: Cuando un cambio rompe un workflow
-description: La barra sobre la vista previa del contrato que te dice qué workflows rompe tu cambio, qué cuenta como problema nuevo y qué no puede ver.
+description: La línea de estado de la vista del contrato que te dice qué workflows rompe tu cambio, qué cuenta como problema nuevo y qué no puede ver.
 sidebar:
   order: 6
 ---
 
 import { Steps, Tabs, TabItem, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Un contrato se comparte. Varios workflows, en varios archivos de workflow, pueden usar la misma operación. Cuando editas el contrato, Luvin vuelve a analizar esos workflows con cada cambio que puede leer, y los compara con cómo estaban cuando abriste el contrato. Una barra sobre la vista previa te dice el resultado antes de que guardes, compartas o ejecutes nada.
+Un contrato se comparte. Varios workflows, en varios archivos de workflow, pueden usar la misma operación. Cuando editas el contrato, Luvin vuelve a analizar esos workflows con cada cambio que puede leer, y los compara con cómo estaban cuando abriste el contrato. La línea de estado, arriba de la vista, te dice el resultado antes de que guardes, compartas o ejecutes nada.
 
 ## Ejemplo: renombrar getPokemon
 
@@ -22,7 +22,7 @@ Los cuatro workflows de la Pokédex llaman a `getPokemon`. Abre `pokeapi` y reno
       operationId: getPokemon
 ```
 
-La barra dice *4 workflow(s) usan este contrato · sin problemas nuevos*.
+La línea de estado dice *Lo usan 4 workflows · sin problemas nuevos*.
 
 </TabItem>
 <TabItem label="Después">
@@ -33,9 +33,9 @@ La barra dice *4 workflow(s) usan este contrato · sin problemas nuevos*.
       operationId: getPokemonByName
 ```
 
-La barra se pone roja y dice *Este cambio rompe 4 workflow(s).* Haz clic en ella:
+La línea de estado se pone roja: *Lo usan 4 workflows · el cambio rompe 4 workflow*. Haz clic en **Ver**:
 
-```text title="Este cambio rompe 4 workflow(s)."
+```text title="Lo usan 4 workflows · el cambio rompe 4 workflow"
 ● Pokemon card        1 problema(s) nuevo(s)
     ✕ getPokemon       La operación "$sourceDescriptions.pokeapi.getPokemon" no existe en los contratos cargados.
 ● Type explorer       1 problema(s) nuevo(s)
@@ -49,18 +49,17 @@ La barra se pone roja y dice *Este cambio rompe 4 workflow(s).* Haz clic en ella
 </TabItem>
 </Tabs>
 
-Vuelve a poner el nombre anterior y la barra regresa a *sin problemas nuevos*. Si el nombre nuevo es el que quieres, déjalo y actualiza los pasos: abre cada uno desde la lista y cambia su `operationId` en la pestaña YAML.
+Vuelve a poner el nombre anterior y la línea de estado regresa a *sin problemas nuevos*. Si el nombre nuevo es el que quieres, déjalo y actualiza los pasos: abre cada uno desde la lista y cambia su `operationId` en la pestaña YAML.
 
-## Leer la barra
+## Leer la línea de estado
 
-La barra aparece solo cuando al menos un workflow usa el contrato.
-
-| La barra dice | Significado |
+| La línea de estado dice | Significado |
 |---|---|
-| *N workflow(s) usan este contrato · sin problemas nuevos* | Tus cambios hasta ahora no rompieron nada que Luvin pueda revisar. |
-| *Este cambio rompe N workflow(s).* | N workflows tienen problemas que no estaban cuando abriste el contrato. La barra está roja. |
+| *Lo usa 1 workflow: «Pokemon card» · sin problemas nuevos* | Tus cambios hasta ahora no rompieron nada que Luvin pueda revisar. Con varios workflows, dice *Lo usan 4 workflows*. |
+| *Lo usan 4 workflows · el cambio rompe N workflow* | N workflows tienen problemas que no estaban cuando abriste el contrato. El texto está en rojo. |
+| *Ningún workflow lo usa todavía* | Ningún workflow llama al contrato, así que no hay nada que comparar. |
 
-Haz clic en la barra, o en **Mostrar**, para abrir la lista. **Ocultar** la pliega.
+Haz clic en **Ver** para abrir la lista, y otra vez para plegarla.
 
 <Steps>
 
@@ -72,9 +71,9 @@ Haz clic en la barra, o en **Mostrar**, para abrir la lista. **Ocultar** la plie
 
 ## Qué workflows cuentan
 
-Luvin cuenta los workflows que tienen al menos un paso que llama al contrato. Un paso que tu cambio dejó sin operación, como uno cuyo `operationId` acabas de renombrar, también cuenta. Un workflow cuyo archivo lista el contrato en `sourceDescriptions` pero nunca lo llama, no. En la Pokédex, `pokeapi` muestra *4 workflow(s)*, y `pokedexEvents` muestra *1 workflow(s)*: solo **Register sighting** lo llama.
+Luvin cuenta los workflows que tienen al menos un paso que llama al contrato. Un paso que tu cambio dejó sin operación, como uno cuyo `operationId` acabas de renombrar, también cuenta. Un workflow cuyo archivo lista el contrato en `sourceDescriptions` pero nunca lo llama, no. En la Pokédex, `pokeapi` muestra *Lo usan 4 workflows*, y `pokedexEvents` muestra *Lo usa 1 workflow: «Register sighting»*: solo ese workflow lo llama.
 
-Para un archivo que un contrato referencia con `$ref`, como un archivo de schemas compartidos, la barra cuenta los workflows con pasos que llaman a los contratos que lo mencionan. Un cambio en un schema compartido puede afectarlos a todos.
+Para un archivo que un contrato referencia con `$ref`, como un archivo de schemas compartidos, la línea de estado cuenta los workflows con pasos que llaman a los contratos que lo mencionan. Un cambio en un schema compartido puede afectarlos a todos.
 
 ## Qué cuenta como problema nuevo
 
@@ -87,7 +86,7 @@ La primera vez que abres el contrato, Luvin recuerda los problemas que ya tiene 
 Salir de la pestaña del contrato, por ejemplo para abrir un workflow desde la lista, y volver no reinicia la comparación. Luvin mantiene el punto de partida de cada contrato mientras su texto sea distinto de como estaba cuando lo abriste por primera vez. Cuando el texto vuelve a esa versión, la comparación empieza de nuevo la próxima vez que abres el contrato.
 </Aside>
 
-## Cambios que detecta la barra
+## Cambios que detecta la línea de estado
 
 Salen del análisis de los workflows. Mira [Mensajes del análisis y del contrato](/es/reference/analysis-messages/) para la lista completa.
 
@@ -103,7 +102,7 @@ Salen del análisis de los workflows. Mira [Mensajes del análisis y del contrat
 
 Un parámetro obligatorio que un paso no envía también muestra la barra **A este workflow le faltan datos** en la pestaña **Diseño**. Su botón **Completar** agrega lo que falta. Mira [Completa los datos que faltan](/es/design/complete-gaps/).
 
-## Lo que la barra no puede ver
+## Lo que la línea de estado no puede ver
 
 El análisis lee los archivos de workflow y el contrato. No ejecuta nada, así que algunos efectos solo aparecen al ejecutar:
 

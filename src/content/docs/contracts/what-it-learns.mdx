@@ -1,0 +1,166 @@
+---
+title: What a contract learns from your requests
+description: How the saved examples, parameter values, responses and field descriptions of your requests become named examples, typed parameters, combined schemas and descriptions in the contract Luvin builds.
+sidebar:
+  order: 5
+---
+
+import { Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+A contract built from your requests gets better as you work. Each saved example, each value you send, each response and each description you write ends up in it. You never write YAML for it: you work on your requests, and the contract follows.
+
+The contract describes the API. How your steps chain together lives in the workflow's Arazzo file, so the contract does not repeat it.
+
+## Example: Create order
+
+The request **Create order** has two saved examples, `201 - Order created` and `400 - No customer`, and a description. Its operation in the contract looks like this (trimmed):
+
+```yaml title="requests/_contracts/orders.openapi.yaml"
+  /orders:
+    post:
+      operationId: createOrder
+      summary: Create order
+      description: Creates an order for a customer with one or more lines. …
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                customer:
+                  type: string
+                lines:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      sku:
+                        type: string
+                        description: The product code, as the catalog gives it
+                      qty:
+                        type: integer
+            examples:
+              201 - Order created:
+                value:
+                  customer: Ana
+                  lines:
+                    - sku: SKU-100
+                      qty: 2
+              400 - No customer:
+                value:
+                  lines: []
+      responses:
+        "201":
+          description: 201 Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrdersResponse"
+              examples:
+                201 - Order created:
+                  value:
+                    id: ord-1042
+                    status: CREATED
+                    …
+        "400":
+          description: 400 Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                required:
+                  - error
+              examples:
+                400 - No customer:
+                  value:
+                    error: customer is required
+```
+
+The same operation, in the contract view, shows where each part comes from:
+
+![The operation POST /orders open in the contract view: From the request orders / Create order, Open the request, Try, its parameters and its body example](/media/en/contract-operation.webp)
+
+## Saved examples become named examples
+
+Each example you save in a request (see [Save a response as an example](/requests/cookies-and-examples/#save-a-response-as-an-example)) goes into the contract with its name:
+
+- the body it sent, in the request body's `examples`;
+- the response it got, in the `examples` of that status.
+
+What a run answered is used only for a status that has no saved example, as a single `example`.
+
+You choose which examples are published. In the request's **Contract** tab, **Published examples** lists them with a switch each. Turn one off and it leaves the contract. The choice is stored in `.luvin/contracts.yaml`. See [The request's Contract tab](/requests/contract/#the-contract-tab).
+
+Secrets are hidden in every example. See [No secrets in the contract](/contracts/from-requests/#no-secrets-in-the-contract).
+
+## Responses come from what the request answered
+
+The contract documents the responses the request really got: when you send it on its own, when it runs as a step of a workflow, and the ones of its saved examples. Each one has a readable description, such as `201 Created` or `404 Not Found`.
+
+If you turn off the only example that documented a status, the response stays in the contract, now as *answered when run*.
+
+<Aside type="note">
+An error that only a workflow handles, for example a route for a `409`, is not in the contract until the request answers it for real, or you save an example of it. You can also add it in the YAML: Luvin keeps it.
+</Aside>
+
+## Parameters have types and real values
+
+Luvin reads the type of each parameter from its value:
+
+| Value | Type in the contract |
+|---|---|
+| `20` | `integer` |
+| `9.99` | `number` |
+| `true` | `boolean` |
+| `2026-12-03` | `string` with `format: date` |
+| `2026-12-03T10:00:00Z` | `string` with `format: date-time` |
+| `3f2a…` (a UUID) | `string` with `format: uuid` |
+| `00123`, or a very long number | `string`: leading zeros and long numbers are kept as text |
+
+The `example` of a parameter is a real value, never a `{{variable}}`. Luvin takes it from the request, then from a saved example, then from the active environment. A secret is never used. With none of them, the parameter has no example.
+
+## Schemas combine and are reused
+
+Each response teaches the schema something, and nothing it learned is lost:
+
+- The fields of every response are joined. A field that came in every response is `required`.
+- A field that once came as `null` is `nullable`. A field that came with two different types is a `oneOf`.
+- A list is described by all its items, not only the first. An empty list or a `null` does not erase what Luvin knew.
+- Object schemas that repeat go to `components/schemas`, with a readable name such as `OrdersResponse` or `LinesItem`, and the operations point to them with `$ref`. In the example, **Create order** and **Get order** answer the same order, so both responses point to `OrdersResponse`. The names stay the same from one version of the contract to the next.
+
+In the view, **Data schemas** lists them, with their type and how many fields they have.
+
+## Every field can have a description
+
+Whatever you describe in the request reaches the contract as a `description`:
+
+| In the request | In the contract |
+|---|---|
+| The description under the request's title (the same as its **Docs** tab) | The `description` of the operation |
+| The **Description** column of **Path variables**, **Query params**, **Headers** and form fields | The `description` of the parameter, or of the property of the body schema |
+| A field of a JSON body or of a response, described in its tree | The `description` of that property in the schema |
+
+When a schema is reused in `components`, its descriptions are written once, in the component. How to describe each field is in [Describe a request for its contract](/requests/contract/).
+
+## What does not go into the contract
+
+The logic of your workflows stays in their Arazzo file:
+
+- success criteria and error routes;
+- outputs, and the data passed from one step to another;
+- inputs and cases.
+
+The contract says what each operation receives and answers. The Arazzo says how they chain.
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Contracts from your requests" href="/contracts/from-requests/" />
+  <LinkCard title="Describe a request for its contract" href="/requests/contract/" />
+  <LinkCard title="Suggestions to improve a contract" href="/contracts/suggestions/" />
+  <LinkCard title="Examples, simulation and mocks" href="/contracts/examples/" />
+</CardGrid>

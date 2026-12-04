@@ -1,15 +1,15 @@
 ---
 title: Editar un contrato
-description: El editor de contratos, su barra superior, la vista previa en vivo, cómo se guardan los cambios y cómo hacer una copia local de un contrato que no puedes editar.
+description: La vista de un contrato, sus tres modos, su barra superior y su línea de estado, la tarjeta Servidor y Autorización, cómo se guardan los cambios y cómo hacer una copia local de un contrato que no puedes editar.
 sidebar:
   order: 4
 ---
 
 import { Steps, Tabs, TabItem, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Haz clic en un contrato en la barra lateral y Luvin lo abre en un editor. A la izquierda editas el YAML. A la derecha ves el contrato como una página legible, que se actualiza mientras escribes. Los workflows que usan el contrato se analizan de nuevo con cada cambio, así que ves el efecto de una edición antes de ejecutar nada.
+Haz clic en un contrato en la barra lateral y Luvin lo abre. A la izquierda editas el YAML. A la derecha ves el contrato como una página legible, que se actualiza mientras escribes. Los workflows que usan el contrato se analizan de nuevo con cada cambio, así que ves el efecto de una edición antes de ejecutar nada.
 
-![Un contrato abierto: el editor de YAML a la izquierda y la vista previa de Swagger UI a la derecha](/media/es/contract.webp)
+![El contrato pokeapi abierto en el modo Dividido: el YAML a la izquierda, y a la derecha la línea de estado, el encabezado y la tarjeta Servidor](/media/es/contract.webp)
 
 ## Ejemplo: agregar una operación al contrato de la PokéAPI
 
@@ -30,7 +30,7 @@ Quieres un paso que consulte el color de un Pokémon. Abre `pokeapi` desde la li
           description: El color
 ```
 
-Sobre la vista previa aparece **Errores (1)**: **Error** · **Línea 6** · *El parámetro de ruta «idOrName» debe tener required: true.*
+La línea 6 queda subrayada, con una marca en el margen. Apunta a ella para leer *El parámetro de ruta «idOrName» debe tener required: true.*
 
 </TabItem>
 <TabItem label="Después">
@@ -47,67 +47,98 @@ Sobre la vista previa aparece **Errores (1)**: **Error** · **Línea 6** · *El 
           description: El color
 ```
 
-El panel desaparece. Swagger UI muestra `GET /pokemon-color/{idOrName}`, y **＋ Paso**, en la pestaña **Diseño**, la lista en el grupo `pokeapi`.
+La marca desaparece. La vista muestra `GET /pokemon-color/{idOrName}`, y **＋ Paso**, en la pestaña **Diseño**, la lista en el grupo `pokeapi`.
 
 </TabItem>
 </Tabs>
 
-El número de línea apunta al parámetro. Haz clic en el mensaje y el editor salta a él.
+## Los tres modos
+
+Los botones de la barra superior eligen cómo ves el contrato:
+
+| Modo | Qué ves |
+|---|---|
+| **Dividido** | El YAML a la izquierda y la vista a la derecha. Es el modo en que se abre un contrato la primera vez. |
+| **Visual** | Solo la vista, como la lee quien recibe el contrato. |
+| **Código** | Solo el YAML. |
+
+![El contrato pedidos en el modo Dividido: su YAML a la izquierda, con el servidor {api_url} y el tag pedidos, y a la derecha la línea de estado y el encabezado](/media/es/contract-generated-split.webp)
+
+Luvin recuerda el último modo que elegiste y abre todos los contratos en él. Mientras editas el encabezado de un contrato armado desde tus requests, **Código** espera: su tooltip dice *Guarda o cancela el encabezado para ver solo el código.* Ver [El encabezado del contrato](/es/contracts/header/).
 
 ## La barra superior
 
 | Elemento | Qué muestra o hace |
 |---|---|
-| Nombre del archivo | El archivo del contrato, por ejemplo `pokeapi.openapi.yaml`. |
-| Tipo y versión | Una insignia como **OpenAPI 3.0.3**, **Swagger 2.0** o **AsyncAPI 3.0.0**. Un archivo de schemas no tiene insignia. |
-| **Solo lectura** | El archivo no es parte de tu colección, así que no puedes cambiarlo. Mira [Hacer una copia local](#hacer-una-copia-local). |
+| Nombre | El nombre del contrato, por ejemplo `pokeapi`. Su tooltip muestra el archivo. |
+| Tipo y origen | El tipo y la versión, como **OpenAPI 3.0**, **Swagger 2.0** o **AsyncAPI 3.0**, y de dónde viene el contrato: *Luvin lo arma desde la carpeta «pedidos»*, *importado, es tuyo* o *remoto, solo lectura*. |
 | **$ref: archivo** | Un botón por cada archivo de la colección que este contrato menciona, como un archivo de schemas. Haz clic para abrir ese archivo. |
+| **Dividido**, **Visual**, **Código** | El modo. Mira [Los tres modos](#los-tres-modos). |
 | Estado del guardado | En un workspace, **Guardado automáticamente**. Fuera de un workspace, **Cambios sin guardar en un archivo** mientras tienes cambios sin guardar. |
-| **Generar requests** | Solo OpenAPI. Abre **Generar requests de «nombre»**. Mira [Generar requests desde un contrato](/es/requests/generate-from-contract/). |
-| **Hacer copia local** | Solo en un contrato de **Solo lectura**. |
+| **Generar requests** | Contratos OpenAPI que agregaste tú. Abre **Generar requests de «nombre»**. Mira [Generar requests desde un contrato](/es/requests/generate-from-contract/). |
+| **Hacer copia local** | Solo en un contrato *remoto, solo lectura*. |
 | **Descartar cambios** y **Guardar archivo** | Solo fuera de un workspace. Mira [Guardar los cambios](#guardar-los-cambios). |
+| **⋯** | **Exportar…** guarda el YAML en un archivo que eliges. En un contrato armado desde tus requests, también tiene **Renombrar…** y **Eliminar…**. Mira [Contratos desde tus requests](/es/contracts/from-requests/). |
 
 ## El editor
 
 El editor colorea el YAML, numera las líneas y marca cada problema en el margen. Luvin lee el texto como un tercio de segundo después de que dejas de escribir. Entonces:
 
-1. revisa el YAML y el contrato, y lista los problemas sobre la vista previa,
-2. actualiza la vista previa,
+1. revisa el YAML y el contrato, y marca los problemas en el código,
+2. actualiza la vista,
 3. carga la nueva versión para los workflows que usan el contrato, y los analiza de nuevo.
 
-Un problema aparece en dos lugares: subrayado en el YAML, con una marca en el margen, y en el panel sobre la vista previa. El panel se llama **Errores (n)** cuando hay al menos un error, y **Advertencias (n)** cuando solo hay advertencias o información. Cada línea muestra el nivel (**Error**, **Advertencia** o **Info**), la línea (**Línea 12**) y el mensaje. Haz clic en una línea para saltar a ella. **Ocultar** y **Mostrar** pliegan el panel.
+Un problema queda subrayado en el YAML, con una marca en el margen cuyo color dice su nivel: error, advertencia o información. Apunta a la línea o a la marca para leer el mensaje. Un error también aparece en las sugerencias del contrato como *El contrato no es un OpenAPI válido*, y **Ver en el código** te lleva a su línea. Mira [Sugerencias para mejorar un contrato](/es/contracts/suggestions/).
 
 Cada mensaje, qué significa y cómo corregirlo está en [Errores y advertencias del contrato](/es/contracts/lint-errors/).
 
 <Aside type="note" title="Mientras el YAML no se puede leer">
-Un error de sintaxis del YAML, como una sangría equivocada, aparece como error con su línea. Hasta que lo corrijas, la vista previa sigue mostrando la última versión que se pudo leer, y los workflows también la siguen usando. Nada se rompe mientras escribes.
+Un error de sintaxis del YAML, como una sangría equivocada, queda marcado como error en su línea. Hasta que lo corrijas, la vista sigue mostrando la última versión que se pudo leer, y los workflows también la siguen usando. Nada se rompe mientras escribes.
 </Aside>
 
-## La vista previa
+## La vista
 
-| Archivo | Vista previa |
+| Archivo | Vista |
 |---|---|
-| OpenAPI | La **Swagger UI** oficial. Puedes probar una operación desde ella. Mira [Probar una operación](/es/contracts/try-it-out/). |
-| AsyncAPI | La vista previa propia de Luvin, con operaciones **SEND** y **RECEIVE**. Mira [Contratos AsyncAPI](/es/contracts/asyncapi/). |
+| OpenAPI | Swagger UI, dentro de Luvin y en el idioma de la app: las operaciones agrupadas por tag, cada una con sus parámetros, su body y sus respuestas. Puedes probar una operación desde ella. Mira [Probar una operación](/es/contracts/try-it-out/). |
+| AsyncAPI | La vista propia de Luvin, con operaciones **SEND** y **RECEIVE**. Mira [Contratos AsyncAPI](/es/contracts/asyncapi/). |
 | Un archivo de schemas que otros archivos referencian | Una sección **Schemas**, con cada schema como un árbol que puedes desplegar. |
 | Un archivo que no se puede mostrar | *No se puede mostrar la documentación de este archivo.* |
 
-Cuando un archivo de workflows nombra el contrato, la vista previa lo muestra completo: las partes que vienen de otros archivos con `$ref` ya están unidas. Si Swagger UI no logra iniciar, ves *No se pudo cargar Swagger UI:* y el motivo.
+Cuando un archivo de workflows nombra el contrato, la vista lo muestra completo: las partes que vienen de otros archivos con `$ref` ya están unidas.
 
-### Los servidores en Swagger UI
+Un contrato OpenAPI empieza con su encabezado: título, versión, descripción y contacto. Un contrato que agregaste lo muestra de solo lectura, con *Es tu contrato: Luvin no lo cambia.* y **Editar en el código**. Un contrato armado desde tus requests tiene **Editar encabezado**. Mira [El encabezado del contrato](/es/contracts/header/).
 
-En la parte de arriba de Swagger UI, **Servers** lista primero la URL base del ambiente activo, con el nombre *Ambiente «nombre» (Luvin)*, y después los servidores del contrato. Las llamadas de **Try it out** van al servidor que elijas ahí.
+Cada operación de un contrato armado desde tus requests dice de qué request sale, como *Del request pedidos / Crear pedido*, con **Abrir el request**.
 
-Esto solo pasa cuando un archivo de workflows nombra el contrato (✓ en la lista). Para un contrato ○, **Servers** lista solo los servidores del contrato, y las credenciales del ambiente no se completan. Mira [Servidores y credenciales](/es/contracts/servers-and-credentials/).
+### La línea de estado
+
+La primera línea de la vista dice quién usa el contrato y qué sugiere:
+
+- *Lo usa 1 workflow: «Mi workflow» · sin problemas nuevos*, con **Ver**. Mira [Cuando un cambio afecta a un workflow](#cuando-un-cambio-afecta-a-un-workflow).
+- *Ningún workflow lo usa todavía*, cuando ningún workflow lo usa.
+- A la derecha, **3 sugerencias · Ver** abre la lista de sugerencias. Mira [Sugerencias para mejorar un contrato](/es/contracts/suggestions/).
+
+### Servidor y autorización
+
+Bajo el encabezado de un contrato OpenAPI, una tarjeta dice adónde manda sus llamadas **Probar** y qué autorización pide el contrato:
+
+| Parte | Qué muestra |
+|---|---|
+| **Servidor** | Una lista con la URL base del ambiente activo primero, como *Ambiente «local»*, y después los servidores del contrato, marcados *Del contrato*. **Probar** manda sus llamadas al que elijas. |
+| **Autorización que pide** | Un chip por cada esquema de seguridad que piden las operaciones, como **API Key** `header X-Api-Key`. Sin ninguno, dice *No pide autorización*. |
+| **Autorizar** | Abre **Autorización para probar**. Mira [Probar una operación](/es/contracts/try-it-out/#autorización). |
+
+La nota de abajo dice *Para «Probar» aquí se usa el valor del ambiente «local».* Esta tarjeta solo vale para **Probar** en esta vista: los workflows usan la autorización de cada request. Mira [Servidores y credenciales](/es/contracts/servers-and-credentials/).
 
 ## Cuando un cambio afecta a un workflow
 
-Sobre la vista previa, una barra muestra el efecto de tu edición en los workflows que usan el contrato:
+La línea de estado muestra el efecto de tu edición en los workflows que usan el contrato:
 
-- *N workflow(s) usan este contrato · sin problemas nuevos*
-- *Este cambio rompe N workflow(s).*
+- *Lo usan 4 workflows · sin problemas nuevos*
+- *Lo usan 4 workflows · el cambio rompe 1 workflow*
 
-Haz clic en ella para ver cada workflow y los problemas nuevos, y haz clic en un problema para abrir el paso. La barra no aparece cuando ningún workflow usa el contrato. Mira [Cuando un cambio rompe un workflow](/es/contracts/impact/).
+Haz clic en **Ver** para ver cada workflow y sus problemas nuevos, y haz clic en un problema para abrir el paso. Mira [Cuando un cambio rompe un workflow](/es/contracts/impact/).
 
 ## Guardar los cambios
 
@@ -120,7 +151,7 @@ Guardar no ejecuta nada y no cambia los archivos de workflows. Si tu cambio romp
 
 ## Hacer una copia local
 
-Un contrato que se descargó de una URL, o que adjuntaste a una fila con **Adjuntar**, se abre como **Solo lectura**. El archivo no es parte de tu colección, así que un cambio no tendría dónde guardarse. La excepción: en un workspace, un archivo adjuntado a una fila cuya `url` es una ruta dentro de la colección se guarda ahí, y puedes editarlo como cualquier otro. Mira [Contratos remotos y referencias](/es/contracts/remote-and-refs/#adjuntar-un-archivo-en-su-lugar).
+Un contrato que se descargó de una URL, o que adjuntaste a una fila con **Adjuntar**, se abre como *remoto, solo lectura*. El archivo no es parte de tu colección, así que un cambio no tendría dónde guardarse. La excepción: en un workspace, un archivo adjuntado a una fila cuya `url` es una ruta dentro de la colección se guarda ahí, y puedes editarlo como cualquier otro. Mira [Contratos remotos y referencias](/es/contracts/remote-and-refs/#adjuntar-un-archivo-en-su-lugar).
 
 <Steps>
 
@@ -129,7 +160,7 @@ Un contrato que se descargó de una URL, o que adjuntaste a una fila con **Adjun
 
 </Steps>
 
-Luvin agrega el contrato como un archivo de la colección, con el mismo nombre. La insignia **Solo lectura** desaparece y puedes editarlo. Los workflows siguen usándolo, ahora desde la copia.
+Luvin agrega el contrato como un archivo de la colección, con el mismo nombre. La barra superior ahora dice *importado, es tuyo* y puedes editarlo. Los workflows siguen usándolo, ahora desde la copia.
 
 <Aside type="note">
 Desde ese momento, la copia y el original son independientes. Las ediciones de la copia no cambian el original, y los cambios publicados en la URL no llegan a tu copia. Para tomar una versión más nueva, importa el archivo nuevo: un archivo con el mismo nombre reemplaza la copia.

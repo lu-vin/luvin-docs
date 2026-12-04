@@ -1,0 +1,166 @@
+---
+title: Lo que un contrato aprende de tus requests
+description: Cómo los ejemplos guardados, los valores de los parámetros, las respuestas y las descripciones de tus requests pasan a ser ejemplos con nombre, parámetros con tipo, esquemas combinados y descripciones en el contrato que arma Luvin.
+sidebar:
+  order: 5
+---
+
+import { Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Un contrato armado desde tus requests mejora mientras trabajas. Cada ejemplo que guardas, cada valor que mandas, cada respuesta y cada descripción que escribes termina en él. Nunca escribes YAML para eso: trabajas en tus requests, y el contrato los sigue.
+
+El contrato describe la API. Cómo se encadenan tus pasos vive en el archivo Arazzo del workflow, así que el contrato no lo repite.
+
+## Ejemplo: Crear pedido
+
+El request **Crear pedido** tiene dos ejemplos guardados, `201 - Pedido creado` y `400 - Sin cliente`, y una descripción. Su operación en el contrato se ve así (recortada):
+
+```yaml title="requests/_contracts/pedidos.openapi.yaml"
+  /orders:
+    post:
+      operationId: crearPedido
+      summary: Crear pedido
+      description: Crea un pedido para un cliente con una o más líneas. …
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                customer:
+                  type: string
+                lines:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      sku:
+                        type: string
+                        description: El código del producto, como lo da el catálogo
+                      qty:
+                        type: integer
+            examples:
+              201 - Pedido creado:
+                value:
+                  customer: Ana
+                  lines:
+                    - sku: SKU-100
+                      qty: 2
+              400 - Sin cliente:
+                value:
+                  lines: []
+      responses:
+        "201":
+          description: 201 Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrdersResponse"
+              examples:
+                201 - Pedido creado:
+                  value:
+                    id: ord-1042
+                    status: CREATED
+                    …
+        "400":
+          description: 400 Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                required:
+                  - error
+              examples:
+                400 - Sin cliente:
+                  value:
+                    error: customer is required
+```
+
+La misma operación, en la vista del contrato, muestra de dónde sale cada parte:
+
+![La operación POST /orders abierta en la vista del contrato: Del request pedidos / Crear pedido, Abrir el request, Probar, sus parámetros y el ejemplo de su body](/media/es/contract-operation.webp)
+
+## Los ejemplos guardados pasan a ser ejemplos con nombre
+
+Cada ejemplo que guardas en un request (ver [Guardar una respuesta como ejemplo](/es/requests/cookies-and-examples/#guardar-una-respuesta-como-ejemplo)) entra al contrato con su nombre:
+
+- el body que mandó, en los `examples` del body del request;
+- la respuesta que recibió, en los `examples` de ese status.
+
+Lo que respondió una ejecución se usa solo para un status sin ejemplo guardado, como un único `example`.
+
+Tú eliges qué ejemplos se publican. En la pestaña **Contrato** del request, **Ejemplos que se publican** los muestra con un interruptor cada uno. Apaga uno y sale del contrato. La elección se guarda en `.luvin/contracts.yaml`. Ver [La pestaña Contrato del request](/es/requests/contract/#la-pestaña-contrato).
+
+Los secretos se ocultan en todos los ejemplos. Ver [Sin secretos en el contrato](/es/contracts/from-requests/#sin-secretos-en-el-contrato).
+
+## Las respuestas salen de lo que respondió el request
+
+El contrato documenta las respuestas que el request recibió de verdad: cuando lo envías suelto, cuando corre como paso de un workflow, y las de sus ejemplos guardados. Cada una tiene una descripción legible, como `201 Created` o `404 Not Found`.
+
+Si apagas el único ejemplo que documentaba un status, la respuesta se queda en el contrato, ahora como *respondido al ejecutar*.
+
+<Aside type="note">
+Un error que solo maneja un workflow, por ejemplo una ruta para un `409`, no está en el contrato hasta que el request lo responde de verdad o guardas un ejemplo de él. También puedes agregarlo en el YAML: Luvin lo respeta.
+</Aside>
+
+## Los parámetros tienen tipo y valores reales
+
+Luvin lee el tipo de cada parámetro de su valor:
+
+| Valor | Tipo en el contrato |
+|---|---|
+| `20` | `integer` |
+| `9.99` | `number` |
+| `true` | `boolean` |
+| `2026-12-03` | `string` con `format: date` |
+| `2026-12-03T10:00:00Z` | `string` con `format: date-time` |
+| `3f2a…` (un UUID) | `string` con `format: uuid` |
+| `00123`, o un número muy largo | `string`: los ceros a la izquierda y los números largos se quedan como texto |
+
+El `example` de un parámetro es un valor real, nunca una `{{variable}}`. Luvin lo toma del request, después de un ejemplo guardado y después del ambiente activo. Nunca usa un secreto. Sin ninguno de ellos, el parámetro queda sin ejemplo.
+
+## Los esquemas se combinan y se reutilizan
+
+Cada respuesta le enseña algo al esquema, y nada de lo que aprendió se pierde:
+
+- Los campos de todas las respuestas se juntan. Un campo que vino en todas las respuestas es `required`.
+- Un campo que alguna vez vino como `null` es `nullable`. Un campo que vino con dos tipos distintos es un `oneOf`.
+- Una lista se describe con todos sus elementos, no solo el primero. Una lista vacía o un `null` no borran lo que Luvin sabía.
+- Los esquemas de objeto que se repiten van a `components/schemas`, con un nombre legible como `OrdersResponse` o `LinesItem`, y las operaciones apuntan a ellos con `$ref`. Los nombres se mantienen de una versión del contrato a la siguiente. En el ejemplo, **Crear pedido** y **Consultar pedido** responden el mismo pedido, así que las dos respuestas apuntan a `OrdersResponse`.
+
+En la vista, **Esquemas de datos** los muestra, con su tipo y cuántos campos tienen.
+
+## Cada dato puede tener descripción
+
+Lo que describes en el request llega al contrato como `description`:
+
+| En el request | En el contrato |
+|---|---|
+| La descripción bajo el título del request (la misma de su pestaña **Docs**) | La `description` de la operación |
+| La columna **Descripción** de **Variables de ruta**, **Query params**, **Headers** y los campos de formulario | La `description` del parámetro, o de la propiedad del esquema del body |
+| Un dato de un body JSON o de una respuesta, descrito en su árbol | La `description` de esa propiedad en el esquema |
+
+Cuando un esquema se reutiliza en `components`, sus descripciones se escriben una vez, en el componente. Cómo describir cada dato está en [Describir un request para su contrato](/es/requests/contract/).
+
+## Lo que no va al contrato
+
+La lógica de tus workflows se queda en su archivo Arazzo:
+
+- los criterios de éxito y las rutas de error;
+- los outputs, y los datos que pasan de un paso a otro;
+- los inputs y los casos.
+
+El contrato dice qué recibe y qué responde cada operación. El Arazzo dice cómo se encadenan.
+
+## Relacionado
+
+<CardGrid>
+  <LinkCard title="Contratos desde tus requests" href="/es/contracts/from-requests/" />
+  <LinkCard title="Describir un request para su contrato" href="/es/requests/contract/" />
+  <LinkCard title="Sugerencias para mejorar un contrato" href="/es/contracts/suggestions/" />
+  <LinkCard title="Ejemplos, simulación y mocks" href="/es/contracts/examples/" />
+</CardGrid>

@@ -1,6 +1,6 @@
 ---
 title: Try one operation
-description: How to call a single operation of a contract on its own, from Swagger UI or from a step, with the server and credentials of the active environment, and where the call shows up in Dev Tools.
+description: How to call a single operation of a contract on its own, from the contract view or from a step, with the server and authorization of the active environment, and where the call shows up in Dev Tools.
 sidebar:
   order: 7
 ---
@@ -9,7 +9,7 @@ import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components'
 
 You do not need a workflow to check an operation. Luvin lets you call one operation of a contract on its own, with the data you write, and shows whether the answer matches the contract. Use it to see that an API is up, to learn what it answers, or to prepare the data for a workflow.
 
-There are two ways: **Try it out** in the Swagger UI preview of the contract, and **Try alone** on a step of a workflow.
+There are two ways: **Try** in the view of the contract, and **Try alone** on a step of a workflow.
 
 ## Example: call `getPokemon` on its own
 
@@ -17,34 +17,50 @@ With the PokéAPI contract and the `local` environment:
 
 | You do | Luvin does |
 |---|---|
-| Expand `GET /pokemon/{idOrName}`, click **Try it out**, type `pikachu` in `idOrName` and click **Execute** | Sends `GET https://pokeapi.co/api/v2/pokemon/pikachu` with the server of the active environment |
-| Read the response in Swagger UI | Shows the status `200` and the JSON body |
+| Expand `GET /pokemon/{idOrName}`, click **Try**, type `pikachu` in `idOrName` and click **Send** | Sends `GET https://pokeapi.co/api/v2/pokemon/pikachu` to the server chosen in **Server** |
+| Read the response under the operation | Shows the status `200` and the JSON body |
 | Open **Dev Tools**, **Network** | Records the call: **Case** *Try it out*, **Step** `/api/v2/pokemon/pikachu`, labelled **Swagger UI** |
 
 ## Try it from the contract
 
 <Steps>
 
-1. Open an OpenAPI contract from the **Contracts** list.
-2. In the preview on the right, click an operation to expand it.
-3. Click **Try it out**, fill the parameters and the body, and click **Execute**.
+1. Open an OpenAPI contract from the **Contracts** list, in the **Split** or **Visual** mode.
+2. In the **Server** card, check the server and the authorization. See [Authorization](#authorization).
+3. Click an operation to open it, and click **Try**. Its tooltip says *Sends this operation to the server chosen above, with the authorization from “Authorize”*.
+4. Fill the parameters and the body, and click **Send**.
 
 </Steps>
 
-Swagger UI shows the response below. Its buttons and texts are in English, as in Swagger UI everywhere.
+The response shows under the operation: **Server response**, with its code, its body and its headers, and a **cURL** of the call. **Clear** removes it, and **Cancel** closes the form. The texts are in the language of the app.
 
 What Luvin does for you:
 
-- **The server comes from the active environment.** The base URL of the environment is the first one in **Servers**, labelled *“name” environment (Luvin)*. Change the active environment and the call goes to another server.
-- **The credentials come from the environment too.** For the API key, bearer and basic schemes of the contract, Luvin fills Swagger UI's **Authorize** with the values you set in the environment, so you do not type them. See [Variables and secrets](/environments/variables-and-secrets/).
-- **The call goes out from Luvin, not from the preview.** It uses the proxy and certificates of [Preferences → Network](/get-started/network/).
-- **Secrets are hidden.** The cURL command that Swagger UI shows hides the values of the environment secrets with `••••`.
+- **The server comes from the active environment.** In the **Server** card, the base URL of the environment is the first one, labelled *“local” environment*, followed by the servers of the contract, labelled *From the contract*. Change the active environment, or pick another server, and the call goes there.
+- **The authorization comes from the environment too.** The card shows the authorization the contract asks for, and **Try** sends the value you set in the environment, so you do not type it. See [Variables and secrets](/environments/variables-and-secrets/).
+- **The call goes out from Luvin, not from the view.** It uses the proxy and certificates of [Preferences → Network](/get-started/network/).
+- **Secrets are hidden.** The cURL command hides the values of the environment secrets with `••••`.
 
 This call is always against the real API. Nothing is simulated here.
 
+### Authorization
+
+Under **Authorization it asks for**, each security scheme of the contract is a chip, such as **API Key** `header X-Api-Key`. Click **Authorize** to see where each value comes from:
+
+| The popup says | Meaning |
+|---|---|
+| **ready**, *from* `{{api_key}}` *in “local”* | **Try** sends the value of that variable of the environment. |
+| **value missing**, *no value in “local”* | The environment has no value for it. The API will probably answer 401. |
+
+**Use another value** lets you type a value only for this view. **Use the one from “local”** goes back to the value of the environment. Press **Done** to close it. While you use your own value, the note says *“Try” here uses the value you chose in “Authorize”.*
+
+What you choose in **Authorize** only applies to **Try** in this view. Workflows use the authorization of each request. See [Where authorization applies](/authorization/where-it-applies/).
+
 <Aside type="note" title="A contract that no workflow uses">
-The server and the credentials of the environment are stored under the name a workflow file gives the contract. A contract with ○ in the list has no such name yet, so **Servers** lists only the servers of the contract, and **Authorize** starts empty. Add the contract to a workflow file to get them. See [Add a contract](/contracts/add/#a-contract-added-after-the-workflow-file).
+The server and the credentials of the environment are stored under the name a workflow file gives the contract. A contract you added that no workflow file names yet has no such name, so **Server** lists only the servers of the contract, and **Authorize** starts without a value. Add the contract to a workflow file to get them. See [Add a contract](/contracts/add/#a-contract-added-after-the-workflow-file). A contract built from your requests always takes its server and its authorization from its requests.
 </Aside>
+
+![The Authorization to try popup of the orders contract: API Key in the X-Api-Key header, ready, from the api_key variable of the local environment](/media/en/contract-authorize.webp)
 
 ## Try it from a step
 
@@ -90,11 +106,11 @@ With **Simulated**, Luvin answers from the examples of the contract and sends no
 
 ## Where the call shows up
 
-Every call from **Try it out** and **Try alone** is recorded in **Dev Tools**, in the **Network** tab, with secrets masked.
+Every call from **Try** and **Try alone** is recorded in **Dev Tools**, in the **Network** tab, with secrets masked.
 
 | Where you tried it | In the Network row |
 |---|---|
-| **Try it out** in the contract | **Case**: *Try it out*. **Step**: the path of the URL that was called. The call is labelled **Swagger UI**. |
+| **Try** in the contract | **Case**: *Try it out*. **Step**: the path of the URL that was called. The call is labelled **Swagger UI**. |
 | **Try alone** in a step | **Case**: the method and the path, for example `GET /pokemon/{idOrName}`. **Step**: the `operationId` (or `request` when it has none). The call is labelled **Try operation**. |
 
 Open the row to see the headers, the body and the response. See [Network](/dev-tools/network/).

@@ -9,7 +9,9 @@ import { Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
 Un contrato es un archivo que describe una API: qué llamadas tiene, qué recibe cada una y qué responde. Luvin lee dos tipos, **OpenAPI** (APIs REST) y **AsyncAPI** (mensajes y eventos). Sin un contrato, Luvin no sabe qué operaciones existen, así que no puedes diseñar un workflow a partir de ellas.
 
-Luvin nunca cambia un contrato por su cuenta. Diseñas, ejecutas y simulas workflows, y el contrato queda como lo escribiste. Solo cambia cuando tú lo editas.
+Luvin nunca cambia un contrato que agregaste tú. Diseñas, ejecutas y simulas workflows, y el contrato queda como lo escribiste. Solo cambia cuando tú lo editas.
+
+Cuando no tienes contrato, Luvin arma uno por ti desde tus requests guardados, uno por carpeta, y lo mantiene al día mientras trabajas. Mira [Contratos desde tus requests](/es/contracts/from-requests/).
 
 ## Ejemplo: una operación del contrato de la PokéAPI
 
@@ -59,7 +61,7 @@ Esta única operación es lo que Luvin necesita para diseñar, ejecutar y simula
 | `paths` y sus operaciones | La búsqueda de **＋ Paso** en la pestaña **Diseño**. Cada operación se vuelve un paso. | [De la operación al paso](/es/contracts/operations-and-steps/) |
 | `parameters` y `requestBody` | Los parámetros y el body de cada paso, los inputs del workflow y los casos generados. | [Schemas, inputs y casos](/es/contracts/schemas-and-cases/) |
 | `responses` y sus schemas | Criterios de éxito, ramas de error, outputs y la comprobación de cada respuesta. | [¿La respuesta cumple el contrato?](/es/contracts/response-check/) |
-| `example` y `examples` | **Simulación**, mock servers, **Try it out**, requests generados y los valores de partida de los inputs. | [Ejemplos, simulación y mocks](/es/contracts/examples/) |
+| `example` y `examples` | **Simulación**, mock servers, **Probar**, requests generados y los valores de partida de los inputs. | [Ejemplos, simulación y mocks](/es/contracts/examples/) |
 | `servers` | Las **URLs base** de cada ambiente. | [Servidores y credenciales](/es/contracts/servers-and-credentials/) |
 | `security` y `securitySchemes` | Las **Credenciales** de cada ambiente y el caso **Sin credenciales**. | [Servidores y credenciales](/es/contracts/servers-and-credentials/) |
 | `tags` | La búsqueda de **＋ Paso**, y una carpeta por tag cuando generas requests. | [Generar requests desde un contrato](/es/requests/generate-from-contract/) |
@@ -94,15 +96,16 @@ Luvin empareja cada dirección con un archivo de la colección por su nombre de 
 Luvin reconoce el tipo de un archivo por sus primeros campos: `openapi:` o `swagger:` para OpenAPI, `asyncapi:` para AsyncAPI. Un archivo YAML o JSON sin ninguno de los dos, como un archivo de schemas compartidos, aparece como `schemas`. El nombre del archivo no decide el tipo, pero nombres como `pokeapi.openapi.yaml` hacen la lista más fácil de leer.
 
 <Aside type="tip">
-Puedes probar una API sin contrato: envía requests sueltos y arrástralos a un workflow. Luvin arma entonces por su cuenta un contrato pequeño con tus requests. Mira [Armar desde requests guardados](/es/design/from-requests/).
+Puedes probar una API sin contrato: envía requests sueltos y arrástralos a un workflow. Luvin arma entonces un contrato OpenAPI desde tus requests, uno por carpeta, que puedes compartir con otros equipos. Mira [Contratos desde tus requests](/es/contracts/from-requests/).
 </Aside>
 
 ## Por dónde seguir
 
 <CardGrid>
   <LinkCard title="Agregar un contrato" href="/es/contracts/add/" description="Crea, importa, suelta o adjunta un contrato." />
-  <LinkCard title="La lista Contratos" href="/es/contracts/list/" description="Marcas, contadores, menús y cómo eliminar." />
-  <LinkCard title="Editar un contrato" href="/es/contracts/edit/" description="El editor de YAML, la vista previa y el guardado." />
+  <LinkCard title="La lista Contratos" href="/es/contracts/list/" description="Íconos, contadores, menús y cómo eliminar." />
+  <LinkCard title="Contratos desde tus requests" href="/es/contracts/from-requests/" description="Un contrato por carpeta, armado y mantenido al día por Luvin." />
+  <LinkCard title="Editar un contrato" href="/es/contracts/edit/" description="Los tres modos, la vista y el guardado." />
   <LinkCard title="Errores y advertencias del contrato" href="/es/contracts/lint-errors/" description="Cada mensaje del editor y cómo corregirlo." />
   <LinkCard title="De la operación al paso" href="/es/contracts/operations-and-steps/" description="Cómo un contrato da forma a los pasos que diseñas." />
   <LinkCard title="Solución de problemas de contratos" href="/es/contracts/troubleshooting/" description="Síntomas, causas y soluciones." />

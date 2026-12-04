@@ -1,6 +1,6 @@
 ---
 title: La lista Contratos
-description: La sección Contratos de la barra lateral, qué significan ✓, ✕ y ○, el contador, los botones de cada fila, los contratos que Luvin arma desde requests y cómo eliminar un contrato.
+description: La sección Contratos de la barra lateral, cómo muestra una fila que un contrato no está listo, el contador, el número de sugerencias, los botones de cada fila, los contratos que Luvin arma desde requests y cómo eliminar un contrato.
 sidebar:
   order: 3
 ---
@@ -15,59 +15,66 @@ Abre el ejemplo Pokédex y mira el panel **Colecciones** de la barra lateral, de
 
 ```text title="Contratos · Pokédex"
 Contratos  Pokédex  2
-✓ pokeapi        openapi   +  ⋯
-✓ pokedexEvents  asyncapi     ⋯
+{ }  pokeapi        openapi   +  ⋯
+{ }  pokedexEvents  asyncapi     ⋯
 ```
 
 Los dos contratos están cargados, así que el contador dice `2`. Ahora imagina que el archivo de workflows también nombra un contrato publicado en una URL que todavía no descargaste:
 
 ```text title="Contratos · Pokédex"
 Contratos  Pokédex  2/3
-✓ pokeapi        openapi   +  ⋯
-✓ pokedexEvents  asyncapi     ⋯
-✕ partnerApi     openapi   Adjuntar  Descargar  ⋯
+{ }  pokeapi        openapi   +  ⋯
+{ }  pokedexEvents  asyncapi     ⋯
+{ }  partnerApi     openapi   Adjuntar  Descargar  ⋯
 ```
 
-El contador pasa a `2/3`, en color de advertencia. Su tooltip dice *2 de 3 contratos cargados*. La fila con ✕ ofrece **Adjuntar** y **Descargar**.
+El contador pasa a `2/3`, en color de advertencia. Su tooltip dice *2 de 3 contratos cargados*. El ícono de `partnerApi` se ve tenue, y la fila ofrece **Adjuntar** y **Descargar**.
 
-![La barra lateral de una colección cuyos contratos no cargaron: cada uno muestra ✕ y un enlace Adjuntar](/media/es/contract-missing.webp)
+![La barra lateral de una colección cuyos contratos no cargaron: cada uno tiene un ícono tenue y un enlace Adjuntar](/media/es/contract-missing.webp)
 
 ## Dónde está
 
 La sección está en el panel **Colecciones** de la barra lateral, debajo de las colecciones. Su título es **Contratos**, seguido del nombre de la colección abierta. Sin una colección abierta, la sección no se muestra. Haz clic en el título para plegar o desplegar la lista.
 
-El contador solo cuenta los contratos que nombran los archivos de workflows. Los archivos que ningún workflow usa todavía (las filas ○) aparecen en la lista, pero no se cuentan.
+El contador solo cuenta los contratos que nombran los archivos de workflows. Los archivos que ningún workflow usa todavía aparecen en la lista, pero no se cuentan.
 
-## Las marcas
+## Cómo muestra una fila su estado
 
-| Marca | Significado | Tooltip |
+Todos los contratos tienen el mismo ícono `{ }`. Cuando el ícono se ve tenue, el contrato no está listo para usar, o ningún workflow lo usa todavía.
+
+| La fila | Significado | Tooltip |
 |---|---|---|
-| ✓ | Cargado, con todos los archivos que referencia. Listo para usar. | El nombre del archivo. |
-| ✕ | No está listo: falta el archivo, no se puede leer, es del tipo equivocado, o faltan archivos que referencia con `$ref`. | El motivo, por ejemplo *Faltan archivos referenciados con $ref: schemas.yaml. Arrástralos a la zona de carga.* |
-| ○ | El archivo está en la colección, pero ningún archivo de workflows lo nombra todavía. | *Ningún Arazzo de la colección usa este archivo todavía*, o el error de lectura si el archivo no se puede leer. |
+| Ícono normal | Cargado, con todos los archivos que referencia. Listo para usar. | El nombre del archivo. |
+| Ícono tenue, con **Adjuntar** | No está listo: falta el archivo, no se puede leer, es del tipo equivocado, o faltan archivos que referencia con `$ref`. | El motivo, por ejemplo *Faltan archivos referenciados con $ref: schemas.yaml. Arrástralos a la zona de carga.* |
+| Ícono tenue, sin **Adjuntar** | El archivo está en la colección, pero ningún archivo de workflows lo nombra todavía. | *Ningún Arazzo de la colección usa este archivo todavía*, o el error de lectura si el archivo no se puede leer. |
 
-Un contrato con ✕ no siempre está vacío. Cuando solo faltan archivos de `$ref`, el contrato carga, pero las partes que vienen de esos archivos no se validan y no se usan en la simulación. Mira [Referencias entre archivos](/es/contracts/references/).
+Un contrato que no está listo no siempre está vacío. Cuando solo faltan archivos de `$ref`, el contrato carga, pero las partes que vienen de esos archivos no se validan y no se usan en la simulación. Mira [Referencias entre archivos](/es/contracts/references/).
+
+### El número de sugerencias
+
+A la derecha de un contrato, un número como `3` dice cuántas sugerencias tiene para mejorar. Es gris, y ámbar cuando una de ellas es un valor secreto o un OpenAPI no válido. Su tooltip dice *3 sugerencias para mejorar este contrato. Ábrelo para verlas.* Mira [Sugerencias para mejorar un contrato](/es/contracts/suggestions/).
 
 ## El nombre de cada fila
 
 | Fila | Nombre que muestra | Tipo que muestra |
 |---|---|---|
 | Un contrato que nombra un archivo de workflows | El nombre de la fuente, por ejemplo `pokeapi`. Es el nombre que usan los pasos, las URLs base y las credenciales. | `openapi` o `asyncapi`, según dice el archivo de workflows. |
-| Un archivo ○ | El nombre del archivo, por ejemplo `pokeapi.openapi.yaml`. | `openapi`, `asyncapi`, o `schemas` para un archivo que no es ninguno de los dos, como un archivo de schemas compartidos. |
+| Un archivo que ningún archivo de workflows nombra | El nombre del archivo, por ejemplo `pokeapi.openapi.yaml`. | `openapi`, `asyncapi`, o `schemas` para un archivo que no es ninguno de los dos, como un archivo de schemas compartidos. |
 
-Haz clic en el nombre para abrir el contrato en el editor. Su tooltip dice *Abrir pokeapi.openapi.yaml en el editor*, con el nombre del archivo. Un contrato que nunca cargó no tiene archivo, así que su nombre es texto simple.
+Haz clic en el nombre para abrir el contrato. Su tooltip dice de dónde viene: *Contrato importado: es tuyo, Luvin no lo cambia*, o *Contrato que Luvin arma desde la carpeta de requests «pedidos»*. Un contrato que nunca cargó no tiene archivo, así que su nombre es texto simple.
 
 ## Los botones de una fila
 
 | Botón | Aparece en | Qué hace |
 |---|---|---|
-| **+** | Contratos OpenAPI cargados, incluidos los ○ | Abre **Generar requests de «nombre»**. Mira [Generar requests desde un contrato](/es/requests/generate-from-contract/). |
+| **+** | Contratos OpenAPI cargados que agregaste tú, incluidos los que ningún archivo de workflows nombra | Abre **Generar requests de «nombre»**. Mira [Generar requests desde un contrato](/es/requests/generate-from-contract/). |
 | **Adjuntar** | Contratos que no cargaron | Abre un selector de archivos. Elige el archivo del contrato y Luvin lo vincula a esa fila. En un workspace, cuando la `url` de la fila es una ruta dentro de la colección, Luvin también guarda el archivo ahí. |
 | **Descargar** | Contratos que no cargaron y cuya dirección empieza con `http://` o `https://` | Descarga el contrato desde su dirección. En un workspace, Luvin lo vuelve a descargar cada vez que abres la colección. Mira [Contratos remotos y referencias](/es/contracts/remote-and-refs/). |
-| **⋯** | Todas las filas, salvo los contratos armados desde requests | Abre el menú de la fila. |
+| **⋯** | Todas las filas | Abre el menú de la fila. |
 
-El menú **⋯** tiene:
+El menú **⋯** de un contrato que agregaste tiene:
 
+- **Exportar…**, que guarda su YAML en un archivo que eliges, para un archivo de la colección.
 - **Mostrar en Finder** (macOS) o **Mostrar en el explorador** (Windows) para un archivo de la colección.
 - **Eliminar contrato…** para un contrato con archivo, o **Quitar contrato…** para un contrato que nunca cargó.
 
@@ -75,14 +82,17 @@ El menú **⋯** tiene:
 
 ## Contratos armados desde requests
 
-Cuando agregas requests guardados a un workflow, Luvin arma con ellos un contrato OpenAPI pequeño, para que el archivo de workflows siga siendo estándar. Estos contratos viven en `requests/_contracts/` dentro de la colección, uno por URL base (dos requests con el mismo método y la misma ruta van a un contrato hermano, como `baseUrl2`, que sigue contando como la misma API), y también aparecen en la lista. Mira [Armar desde requests guardados](/es/design/from-requests/).
+Cuando agregas requests guardados a un workflow, Luvin arma con ellos un contrato OpenAPI, para que el archivo de workflows siga siendo estándar. Arma uno por cada carpeta de requests, con el nombre de la carpeta, en `requests/_contracts/` dentro de la colección. Aparecen en la lista como cualquier otro contrato. Mira [Contratos desde tus requests](/es/contracts/from-requests/).
 
-- No tienen menú **⋯**. Luvin los vuelve a armar cuando cambian tus requests, así que nunca los eliminas a mano.
+- Su menú **⋯** tiene **Abrir**, **Editar encabezado**, **Renombrar…**, **Exportar…** y **Eliminar…**.
+- No tienen **+**: sus requests ya están en la colección.
 - Sus operaciones no se repiten en el diálogo **Agregar un paso**: las encuentras en **Requests de la colección**.
 
-Mira [Armar desde requests guardados](/es/design/from-requests/).
+![La sección Contratos con auth y pedidos, y el menú de pedidos abierto](/media/es/contracts-tree-menu.webp)
 
 ## Eliminar un contrato
+
+Así eliminas un contrato que agregaste. Un contrato armado desde tus requests tiene su propio diálogo: mira [Eliminar un contrato](/es/contracts/from-requests/#eliminar-un-contrato).
 
 <Steps>
 
@@ -97,7 +107,7 @@ Lo que Luvin pregunta y hace depende del contrato:
 | Caso | Qué dice y qué hace Luvin |
 |---|---|
 | Ningún workflow lo usa | *¿Eliminar el contrato «nombre»? Se borra su archivo. No se puede deshacer.* Se borra el archivo. Si un archivo de workflows solo lo declaraba, sin que ningún paso lo usara, esa declaración también se quita. |
-| Un workflow lo usa | *«nombre» se usa en: nombres de workflows. Esos pasos quedarán sin contrato hasta que adjuntes otro. ¿Eliminar su archivo? No se puede deshacer.* Si confirmas, se borra el archivo. Los pasos se quedan en los workflows y muestran un error, y la fila sigue en la lista con ✕ y **Adjuntar**. |
+| Un workflow lo usa | *«nombre» se usa en: nombres de workflows. Esos pasos quedarán sin contrato hasta que adjuntes otro. ¿Eliminar su archivo? No se puede deshacer.* Si confirmas, se borra el archivo. Los pasos se quedan en los workflows y muestran un error, y la fila sigue en la lista con un ícono tenue y **Adjuntar**. |
 | Nunca cargó y ningún paso lo usa | *«nombre» no tiene archivo y ningún paso lo usa. ¿Quitarlo de los workflows?* **Quitar** lo saca de los archivos de workflows. |
 | Nunca cargó y un paso lo usa | *«nombre» se usa en: nombres de workflows. Adjunta su archivo, o elimina los pasos que lo usan para poder quitarlo.* No hay nada que borrar: usa **Adjuntar**, o elimina los pasos. La fila solo ofrece **Cerrar**. |
 

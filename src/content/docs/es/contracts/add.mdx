@@ -17,7 +17,7 @@ Tienes una colección vacía y el archivo `pokeapi.openapi.yaml`.
 
 1. Arrastra `pokeapi.openapi.yaml` desde tu computador a la ventana de Luvin. La ventana dice *Suelta para agregar a «colección»*.
 2. Suéltalo. Ves *Se agregaron 1 archivo(s) a la colección*.
-3. En la sección **Contratos** de la barra lateral aparece la fila `pokeapi.openapi.yaml` con la marca ○ y el tipo `openapi`. Ningún workflow lo usa todavía.
+3. En la sección **Contratos** de la barra lateral aparece la fila `pokeapi.openapi.yaml` con un ícono tenue y el tipo `openapi`. Ningún workflow lo usa todavía.
 4. Haz clic en **+** (**Crear o importar**) a la derecha de las pestañas y elige **Nuevo Arazzo**.
 
 </Steps>
@@ -28,7 +28,7 @@ Luvin crea `nuevo.arazzo.yaml` y lista el contrato en él:
 <TabItem label="Antes">
 
 ```text title="Contratos"
-○ pokeapi.openapi.yaml   openapi
+{ }  pokeapi.openapi.yaml   openapi
 ```
 
 </TabItem>
@@ -42,13 +42,13 @@ sourceDescriptions:
 ```
 
 ```text title="Contratos"
-✓ pokeapi   openapi
+{ }  pokeapi   openapi
 ```
 
 </TabItem>
 </Tabs>
 
-La fila ahora muestra ✓ y el nombre de la fuente, `pokeapi`. Sus operaciones están en **＋ Paso**, en la pestaña **Diseño**.
+La fila ahora muestra el nombre de la fuente, `pokeapi`, con su ícono normal. Sus operaciones están en **＋ Paso**, en la pestaña **Diseño**.
 
 ## Crear un contrato nuevo
 
@@ -155,9 +155,9 @@ Un archivo de workflows nombra sus contratos en `sourceDescriptions`, cada uno c
 |---|---|
 | Un archivo de la colección tiene el mismo nombre que el final de la dirección | Lo usa. `./pokeapi.openapi.yaml`, `pokeapi.openapi.yaml` y `https://example.com/specs/pokeapi.openapi.yaml` encuentran todos `pokeapi.openapi.yaml`. |
 | Varios archivos tienen ese nombre, en carpetas distintas | Usa el que está en la ruta exacta, relativa al archivo de workflows. Si ninguno coincide exactamente, el que tiene las carpetas que mejor coinciden con el final de la dirección. |
-| La dirección es una URL y ningún archivo tiene su nombre | La fila muestra ✕ y un botón **Descargar**. Mira [Contratos remotos y referencias](/es/contracts/remote-and-refs/). |
+| La dirección es una URL y ningún archivo tiene su nombre | La fila muestra un ícono tenue y un botón **Descargar**. Mira [Contratos remotos y referencias](/es/contracts/remote-and-refs/). |
 | Ningún archivo tiene su nombre, pero la colección tiene exactamente un contrato de ese tipo que ningún archivo de workflows nombra | Usa ese contrato. Así no tienes que renombrar un archivo que tiene un nombre un poco distinto. |
-| El único archivo con ese nombre es del otro tipo, por ejemplo un AsyncAPI para `type: openapi` | No lo usa, y la fila muestra ✕. Si eliges ese archivo con **Adjuntar**, la fila dice *"nombre" no parece un OpenAPI.* (o AsyncAPI). |
+| El único archivo con ese nombre es del otro tipo, por ejemplo un AsyncAPI para `type: openapi` | No lo usa, y la fila muestra un ícono tenue. Si eliges ese archivo con **Adjuntar**, la fila dice *"nombre" no parece un OpenAPI.* (o AsyncAPI). |
 
 `type` puede ser `openapi` o `asyncapi`. Sin `type`, Luvin lee la fuente como OpenAPI. Una fuente de otro tipo muestra la advertencia *La fuente "x" es de tipo "y"; solo se ejecutan contratos OpenAPI y AsyncAPI.*
 
@@ -170,7 +170,7 @@ Un archivo de workflows nombra sus contratos en `sourceDescriptions`, cada uno c
 
 ### Un contrato agregado después del archivo de workflow
 
-Un archivo de workflows que ya existe no lista los contratos que agregas después, así que el contrato nuevo muestra ○. No hace falta editar el YAML: sus operaciones están en **＋ Paso** de cada workflow, en un grupo propio con la marca **nuevo**. Agrega una y Luvin suma el contrato a las `sourceDescriptions` de ese archivo de workflows, con su ruta relativa al archivo:
+Un archivo de workflows que ya existe no lista los contratos que agregas después, así que el contrato nuevo muestra un ícono tenue. No hace falta editar el YAML: sus operaciones están en **＋ Paso** de cada workflow, en un grupo propio con la marca **nuevo**. Agrega una y Luvin suma el contrato a las `sourceDescriptions` de ese archivo de workflows, con su ruta relativa al archivo:
 
 ```yaml title="pokemon.arazzo.yaml" {5-7}
 sourceDescriptions:
@@ -182,7 +182,7 @@ sourceDescriptions:
     type: openapi
 ```
 
-La fila del contrato pasa de ○ a ✓, con el nombre del grupo. Desde ahí tiene URL base en el ambiente y sus credenciales, como cualquier otro contrato. También puedes listarlo a mano en la [pestaña YAML](/es/design/arazzo-editor/), o crear un archivo de workflows con **Nuevo Arazzo**, que lista todos los contratos.
+El ícono del contrato deja de verse tenue, y la fila muestra el nombre del grupo. Desde ahí tiene URL base en el ambiente y sus credenciales, como cualquier otro contrato. También puedes listarlo a mano en la [pestaña YAML](/es/design/arazzo-editor/), o crear un archivo de workflows con **Nuevo Arazzo**, que lista todos los contratos.
 
 ## Relacionado
 
