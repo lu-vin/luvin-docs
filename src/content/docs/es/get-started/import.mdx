@@ -71,7 +71,7 @@ Necesitas un workspace abierto. Si no hay ninguno, Luvin dice **Abre o crea un w
    |---|---|
    | Luvin | **Elegir .luvin.json**: una colección exportada desde Luvin. Mira [Exportar e importar una colección](/es/workspaces/export-import/) |
    | Postman | **Elegir archivos .json**: la colección exportada (v2.0 o v2.1). Elige también los archivos de ambiente para traer sus variables |
-   | Bruno | **Elegir carpeta**: la carpeta de la colección, como Bruno la guarda en git (con archivos `.bru`). O **Elegir .json** para el archivo que exporta Bruno |
+   | Bruno | **Elegir carpeta**: la carpeta de la colección, con sus archivos `.bru`. O **Elegir .json** para el archivo que exporta Bruno |
 
    También puedes soltar los archivos sobre el diálogo. Un archivo de Luvin (`.luvin.json`) o un JSON de Postman o Bruno (una colección, un ambiente o una exportación de Bruno) que sueltas en cualquier parte de la ventana también abre este diálogo, aunque el workspace no tenga una colección abierta: la ventana dice **Suelta para importar la colección (Luvin, Postman o Bruno)**. Los demás archivos que sueltas junto con él van a la colección.
 3. Lee el resumen. Para cada colección muestra la cantidad de requests, carpetas, ejemplos y ambientes, la autorización de la colección si la hay, y cuántos scripts trae.
@@ -103,20 +103,20 @@ Luvin abre la colección nueva. Si tiene scripts, Luvin pregunta **¿Confías en
 
 ### Los scripts se traen completos
 
-Los scripts de antes del request y de después de la respuesta llegan tal cual, a la pestaña **Scripts** del mismo nivel: la colección, cada carpeta y cada request. Corren como en Postman o Bruno, en el mismo orden, cuando confías en la colección. La mayoría corre sin cambios. Mira [Scripts](/es/requests/scripts/).
+Los scripts de antes del request y de después de la respuesta llegan tal cual, a la pestaña **Scripts** del mismo nivel: la colección, cada carpeta y cada request. Corren sin cambios con la [API de compatibilidad](/es/requests/compatibility-api/), en el mismo orden, cuando confías en la colección. Luvin no los cambia: la pestaña **Scripts** muestra cómo se escribe cada línea con `lu`, la API de scripts de Luvin, y pasa el script solo si se lo pides. Mira [Scripts](/es/requests/scripts/).
 
 | Desde | Antes del request | Después de la respuesta |
 |---|---|---|
 | Postman | **Pre-request** | **Post-response** (**Tests**) |
 | Bruno | `script:pre-request` | `script:post-response` y luego `tests` |
 
-Los bloques `vars:post-response` y `assert` de Bruno no tienen código: pasan a las pestañas **Variables** y **Comprobaciones** de cada request. Mira [Asserts de Bruno y tests de Postman](/es/requests/checks-from-postman/).
+Los bloques `vars:post-response` y `assert` de Bruno no tienen código: pasan a las pestañas **Variables** y **Comprobaciones** de cada request, escritos con expresiones de Arazzo cuando leen exactamente el mismo valor. Mira [Asserts de Bruno y tests de Postman](/es/requests/checks-from-postman/).
 
 El resumen de cada colección, antes de importar, dice:
 
 - *2 script(s) se traen completos, a la pestaña Scripts de la colección, sus carpetas y sus requests. Corren como en el original cuando confíes en la colección.* Cada nivel cuenta hasta dos: su script de antes del request y el de después de la respuesta.
 - *3 variable(s) y assertion(s) de Bruno pasaron a las pestañas Variables y Comprobaciones de cada request.*
-- Un aviso cuando algunos scripts usan algo que Luvin no tiene, con los nombres: *Algunos scripts usan algo que Luvin todavía no tiene (pm.vault): corren igual, pero esa parte avisa y falla.* Mira [Lo que no está disponible](/es/requests/scripts-api/#lo-que-no-está-disponible).
+- Un aviso cuando algunos scripts usan algo que Luvin no tiene, con los nombres: *Algunos scripts usan algo que Luvin no tiene (pm.vault): corren igual, pero esa parte avisa y falla.* Mira [Lo que no está en Luvin](/es/requests/compatibility-api/#lo-que-no-está-en-luvin).
 
 ![El resumen de la importación de Shop API: 3 requests, 1 carpeta, 1 variable de la colección y 5 scripts que se traen completos a la pestaña Scripts](/media/es/import-scripts-summary.webp)
 

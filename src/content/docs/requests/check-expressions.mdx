@@ -1,6 +1,6 @@
 ---
 title: Response expressions
-description: How to read the status, the time, a header, a field of the body or an item of a list in the Variables and Checks tabs, and what happens when the path is not in the response.
+description: How to read the status, the time, a header, a field of the body or an item of a list with Arazzo expressions in the Variables and Checks tabs, what happens when the path is not in the response, and the rows written with the earlier syntax.
 sidebar:
   order: 11
 ---
@@ -8,6 +8,8 @@ sidebar:
 import { Steps, Tabs, TabItem, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
 An expression says which part of the response to read: the status, a header, a field of the body. The same expressions work in the **Variables** tab (what to save) and in the **Checks** tab (what to check). They are short paths, not code.
+
+They are **Arazzo expressions**, from the open Arazzo standard: the same ones a workflow step uses in its outputs and success criteria, and the same ones a script reads with [`lu.response.get`](/requests/scripts-api/#arazzo-expressions). An expression you write for a request works unchanged in a workflow.
 
 ## The response in the examples
 
@@ -38,70 +40,76 @@ x-request-id: 9f2c
 
 | Expression | What it reads | In the example |
 |---|---|---|
-| `res.status` | The status code, as a number | `200` |
-| `res.statusText` | The text of the status (empty if the server sends none) | `OK` |
-| `res.responseTime` | The total time, in milliseconds, rounded | `180` |
-| `res.headers.content-type` | A header | `application/json; charset=utf-8` |
-| `res.headers["content-type"]` | The same header, written in brackets | `application/json; charset=utf-8` |
-| `res.headers` | All the headers, as an object | |
-| `res.body` | The whole body | The object above |
-| `res.body.name` | A field of the body | `Red T-shirt` |
-| `$.name` | The same: `$` is short for `res.body` | `Red T-shirt` |
-| `$` | The whole body | The object above |
+| `$statusCode` | The status code, as a number | `200` |
+| `$response.header.content-type` | A header, written in any case | `application/json; charset=utf-8` |
+| `$response.body` | The whole body | The object above |
+| `$response.body#/name` | A field of the body | `Red T-shirt` |
+| `$response.body#/variants/1/size` | A field inside another one, or inside an item of a list | `M` |
+| **Response time (ms)** | The total time, in milliseconds, rounded. Only in the **Checks** tab | `180` |
 
-Anything else, such as `status` or `res.Status`, fails with **Use res.status, res.body…, res.headers.name or res.responseTime**. The start of the expression is written in lower case, exactly as in the table.
+From the request that was sent:
+
+| Expression | What it reads |
+|---|---|
+| `$request.header.x-tenant` | A header of the sent request |
+| `$request.query.page` | A query parameter of the sent request |
+| `$request.path.sku` | A path variable of the sent request |
+| `$request.body#/customer` | A field of the body of the sent request |
+| `$url` | The URL that was sent, with its `{{variables}}` replaced |
+| `$method` | The method that was sent, such as `GET` |
+
+Anything else, such as `status` or `response.body.id`, fails with *Use an Arazzo expression of the response ($statusCode, $response.body#/token, $response.header.name) or of the sent request ($request.header.name, $request.query.name, $request.body#/…, $url, $method)*.
+
+You do not have to remember them. Click **From the response** and the list **From the last response** shows the fields of the body with their expression and their value, `$statusCode`, `$response.header.…` and, in the **Checks** tab, **Response time (ms)**.
 
 ## The body
 
-Luvin reads the body as JSON when it is valid JSON. Then `res.body` is that value and you can follow paths into it.
+Luvin reads the body as JSON when its `content-type` says JSON, or when it starts with `{` or `[`. Then `$response.body` is that value and you can follow a path into it.
 
-- If the body is not JSON (HTML, XML, plain text), `res.body` is the whole text. A path into it, such as `res.body.name`, reads nothing. `res.body.length` gives the number of characters.
-- If the body is empty, `res.body` reads nothing: **exists** fails and **is empty** passes.
-- If the body is a list, start the path with an index: `res.body[0].id` or `$[0].id`.
+- If the body is not JSON (HTML, XML, plain text), `$response.body` is the whole text. A path into it, such as `$response.body#/name`, reads nothing.
+- If the body is empty, `$response.body` reads nothing: **exists** fails and **is empty** passes.
+- If the body is a list, start the path with an index: `$response.body#/0/id`.
 
 ### Paths
 
-Join the parts one after another: `res.body.variants[0].size`.
+After `$response.body`, a `#` and a JSON Pointer: each `/` goes one level down, into a field of an object or an item of a list.
 
 | Part | What it reads | Example | In the example |
 |---|---|---|---|
-| `.field` | A field of an object | `res.body.dimensions.weight` | `200` |
-| `["field"]` or `['field']` | A field whose name has spaces, dots or brackets | `res.body["first name"]` | `Ana` |
-| `[0]` | The first item of a list | `res.body.tags[0]` | `clothes` |
-| `[1]`, `[2]`… | The next items | `res.body.variants[1].size` | `M` |
-| `[-1]` | The last item. `[-2]` is the second to last | `res.body.tags[-1]` | `sale` |
-| `.length` | How many items a list has, or how many characters a text has | `res.body.tags.length` | `2` |
+| `/field` | A field of an object | `$response.body#/dimensions/weight` | `200` |
+| `/0` | The first item of a list | `$response.body#/tags/0` | `clothes` |
+| `/1`, `/2`… | The next items | `$response.body#/variants/1/size` | `M` |
+| A name with spaces | The field, as it is written | `$response.body#/first name` | `Ana` |
+| `~1` and `~0` | A `/` and a `~` inside the name of a field | `$response.body#/a~1b` reads the field `a/b` | |
 
-- Field names are case sensitive: `res.body.Name` reads nothing.
-- After a dot, a name can have any character except `.`, `[` and `]`: `res.body.first-name` works. For the others, use brackets.
-- `.length` on an object reads its field called `length`, if it has one.
+- Field names are case sensitive: `$response.body#/Name` reads nothing.
+- Indexes start at `0` and count from the start. There is no index for the last item.
 
 ### Lists
 
 | To read… | Expression | In the example |
 |---|---|---|
-| The first item | `res.body.tags[0]` | `clothes` |
-| The last item | `res.body.tags[-1]` | `sale` |
-| How many items | `res.body.variants.length` | `2` |
-| A field of an item | `res.body.variants[1].stock` | `0` |
-| The whole list (saved as JSON) | `res.body.tags` | `["clothes","sale"]` |
-| An item that is not there | `res.body.tags[5]` | Nothing |
+| The first item | `$response.body#/tags/0` | `clothes` |
+| A field of an item | `$response.body#/variants/1/stock` | `0` |
+| The whole list (saved as JSON) | `$response.body#/tags` | `["clothes","sale"]` |
+| An item that is not there | `$response.body#/tags/5` | Nothing |
 
-To know if a list has a value, check the list with **contains**: `res.body.tags` **contains** `sale`. In a list of objects, **contains** needs the whole object, with its fields in the same order: `{"size":"M","stock":0}`. To check one field, use its index: `res.body.variants[1].stock` **equals** `0`.
-
-Expressions read fixed paths. There are no filters (`[?(@.size=="M")]`), wildcards (`[*]`) or recursive search (`$..size`): they fail with **Can’t read the path “…”**.
+- To check how many items a list has, use the check **has N items** on the list: `$response.body#/variants` **has N items** `2`. See [has N items](/requests/check-operators/#has-n-items).
+- To know if a list has a value, check the list with **contains**: `$response.body#/tags` **contains** `sale`. In a list of objects, **contains** needs the whole object, with its fields in the same order: `{"size":"M","stock":0}`. To check one field, use its index: `$response.body#/variants/1/stock` **equals** `0`.
+- Expressions read fixed paths. There are no filters or wildcards: `$response.body#/variants/*/size` reads nothing. To loop over a list, use a [script](/requests/scripts/) with `lu.check`.
 
 ## Headers
 
-- The name can be written in any case: `res.headers.Content-Type` and `res.headers.content-type` read the same header.
-- After the dot, the name can have letters, digits, `_` and `-`. For other characters, use brackets: `res.headers["x.trace"]`.
-- Header values are always text. **is greater than** and the like still compare them as numbers: `res.headers.content-length` **is less than** `1000`.
+- The name can be written in any case: `$response.header.Content-Type` and `$response.header.content-type` read the same header.
+- Header values are always text. **is greater than** and the like still compare them as numbers: `$response.header.content-length` **is less than** `1000`.
 - A header that comes several times is read as one text, with its values joined by commas.
 - A header that is not there reads nothing.
 
 ## The response time
 
-`res.responseTime` is the total time of the request in milliseconds, rounded. It is the same total that the **Response time** card shows, and it includes the redirects Luvin followed. Use it with **is less than** or **is at most**: `res.responseTime` **is at most** `800`.
+Arazzo has no expression for the time, so the **Checks** tab has a value of its own: **Response time (ms)**, saved in the file as `responseTime`. It is the total time of the request in milliseconds, rounded: the same total that the **Response time** card shows, including the redirects Luvin followed. Use it with **is less than** or **is at most**: **Response time (ms)** **is at most** `800`.
+
+The quick chip **takes less than 1 s** adds it. You can also choose it, as the last option of the list **From the last response**.
 
 ## What a missing path gives
 
@@ -109,35 +117,58 @@ A path reads nothing when:
 
 | Case | Example |
 |---|---|
-| The field is not there | `res.body.color` |
-| A part in the middle is `null` | `res.body.discount.amount` |
-| The index is past the end of the list | `res.body.tags[5]` |
-| An index is used on something that is not a list | `res.body.dimensions[0]` |
-| A field is read from a text or a number | `res.body.name.first` |
-| The body is not JSON, or is empty | `res.body.id` on an HTML page |
+| The field is not there | `$response.body#/color` |
+| A part in the middle is `null` | `$response.body#/discount/amount` |
+| The index is past the end of the list | `$response.body#/tags/5` |
+| An index is used on something that is not a list | `$response.body#/dimensions/0` |
+| A field is read from a text or a number | `$response.body#/name/first` |
+| The body is not JSON, or is empty | `$response.body#/id` on an HTML page |
 
 What happens then:
 
 | In | Result |
 |---|---|
 | **Variables** | The value is not saved and the variable keeps its previous value. The response says **was not in the response** and the chip next to the status turns red. The preview of the row says **not in the last response**. |
-| **Checks** | The failed row says **Got: (missing)**. **exists**, **is null**, the type checks, **equals**, **contains**, **starts with** and **ends with** fail. **does not exist**, **is empty**, **does not equal** and **does not contain** pass. **is greater than** and the like fail with **They are not numbers**. **matches (regex)** reads an empty text, so a pattern like `.*` still passes. |
+| **Checks** | The failed row says **Got: (missing)**. **exists**, **is null**, the type checks, **equals**, **contains**, **starts with**, **ends with** and **has N items** fail. **does not exist**, **is empty**, **does not equal** and **does not contain** pass. **is greater than** and the like fail with **They are not numbers**. **matches (regex)** reads an empty text, so a pattern like `.*` still passes. |
 
-A path that reads `null` is not missing: `res.body.discount` **exists** and **is null**.
+A path that reads `null` is not missing: `$response.body#/discount` **exists** and **is null**.
 
 ## Expressions Luvin cannot read
 
-| You write | Message | Write instead |
-|---|---|---|
-| `status`, `res.Status`, `response.body.id` | **Use res.status, res.body…, res.headers.name or res.responseTime** | `res.status`, `res.body.id` |
-| `res.headers.content type` | **Use res.status, res.body…, res.headers.name or res.responseTime** | `res.headers["content type"]` |
-| `res.body.tags[first]` | **Can’t read the path “.tags[first]”** | `res.body.tags[0]` |
-| `$..size` | **Can’t read the path “..size”** | `$.variants[0].size` |
-| `$.variants[*].size` | **Can’t read the path “.variants[*].size”** | One index per check |
+| You write | Write instead |
+|---|---|
+| `status`, `statusCode` | `$statusCode` |
+| `response.body.id`, `body.id` | `$response.body#/id` |
+| `$response.headers.content-type` | `$response.header.content-type` |
+| `$response.body#/tags/{{i}}` | One index per check, such as `$response.body#/tags/0` |
 
 In **Variables**, the preview of the row says **invalid expression**; point at it to read the message. In **Checks**, the row fails with the message.
 
-Expressions do not accept `{{variables}}`: `res.body.tags[{{i}}]` cannot be read. Only the expected value of a check accepts them.
+Expressions do not accept `{{variables}}`. Only the expected value of a check accepts them.
+
+## Rows with the earlier syntax
+
+Rows written before, such as `res.status` or `res.body.user.id`, keep working as they always did. They come from a collection imported from Bruno, or from a request saved by an earlier version of Luvin. Below each one, the tab says:
+
+> This row uses the earlier syntax (`res.body.user.id`) and keeps working. **Switch to the Arazzo expression**
+
+**Switch to the Arazzo expression** changes the row to the expression that reads exactly the same value:
+
+| Earlier syntax | Arazzo expression |
+|---|---|
+| `res.status` | `$statusCode` |
+| `res.headers.content-type` | `$response.header.content-type` |
+| `res.body` | `$response.body` |
+| `res.body.user.id`, `$.user.id` | `$response.body#/user/id` |
+| `res.body.items[0].id` | `$response.body#/items/0/id` |
+| `res.responseTime` | **Response time (ms)** |
+| `res.body.items.length` **equals** `3` | `$response.body#/items` **has N items** `3` |
+
+A row without an exact form keeps working, without the button: `res.statusText`, a negative index such as `res.body.tags[-1]`, a `$.` with filters, or `.length` in a variable or with another check than **equals**. Write it again with an Arazzo expression if you want, or keep it.
+
+The change is one more edit of the request, so it shows in its git diff. When you import from Bruno, Luvin already writes the Arazzo expression for every `vars:post-response` and `assert` line with an exact form: see [Bruno asserts and Postman tests](/requests/checks-from-postman/).
+
+![The Variables tab with a row total ← res.body.total, and below it This row uses the earlier syntax (res.body.total) and keeps working, with Switch to the Arazzo expression](/media/en/request-vars-legacy.webp)
 
 ## Related
 

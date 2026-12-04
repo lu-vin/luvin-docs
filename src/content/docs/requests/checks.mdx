@@ -19,13 +19,13 @@ A check says what the response must meet: a status, a field with a given value, 
 
 | From the response | Check | Expected value |
 |---|---|---|
-| `res.status` | **equals** | `200` |
-| `res.body.id` | **equals** | `7` |
-| `res.body.name` | **equals** | `Red T-shirt` |
-| `res.body.stock` | **is greater than** | `0` |
-| `res.body.tags` | **contains** | `sale` |
-| `res.headers.content-type` | **contains** | `json` |
-| `res.responseTime` | **is less than** | `500` |
+| `$statusCode` | **equals** | `200` |
+| `$response.body#/id` | **equals** | `7` |
+| `$response.body#/name` | **equals** | `Red T-shirt` |
+| `$response.body#/stock` | **is greater than** | `0` |
+| `$response.body#/tags` | **contains** | `sale` |
+| `$response.header.content-type` | **contains** | `json` |
+| **Response time (ms)** | **is less than** | `500` |
 
 If the shop sells the last T-shirt and `stock` comes back as `0`, the chip next to the status turns red: **✕ 1 of 7 checks failed**. The failed row says **Got: 0**.
 
@@ -34,9 +34,9 @@ If the shop sells the last T-shirt and `stock` comes back as `0`, the chip next 
 <Steps>
 
 1. Open the request and click the **Checks** tab.
-2. Click **Check**. A row appears, ticked, with `res.status`, **equals** and `200`.
-3. In **From the response**, write what to read, for example `res.body.name`. See [Response expressions](/requests/check-expressions/).
-4. In the **Check** menu, choose how to compare, for example **equals**. The 22 checks are in [The checks, one by one](/requests/check-operators/).
+2. Click **Check**. A row appears, ticked, with `$statusCode`, **equals** and `200`.
+3. Click **From the response** and choose what to read from the list **From the last response**, or write it, for example `$response.body#/name`. See [Response expressions](/requests/check-expressions/).
+4. In the **Check** menu, choose how to compare, for example **equals**. The 23 checks are in [The checks, one by one](/requests/check-operators/).
 5. In **expected value**, write what must come, for example `Red T-shirt`. Checks such as **exists** have no expected value: the field disappears.
 6. Press **Send** (⌘/Ctrl + Enter). Each row shows ✓ or ✕. The chip next to the status sums them up.
 
@@ -44,14 +44,14 @@ If the shop sells the last T-shirt and `stock` comes back as `0`, the chip next 
 
 The number on the **Checks** tab counts the rows that are active and have an expression.
 
-![The Checks tab of GET products with four active checks: three marked ✓ and the last one, the stock of the first item is greater than 50, marked ✕; the menu of that row is open with is greater than highlighted, and the Quick chips are below](/media/en/request-checks.webp)
+![The Checks tab of GET products with four active checks: $statusCode equals 200, $response.body#/items has N items 10, Response time (ms) is less than 1000, all three marked ✓, and the stock of the first item is greater than 50, marked ✕; the menu of that row is open with is greater than highlighted, and the Quick chips are below](/media/en/request-checks.webp)
 
 ## The row, field by field
 
 | Part | What it is |
 |---|---|
 | Checkbox (**Active**) | Ticked, the check runs and counts. Unticked, it is kept but does not run. |
-| Expression (**From the response**, placeholder `res.status`) | What to read from the response. |
+| Expression (**From the response**, placeholder `$statusCode`) | What to read from the response, with an Arazzo expression, or **Response time (ms)**. |
 | Menu (**Check**) | How to compare. |
 | Expected value (placeholder `expected value`) | What must come. Hidden for checks that need none. |
 | ✓ or ✕ | The result against the last response. Point at it to see **Got:** and the value, or the reason it failed. |
@@ -67,9 +67,11 @@ Next to **Quick:**, three chips add a common check with one click:
 
 | Chip | Check it adds | When it appears |
 |---|---|---|
-| **status is 200** (with the status of the last response) | `res.status` **equals** that status | Only when there is a response |
-| **takes less than 1 s** | `res.responseTime` **is less than** `1000` | Always |
-| **answers JSON** | `res.headers.content-type` **contains** `json` | Always |
+| **status is 200** (with the status of the last response) | `$statusCode` **equals** that status | Only when there is a response |
+| **takes less than 1 s** | **Response time (ms)** **is less than** `1000` | Always |
+| **answers JSON** | `$response.header.content-type` **contains** `json` | Always |
+
+**Response time (ms)** is a value of Luvin, not an Arazzo expression: Arazzo has none for the time. The row shows it as a button; click it to write another expression instead. In the list **From the last response** of the **Checks** tab, it is the last option, with the time of the last response.
 
 The chips add a new row every time you click them. Change the row afterwards like any other.
 
@@ -114,22 +116,23 @@ Every check runs, even if an earlier one failed. The order of the rows only chan
 
 ### A request without checks
 
-When you send it alone, nothing is marked: you read the status yourself. In the runner, an error status (`400` or more) counts as a failure. If an error is what you expect, add a check such as `res.status` **equals** `404`.
+When you send it alone, nothing is marked: you read the status yourself. In the runner, an error status (`400` or more) counts as a failure. If an error is what you expect, add a check such as `$statusCode` **equals** `404`.
 
 ## Common checks
 
 | To make sure… | From the response | Check | Expected value |
 |---|---|---|---|
-| It was created | `res.status` | **equals** | `201` |
-| It answered with any success | `res.status` | **is less than** | `300` |
-| The id came back | `res.body.id` | **exists** | |
-| The list is not empty | `res.body.items` | **is not empty** | |
-| There are exactly 3 items | `res.body.items.length` | **equals** | `3` |
-| The error explains why | `res.body.error` | **contains** | `not found` |
-| A header is present | `res.headers.x-request-id` | **exists** | |
-| It answers in time | `res.responseTime` | **is at most** | `800` |
-| The order is the one you created | `res.body.id` | **equals** | `{{orderId}}` |
-| The email looks right | `res.body.email` | **matches (regex)** | `^[^@]+@[^@]+$` |
+| It was created | `$statusCode` | **equals** | `201` |
+| It answered with any success | `$statusCode` | **is less than** | `300` |
+| The id came back | `$response.body#/id` | **exists** | |
+| The list is not empty | `$response.body#/items` | **is not empty** | |
+| There are exactly 3 items | `$response.body#/items` | **has N items** | `3` |
+| The error explains why | `$response.body#/error` | **contains** | `not found` |
+| A header is present | `$response.header.x-request-id` | **exists** | |
+| It answers in time | **Response time (ms)** | **is at most** | `800` |
+| The order is the one you created | `$response.body#/id` | **equals** | `{{orderId}}` |
+| The email looks right | `$response.body#/email` | **matches (regex)** | `^[^@]+@[^@]+$` |
+| The request sent the right header | `$request.header.x-tenant` | **equals** | `{{tenant}}` |
 
 ## Troubleshooting
 

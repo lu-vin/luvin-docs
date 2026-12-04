@@ -15,16 +15,16 @@ After a send, Luvin tells you in three places whether the response met its check
 
 | From the response | Check | Expected value |
 |---|---|---|
-| `res.status` | **equals** | `200` |
-| `res.body.name` | **equals** | `pikachu` |
-| `res.body.types[0].type.name` | **equals** | `fire` |
-| `res.responseTime` | **is less than** | `1000` |
+| `$statusCode` | **equals** | `200` |
+| `$response.body#/name` | **equals** | `pikachu` |
+| `$response.body#/types/0/type/name` | **equals** | `fire` |
+| **Response time (ms)** | **is less than** | `1000` |
 
 <Steps>
 
 1. Press **Send**. Next to the status `200 OK`, a red chip says **✕ 1 of 4 checks failed**.
 2. Click the chip. The **Checks** tab of the response opens. Its number, `1`, is red.
-3. Read the third line: ✕, `res.body.types[0].type.name`, **equals**, `fire`, and **Got: electric**, the value that came.
+3. Read the third line: ✕, `$response.body#/types/0/type/name`, **equals**, `fire`, and **Got: electric**, the value that came.
 4. Fix the expected value in the **Checks** tab of the request: write `electric`. The row turns ✓ at once, against the last response.
 5. Press **Send** again. The chip says **✓ 4 of 4 checks**, in green.
 
@@ -57,7 +57,7 @@ One line per active check, in the order of the rows:
 | Part | Example |
 |---|---|
 | ✓ or ✕ | ✕ |
-| The expression | `res.body.types[0].type.name` |
+| The expression, or **Response time (ms)** | `$response.body#/types/0/type/name` |
 | The check | **equals** |
 | The expected value, as you wrote it | `fire` |
 | What the `{{variables}}` became, in parentheses, only if it had any | (25) |
@@ -70,8 +70,8 @@ Long values are cut. The reasons a check fails without a **Got:**:
 | **Got: (missing)** | The expression read nothing | [What a missing path gives](/requests/check-expressions/#what-a-missing-path-gives) |
 | **They are not numbers** | A number check got a text or nothing | [Compare numbers](/requests/check-operators/#compare-numbers) |
 | **The regular expression is not valid** | The pattern of **matches (regex)** has an error | [matches (regex)](/requests/check-operators/#matches-regex) |
-| **Can’t read the path “…”** | The path has a part Luvin does not understand | [Expressions Luvin cannot read](/requests/check-expressions/#expressions-luvin-cannot-read) |
-| **Use res.status, res.body…, res.headers.name or res.responseTime** | The expression does not start like one of those | [What you can read](/requests/check-expressions/#what-you-can-read) |
+| **Use an Arazzo expression of the response…** | The expression is not an Arazzo expression Luvin can read | [Expressions Luvin cannot read](/requests/check-expressions/#expressions-luvin-cannot-read) |
+| **Can’t read the path “…”** | A row with the earlier syntax has a part Luvin does not understand | [Rows with the earlier syntax](/requests/check-expressions/#rows-with-the-earlier-syntax) |
 
 ### Saved variables
 
@@ -79,6 +79,7 @@ Below the checks, **Saved variables** lists each active variable of the request:
 
 - `{{pokemonId}}` and the value it saved, such as `25`. A secret one shows `••••`.
 - `{{token}}` and **was not in the response**, when its expression read nothing. That variable was not saved and keeps its previous value.
+- *token: not saved (it responded 401)*, when the response did not meet the row's **When**. The variable keeps the value it had, and this does not turn the chip red: it is what you asked for. See [Save only with some responses](/requests/save-variables/#save-only-with-some-responses).
 
 ![The Checks tab of the response, with 1 in red: three checks with ✓ and the stock check of the first item, is greater than 50, with ✕ and Got: 40; below, Saved variables lists firstSku with SKU-100 and total with 10](/media/en/response-checks-tab.webp)
 
@@ -110,7 +111,7 @@ What a request saves goes to the next requests of the run. See [Save values from
 
 ### In a load test
 
-In a load test of requests, a request with a failed check or a failed test counts as failed, even with a `200`. Its error is the expression and the name of the check in the file, such as `res.body.name eq`. See [Read a performance test](/runner/performance-results/).
+In a load test of requests, a request with a failed check or a failed test counts as failed, even with a `200`. Its error is the expression and the name of the check in the file, such as `$response.body#/name eq`. See [Read a performance test](/runner/performance-results/).
 
 ## In the history
 
@@ -129,7 +130,7 @@ See [History](/workspaces/history/).
 | The chip is red but every line has ✓ | A variable was not saved | Look under **Saved variables** for **was not in the response** |
 | **Got:** shows the expected value but the check failed | Text versus number is not the problem (they are equal); it is case, spaces, the order of a list, or text `"true"` versus `true` | See [Compare values](/requests/check-operators/#compare-values) |
 | The **Checks** tab of the response is not there | The request has no active checks or variables, or it got no response | Add a check, or look at the error |
-| The runner marks a `404` as failed | It has no checks, so an error status is a failure | Add `res.status` **equals** `404` |
+| The runner marks a `404` as failed | It has no checks, so an error status is a failure | Add `$statusCode` **equals** `404` |
 | The runner marks a `200` as failed | One of its checks failed | Open the row to see which |
 
 ## Related

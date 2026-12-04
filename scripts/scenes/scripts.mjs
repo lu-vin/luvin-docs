@@ -1,7 +1,11 @@
-// Escenas de los scripts de Postman (antes del request y después de la respuesta) y de importar una
-// colección que los trae: capturas request-scripts-tab, response-tests-tab, response-console-tab,
-// scripts-before-failed, scripts-trust-dialog, folder-scripts-dialog, collection-scripts-tab,
-// variables-current-value, runner-requests-tests, import-scripts-summary e import-duplicate.
+// Escenas de los scripts (antes del request y después de la respuesta) y de importar una colección que
+// los trae: capturas request-scripts-tab, response-tests-tab, response-console-tab, scripts-before-failed,
+// scripts-trust-dialog, folder-scripts-dialog, collection-scripts-tab, variables-current-value,
+// runner-requests-tests, import-scripts-summary e import-duplicate. Los scripts de la colección están
+// escritos con `lu` (app 0014); la escena scripts-compat importa otra con la API de compatibilidad (pm) y
+// muestra los consejos: scripts-compat-bar, scripts-compat-tip y scripts-to-lu-done. scripts-lu: los
+// fragmentos para empezar, el autocompletado y la pestaña Variables con «Cuándo» (request-vars-when y
+// request-vars-token).
 // Todo va contra una tienda local propia (127.0.0.1, puerto libre) que levanta cada escena.
 import { createServer as createHttp } from 'node:http'
 
@@ -16,6 +20,9 @@ export default (ctx) => {
     tests: L('Pruebas', 'Tests'),
     console: L('Consola', 'Console'),
     trust: L('Confiar', 'Trust'),
+    before: L('Antes del request', 'Before request'),
+    vars: 'Variables',
+    when200: L('Si responde 200', 'If it responds 200'),
     folderScripts: /^Scripts/,
     runRequests: L('Ejecutar requests', 'Run requests'),
   }
@@ -49,7 +56,10 @@ export default (ctx) => {
     return { base, close }
   }
 
-  /** Una colección de Postman inventada, con scripts en la colección, en una carpeta y en sus requests. */
+  /**
+   * Una colección inventada, en el formato de Postman (así se arma rápido con sus scripts), con scripts en la
+   * colección, en una carpeta y en sus requests. Los scripts están escritos con `lu`.
+   */
   function postmanFile(base) {
     const folder = L('Clientes', 'Customers')
     const collection = {
@@ -60,8 +70,8 @@ export default (ctx) => {
           listen: 'prerequest',
           script: {
             exec: [
-              'if (!pm.collectionVariables.get("token") && pm.info.requestName !== "Log in") {',
-              '  throw new Error(\'Missing token. Send "Log in" first.\');',
+              "if (!lu.has('token') && lu.request.name !== 'Log in') {",
+              '  throw new Error(\'Missing token. Send "Log in" first.\')',
               '}',
             ],
           },
@@ -81,17 +91,13 @@ export default (ctx) => {
               listen: 'test',
               script: {
                 exec: [
-                  'const body = pm.response.json();',
+                  'const body = lu.response.json()',
                   '',
-                  'pm.test("status is 200", () => {',
-                  '  pm.response.to.have.status(200);',
-                  '});',
-                  'pm.test("returns a token", () => {',
-                  '  pm.expect(body.accessToken).to.be.a("string");',
-                  '});',
+                  "lu.check('status is 200', () => lu.response.status === 200)",
+                  "lu.check('returns a token', () => lu.expect(body.accessToken).to.be.a('string'))",
                   '',
-                  'pm.collectionVariables.set("token", body.accessToken);',
-                  'console.log("Logged in as", body.user.name);',
+                  "lu.set('token', body.accessToken)",
+                  "console.log('Logged in as', body.user.name)",
                 ],
               },
             },
@@ -102,7 +108,7 @@ export default (ctx) => {
           event: [
             {
               listen: 'prerequest',
-              script: { exec: ['pm.request.headers.upsert({ key: "X-Request-Id", value: pm.variables.replaceIn("{{$guid}}") });', 'console.info("Request id added");'] },
+              script: { exec: ["lu.request.headers.set('X-Request-Id', require('uuid').v4())", "console.info('Request id added')"] },
             },
           ],
           item: [
@@ -114,11 +120,9 @@ export default (ctx) => {
                   listen: 'test',
                   script: {
                     exec: [
-                      'pm.test("status is 200", () => pm.response.to.have.status(200));',
-                      'pm.test("has an email", () => {',
-                      '  pm.expect(pm.response.json().email).to.include("@");',
-                      '});',
-                      'console.log("Customer:", pm.response.json().name);',
+                      "lu.check('status is 200', () => lu.response.status === 200)",
+                      "lu.check('has an email', () => lu.expect(lu.response.json().email).to.include('@'))",
+                      "console.log('Customer:', lu.response.json().name)",
                     ],
                   },
                 },
@@ -134,12 +138,10 @@ export default (ctx) => {
               listen: 'test',
               script: {
                 exec: [
-                  'const orders = pm.response.json().items;',
-                  'pm.test("status is 200", () => pm.response.to.have.status(200));',
-                  'pm.test("every order is delivered", () => {',
-                  '  orders.forEach((o) => pm.expect(o.status).to.eql("DELIVERED"));',
-                  '});',
-                  'console.log("Orders:", orders.length);',
+                  'const orders = lu.response.json().items',
+                  "lu.check('status is 200', () => lu.response.status === 200)",
+                  "lu.check('every order is delivered', () => orders.every((o) => o.status === 'DELIVERED'))",
+                  "console.log('Orders:', orders.length)",
                 ],
               },
             },
@@ -148,6 +150,45 @@ export default (ctx) => {
       ],
     }
     const file = path.join(tmp, 'shop-api.postman_collection.json')
+    writeFileSync(file, JSON.stringify(collection, null, 2))
+    return file
+  }
+
+  /** Una colección importada de Postman, con la API de compatibilidad: el login de la página «La API de compatibilidad». */
+  function compatFile(base) {
+    const collection = {
+      info: { name: 'Shop API', schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json' },
+      variable: [{ key: 'baseUrl', value: base }],
+      item: [
+        {
+          name: 'Log in',
+          request: {
+            method: 'POST',
+            header: [{ key: 'Content-Type', value: 'application/json' }],
+            url: { raw: '{{baseUrl}}/login' },
+            body: { mode: 'raw', raw: '{\n  "email": "ana@example.com",\n  "password": "demo"\n}', options: { raw: { language: 'json' } } },
+          },
+          event: [
+            {
+              listen: 'test',
+              script: {
+                exec: [
+                  'const body = pm.response.json();',
+                  '',
+                  'pm.test("status is 200", () => {',
+                  '  pm.response.to.have.status(200);',
+                  '});',
+                  '',
+                  'pm.collectionVariables.set("token", body.accessToken);',
+                  'console.log("Logged in as", body.user.name);',
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    }
+    const file = path.join(tmp, 'shop-api-compat.postman_collection.json')
     writeFileSync(file, JSON.stringify(collection, null, 2))
     return file
   }
@@ -335,6 +376,124 @@ export default (ctx) => {
       await page.mouse.move(1270, 790)
       await unscroll(page)
       await shot(page, 'runner-requests-tests')
+      await ctx.done()
+    } finally {
+      await shop.close()
+    }
+  }
+
+  /** Más alto el request (el divisor con la respuesta, hacia abajo): se ve el script entero y su barra de consejos. */
+  async function tallRequest(page, dy) {
+    const handle = await page.locator('.rq-split-handle').first().boundingBox()
+    if (!handle) return
+    await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(handle.x + handle.width / 2, handle.y + dy, { steps: 8 })
+    await page.mouse.up()
+    await settle(page, 300)
+  }
+
+  /** La pestaña Scripts de un request, en el momento pedido, con el editor listo. */
+  async function scriptsOf(page, name, moment) {
+    await openRequest(page, name)
+    await reqTab(page, U.scripts).click()
+    await page.locator('.scripts-nav [role="tab"]', { hasText: moment }).click()
+    await page.locator('.scripts .cm-content').first().waitFor()
+    await settle(page, 500)
+  }
+
+  // ---------------------------------------------------------------- La API de compatibilidad: consejos y «Pasar todo el script a lu»
+  scenes['scripts-compat'] = async () => {
+    const shop = await startShop()
+    try {
+      const file = compatFile(shop.base)
+      const page = await freshPage()
+      await openWorkspace(page)
+      await importSummary(page, file)
+      await importAndTrust(page)
+      await openRequest(page, 'Log in')
+      await send(page)
+      await scriptsOf(page, 'Log in', U.after)
+      await tallRequest(page, 240)
+      const bar = page.locator('.script-tipbar[data-tip="compat"]')
+      await bar.waitFor()
+      await page.mouse.move(1270, 790)
+      await unscroll(page)
+      await shot(page, 'scripts-compat-bar')
+      // El consejo de la línea que guarda el token (línea 7).
+      await page.locator('.scripts .cm-line').nth(6).click()
+      const tip = page.locator('.compat-tip')
+      await tip.locator('pre', { hasText: 'lu.set' }).waitFor()
+      await settle(page, 400)
+      await unscroll(page)
+      await shot(page, 'scripts-compat-tip')
+      // «Pasar todo el script a lu»: el resumen ✓ con Deshacer.
+      await page.keyboard.press('Escape')
+      await page.locator('.script-tolu').click()
+      await page.locator('.script-tipbar[data-tip="toLu"]').waitFor()
+      await page.mouse.move(1270, 790)
+      await settle(page, 500)
+      await unscroll(page)
+      await shot(page, 'scripts-to-lu-done')
+      await ctx.done()
+    } finally {
+      await shop.close()
+    }
+  }
+
+  // ---------------------------------------------------------------- Escribir con lu y guardar el token sin código
+  scenes['scripts-lu'] = async () => {
+    const shop = await startShop()
+    try {
+      const file = postmanFile(shop.base)
+      const page = await freshPage()
+      await openWorkspace(page)
+      await importSummary(page, file)
+      await importAndTrust(page)
+      await openRequest(page, 'Log in')
+      await send(page)
+      // Un script vacío (antes del request de Log in): los fragmentos para empezar.
+      await scriptsOf(page, 'Log in', U.before)
+      await tallRequest(page, 240)
+      await page.locator('.script-snip').first().waitFor()
+      await page.mouse.move(1270, 790)
+      await unscroll(page)
+      await shot(page, 'scripts-snippets')
+      // El autocompletado, al final del script de después de la respuesta.
+      await page.locator('.scripts-nav [role="tab"]', { hasText: U.after }).click()
+      await page.locator('.scripts .cm-content').first().waitFor()
+      await page.locator('.scripts .cm-line').last().click()
+      await page.keyboard.press('ControlOrMeta+End')
+      await page.keyboard.press('Enter')
+      await page.keyboard.type('lu.response.', { delay: 40 })
+      await page.locator('.cm-tooltip-autocomplete li').first().waitFor()
+      await page.locator('.cm-completionInfo').first().waitFor()
+      await settle(page, 600)
+      await unscroll(page)
+      await shot(page, 'scripts-autocomplete')
+      await page.keyboard.press('Escape')
+      // Lo deja como estaba: sin la línea a medio escribir.
+      for (let i = 0; i < 'lu.response.'.length + 1; i++) await page.keyboard.press('Backspace')
+      await settle(page, 400)
+
+      // La pestaña Variables: el token del login solo si responde 200, sin código.
+      await reqTab(page, U.vars).click()
+      await settle(page, 400)
+      await page.locator('.checks-add .chip', { hasText: 'accessToken' }).first().click()
+      const row = page.locator('.checks-vars .checks-item').last()
+      await row.locator('.checks-name').fill('token')
+      await row.locator('.checks-when').click()
+      await row.locator('.checks-menu').waitFor()
+      await settle(page, 400)
+      await unscroll(page)
+      await shot(page, 'request-vars-when')
+      await row.locator('.checks-menu [role="menuitemradio"]', { hasText: U.when200 }).click()
+      await page.locator('.checks-tip').waitFor()
+      await page.evaluate(() => document.activeElement?.blur?.())
+      await page.mouse.move(1270, 790)
+      await settle(page, 400)
+      await unscroll(page)
+      await shot(page, 'request-vars-token')
       await ctx.done()
     } finally {
       await shop.close()

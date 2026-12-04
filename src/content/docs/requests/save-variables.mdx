@@ -1,6 +1,6 @@
 ---
 title: Save values from a response
-description: Save a token, an id or any value of a response as a {{variable}}, mark it as secret, and use it in the next requests, the runner and workflows.
+description: Save a token, an id or any value of a response as a {{variable}} with an Arazzo expression, only with the responses you choose, mark it as secret, and use it in the next requests, the runner and workflows.
 sidebar:
   order: 8
 ---
@@ -9,7 +9,7 @@ import { Steps, Tabs, TabItem, Aside, LinkCard, CardGrid } from '@astrojs/starli
 
 The **Variables** tab of a request saves values from its response, such as a token or the id of what you just created. Each value becomes a `{{name}}` you can use in the next requests, in the runner and in workflow runs. Use it whenever one call needs something the previous call returned.
 
-## Example: log in to a shop and reuse the token
+## Example: save the login token only when it responds 200
 
 A shop API answers its login with a token:
 
@@ -19,17 +19,24 @@ POST https://api.shop.test/login
 { "access_token": "eyJhbGciOiJIUzI1NiJ9.c2hvcA.k3y", "expires_in": 3600 }
 ```
 
+You want `{{token}}` for the next requests, but only from a successful login: a `401` must not overwrite the token you have. No script is needed.
+
 <Steps>
 
-1. Open the request **Log in** and click the **Variables** tab.
-2. Click **Variable**. A row appears, ticked, with an empty name and the expression `res.body.`.
-3. Write the name `token`.
-4. Complete the expression: `res.body.access_token`.
-5. Click the lock icon of the row. It stays highlighted: the value is now **Secret**.
-6. Press **Send** (⌘/Ctrl + Enter). In the response, the **Checks** tab lists `{{token}}` under **Saved variables**, with the value `••••`.
-7. Open the request **List orders**, `GET https://api.shop.test/orders`, and use `{{token}}` as the Bearer token in its **Authorization** tab. Press **Send**: it goes out with the real token, and the token does not appear in its **Sent request** tab.
+1. Open the request **Log in** and press **Send** (⌘/Ctrl + Enter) once, so Luvin knows its response.
+2. Click the **Variables** tab. Below **Variable**, **From the last response:** offers the fields of the body.
+3. Click `access_token`. A row appears: `access_token` ← `$response.body#/access_token`, with the lock on, because the name is a credential.
+4. Change the name to `token`.
+5. Click **Always**, in the **When** column, and choose **If it responds 200**.
+6. Below the rows, a note says: **The login token needs no script.** *The row token saves it only if it responds 200, and the lock treats it as a secret: it is hidden in what is sent and in the history.*
+7. Press **Send**. In the response, the **Checks** tab lists `{{token}}` under **Saved variables**, with the value `••••`.
+8. Open the request **List orders**, `GET https://api.shop.test/orders`, and use `{{token}}` as the Bearer token in its **Authorization** tab. Press **Send**: it goes out with the real token, and the token does not appear in its **Sent request** tab.
 
 </Steps>
+
+If the login answers `401`, `{{token}}` keeps the value it had, and **Saved variables** says *token: not saved (it responded 401)*.
+
+![The Variables tab of Log in: the row token ← $response.body#/accessToken, with If it responds 200 in the When column and the lock on, and the note The login token needs no script](/media/en/request-vars-token.webp)
 
 ## The row, field by field
 
@@ -38,16 +45,17 @@ Each row of the **Variables** tab reads, from left to right:
 | Part | What it is |
 |---|---|
 | Checkbox (**Active**) | Ticked, the row saves its value on every send. Unticked, it is kept in the request but does nothing. |
-| Name (placeholder `name`) | The name of the variable, used as `{{name}}`. |
+| **Name** (placeholder `name`) | The name of the variable, used as `{{name}}`. |
 | ← | Reads as "takes its value from". |
-| Expression (**From the response**, placeholder `res.body.token`) | What to read from the response. New rows start with `res.body.`. See [Response expressions](/requests/check-expressions/). |
-| Preview | What the expression reads in the last response, while you type (see below). |
-| Lock (**Secret**) | Masks the value outside the response. Its tooltip says **Mark as secret (a token, for example)**, or **Secret: its value is not shown (masked in what was sent and in the history)** when it is on. |
+| **From the response** (placeholder `$response.body#/token`) | What to read from the response, with an Arazzo expression. New rows start with `$response.body#/`. See [Response expressions](/requests/check-expressions/). |
+| **When** | With which responses the row saves its value: **Always** by default. See [Save only with some responses](#save-only-with-some-responses). |
+| **Preview** | What the expression reads in the last response, while you type (see below). |
+| Lock (**Secret**) | Masks the value outside the response. Its tooltip says **Mark as secret (a token, for example)**, or **Secret: its value is not shown (masked in what was sent and in the history)** when it is on. A new row whose name is a credential, such as `token` or `password`, starts with the lock on. |
 | Trash (**Delete**) | Removes the row. |
 
 The number on the **Variables** tab counts the rows that are active and have a name.
 
-![The Variables tab of GET products with two active rows: firstSku, which reads the sku of the first item, previewing SKU-100, and total, which reads res.body.total, previewing 10; each has its lock and trash icons, and the + Variable button is below](/media/en/request-vars.webp)
+![The Variables tab of GET products with two active rows: firstSku ← $response.body#/items/0/sku, previewing SKU-100, and total ← $response.body#/total, previewing 10, both with When on Always; each has its lock and trash icons, and the + Variable button is below](/media/en/request-vars.webp)
 
 ### Name rules
 
@@ -67,9 +75,10 @@ When the request already has a response, each row shows what its expression read
 | The preview shows | Meaning |
 |---|---|
 | The value, such as `25` or `pikachu` | The expression works. Long values are cut; point at them to read more. |
-| `••••` | The row is secret. |
+| `••••••••` | The row is secret. |
 | **not in the last response** | The expression is valid but that field is not in the response. Check the spelling and the case. |
-| **invalid expression** | Luvin cannot read the expression. Point at it to see why, for example **Use res.status, res.body…, res.headers.name or res.responseTime**. |
+| **not saved: it responded 401** | The last response does not meet the row's **When**. Point at it: *It keeps the value it had: it is saved only if it responds 200.* |
+| **invalid expression** | Luvin cannot read the expression. Point at it to see why, for example *Use an Arazzo expression of the response ($statusCode, $response.body#/token, $response.header.name) or of the sent request ($request.header.name, $request.query.name, $request.body#/…, $url, $method)*. |
 | Nothing | The request has no response yet. Send it once. |
 
 ### Add a field with one click
@@ -77,9 +86,30 @@ When the request already has a response, each row shows what its expression read
 With a response, **From the last response:** offers up to eight fields of the body as chips, such as `id` or `name`. Click one to add a row with that name and its expression.
 
 - It offers fields with a text, a number or `true`/`false` (not `null`, lists or objects).
-- It looks at the first level of the body and one level down: `res.body.species.name` is offered as `name`.
+- It looks up to three levels into the body, and into the first item of a list: `$response.body#/species/name` is offered as `name`.
 - A field whose expression is already in a row is not offered again.
 - The name of the chip is the name of the field. If two chips would be called `name`, rename one of the rows.
+
+### Choose from the list
+
+When you click in **From the response**, a list opens: **From the last response**. It has *the body fields this request responded with, as Arazzo expressions: the same ones the workflow uses*, with their value, plus `$statusCode` and `$response.header.…` (a header). Type to filter, and press ↵ to choose. In a row without a name, choosing a field also writes its name. Before the first send, the list says *Send the request to see the fields of its response here.*
+
+## Save only with some responses
+
+**When** says with which responses the row saves its value. Click it to choose:
+
+| Option | Saves the value when | Saved in the file as |
+|---|---|---|
+| **Always** | Any response arrives. This is the default | No `when` |
+| **If it responds 2xx** | The status is from `200` to `299` | `when: $statusCode >= 200 && $statusCode < 300` |
+| **If it responds 200** | The status is `200` | `when: $statusCode == 200` |
+| **If it responds…** | The status is one of the ones you write, separated by commas, such as `200, 201`. Press **Done** | `when: $statusCode == 200 \|\| $statusCode == 201` |
+
+With another response, the variable keeps its value: the menu says *With another response (a 401), the variable keeps its value.* The response says it too, under **Saved variables**: *token: not saved (it responded 401)*.
+
+The condition is an Arazzo condition, the same as the success criteria of a workflow step. A condition written by hand in the file that the menu does not offer, such as `$statusCode == 200 && $response.header.x-env == "qa"`, shows as **If it holds: …** and works the same. See [Criteria](/reference/criteria/).
+
+![The When menu of a row of the Variables tab, open, with Always, If it responds 2xx, If it responds 200 and If it responds…, and the hint With another response (a 401), the variable keeps its value](/media/en/request-vars-when.webp)
 
 ## What value is saved
 
@@ -124,7 +154,7 @@ Saved values are kept **in memory** while the collection is open.
 - They are cleared when you switch environments, so a token obtained with `local` is never sent to `production`.
 - They belong to the collection, not to a request: what **Log in** saves, every other request of the collection sees.
 
-A [script](/requests/scripts/) that saves with `pm.environment.set` or `pm.collectionVariables.set` works differently: it keeps a current value on this computer, which survives closing the app. See [Variables a script saves](/requests/scripts/#variables-a-script-saves).
+A [script](/requests/scripts/) that saves with `lu.set` works differently: it keeps a current value on this computer, which survives closing the app. See [Variables a script saves](/requests/scripts/#variables-a-script-saves).
 
 The **Variables** tab of any request lists them under **Saved now**, with the note **from every request in the collection**. Each line shows `{{name}}` and its value (point at it to read it whole, except for secrets). Click **Clear all** to forget every value. The list appears only when there is at least one saved value.
 
@@ -165,8 +195,9 @@ In a load test, each virtual user keeps its own saved values, and none of them s
 | What you see | Why | What to do |
 |---|---|---|
 | The request sends `{{token}}` literally | The value is not saved: the first request was not sent since the app was opened, **Clear all** was clicked, another environment became active, or another collection was opened | Send the request that saves it again |
-| **was not in the response** after a send | The field is not there: a typo, a different case (`res.body.Id`), or the API answered an error with another body | Open the **Body** tab of the response and copy the exact path |
-| The value is `{"name":…}` instead of a text | The expression points to an object | Add the field: `res.body.species.name` |
+| **was not in the response** after a send | The field is not there: a typo, a different case (`$response.body#/Id`), or the API answered an error with another body | Choose the field from the list **From the last response**, or use **When** so an error does not try to save it |
+| **not saved (it responded 401)** | The response does not meet the row's **When**, so the variable kept its value | Expected: it saves only with the responses you chose |
+| The value is `{"name":…}` instead of a text | The expression points to an object | Add the field: `$response.body#/species/name` |
 | An old value is used | The last response did not have the field, so the variable kept its previous value | Look for **was not in the response** in the **Checks** tab of the response |
 | A character disappears from the name | Only letters without accents, digits, `_`, `.` and `-` are allowed | Use `order_id` instead of `order id` |
 | The environment value is ignored | A saved value with the same name wins | Click **Clear all**, or use another name |

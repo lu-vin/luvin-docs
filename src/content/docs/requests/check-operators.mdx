@@ -1,13 +1,13 @@
 ---
 title: The checks, one by one
-description: Each of the 22 checks of a request, with its name in English and Spanish, its name in the file, what it compares, and examples that pass and fail.
+description: Each of the 23 checks of a request, with its name in English and Spanish, its name in the file, what it compares, and examples that pass and fail.
 sidebar:
   order: 10
 ---
 
 import { Steps, Tabs, TabItem, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-The **Check** menu of a row has 22 ways to compare what the response brings with what you expect. This page says exactly when each one passes, so you can choose the right one and understand a ✕. To add checks, see [Check the response](/requests/checks/).
+The **Check** menu of a row has 23 ways to compare what the response brings with what you expect. This page says exactly when each one passes, so you can choose the right one and understand a ✕. To add checks, see [Check the response](/requests/checks/).
 
 ![The Check menu open on a row of the Checks tab, listing equals, does not equal, is greater than (highlighted), is at least, is less than, is at most, contains and the next checks down to is empty](/media/en/request-checks.webp)
 
@@ -35,7 +35,7 @@ content-length: 213
 }
 ```
 
-It took 180 ms. There is no `color` field: the examples use `res.body.color` for a field that is missing.
+It took 180 ms. There is no `color` field: the examples use `$response.body#/color` for a field that is missing.
 
 ## All the checks
 
@@ -63,8 +63,9 @@ It took 180 ms. There is no `color` field: the examples use `res.body.color` for
 | **is true/false** | **es true/false** | `isBoolean` | No |
 | **is a list** | **es una lista** | `isArray` | No |
 | **is an object** | **es un objeto** | `isObject` | No |
+| **has N items** | **tiene N elementos** | `hasLength` | Yes |
 
-The names in the file are the same as the assert operators of Bruno. Before comparing, the expected value is read as a number, `true`/`false`, `null`, text or JSON: see [The expected value](/requests/checks/#the-expected-value).
+Before comparing, the expected value is read as a number, `true`/`false`, `null`, text or JSON: see [The expected value](/requests/checks/#the-expected-value).
 
 ## Compare values
 
@@ -73,22 +74,22 @@ The names in the file are the same as the assert operators of Bruno. Before comp
 Passes when what the expression reads is the expected value.
 
 - A number and the same number written as text are equal: `19.9` equals `"19.9"`.
-- A `true`/`false` and the text `"true"`/`"false"` are equal, whichever side has the text: `res.body.active` equals `"true"`, and a text `"true"` in the response equals `true`.
+- A `true`/`false` and the text `"true"`/`"false"` are equal, whichever side has the text: `$response.body#/active` equals `"true"`, and a text `"true"` in the response equals `true`.
 - Text is compared exactly: upper and lower case and spaces count.
 - Lists and objects are compared whole, as JSON: the items must be in the same order, and the fields of an object too.
 - A missing field never equals anything, not even an empty expected value.
 
 | Expression | Expected value | Result | Why |
 |---|---|---|---|
-| `res.status` | `200` | ✓ | |
-| `res.body.price` | `"19.9"` | ✓ | Number and text with the same number |
-| `res.body.active` | `"true"` | ✓ | `true` and the text `"true"` |
-| `res.body.name` | `red t-shirt` | ✕ | The case is different |
-| `res.body.tags` | `["clothes","sale"]` | ✓ | Same list, same order |
-| `res.body.tags` | `["sale","clothes"]` | ✕ | Other order |
-| `res.body.dimensions` | `{"weight":200}` | ✓ | Same object |
-| `res.body.discount` | `null` | ✓ | |
-| `res.body.color` | `red` | ✕ | **Got: (missing)** |
+| `$statusCode` | `200` | ✓ | |
+| `$response.body#/price` | `"19.9"` | ✓ | Number and text with the same number |
+| `$response.body#/active` | `"true"` | ✓ | `true` and the text `"true"` |
+| `$response.body#/name` | `red t-shirt` | ✕ | The case is different |
+| `$response.body#/tags` | `["clothes","sale"]` | ✓ | Same list, same order |
+| `$response.body#/tags` | `["sale","clothes"]` | ✕ | Other order |
+| `$response.body#/dimensions` | `{"weight":200}` | ✓ | Same object |
+| `$response.body#/discount` | `null` | ✓ | |
+| `$response.body#/color` | `red` | ✕ | **Got: (missing)** |
 
 ### does not equal
 
@@ -96,9 +97,9 @@ Passes exactly when **equals** would fail. A missing field passes, because it is
 
 | Expression | Expected value | Result | Why |
 |---|---|---|---|
-| `res.body.stock` | `0` | ✕ | It is `0` |
-| `res.body.sku` | `TSHIRT-BLUE-M` | ✓ | |
-| `res.body.color` | `red` | ✓ | Missing: add an **exists** check if the field must be there |
+| `$response.body#/stock` | `0` | ✕ | It is `0` |
+| `$response.body#/sku` | `TSHIRT-BLUE-M` | ✓ | |
+| `$response.body#/color` | `red` | ✓ | Missing: add an **exists** check if the field must be there |
 
 ## Compare numbers
 
@@ -106,14 +107,14 @@ Passes exactly when **equals** would fail. A missing field passes, because it is
 
 | Check | Expression | Expected value | Result | Why |
 |---|---|---|---|---|
-| **is greater than** | `res.body.price` | `10` | ✓ | 19.9 is greater than 10 |
-| **is greater than** | `res.body.stock` | `0` | ✕ | 0 is not greater than 0 |
-| **is at least** | `res.body.stock` | `0` | ✓ | 0 is at least 0 |
-| **is less than** | `res.responseTime` | `1000` | ✓ | 180 ms |
-| **is at most** | `res.body.price` | `19.9` | ✓ | |
-| **is less than** | `res.headers.content-length` | `1000` | ✓ | The header `213` counts as a number |
-| **is greater than** | `res.body.name` | `1` | ✕ | **They are not numbers** |
-| **is less than** | `res.body.color` | `5` | ✕ | **They are not numbers**: the field is missing |
+| **is greater than** | `$response.body#/price` | `10` | ✓ | 19.9 is greater than 10 |
+| **is greater than** | `$response.body#/stock` | `0` | ✕ | 0 is not greater than 0 |
+| **is at least** | `$response.body#/stock` | `0` | ✓ | 0 is at least 0 |
+| **is less than** | **Response time (ms)** | `1000` | ✓ | 180 ms |
+| **is at most** | `$response.body#/price` | `19.9` | ✓ | |
+| **is less than** | `$response.header.content-length` | `1000` | ✓ | The header `213` counts as a number |
+| **is greater than** | `$response.body#/name` | `1` | ✕ | **They are not numbers** |
+| **is less than** | `$response.body#/color` | `5` | ✕ | **They are not numbers**: the field is missing |
 
 ## Search in text, lists and objects
 
@@ -131,15 +132,15 @@ Depends on what the expression reads:
 
 | Expression | Expected value | Result | Why |
 |---|---|---|---|
-| `res.body.name` | `T-shirt` | ✓ | |
-| `res.body.name` | `t-shirt` | ✕ | The case is different |
-| `res.body.tags` | `sale` | ✓ | One item is `sale` |
-| `res.body.tags` | `sal` | ✕ | In a list, an item must be equal, not just start the same |
-| `res.body.dimensions` | `weight` | ✓ | It has a field `weight` |
-| `res.body.dimensions` | `200` | ✕ | In an object it looks at the field names, not the values |
-| `res.headers.content-type` | `json` | ✓ | |
-| `res.status` | `20` | ✓ | `200` read as text |
-| `res.body.color` | `red` | ✕ | Missing |
+| `$response.body#/name` | `T-shirt` | ✓ | |
+| `$response.body#/name` | `t-shirt` | ✕ | The case is different |
+| `$response.body#/tags` | `sale` | ✓ | One item is `sale` |
+| `$response.body#/tags` | `sal` | ✕ | In a list, an item must be equal, not just start the same |
+| `$response.body#/dimensions` | `weight` | ✓ | It has a field `weight` |
+| `$response.body#/dimensions` | `200` | ✕ | In an object it looks at the field names, not the values |
+| `$response.header.content-type` | `json` | ✓ | |
+| `$statusCode` | `20` | ✓ | `200` read as text |
+| `$response.body#/color` | `red` | ✕ | Missing |
 
 <Aside type="caution">
 An empty expected value passes on any text, even a missing field. Always write what you are looking for.
@@ -151,9 +152,9 @@ Passes exactly when **contains** would fail. A missing field passes.
 
 | Expression | Expected value | Result |
 |---|---|---|
-| `res.body.tags` | `outlet` | ✓ |
-| `res.body.tags` | `sale` | ✕ |
-| `res.body.color` | `red` | ✓ (missing) |
+| `$response.body#/tags` | `outlet` | ✓ |
+| `$response.body#/tags` | `sale` | ✕ |
+| `$response.body#/color` | `red` | ✓ (missing) |
 
 ### starts with, ends with
 
@@ -161,12 +162,12 @@ Compare the beginning or the end of the text, with the same case. A number is re
 
 | Check | Expression | Expected value | Result |
 |---|---|---|---|
-| **starts with** | `res.body.sku` | `TSHIRT` | ✓ |
-| **starts with** | `res.body.sku` | `tshirt` | ✕ |
-| **starts with** | `res.body.price` | `19` | ✓ |
-| **ends with** | `res.body.sku` | `-M` | ✓ |
-| **ends with** | `res.headers.content-type` | `utf-8` | ✓ |
-| **starts with** | `res.body.color` | `r` | ✕ |
+| **starts with** | `$response.body#/sku` | `TSHIRT` | ✓ |
+| **starts with** | `$response.body#/sku` | `tshirt` | ✕ |
+| **starts with** | `$response.body#/price` | `19` | ✓ |
+| **ends with** | `$response.body#/sku` | `-M` | ✓ |
+| **ends with** | `$response.header.content-type` | `utf-8` | ✓ |
+| **starts with** | `$response.body#/color` | `r` | ✕ |
 
 ### matches (regex)
 
@@ -174,11 +175,11 @@ Passes when the text matches a regular expression. Write the pattern as is, such
 
 | Expression | Expected value | Result | Why |
 |---|---|---|---|
-| `res.body.sku` | `^TSHIRT-[A-Z]+-[SML]$` | ✓ | |
-| `res.body.sku` | `/^tshirt/i` | ✓ | The `i` flag ignores case |
-| `res.body.sku` | `RED` | ✓ | Found in the middle |
-| `res.body.id` | `^\d+$` | ✓ | `7` read as text |
-| `res.body.sku` | `[A-Z` | ✕ | **The regular expression is not valid** |
+| `$response.body#/sku` | `^TSHIRT-[A-Z]+-[SML]$` | ✓ | |
+| `$response.body#/sku` | `/^tshirt/i` | ✓ | The `i` flag ignores case |
+| `$response.body#/sku` | `RED` | ✓ | Found in the middle |
+| `$response.body#/id` | `^\d+$` | ✓ | `7` read as text |
+| `$response.body#/sku` | `[A-Z` | ✕ | **The regular expression is not valid** |
 
 The value is not read as a number or JSON, and quotes are part of the pattern. It accepts `{{variables}}`.
 
@@ -193,29 +194,29 @@ These checks have no expected value.
 | **is null** | Is exactly `null` |
 | **is empty** | Is missing, `null`, an empty text `""`, an empty list `[]` or an empty object `{}` |
 | **is not empty** | Is anything else. `0`, `false` and a text with a space are not empty |
-| **is truthy** | Is there and is not `false`, `0`, `""` or `null`. An empty list `[]` or object `{}` is truthy. It is what Postman's `.to.be.ok` checks |
+| **is truthy** | Is there and is not `false`, `0`, `""` or `null`. An empty list `[]` or object `{}` is truthy. It is what `lu.expect(x).to.be.ok` checks |
 
 | Check | Expression | Result | Why |
 |---|---|---|---|
-| **exists** | `res.body.id` | ✓ | |
-| **exists** | `res.body.discount` | ✓ | It is `null`, but it is there |
-| **exists** | `res.body.color` | ✕ | |
-| **exists** | `res.body.reviews[0]` | ✕ | The list is empty |
-| **does not exist** | `res.body.color` | ✓ | |
-| **does not exist** | `res.body.discount` | ✕ | A `null` field is there |
-| **is null** | `res.body.discount` | ✓ | |
-| **is null** | `res.body.color` | ✕ | Missing is not `null` |
-| **is null** | `res.body.note` | ✕ | `""` is not `null` |
-| **is empty** | `res.body.reviews` | ✓ | `[]` |
-| **is empty** | `res.body.note` | ✓ | `""` |
-| **is empty** | `res.body.color` | ✓ | Missing |
-| **is empty** | `res.body.stock` | ✕ | `0` is a number, not empty |
-| **is not empty** | `res.body.tags` | ✓ | |
-| **is truthy** | `res.body.active` | ✓ | `true` |
-| **is truthy** | `res.body.stock` | ✕ | `0` is not truthy |
-| **is truthy** | `res.body.reviews` | ✓ | `[]` is truthy, though it is empty |
+| **exists** | `$response.body#/id` | ✓ | |
+| **exists** | `$response.body#/discount` | ✓ | It is `null`, but it is there |
+| **exists** | `$response.body#/color` | ✕ | |
+| **exists** | `$response.body#/reviews/0` | ✕ | The list is empty |
+| **does not exist** | `$response.body#/color` | ✓ | |
+| **does not exist** | `$response.body#/discount` | ✕ | A `null` field is there |
+| **is null** | `$response.body#/discount` | ✓ | |
+| **is null** | `$response.body#/color` | ✕ | Missing is not `null` |
+| **is null** | `$response.body#/note` | ✕ | `""` is not `null` |
+| **is empty** | `$response.body#/reviews` | ✓ | `[]` |
+| **is empty** | `$response.body#/note` | ✓ | `""` |
+| **is empty** | `$response.body#/color` | ✓ | Missing |
+| **is empty** | `$response.body#/stock` | ✕ | `0` is a number, not empty |
+| **is not empty** | `$response.body#/tags` | ✓ | |
+| **is truthy** | `$response.body#/active` | ✓ | `true` |
+| **is truthy** | `$response.body#/stock` | ✕ | `0` is not truthy |
+| **is truthy** | `$response.body#/reviews` | ✓ | `[]` is truthy, though it is empty |
 
-An expression Luvin cannot read does not count as missing: **does not exist** fails with the reason, such as **Use res.status, res.body…, res.headers.name or res.responseTime**.
+An expression Luvin cannot read does not count as missing: **does not exist** fails with the reason, such as *Use an Arazzo expression of the response ($statusCode, $response.body#/token, $response.header.name) or of the sent request (…)*.
 
 ## What type is it?
 
@@ -223,13 +224,31 @@ These checks have no expected value. They look at the type of the value in the r
 
 | Check | Passes with | Example that passes | Example that fails |
 |---|---|---|---|
-| **is text** | A text, even empty | `res.body.name`, `res.body.note`, `res.headers.content-length` | `res.body.id` |
-| **is a number** | A number | `res.body.price`, `res.status`, `res.responseTime` | `res.headers.content-length` (headers are text) |
-| **is true/false** | `true` or `false` | `res.body.active` | `res.body.discount` |
-| **is a list** | A list, even empty | `res.body.tags`, `res.body.reviews` | `res.body.dimensions` |
-| **is an object** | An object, not a list and not `null` | `res.body.dimensions` | `res.body.tags`, `res.body.discount` |
+| **is text** | A text, even empty | `$response.body#/name`, `$response.body#/note`, `$response.header.content-length` | `$response.body#/id` |
+| **is a number** | A number | `$response.body#/price`, `$statusCode`, **Response time (ms)** | `$response.header.content-length` (headers are text) |
+| **is true/false** | `true` or `false` | `$response.body#/active` | `$response.body#/discount` |
+| **is a list** | A list, even empty | `$response.body#/tags`, `$response.body#/reviews` | `$response.body#/dimensions` |
+| **is an object** | An object, not a list and not `null` | `$response.body#/dimensions` | `$response.body#/tags`, `$response.body#/discount` |
 
 A missing field fails every type check.
+
+## How many items?
+
+### has N items
+
+Passes when a list has exactly that many items, or a text has that many characters. The expected value is a number. Arazzo has no expression for the length of a list, so this check counts it.
+
+| Expression | Expected value | Result | Why |
+|---|---|---|---|
+| `$response.body#/tags` | `2` | ✓ | Two items |
+| `$response.body#/reviews` | `0` | ✓ | An empty list |
+| `$response.body#/variants` | `3` | ✕ | It has 2 |
+| `$response.body#/sku` | `12` | ✓ | `TSHIRT-RED-M` has 12 characters |
+| `$response.body#/dimensions` | `1` | ✕ | An object is not a list |
+| `$response.body#/tags` | `two` | ✕ | **They are not numbers** |
+| `$response.body#/color` | `0` | ✕ | Missing |
+
+For more or fewer than a number, use a [script](/requests/scripts/): `lu.check('at least 3 items', () => lu.response.json().items.length >= 3)`.
 
 ## Choose the right check
 
@@ -239,7 +258,7 @@ A missing field fails every type check.
 | That a field is there, whatever its value | **exists** |
 | That a list has something | **is not empty** |
 | That a field is there and is not `false`, `0`, `""` or `null` | **is truthy** |
-| How many items a list has | **equals** on `res.body.items.length` |
+| How many items a list has | **has N items** on the list |
 | That a list includes a value | **contains** on the list |
 | That a text includes a word | **contains**, or **matches (regex)** with `/word/i` to ignore case |
 | That a value is in a range | Two checks: **is at least** and **is at most** |

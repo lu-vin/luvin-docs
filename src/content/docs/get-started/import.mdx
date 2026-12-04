@@ -71,7 +71,7 @@ You need a workspace open. If none is, Luvin says **Open or create a workspace t
    |---|---|
    | Luvin | **Choose .luvin.json**: a collection exported from Luvin. See [Export and import a collection](/workspaces/export-import/) |
    | Postman | **Choose .json files**: the exported collection (v2.0 or v2.1). Choose the environment files too, to bring their variables |
-   | Bruno | **Choose folder**: the collection folder as Bruno keeps it in git (with `.bru` files). Or **Choose .json** for the file Bruno exports |
+   | Bruno | **Choose folder**: the collection folder, with its `.bru` files. Or **Choose .json** for the file Bruno exports |
 
    You can also drop the files on the dialog. A Luvin file (`.luvin.json`) or a Postman or Bruno JSON (a collection, an environment or a Bruno export) dropped anywhere on the window opens this dialog too, even in a workspace with no open collection: the window says **Drop to import the collection (Luvin, Postman or Bruno)**. Other files in the same drop go to the collection.
 3. Read the summary. For each collection it shows the number of requests, folders, examples and environments, the collection authorization if there is one, and how many scripts come with it.
@@ -103,20 +103,20 @@ Luvin opens the new collection. If it has scripts, Luvin asks **Do you trust thi
 
 ### Scripts come over whole
 
-Pre-request and post-response scripts come over as they are, to the **Scripts** tab of the same level: the collection, each folder and each request. They run as in Postman or Bruno, in the same order, once you trust the collection. Most scripts run without changes. See [Scripts](/requests/scripts/).
+Pre-request and post-response scripts come over as they are, to the **Scripts** tab of the same level: the collection, each folder and each request. They run unchanged with the [compatibility API](/requests/compatibility-api/), in the same order, once you trust the collection. Luvin does not change them: the **Scripts** tab shows how each line is written with `lu`, Luvin's script API, and moves the script only if you ask. See [Scripts](/requests/scripts/).
 
 | From | Before request | After response |
 |---|---|---|
 | Postman | **Pre-request** | **Post-response** (**Tests**) |
 | Bruno | `script:pre-request` | `script:post-response`, then `tests` |
 
-Bruno's `vars:post-response` and `assert` blocks have no code: they become the **Variables** and **Checks** tabs of each request. See [Bruno asserts and Postman tests](/requests/checks-from-postman/).
+Bruno's `vars:post-response` and `assert` blocks have no code: they become the **Variables** and **Checks** tabs of each request, written with Arazzo expressions when they read exactly the same value. See [Bruno asserts and Postman tests](/requests/checks-from-postman/).
 
 The summary of each collection, before you import, says:
 
 - *2 script(s) come over whole, to the Scripts tab of the collection, its folders and its requests. They run as in the original once you trust the collection.* Each level counts up to two: its before-request script and its after-response script.
 - *3 Bruno variable(s) and assertion(s) went to the Variables and Checks tabs of each request.*
-- A warning when some scripts use something Luvin does not have, with the names: *Some scripts use something Luvin does not have yet (pm.vault): they still run, but that part warns and fails.* See [What is not available](/requests/scripts-api/#what-is-not-available).
+- A warning when some scripts use something Luvin does not have, with the names: *Some scripts use something Luvin does not have (pm.vault): they still run, but that part warns and fails.* See [What is not in Luvin](/requests/compatibility-api/#what-is-not-in-luvin).
 
 ![The summary of the import of Shop API: 3 requests, 1 folder, 1 collection variable, and 5 scripts that come over whole to the Scripts tab](/media/en/import-scripts-summary.webp)
 

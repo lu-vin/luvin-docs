@@ -106,7 +106,7 @@ The **Errors** tab, next to **Summary**, groups the failures by reason. Its titl
 | Failure | Reason |
 |---|---|
 | A request answered an error status, with no checks | The status: `503` |
-| A check of the request failed | The check: its expression and its condition, for example `res.status eq` |
+| A check of the request failed | The check: its expression and its condition, for example `$statusCode eq` |
 | A request did not answer | The error, up to 80 characters, for example a timeout |
 | A workflow step failed with a response | The status of the response, even when what failed was the success criteria: `200` |
 | A workflow step failed with no response | The reason of the failure, up to 80 characters |

@@ -67,7 +67,7 @@ Lo que cada paso usa al llamar a la API: el contrato, el ambiente y la autorizac
 
 | Paso | Tarjeta | Qué hace el tour | Qué resalta |
 |---|---|---|---|
-| 1 | **Contratos como en Swagger Editor** | Abre el contrato `pokeapi` desde la barra lateral. | El editor del contrato, junto a la Swagger UI. |
+| 1 | **Contratos OpenAPI, editados y a la vista** | Abre el contrato `pokeapi` desde la barra lateral. | El editor del contrato, junto a la Swagger UI. |
 | 2 | **Un paso, en detalle** | Abre **Pokemon card** y su paso `getPokemon`. | El paso, con su operación, criterios, acciones y **▶ Probar sola**. El tour no lo pulsa. |
 | 3 | **Ambientes** | Cambia la barra lateral al panel **Ambientes** y abre el ambiente activo. | El ambiente: URLs, credenciales, variables y secretos. La tarjeta dice que el activo se ve, y se cambia, arriba a la derecha. |
 | 4 | **Otro ejemplo: cobrar con PayPal** | La primera vez, crea la colección **PayPal** con sus archivos, el ambiente **Sandbox** y la autorización de sus workflows, y cambia a **Simulación**. Luego abre **Create order** en su pestaña **Resumen**. | El diagrama de **Create order**. |
@@ -80,12 +80,12 @@ Más información: [Contratos](/es/contracts/overview/), [Ambientes](/es/environ
 
 ## 4. Requests
 
-Requests sueltos, como en Postman, y cómo uno se vuelve un paso. 3 pasos, unos 2 minutos.
+Requests sueltos, junto a tus workflows, y cómo uno se vuelve un paso. 3 pasos, unos 2 minutos.
 
 | Paso | Tarjeta | Qué hace el tour | Qué resalta |
 |---|---|---|---|
-| 1 | **Requests sueltos, como en Postman** | La primera vez, crea un request desde `curl https://pokeapi.co/api/v2/pokemon/pikachu`. Luego lo abre. | El request. |
-| 2 | **Variables y comprobaciones, sin scripts** | Le pone al request una variable, `pokemonId` desde `res.body.id`, y dos comprobaciones, status 200 y nombre `pikachu`, y lo envía. | La respuesta, con el resumen de las comprobaciones. |
+| 1 | **Requests sueltos, junto a tus workflows** | La primera vez, crea un request desde `curl https://pokeapi.co/api/v2/pokemon/pikachu`. Luego lo abre. | El request. |
+| 2 | **Variables y comprobaciones, sin scripts** | Le pone al request una variable, `pokemonId` desde `$response.body#/id`, y dos comprobaciones, status 200 y nombre `pikachu`, y lo envía. | La respuesta, con el resumen de las comprobaciones. |
 | 3 | **El request, dentro del workflow** | Abre **Pokemon card** en la pestaña **Diseño**. | La paleta, donde tus requests aparecen como pasos para agregar. |
 
 **Qué ejecuta.** El paso 2 envía el request a la PokéAPI real y espera la respuesta hasta 15 segundos. Cada vez que el paso se ejecuta, vuelve a poner esa variable y esas dos comprobaciones, y reemplaza lo que hayas cambiado en ellas.

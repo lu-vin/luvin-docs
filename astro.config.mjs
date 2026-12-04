@@ -76,7 +76,7 @@ const sidebar = [
   section('Send requests', 'Enviar requests', 'requests', [
     ['Basics', 'Lo básico', ['overview', 'http', 'params-headers-body', 'auto-headers', 'send-files', 'response-details', 'files', 'cookies-and-examples', 'contract']],
     ['Variables and checks', 'Variables y comprobaciones', ['variables-and-checks', 'save-variables', 'checks', 'check-operators', 'check-expressions', 'check-results', 'checks-from-postman']],
-    ['Scripts', 'Scripts', ['scripts', 'scripts-api']],
+    ['Scripts', 'Scripts', ['scripts', 'scripts-api', 'compatibility-api']],
     ['Other protocols', 'Otros protocolos', ['graphql', 'grpc', 'websocket']],
     ['Create requests faster', 'Crear requests más rápido', ['curl', 'generate-from-contract']],
   ]),
