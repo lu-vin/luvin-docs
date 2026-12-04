@@ -18,6 +18,8 @@ function section(label, es, dir, groups) {
   // Un subtema es [nombre, nombre en español, [páginas o subtemas]]: los subtemas se pueden anidar.
   const listed = new Set()
   const build = (g) => {
+    // Un enlace a una página de otra sección: { link, label, es }.
+    if (g && typeof g === 'object' && !Array.isArray(g)) return { label: g.label, translations: { es: g.es }, link: g.link }
     if (!Array.isArray(g)) {
       listed.add(`${dir}/${g}`)
       return exists(`${dir}/${g}`) ? `${dir}/${g}` : undefined
@@ -87,7 +89,7 @@ const sidebar = [
   ]),
   section('Contracts', 'Contratos', 'contracts', [
     ['Start here', 'Empieza aquí', ['overview', 'add', 'list']],
-    ['Contracts from your requests', 'Contratos desde tus requests', ['from-requests', 'what-it-learns', 'header', 'suggestions']],
+    ['Contracts from your requests', 'Contratos desde tus requests', ['from-requests', 'what-it-learns', 'header', 'suggestions', { link: '/requests/contract/', label: 'The request\'s Contract tab', es: 'La pestaña Contrato del request' }]],
     ['Edit and validate', 'Editar y validar', ['edit', 'lint-errors', 'impact', 'try-it-out']],
     ['How Luvin uses a contract', 'Cómo usa Luvin un contrato', ['team-contract', 'operations-and-steps', 'schemas-and-cases', 'servers-and-credentials', 'examples', 'response-check']],
     ['Events, references and URLs', 'Eventos, referencias y URLs', ['asyncapi', 'references', 'remote-and-refs']],
