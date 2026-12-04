@@ -80,13 +80,14 @@ A request has no cases and no verdict: you send it and read the response.
 From top to bottom:
 
 - **Name.** Click it to rename the request. To its right you see the save state. The active environment is at the top right of the window.
+- **Description.** Under the name, up to two lines of what the request does. Click it to edit it in place, or **Add a description…** when it has none. It is the same text as the **Docs** tab, and it goes to the contract Luvin builds from your requests. See [Describe a request for its contract](/requests/contract/).
 - **Method, URL and Send.** Choose the method, write the URL and press **Send** (⌘/Ctrl + Enter). While the request is on its way, the button becomes **Cancel**.
-- **Request tabs.** **Params**, **Authorization**, **Headers**, **Body**, **Variables**, **Checks** and **Scripts**. On the right of the tabs, **Variables in request** opens the Variables panel on the variables this request uses (see [Params, headers and body](/requests/params-headers-body/#variables-in-request)), **Cookies** opens the cookie jar and **Copy as cURL** shows the request as a terminal command.
+- **Request tabs.** **Params**, **Authorization**, **Headers**, **Body**, **Variables**, **Checks** and **Scripts**, then **Docs** and, in HTTP requests, **Contract**. When they do not fit, the row scrolls and **More tabs** lists the rest. On the right of the tabs, **Variables in request** opens the Variables panel on the variables this request uses (see [Params, headers and body](/requests/params-headers-body/#variables-in-request)), **Cookies** opens the cookie jar and **Copy as cURL** shows the request as a terminal command.
 - **Response.** The status, the time and the size, then the tabs **Body**, **Headers**, **Cookies** and **Sent request**, plus **Checks** when the request has checks or saves variables, and **Tests** and **Console** when [scripts](/requests/scripts/) ran. **Sent request** shows what Luvin really sent: the final URL, every header and the body. See [Variables and checks](/requests/variables-and-checks/).
 
 In the **Body** tab of the response, **Pretty** formats and colours the answer, **Raw** shows it exactly as the server sent it, and **Preview** shows JSON as a table you can expand or renders an HTML page.
 
-Drag the line between the request and the response to resize them, as in Postman. The body and script editors grow to fill the space. Double-click the line to go back to the original size. You can also click it and use ↑ and ↓. Luvin remembers the size on this computer, for every request.
+The response goes below the request or beside it: choose **Below** or **Beside** at the end of the response bar. Drag the line between the request and the response to resize them. The body and script editors grow to fill the space. Double-click the line to go back to the original size. You can also click it and use the arrow keys. Luvin remembers the layout and the size on this computer, for every request. See [Read a response in detail](/requests/response-details/#below-or-beside).
 
 :::note
 If the request cannot be completed, the response area says **The request couldn’t complete** and gives the reason. See [Connection help](/dev-tools/connection-help/).

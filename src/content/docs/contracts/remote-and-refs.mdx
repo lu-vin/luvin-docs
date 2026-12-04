@@ -29,7 +29,7 @@ sourceDescriptions:
 <TabItem label="Before">
 
 ```text title="Contracts"
-✕ pokeapi   openapi   Attach  Download  ⋯
+{ }  pokeapi   openapi   Attach  Download  ⋯
 ```
 
 The workflows that use it show errors, starting with *The contract for source "pokeapi" (https://example.com/specs/pokeapi.openapi.yaml) is missing.*
@@ -38,10 +38,10 @@ The workflows that use it show errors, starting with *The contract for source "p
 <TabItem label="After Download">
 
 ```text title="Contracts"
-✓ pokeapi   openapi   +  ⋯
+{ }  pokeapi   openapi   +  ⋯
 ```
 
-The contract opens as **Read-only**, and the steps find their operations.
+The contract opens as *remote, read-only*, and the steps find their operations.
 
 </TabItem>
 </Tabs>
@@ -55,12 +55,12 @@ The **Download** button shows on a row that did not load, when its address start
 <Steps>
 
 1. Click **Download** on the row.
-2. Luvin downloads the file from the address and loads it. The mark changes to ✓.
-3. Open it from the list. It shows **Read-only**.
+2. Luvin downloads the file from the address and loads it. Its icon is no longer faint.
+3. Open it from the list. Its top bar says *remote, read-only*.
 
 </Steps>
 
-If the download fails, the row stays ✕ and its tooltip tells why:
+If the download fails, the icon of the row stays faint and its tooltip tells why:
 
 | Message | What it means | What to do |
 |---|---|---|
@@ -82,11 +82,11 @@ A server in the contract written as a path, such as `/api/v2`, is completed with
 
 The file must be of the kind the workflow file asks for. Otherwise the row says *"name" does not look like an OpenAPI document.* (or AsyncAPI).
 
-In a workspace, when the `url` of the row is a path inside the collection, such as `./pokeapi.openapi.yaml`, Luvin saves the file you choose into the collection folder under that path. From then on it is an ordinary contract of the collection: it is still there when you open the collection again, and you can edit it. Outside a workspace, or when `url` is an address or a path outside the collection (`../…`), the file is only linked to the row, as **Read-only**, and is not saved with the collection.
+In a workspace, when the `url` of the row is a path inside the collection, such as `./pokeapi.openapi.yaml`, Luvin saves the file you choose into the collection folder under that path. From then on it is an ordinary contract of the collection: it is still there when you open the collection again, and you can edit it. Outside a workspace, or when `url` is an address or a path outside the collection (`../…`), the file is only linked to the row, read-only, and is not saved with the collection.
 
 ## Read-only, and how to edit it
 
-A downloaded contract, or an attached file that Luvin did not save in the collection, belongs to its address or to your computer, not to the collection, so it opens as **Read-only**:
+A downloaded contract, or an attached file that Luvin did not save in the collection, belongs to its address or to your computer, not to the collection, so it opens read-only, and its top bar says *remote, read-only*:
 
 - The text of a downloaded contract is Luvin's reading of the file. Comments and the original layout may not be there.
 - An attached file shows its text as it was.
@@ -96,7 +96,7 @@ To change it, click **Make a local copy**. Luvin adds it to the collection as a 
 ## Keep it, or get a newer version
 
 <Aside type="caution" title="Downloads are remembered, not saved in the collection">
-A downloaded contract is not written to the collection folder. In a workspace, Luvin remembers on this computer which contracts you downloaded in each collection, and downloads them again when you open the collection. If that fails, for example without network, the row shows ✕ and Luvin tries again the next time. Outside a workspace, continuing a saved session downloads it again for you. An attached file that Luvin did not save in the collection is not remembered: attach it again.
+A downloaded contract is not written to the collection folder. In a workspace, Luvin remembers on this computer which contracts you downloaded in each collection, and downloads them again when you open the collection. If that fails, for example without network, the row shows a faint icon and Luvin tries again the next time. Outside a workspace, continuing a saved session downloads it again for you. An attached file that Luvin did not save in the collection is not remembered: attach it again.
 </Aside>
 
 | You want | Do |

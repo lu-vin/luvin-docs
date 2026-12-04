@@ -1,0 +1,133 @@
+---
+title: Describir un request para su contrato
+description: La descripción bajo el título del request, la pestaña Contrato del request, y cómo describir cada parámetro, header y dato JSON para que llegue al contrato que arma Luvin.
+sidebar:
+  order: 7
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Cuando un workflow usa tus requests, Luvin arma un contrato con ellos (ver [Contratos desde tus requests](/es/contracts/from-requests/)). Todo lo que describes en un request llega a ese contrato: la descripción del request es la descripción de su operación, y cada dato que describes es la descripción de ese dato.
+
+Describes todo donde lo ves, en el request. Nunca escribes YAML para eso.
+
+## Ejemplo: Crear pedido
+
+El request **Crear pedido**, en la carpeta `pedidos`, manda un body JSON con un cliente y sus líneas. Para documentarlo:
+
+<Steps>
+
+1. Bajo su título, escribe qué hace: *Crea un pedido para un cliente con una o más líneas. Responde **201** con el id del pedido, o **400** si falta el cliente.*
+2. En la pestaña **Body**, elige **Describir datos** y describe `customer`: *Quien hace el pedido*.
+3. Abre la pestaña **Contrato**: muestra qué datos siguen sin descripción, y lo que el contrato ya sabe de la operación.
+
+</Steps>
+
+![La pestaña Contrato de Crear pedido: Operación en el contrato pedidos, su id de operación y su resumen, Descripción de los datos con 11 datos sin descripción, y Lo que el contrato sabe de esta operación](/media/es/request-contract-tab.webp)
+
+## La descripción bajo el título
+
+La descripción de un request va justo bajo su título. Muestra hasta dos líneas; cuando es más larga, **Ver más** abre la pestaña **Docs** con el texto completo.
+
+<Steps>
+
+1. Haz clic en la descripción, o en el lápiz junto a ella. Un request sin descripción muestra **Agregar una descripción…** en su lugar. Su tooltip dice *Va al contrato como la descripción de la operación*.
+2. Escribe el texto. Admite Markdown: **negrita**, `código`, listas y enlaces.
+3. Pulsa **Guardar**, o ⌘+Enter (Ctrl+Enter).
+
+</Steps>
+
+Pulsa Esc, o **Cancelar**, para dejarla como estaba. Mientras escribes, a la derecha del título dice **Sin guardar** en vez de **Guardado automáticamente**.
+
+![La descripción de Crear pedido en modo edición, bajo el título del request, con Guardar y la nota de que es la misma descripción de la pestaña Docs](/media/es/request-description-edit.webp)
+
+Es la misma descripción de la pestaña **Docs**: cámbiala en un lugar y cambia en el otro. En el contrato, es la `description` de la operación.
+
+## La pestaña Contrato
+
+La pestaña **Contrato** está en los requests HTTP, después de **Docs**. Dice qué publica el contrato de este request y de dónde sale cada parte.
+
+### Operación en el contrato
+
+La tarjeta muestra el contrato del request, como **pedidos**. Haz clic en su nombre para abrirlo.
+
+| Campo | Qué es |
+|---|---|
+| **Id de la operación** | El `operationId` de la operación, como `crearPedido`. Escribe uno nuevo, como `hacerPedido`, y pulsa **Cambiar**: el contrato y los workflows que lo usan cambian en un solo paso. Un aviso dice *Listo: el contrato y los workflows que la usan ya la nombran «hacerPedido».* |
+| **Resumen** | El nombre del request, con *(el nombre del request)*. Para cambiarlo, renombra el request. Si cambiaste el `summary` en el YAML, la tarjeta dice *En el contrato dice «…»: se editó en el YAML y se respeta.* |
+
+Un id debe empezar con una letra y usar solo letras, números, `_`, `.` y `-`, y ninguna otra operación del contrato puede tenerlo.
+
+Un request que ningún workflow usa todavía no tiene contrato. La pestaña dice entonces *Este request todavía no está en un contrato: Luvin arma el contrato de su carpeta («pedidos») cuando un workflow lo usa. Su id será crearPedido.*
+
+### Descripción de los datos
+
+Esta tarjeta muestra cada dato del request que todavía no tiene descripción, con dónde está: `customer (body)`, `orderId (path)`, `id (respuesta 201)`. Haz clic en uno para ir a él y describirlo.
+
+Cuando no queda ninguno, dice *Todos los datos de este request tienen descripción.*
+
+Una descripción cuyo dato ya no está en el request ni en sus respuestas aparece bajo **Sin campo**. Luvin la guarda por si el dato vuelve. **Quitar** la borra.
+
+### Ejemplos que se publican
+
+Cada ejemplo que guardaste en el request aparece con lo que tiene, como *body y respuesta 201*, y un interruptor. Apágalo y el ejemplo sale del contrato; enciéndelo y vuelve. La elección se guarda en `.luvin/contracts.yaml`.
+
+Antes de publicar, Luvin oculta tokens, contraseñas y valores secretos. La tarjeta dice cuáles, por ejemplo *Los tokens, contraseñas y valores secretos se ocultan antes de publicar: access_token.* Ver [Sin secretos en el contrato](/es/contracts/from-requests/#sin-secretos-en-el-contrato).
+
+Sin ejemplos guardados, dice *Este request no tiene ejemplos guardados. Guarda una respuesta como ejemplo y aparece aquí.*
+
+### Lo que el contrato sabe de esta operación
+
+Una lista de lo que Luvin aprendió del request, cada cosa con su origen:
+
+| Línea | Origen |
+|---|---|
+| *Autorización: API Key en el header X-Api-Key* | **del request**, o **de la colección** cuando el request la hereda |
+| *201 Created* | **de tu ejemplo guardado «201 - Pedido creado»** |
+| *200 OK* | **respondido al ejecutar**: lo que respondió el request cuando lo enviaste, suelto o como paso de un workflow |
+
+Sin respuestas, dice *Todavía no conoce ninguna respuesta: envía el request o guarda un ejemplo.*
+
+## Describir cada dato
+
+Cada lugar donde ves un dato te deja describirlo. Cada descripción va al contrato.
+
+| Dónde | Cómo |
+|---|---|
+| Pestaña **Params**, **Variables de ruta** | La columna **Descripción** de cada variable, como `orderId`. |
+| Pestaña **Params**, **Query params**, y la pestaña **Headers** | La columna **Descripción** de cada fila. |
+| Pestaña **Body**, campos de formulario | La columna **Descripción** de cada campo. |
+| Pestaña **Body**, body JSON | Elige **Describir datos** en vez de **Editar**. El body se muestra como un árbol. |
+| La respuesta, en **Preview** | El JSON de la respuesta se muestra como un árbol, con el mismo **Describir** en cada dato. |
+| Un ejemplo guardado | Su respuesta también se muestra como un árbol. |
+
+![La pestaña Body de Crear pedido en Describir datos: el dato customer con su descripción Quien hace el pedido, Guardar y la nota de que va al esquema del body](/media/es/request-describe-fields.webp)
+
+Para describir un dato de un árbol:
+
+<Steps>
+
+1. Apunta al dato y haz clic en **Describir**, a la derecha.
+2. Escribe para qué sirve el dato.
+3. Pulsa **Guardar**.
+
+</Steps>
+
+La línea bajo el dato dice adónde va la descripción, por ejemplo *Lo que describes aquí va al contrato, en el esquema del body. Es tuyo: Luvin no lo cambia.* Un dato con descripción la muestra en su fila; haz clic en ella para cambiarla.
+
+Los elementos de una lista se describen una vez: `lines[].qty` describe el `qty` de cada línea.
+
+Mientras un request tiene datos sin descripción, el árbol del body y el árbol de la respuesta terminan con una nota como *11 datos sin descripción en este request: customer (body), lines (body), lines[].qty (body) y 8 más.* **Ver en Contrato** abre la pestaña **Contrato**.
+
+<Aside type="note">
+Las descripciones de un body JSON y de las respuestas se guardan en el archivo del request, en `fieldDocs`. Un request con ellas se escribe con la nueva versión de formato, así que una versión anterior de Luvin lo puede leer pero no lo pisa. Ver [Cómo se guarda un request](/es/requests/files/).
+</Aside>
+
+## Relacionado
+
+<CardGrid>
+  <LinkCard title="Lo que un contrato aprende de tus requests" href="/es/contracts/what-it-learns/" />
+  <LinkCard title="Contratos desde tus requests" href="/es/contracts/from-requests/" />
+  <LinkCard title="Sugerencias para mejorar un contrato" href="/es/contracts/suggestions/" />
+  <LinkCard title="Cookies y ejemplos guardados" href="/es/requests/cookies-and-examples/" />
+</CardGrid>

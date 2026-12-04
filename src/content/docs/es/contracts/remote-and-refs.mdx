@@ -29,7 +29,7 @@ sourceDescriptions:
 <TabItem label="Antes">
 
 ```text title="Contratos"
-✕ pokeapi   openapi   Adjuntar  Descargar  ⋯
+{ }  pokeapi   openapi   Adjuntar  Descargar  ⋯
 ```
 
 Los workflows que lo usan muestran errores, empezando por *Falta el contrato de la fuente "pokeapi" (https://example.com/specs/pokeapi.openapi.yaml).*
@@ -38,10 +38,10 @@ Los workflows que lo usan muestran errores, empezando por *Falta el contrato de 
 <TabItem label="Después de Descargar">
 
 ```text title="Contratos"
-✓ pokeapi   openapi   +  ⋯
+{ }  pokeapi   openapi   +  ⋯
 ```
 
-El contrato se abre como **Solo lectura**, y los pasos encuentran sus operaciones.
+El contrato se abre como *remoto, solo lectura*, y los pasos encuentran sus operaciones.
 
 </TabItem>
 </Tabs>
@@ -55,12 +55,12 @@ El botón **Descargar** aparece en una fila que no cargó, cuando su dirección 
 <Steps>
 
 1. Haz clic en **Descargar** en la fila.
-2. Luvin descarga el archivo desde la dirección y lo carga. La marca cambia a ✓.
-3. Ábrelo desde la lista. Muestra **Solo lectura**.
+2. Luvin descarga el archivo desde la dirección y lo carga. Su ícono deja de verse tenue.
+3. Ábrelo desde la lista. Su barra superior dice *remoto, solo lectura*.
 
 </Steps>
 
-Si la descarga falla, la fila queda en ✕ y su tooltip dice por qué:
+Si la descarga falla, el ícono de la fila sigue tenue y su tooltip dice por qué:
 
 | Mensaje | Qué significa | Qué hacer |
 |---|---|---|
@@ -82,11 +82,11 @@ Un servidor del contrato escrito como una ruta, como `/api/v2`, se completa con 
 
 El archivo tiene que ser del tipo que pide el archivo de workflow. Si no, la fila dice *"nombre" no parece un OpenAPI.* (o AsyncAPI).
 
-En un workspace, cuando la `url` de la fila es una ruta dentro de la colección, como `./pokeapi.openapi.yaml`, Luvin guarda el archivo que eliges en la carpeta de la colección, con esa ruta. Desde ese momento es un contrato normal de la colección: sigue ahí cuando vuelves a abrir la colección, y puedes editarlo. Fuera de un workspace, o cuando `url` es una dirección o una ruta fuera de la colección (`../…`), el archivo solo queda vinculado a la fila, como **Solo lectura**, y no se guarda con la colección.
+En un workspace, cuando la `url` de la fila es una ruta dentro de la colección, como `./pokeapi.openapi.yaml`, Luvin guarda el archivo que eliges en la carpeta de la colección, con esa ruta. Desde ese momento es un contrato normal de la colección: sigue ahí cuando vuelves a abrir la colección, y puedes editarlo. Fuera de un workspace, o cuando `url` es una dirección o una ruta fuera de la colección (`../…`), el archivo solo queda vinculado a la fila, de solo lectura, y no se guarda con la colección.
 
 ## Solo lectura, y cómo editarlo
 
-Un contrato descargado, o un archivo adjuntado que Luvin no guardó en la colección, pertenece a su dirección o a tu computador, no a la colección, así que se abre como **Solo lectura**:
+Un contrato descargado, o un archivo adjuntado que Luvin no guardó en la colección, pertenece a su dirección o a tu computador, no a la colección, así que se abre de solo lectura, y su barra superior dice *remoto, solo lectura*:
 
 - El texto de un contrato descargado es la lectura que Luvin hace del archivo. Puede que no estén los comentarios ni el formato original.
 - Un archivo adjuntado muestra su texto tal como era.
@@ -96,7 +96,7 @@ Para cambiarlo, haz clic en **Hacer copia local**. Luvin lo agrega a la colecci�
 ## Conservarlo, u obtener una versión más nueva
 
 <Aside type="caution" title="Las descargas se recuerdan, no se guardan en la colección">
-Un contrato descargado no se escribe en la carpeta de la colección. En un workspace, Luvin recuerda en este equipo qué contratos descargaste en cada colección, y los vuelve a descargar cuando abres la colección. Si falla, por ejemplo sin red, la fila muestra ✕ y Luvin lo intenta de nuevo la próxima vez. Fuera de un workspace, al continuar una sesión guardada se vuelve a descargar por ti. Un archivo adjuntado que Luvin no guardó en la colección no se recuerda: adjúntalo otra vez.
+Un contrato descargado no se escribe en la carpeta de la colección. En un workspace, Luvin recuerda en este equipo qué contratos descargaste en cada colección, y los vuelve a descargar cuando abres la colección. Si falla, por ejemplo sin red, la fila muestra un ícono tenue y Luvin lo intenta de nuevo la próxima vez. Fuera de un workspace, al continuar una sesión guardada se vuelve a descargar por ti. Un archivo adjuntado que Luvin no guardó en la colección no se recuerda: adjúntalo otra vez.
 </Aside>
 
 | Quieres | Haz esto |

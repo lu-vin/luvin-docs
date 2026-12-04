@@ -100,15 +100,17 @@ In the Simple interface the same tab shows readable names and words instead of e
 
 ## Contracts in the sidebar
 
-Each contract row starts with a mark:
+Each contract row starts with the contract icon:
 
-| Mark | Meaning |
+| The row | Meaning |
 |---|---|
-| ✓ | The contract is loaded. |
-| ✕ | It did not load. Point at it to read the reason. The row offers **Attach**, to pick the file, and **Download** when the contract has a URL. |
-| ○ | The file is in the collection, but no Arazzo uses it yet. Its tooltip says *No Arazzo in the collection uses this file yet*. |
+| Normal icon | The contract is loaded. |
+| Faint icon, with **Attach** | It did not load. Point at it to read the reason. **Attach** picks the file, and **Download** shows when the contract has a URL. |
+| Faint icon, without **Attach** | The file is in the collection, but no Arazzo uses it yet. Its tooltip says *No Arazzo in the collection uses this file yet*. |
 
-The number next to **Contracts** is how many are loaded, or `1/2` when one is missing. A **+** on an OpenAPI contract runs **Generate requests**. See [Generate requests from a contract](/requests/generate-from-contract/).
+A number on the right of a contract says how many suggestions it has to improve. See [Suggestions to improve a contract](/contracts/suggestions/).
+
+The number next to **Contracts** is how many are loaded, or `1/2` when one is missing. A **+** on an OpenAPI contract you added runs **Generate requests**. See [Generate requests from a contract](/requests/generate-from-contract/).
 
 The **+** in the header of **Contracts** (**Add contract**) offers **New OpenAPI contract**, **New AsyncAPI contract** and **Import contract…**. The **⋯** of a row offers **Delete contract…** (or **Remove contract…** when there is no file). Luvin asks first. See [Contracts](/contracts/overview/).
 

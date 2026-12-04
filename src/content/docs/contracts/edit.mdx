@@ -1,15 +1,15 @@
 ---
 title: Edit a contract
-description: The contract editor, its top bar, the live preview, how changes are saved, and how to make a local copy of a contract you cannot edit.
+description: The contract view, its three modes, its top bar and status line, the Server and Authorization card, how changes are saved, and how to make a local copy of a contract you cannot edit.
 sidebar:
   order: 4
 ---
 
 import { Steps, Tabs, TabItem, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Click a contract in the sidebar and Luvin opens it in an editor. On the left you edit the YAML. On the right you see the contract as a readable page, which updates as you type. The workflows that use the contract are analysed again with every change, so you see the effect of an edit before you run anything.
+Click a contract in the sidebar and Luvin opens it. On the left you edit the YAML. On the right you see the contract as a readable page, which updates as you type. The workflows that use the contract are analysed again with every change, so you see the effect of an edit before you run anything.
 
-![A contract open: YAML editor on the left and the Swagger UI preview on the right](/media/en/contract.webp)
+![The pokeapi contract open in the Split mode: the YAML on the left, and on the right the status line, the header and the Server card](/media/en/contract.webp)
 
 ## Example: add an operation to the PokéAPI contract
 
@@ -30,7 +30,7 @@ You want a step that reads the color of a Pokémon. Open `pokeapi` from the **Co
           description: El color
 ```
 
-**Errors (1)** appears above the preview: **Error** · **Line 6** · *The path parameter "idOrName" must have required: true.*
+Line 6 is underlined, with a mark in the margin. Point at it to read *The path parameter "idOrName" must have required: true.*
 
 </TabItem>
 <TabItem label="After">
@@ -47,67 +47,98 @@ You want a step that reads the color of a Pokémon. Open `pokeapi` from the **Co
           description: El color
 ```
 
-The panel disappears. Swagger UI shows `GET /pokemon-color/{idOrName}`, and **＋ Step**, in the **Design** tab, lists it in the group `pokeapi`.
+The mark disappears. The view shows `GET /pokemon-color/{idOrName}`, and **＋ Step**, in the **Design** tab, lists it in the group `pokeapi`.
 
 </TabItem>
 </Tabs>
 
-The line number points to the parameter. Click the message and the editor jumps to it.
+## The three modes
+
+The buttons in the top bar choose how you see the contract:
+
+| Mode | What you see |
+|---|---|
+| **Split** | The YAML on the left and the view on the right. It is the mode a contract opens in the first time. |
+| **Visual** | Only the view, as whoever gets the contract reads it. |
+| **Code** | Only the YAML. |
+
+![The orders contract in the Split mode: its YAML on the left, with the server {api_url} and the tag orders, and on the right the status line and the header](/media/en/contract-generated-split.webp)
+
+Luvin remembers the last mode you chose and opens every contract in it. While you edit the header of a contract built from your requests, **Code** waits: its tooltip says *Save or cancel the header to see only the code.* See [The contract header](/contracts/header/).
 
 ## The top bar
 
 | Element | What it shows or does |
 |---|---|
-| File name | The file of the contract, for example `pokeapi.openapi.yaml`. |
-| Kind and version | A badge such as **OpenAPI 3.0.3**, **Swagger 2.0** or **AsyncAPI 3.0.0**. A file of schemas has no badge. |
-| **Read-only** | The file is not part of your collection, so you cannot change it. See [Make a local copy](#make-a-local-copy). |
+| Name | The name of the contract, for example `pokeapi`. Its tooltip shows the file. |
+| Kind and origin | The kind and version, such as **OpenAPI 3.0**, **Swagger 2.0** or **AsyncAPI 3.0**, and where the contract comes from: *Luvin builds it from the “orders” folder*, *imported, it’s yours* or *remote, read-only*. |
 | **$ref: file** | One button for each file of the collection that this contract mentions, such as a file of schemas. Click it to open that file. |
+| **Split**, **Visual**, **Code** | The mode. See [The three modes](#the-three-modes). |
 | Save state | In a workspace, **Saved automatically**. Outside a workspace, **Changes not saved to a file** while you have unsaved changes. |
-| **Generate requests** | OpenAPI only. Opens **Generate requests from «name»**. See [Generate requests from a contract](/requests/generate-from-contract/). |
-| **Make a local copy** | Only on a **Read-only** contract. |
+| **Generate requests** | OpenAPI contracts you added. Opens **Generate requests from «name»**. See [Generate requests from a contract](/requests/generate-from-contract/). |
+| **Make a local copy** | Only on a *remote, read-only* contract. |
 | **Discard changes** and **Save file** | Only outside a workspace. See [Save your changes](#save-your-changes). |
+| **⋯** | **Export…** saves the YAML to a file you choose. On a contract built from your requests, it also has **Rename…** and **Delete…**. See [Contracts from your requests](/contracts/from-requests/). |
 
 ## The editor
 
 The editor colors the YAML, numbers the lines and marks each problem in the margin. Luvin reads the text about a third of a second after you stop typing. Then it:
 
-1. checks the YAML and the contract, and lists the problems above the preview,
-2. updates the preview,
+1. checks the YAML and the contract, and marks the problems in the code,
+2. updates the view,
 3. loads the new version for the workflows that use the contract, and analyses them again.
 
-A problem shows in two places: underlined in the YAML, with a mark in the margin, and in the panel above the preview. The panel is called **Errors (n)** when there is at least one error, and **Warnings (n)** when there are only warnings or information. Each line shows the level (**Error**, **Warning** or **Info**), the line (**Line 12**) and the message. Click a line to jump to it. **Hide** and **Show** fold the panel.
+A problem is underlined in the YAML, with a mark in the margin whose color says its level: error, warning or information. Point at the line or at the mark to read the message. An error also shows in the suggestions of the contract as *The contract isn’t a valid OpenAPI*, and **View in the code** takes you to its line. See [Suggestions to improve a contract](/contracts/suggestions/).
 
 Every message, what it means and how to fix it is in [Contract errors and warnings](/contracts/lint-errors/).
 
 <Aside type="note" title="While the YAML cannot be read">
-A YAML syntax error, such as a wrong indentation, is listed as an error with its line. Until you fix it, the preview keeps showing the last version that could be read, and the workflows keep using it too. Nothing breaks while you type.
+A YAML syntax error, such as a wrong indentation, is marked as an error on its line. Until you fix it, the view keeps showing the last version that could be read, and the workflows keep using it too. Nothing breaks while you type.
 </Aside>
 
-## The preview
+## The view
 
-| File | Preview |
+| File | View |
 |---|---|
-| OpenAPI | The official **Swagger UI**. You can try an operation from it. See [Try one operation](/contracts/try-it-out/). |
-| AsyncAPI | Luvin's own preview, with **SEND** and **RECEIVE** operations. See [AsyncAPI contracts](/contracts/asyncapi/). |
+| OpenAPI | Swagger UI, embedded in Luvin and shown in the language of the app: the operations grouped by tag, each with its parameters, body and responses. You can try an operation from it. See [Try one operation](/contracts/try-it-out/). |
+| AsyncAPI | Luvin's own view, with **SEND** and **RECEIVE** operations. See [AsyncAPI contracts](/contracts/asyncapi/). |
 | A file of schemas that other files reference | A section **Schemas**, with each schema as a tree you can unfold. |
 | A file that cannot be shown | *This file’s documentation can’t be shown.* |
 
-When a workflow file names the contract, the preview shows it complete: the parts that come from other files with `$ref` are already joined. If Swagger UI fails to start, you see *Couldn’t load Swagger UI:* and the reason.
+When a workflow file names the contract, the view shows it complete: the parts that come from other files with `$ref` are already joined.
 
-### Servers in Swagger UI
+An OpenAPI contract starts with its header: title, version, description and contact. A contract you added shows it read-only, with *It’s your contract: Luvin doesn’t change it.* and **Edit in the code**. A contract built from your requests has **Edit header**. See [The contract header](/contracts/header/).
 
-At the top of Swagger UI, **Servers** lists the base URL of the active environment first, named *“name” environment (Luvin)*, followed by the servers of the contract. Calls from **Try it out** go to the server you pick there.
+Each operation of a contract built from your requests says which request it comes from, such as *From the request orders / Create order*, with **Open the request**.
 
-This only happens when a workflow file names the contract (✓ in the list). For a ○ contract, **Servers** lists only the servers of the contract, and the credentials of the environment are not filled in. See [Servers and credentials](/contracts/servers-and-credentials/).
+### The status line
+
+The first line of the view says who uses the contract and what it suggests:
+
+- *Used by 1 workflow: “My workflow” · no new problems*, with **View**. See [When a change affects a workflow](#when-a-change-affects-a-workflow).
+- *No workflow uses it yet*, when no workflow uses it.
+- On the right, **3 suggestions · View** opens the list of suggestions. See [Suggestions to improve a contract](/contracts/suggestions/).
+
+### Server and authorization
+
+Under the header of an OpenAPI contract, a card says where **Try** sends its calls and what authorization the contract asks for:
+
+| Part | What it shows |
+|---|---|
+| **Server** | A list with the base URL of the active environment first, such as *“local” environment*, followed by the servers of the contract, marked *From the contract*. **Try** sends its calls to the one you pick. |
+| **Authorization it asks for** | One chip per security scheme the operations ask for, such as **API Key** `header X-Api-Key`. Without any, it says *Asks for no authorization*. |
+| **Authorize** | Opens **Authorization to try**. See [Try one operation](/contracts/try-it-out/#authorization). |
+
+The note under it says *“Try” here uses the value from the “local” environment.* This card only applies to **Try** in this view: workflows use the authorization of each request. See [Servers and credentials](/contracts/servers-and-credentials/).
 
 ## When a change affects a workflow
 
-Above the preview, a bar shows the effect of your edit on the workflows that use the contract:
+The status line shows the effect of your edit on the workflows that use the contract:
 
-- *N workflow(s) use this contract · no new problems*
-- *This change breaks N workflow(s).*
+- *Used by 4 workflows · no new problems*
+- *Used by 4 workflows · the change breaks 1 workflow*
 
-Click it to see each workflow and the new problems, and click a problem to open the step. The bar does not appear when no workflow uses the contract. See [When a change breaks a workflow](/contracts/impact/).
+Click **View** to see each workflow and its new problems, and click a problem to open the step. See [When a change breaks a workflow](/contracts/impact/).
 
 ## Save your changes
 
@@ -120,7 +151,7 @@ Saving does not run anything and does not change the workflow files. If your cha
 
 ## Make a local copy
 
-A contract that was downloaded from a URL, or that you attached to a row with **Attach**, opens as **Read-only**. The file is not part of your collection, so a change would have nowhere to be saved. The exception: in a workspace, a file attached to a row whose `url` is a path inside the collection is saved there, and you can edit it like any other. See [Remote contracts and references](/contracts/remote-and-refs/#attach-a-file-instead).
+A contract that was downloaded from a URL, or that you attached to a row with **Attach**, opens as *remote, read-only*. The file is not part of your collection, so a change would have nowhere to be saved. The exception: in a workspace, a file attached to a row whose `url` is a path inside the collection is saved there, and you can edit it like any other. See [Remote contracts and references](/contracts/remote-and-refs/#attach-a-file-instead).
 
 <Steps>
 
@@ -129,7 +160,7 @@ A contract that was downloaded from a URL, or that you attached to a row with **
 
 </Steps>
 
-Luvin adds the contract as a file of the collection, with the same name. The **Read-only** badge disappears and you can edit it. Workflows keep using it, now from the copy.
+Luvin adds the contract as a file of the collection, with the same name. The top bar now says *imported, it’s yours* and you can edit it. Workflows keep using it, now from the copy.
 
 <Aside type="note">
 From then on, the copy and the original are separate. Edits to the copy do not change the original, and changes published at the URL do not reach your copy. To take a newer version, import the new file: a file with the same name replaces the copy.

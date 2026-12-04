@@ -1,0 +1,103 @@
+---
+title: El encabezado del contrato
+description: El título, la versión, la descripción, la imagen y el contacto de un contrato armado desde tus requests, editados donde los ves, y lo que Luvin escribe en el YAML.
+sidebar:
+  order: 6
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+El encabezado es lo primero que ve quien recibe tu contrato: qué hace la API, para quién es y a quién preguntar. En un contrato armado desde tus requests, el encabezado tiene siempre el mismo diseño, y lo editas donde lo ves, sin escribir YAML:
+
+- a la izquierda, el **título**, la **versión** y la **descripción**, como párrafos simples;
+- a la derecha, una **imagen o logo**;
+- abajo, el **contacto**: un nombre y un correo.
+
+![El encabezado del contrato pedidos en modo edición: título, versión, dos párrafos de descripción, el cuadro Insertar imagen o logo y el contacto](/media/es/contract-header-edit.webp)
+
+## Ejemplo: un contrato nuevo
+
+Cuando Luvin acaba de armar un contrato, su encabezado solo tiene el nombre de la carpeta y la versión `1.0.0`. La vista dice *Todavía sin descripción ni contacto.* y *Es lo primero que ve quien recibe este contrato: qué hace esta API, para quién es y a quién preguntar.*, con un cuadro **Sin imagen** y **Editar encabezado** como botón principal.
+
+Después de completarlo, la vista muestra:
+
+![El contrato pedidos en el modo Visual: su encabezado con título, versión, OAS 3.0, dos párrafos y el contacto, la tarjeta Servidor y Autorización, y las operaciones de la carpeta pedidos](/media/es/contract-visual.webp)
+
+Y el YAML dice:
+
+```yaml title="requests/_contracts/pedidos.openapi.yaml"
+info:
+  title: pedidos
+  version: 1.0.0
+  description: |-
+    <div style="text-align: justify;">
+      <h3>pedidos</h3>
+      <p>
+        La API de pedidos de la tienda. Crea pedidos y los consulta por su id.
+      </p>
+      <p>
+        Cada operación pide una API Key en el header X-Api-Key.
+      </p>
+    </div>
+  contact:
+    name: Equipo de pedidos
+    email: orders@example.com
+```
+
+## Editar el encabezado
+
+<Steps>
+
+1. Abre el contrato y haz clic en **Editar encabezado**, bajo su encabezado. También puedes elegir **Editar encabezado** en el menú **⋯** del contrato en la barra lateral.
+2. Cambia el **Título** y la **Versión**. El título empieza con el nombre del contrato.
+3. Escribe la **Descripción**. Deja una línea en blanco entre párrafos.
+4. Haz clic en **Insertar imagen o logo** para elegir una imagen, o arrastra una al cuadro. Con una imagen, **Cambiar** la reemplaza y **Quitar** la saca.
+5. Completa **Contacto: nombre** y **Contacto: correo**.
+6. Pulsa **Guardar**, o **Cancelar** para dejarlo como estaba.
+
+</Steps>
+
+La nota de abajo dice *El encabezado es tuyo: Luvin no lo cambia al actualizar el contrato.* Luvin sigue actualizando las operaciones, pero nunca tu encabezado. Ver [Lo que editas se respeta](/es/contracts/from-requests/#lo-que-editas-se-respeta).
+
+| Mensaje | Por qué |
+|---|---|
+| *El contrato necesita un título.* | El título está vacío. |
+| *Revisa el correo de contacto.* | El correo no tiene `@` o tiene espacios. |
+
+### La imagen
+
+- Siempre va a la derecha del texto, con 400 píxeles de ancho. No hay opciones de alineación ni de tamaño.
+- Puede ser un PNG, JPEG, GIF, WebP o SVG de hasta 5 MB.
+- Luvin la guarda en la colección, en `docs/images/`, igual que las imágenes de la documentación. Necesita un workspace: sin uno, ves *Las imágenes se guardan en la colección: abre un workspace para agregarlas.*
+- Una imagen que quitas, o que agregaste y luego cancelaste, va a la Papelera si nada más la usa.
+
+En el modo **Dividido** la vista es angosta, así que la imagen se muestra bajo el texto. En el modo **Visual** queda a la derecha. Ver [Los tres modos](/es/contracts/edit/#los-tres-modos).
+
+## Lo que escribe Luvin
+
+El encabezado se escribe en el YAML con un formato fijo, en un bloque de varias líneas:
+
+- la descripción es un `div` con el texto justificado;
+- su título es un `<h3>`;
+- la imagen es un `<img align="right" width="400">` con su ruta en la colección;
+- cada párrafo es un `<p>`;
+- el contacto va en `contact`.
+
+El HTML es válido en una descripción de OpenAPI, y es la única forma de poner una imagen a la derecha del texto. Nunca ves este HTML a menos que abras el código.
+
+### Un encabezado escrito a mano
+
+Si escribes la descripción en el YAML con un formato que el encabezado no puede mostrar, como una tabla, Luvin la deja tal cual. Al editar el encabezado, la descripción dice *La descripción tiene un formato que el encabezado no puede mostrar: se conserva tal cual. Puedes cambiarla en el YAML.* **Ir al YAML** te lleva a ella. Igual puedes cambiar el título, la versión y el contacto.
+
+## El encabezado de un contrato que agregaste
+
+Un contrato que importaste o escribiste muestra su encabezado con el mismo diseño, de solo lectura, con su licencia si la tiene. La nota dice *Es tu contrato: Luvin no lo cambia.*, y **Editar en el código** te lleva a su `info` en el YAML.
+
+## Relacionado
+
+<CardGrid>
+  <LinkCard title="Editar un contrato" href="/es/contracts/edit/" />
+  <LinkCard title="Contratos desde tus requests" href="/es/contracts/from-requests/" />
+  <LinkCard title="Sugerencias para mejorar un contrato" href="/es/contracts/suggestions/" />
+  <LinkCard title="Imágenes en la documentación" href="/es/document/images/" />
+</CardGrid>

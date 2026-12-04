@@ -89,17 +89,13 @@ In the panel of a step, **Mark required fields** (or **Required fields (n)** onc
 
 ## How Luvin builds a contract for you
 
-An Arazzo file needs a contract to point to. Luvin creates one from your requests, one per base URL, in the folder `requests/_contracts` of the collection. Each request is an operation. The first line says it is generated: do not edit it, because Luvin rewrites it when a request changes.
+An Arazzo file needs a contract to point to. Luvin creates one from your requests, **one per folder of requests**, with the name of the folder, in `requests/_contracts` of the collection. Each request is an operation, and the steps point to it by the name of the contract: a step of **Create order**, in the folder `orders`, calls `$sourceDescriptions.orders.createOrder`.
 
-A contract cannot have two operations with the same method and path. If two requests share them (for example, two variants of `GET /items`), Luvin puts the second in a sibling contract, such as `baseUrl2`. For you they are still **one API per base URL**:
+Two requests of a folder with the same method and path, such as two variants of `GET /items`, are one operation, and each request is a named example of it.
 
-- the workflow's **Authorization** tab shows one card, `baseUrl`, and what you choose applies to all its contracts;
-- the environment has one base URL for it;
-- on the canvas, its steps say `source baseUrl`.
+The workflow's **Authorization** tab still groups by base URL: two folders that call `{{api_url}}` are one card there, and what you choose applies to both contracts.
 
-Only the **YAML** tab lists each generated contract, with a note that explains why.
-
-A request does not say what the API answers, so the contract starts with no responses.
+The contract is a real OpenAPI 3.0 file, without secrets, that you can share. You can edit its header and its YAML, and Luvin keeps what you change. See [Contracts from your requests](/contracts/from-requests/).
 
 ## Luvin learns the responses
 

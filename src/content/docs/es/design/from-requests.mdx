@@ -89,17 +89,13 @@ En el panel de un paso, **Marcar campos obligatorios** (o **Campos obligatorios 
 
 ## Cómo arma Luvin un contrato por ti
 
-Un archivo Arazzo necesita un contrato al que apuntar. Luvin lo crea a partir de tus requests, uno por URL base, en la carpeta `requests/_contracts` de la colección. Cada request es una operación. La primera línea dice que está generado: no lo edites, porque Luvin lo reescribe cuando cambia un request.
+Un archivo Arazzo necesita un contrato al que apuntar. Luvin crea uno desde tus requests, **uno por cada carpeta de requests**, con el nombre de la carpeta, en `requests/_contracts` de la colección. Cada request es una operación, y los pasos apuntan a ella con el nombre del contrato: un paso de **Crear pedido**, en la carpeta `pedidos`, llama a `$sourceDescriptions.pedidos.crearPedido`.
 
-Un contrato no admite dos operaciones con el mismo método y ruta. Si dos requests los comparten (por ejemplo, dos variantes de `GET /items`), Luvin pone el segundo en un contrato hermano, como `baseUrl2`. Para ti siguen siendo **una API por URL base**:
+Dos requests de una carpeta con el mismo método y la misma ruta, como dos variantes de `GET /items`, son una sola operación, y cada request es un ejemplo con nombre de ella.
 
-- la pestaña **Autorización** del workflow muestra una tarjeta, `baseUrl`, y lo que elijas vale para todos sus contratos;
-- el ambiente tiene una sola URL base para ella;
-- en el lienzo, sus pasos dicen `fuente baseUrl`.
+La pestaña **Autorización** del workflow sigue agrupando por URL base: dos carpetas que llaman a `{{api_url}}` son una sola tarjeta ahí, y lo que eliges vale para los dos contratos.
 
-Solo la pestaña **YAML** nombra cada contrato generado, con una nota que explica por qué.
-
-Un request no dice qué responde la API, así que el contrato parte sin respuestas.
+El contrato es un archivo OpenAPI 3.0 de verdad, sin secretos, que puedes compartir. Puedes editar su encabezado y su YAML, y Luvin respeta lo que cambias. Mira [Contratos desde tus requests](/es/contracts/from-requests/).
 
 ## Luvin aprende las respuestas
 

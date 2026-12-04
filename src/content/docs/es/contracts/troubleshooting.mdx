@@ -15,33 +15,33 @@ Después de actualizar el contrato de la PokéAPI, **Pokemon card** muestra un p
 
 <Steps>
 
-1. Mira la lista **Contratos**. `pokeapi` muestra ✓, así que el contrato cargó. El problema está dentro de él.
+1. Mira la lista **Contratos**. `pokeapi` tiene su ícono normal, así que el contrato cargó. El problema está dentro de él.
 2. Abre `pokeapi` y busca `getPokemon` con ⌘F (Ctrl+F). La versión nueva llama a la operación `getPokemonByName`.
 3. Decide qué nombre es el correcto. Para dejar el contrato como está, abre el paso, ve a la pestaña YAML y cambia `operationId` por `$sourceDescriptions.pokeapi.getPokemonByName`. Para dejar los workflows como están, vuelve a poner el nombre anterior en el contrato.
 4. El punto rojo desaparece. Ejecuta el workflow una vez en **Simulación** para comprobar que sus outputs siguen encontrando sus campos.
 
 </Steps>
 
-Si `pokeapi` hubiera mostrado ✕, el problema habría estado en el archivo, no en la operación: mira la primera tabla.
+Si `pokeapi` hubiera mostrado un ícono tenue, el problema habría estado en el archivo, no en la operación: mira la primera tabla.
 
 ## El contrato no carga
 
 | Síntoma | Causa | Solución |
 |---|---|---|
-| La fila muestra ✕ y **Adjuntar**, y los workflows dicen *Falta el contrato de la fuente "x" (url).* | Ningún archivo de la colección tiene el nombre que está al final de `url` en el archivo de workflow. | Importa el archivo con ese nombre, usa **Adjuntar**, o corrige `url`. Mira [Cómo encuentra su archivo un workflow](/es/contracts/add/#cómo-encuentra-su-archivo-un-workflow). |
-| ✕ con *Faltan archivos referenciados con $ref: …* | El contrato usa `$ref` a archivos que no están en la colección. | Agrega esos archivos. Mira [Referencias entre archivos](/es/contracts/references/#referencias-que-faltan). |
-| ✕ en el contrato, y su archivo listado aparte con ○ y el tipo `schemas`. El tooltip de ese archivo dice *No se pudo leer como YAML o JSON:* | El archivo tiene un error de sintaxis, así que Luvin no puede saber que es un contrato. | Haz clic en la fila ○ y corrige la línea que señala el editor. Apenas se lee como contrato, el archivo de workflow lo encuentra: la marca pasa a ✓. |
-| ✕ con *"nombre" no parece un OpenAPI.* | El archivo que adjuntaste es un AsyncAPI, o no es un contrato, o el archivo de workflow dice un `type` equivocado. | Adjunta el archivo correcto, o corrige `type` en `sourceDescriptions`. |
-| ✕ con *No se pudo descargar: …* | El contrato vive en una URL que no se pudo descargar. | Mira [Contratos remotos y referencias](/es/contracts/remote-and-refs/#descargar-un-contrato). |
-| El contador muestra `2/3` en color de advertencia | Uno de los contratos que nombran los archivos de workflow no cargó. | Pasa el mouse sobre las filas con ✕ para leer el motivo. |
-| Un contrato que ayer cargaba hoy muestra ✕ | Se descargó y esta vez no se pudo volver a descargar (sin red, o cambió la dirección), o se adjuntó y Luvin no lo guardó en la colección (fuera de un workspace, o con una `url` que es una dirección o una ruta fuera de la colección). | Haz clic otra vez en **Descargar** o **Adjuntar**, o en **Hacer copia local** para conservarlo. |
+| La fila muestra un ícono tenue y **Adjuntar**, y los workflows dicen *Falta el contrato de la fuente "x" (url).* | Ningún archivo de la colección tiene el nombre que está al final de `url` en el archivo de workflow. | Importa el archivo con ese nombre, usa **Adjuntar**, o corrige `url`. Mira [Cómo encuentra su archivo un workflow](/es/contracts/add/#cómo-encuentra-su-archivo-un-workflow). |
+| Un ícono tenue, y el tooltip dice *Faltan archivos referenciados con $ref: …* | El contrato usa `$ref` a archivos que no están en la colección. | Agrega esos archivos. Mira [Referencias entre archivos](/es/contracts/references/#referencias-que-faltan). |
+| Un ícono tenue en el contrato, y su archivo listado aparte con el tipo `schemas`. El tooltip de ese archivo dice *No se pudo leer como YAML o JSON:* | El archivo tiene un error de sintaxis, así que Luvin no puede saber que es un contrato. | Haz clic en la fila `schemas` y corrige la línea que marca el editor. Apenas se lee como contrato, el archivo de workflow lo encuentra y su ícono deja de verse tenue. |
+| Un ícono tenue, y el tooltip dice *"nombre" no parece un OpenAPI.* | El archivo que adjuntaste es un AsyncAPI, o no es un contrato, o el archivo de workflow dice un `type` equivocado. | Adjunta el archivo correcto, o corrige `type` en `sourceDescriptions`. |
+| Un ícono tenue, y el tooltip dice *No se pudo descargar: …* | El contrato vive en una URL que no se pudo descargar. | Mira [Contratos remotos y referencias](/es/contracts/remote-and-refs/#descargar-un-contrato). |
+| El contador muestra `2/3` en color de advertencia | Uno de los contratos que nombran los archivos de workflow no cargó. | Pasa el mouse sobre las filas con ícono tenue y **Adjuntar** para leer el motivo. |
+| Un contrato que ayer cargaba hoy muestra un ícono tenue y **Adjuntar** | Se descargó y esta vez no se pudo volver a descargar (sin red, o cambió la dirección), o se adjuntó y Luvin no lo guardó en la colección (fuera de un workspace, o con una `url` que es una dirección o una ruta fuera de la colección). | Haz clic otra vez en **Descargar** o **Adjuntar**, o en **Hacer copia local** para conservarlo. |
 | Un contrato que importaste reemplazó a otro | Los dos archivos tenían el mismo nombre. Un archivo con el mismo nombre reemplaza al de la colección. | Cambia el nombre de uno de ellos y vuelve a importarlo. |
 
 ## El contrato carga, pero no se usa
 
 | Síntoma | Causa | Solución |
 |---|---|---|
-| La fila muestra ○ | Ningún archivo de workflow lista el contrato en `sourceDescriptions`. | Agrega una de sus operaciones con **＋ Paso** (grupo con la marca **nuevo**): Luvin lista el contrato por ti. O crea un archivo de workflow con **Nuevo Arazzo**, o agrégalo a `sourceDescriptions` en la pestaña YAML. Mira [Un contrato agregado después del archivo de workflow](/es/contracts/add/#un-contrato-agregado-después-del-archivo-de-workflow). |
+| La fila tiene un ícono tenue y no tiene **Adjuntar** | Ningún archivo de workflow lista el contrato en `sourceDescriptions`. | Agrega una de sus operaciones con **＋ Paso** (grupo con la marca **nuevo**): Luvin lista el contrato por ti. O crea un archivo de workflow con **Nuevo Arazzo**, o agrégalo a `sourceDescriptions` en la pestaña YAML. Mira [Un contrato agregado después del archivo de workflow](/es/contracts/add/#un-contrato-agregado-después-del-archivo-de-workflow). |
 | La fila muestra el tipo `schemas` | El archivo no empieza con `openapi:` ni con `asyncapi:`. Muchas veces es un archivo de schemas compartidos, y está bien. A veces es un error de tipeo como `openApi:`. | Si es un contrato, corrige la primera clave. |
 | Sus operaciones no están en **＋ Paso** | El contrato no cargó, o la búsqueda las filtra. | Revisa la marca en la lista y limpia la búsqueda. Mira [Dónde se listan las operaciones](/es/contracts/operations-and-steps/#dónde-se-listan-las-operaciones). |
 | **＋ Paso** dice *La colección no tiene contratos OpenAPI ni AsyncAPI. Agrega uno para ver sus operaciones aquí.* | No cargó ningún contrato OpenAPI ni AsyncAPI de la colección. | Agrega uno, o corrige el que no carga. |
@@ -51,10 +51,10 @@ Si `pokeapi` hubiera mostrado ✕, el problema habría estado en el archivo, no 
 
 | Síntoma | Causa | Solución |
 |---|---|---|
-| No puedes escribir, y la barra muestra **Solo lectura** | El contrato se descargó o se adjuntó. | **Hacer copia local**. Mira [Editar un contrato](/es/contracts/edit/#hacer-una-copia-local). |
-| La vista previa deja de cambiar mientras escribes | El YAML no se puede leer. La vista previa conserva la última versión legible. | Corrige el error que el panel lista con su línea. |
-| *No se pudo cargar Swagger UI:* | La vista previa no pudo arrancar. | Cierra la pestaña del contrato y vuelve a abrirla. Mientras tanto, el editor y sus errores siguen funcionando. |
-| **Servers** en Swagger UI no lista el ambiente | El contrato es ○, o el ambiente no tiene URL base para él. | Lista el contrato en un archivo de workflow, y revisa las **URLs base** del ambiente. |
+| No puedes escribir, y la barra superior dice *remoto, solo lectura* | El contrato se descargó o se adjuntó. | **Hacer copia local**. Mira [Editar un contrato](/es/contracts/edit/#hacer-una-copia-local). |
+| La vista deja de cambiar mientras escribes | El YAML no se puede leer. La vista conserva la última versión legible. | Corrige el error marcado en su línea del código. |
+| *No se pudo cargar Swagger UI:* | La vista no pudo arrancar. | Cierra la pestaña del contrato y vuelve a abrirla. Mientras tanto, el editor y sus errores siguen funcionando. |
+| **Servidor**, en la vista del contrato, no lista el ambiente | Ningún archivo de workflow lista el contrato, o el ambiente no tiene URL base para él. | Lista el contrato en un archivo de workflow, y revisa las **URLs base** del ambiente. |
 | La barra dice *sin problemas nuevos*, pero un workflow muestra errores | El workflow ya tenía esos problemas cuando abriste el contrato por primera vez, antes de tus cambios. Solo son nuevos los problemas que agregan tus cambios. | Mira el workflow mismo. Mira [Cuando un cambio rompe un workflow](/es/contracts/impact/#qué-cuenta-como-problema-nuevo). |
 | Un mensaje apunta a una línea que se ve bien | Una sangría equivocada más arriba mueve todo lo que está debajo. | Mira una o dos líneas más arriba. Mira [Errores y advertencias del contrato](/es/contracts/lint-errors/). |
 

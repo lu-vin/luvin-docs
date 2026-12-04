@@ -1,13 +1,13 @@
 ---
 title: When a change breaks a workflow
-description: The bar above the contract preview that tells you which workflows your edit breaks, what counts as a new problem, and what it cannot see.
+description: The status line of the contract view that tells you which workflows your edit breaks, what counts as a new problem, and what it cannot see.
 sidebar:
   order: 6
 ---
 
 import { Steps, Tabs, TabItem, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-A contract is shared. Several workflows, in several workflow files, may use the same operation. When you edit the contract, Luvin analyses those workflows again with every change it can read, and compares them with how they were when you opened the contract. A bar above the preview tells you the result before you save, share or run anything.
+A contract is shared. Several workflows, in several workflow files, may use the same operation. When you edit the contract, Luvin analyses those workflows again with every change it can read, and compares them with how they were when you opened the contract. The status line, at the top of the view, tells you the result before you save, share or run anything.
 
 ## Example: rename getPokemon
 
@@ -22,7 +22,7 @@ All four workflows of the Pokédex call `getPokemon`. Open `pokeapi` and rename 
       operationId: getPokemon
 ```
 
-The bar says *4 workflow(s) use this contract · no new problems*.
+The status line says *Used by 4 workflows · no new problems*.
 
 </TabItem>
 <TabItem label="After">
@@ -33,9 +33,9 @@ The bar says *4 workflow(s) use this contract · no new problems*.
       operationId: getPokemonByName
 ```
 
-The bar turns red and says *This change breaks 4 workflow(s).* Click it:
+The status line turns red: *Used by 4 workflows · the change breaks 4 workflow*. Click **View**:
 
-```text title="This change breaks 4 workflow(s)."
+```text title="Used by 4 workflows · the change breaks 4 workflow"
 ● Pokemon card        1 new problem(s)
     ✕ getPokemon       Operation "$sourceDescriptions.pokeapi.getPokemon" does not exist in the loaded contracts.
 ● Type explorer       1 new problem(s)
@@ -49,18 +49,17 @@ The bar turns red and says *This change breaks 4 workflow(s).* Click it:
 </TabItem>
 </Tabs>
 
-Rename it back and the bar returns to *no new problems*. If the new name is the one you want, keep it and update the steps instead: open each one from the list and change its `operationId` in the YAML tab.
+Rename it back and the status line returns to *no new problems*. If the new name is the one you want, keep it and update the steps instead: open each one from the list and change its `operationId` in the YAML tab.
 
-## Read the bar
+## Read the status line
 
-The bar appears only when at least one workflow uses the contract.
-
-| The bar says | Meaning |
+| The status line says | Meaning |
 |---|---|
-| *N workflow(s) use this contract · no new problems* | Your edits so far broke nothing that Luvin can check. |
-| *This change breaks N workflow(s).* | N workflows have problems that were not there when you opened the contract. The bar is red. |
+| *Used by 1 workflow: “Pokemon card” · no new problems* | Your edits so far broke nothing that Luvin can check. With several workflows, it says *Used by 4 workflows*. |
+| *Used by 4 workflows · the change breaks N workflow* | N workflows have problems that were not there when you opened the contract. The text is red. |
+| *No workflow uses it yet* | No workflow calls the contract, so there is nothing to compare. |
 
-Click the bar, or **Show**, to open the list. **Hide** folds it.
+Click **View** to open the list, and again to fold it.
 
 <Steps>
 
@@ -72,9 +71,9 @@ Click the bar, or **Show**, to open the list. **Hide** folds it.
 
 ## Which workflows count
 
-Luvin counts the workflows that have at least one step calling the contract. A step that your change left without an operation, such as one whose `operationId` you just renamed, still counts. A workflow whose file lists the contract in `sourceDescriptions` but never calls it does not. In the Pokédex, `pokeapi` shows *4 workflow(s)*, and `pokedexEvents` shows *1 workflow(s)*: only **Register sighting** calls it.
+Luvin counts the workflows that have at least one step calling the contract. A step that your change left without an operation, such as one whose `operationId` you just renamed, still counts. A workflow whose file lists the contract in `sourceDescriptions` but never calls it does not. In the Pokédex, `pokeapi` shows *Used by 4 workflows*, and `pokedexEvents` shows *Used by 1 workflow: “Register sighting”*: only that workflow calls it.
 
-For a file that a contract references with `$ref`, such as a file of shared schemas, the bar counts the workflows with steps calling the contracts that mention it. A change in a shared schema can affect them all.
+For a file that a contract references with `$ref`, such as a file of shared schemas, the status line counts the workflows with steps calling the contracts that mention it. A change in a shared schema can affect them all.
 
 ## What counts as a new problem
 
@@ -87,7 +86,7 @@ The first time you open the contract, Luvin remembers the problems each workflow
 Leaving the contract tab, for example to open a workflow from the list, and coming back does not reset the comparison. Luvin keeps the starting point of each contract while its text differs from how it was when you first opened it. Once the text is back to that version, the comparison starts again the next time you open the contract.
 </Aside>
 
-## Changes the bar catches
+## Changes the status line catches
 
 These come from the analysis of the workflows. See [Analysis and contract messages](/reference/analysis-messages/) for the full list.
 
@@ -103,7 +102,7 @@ These come from the analysis of the workflows. See [Analysis and contract messag
 
 A required parameter that a step does not send also shows the bar **This workflow is missing data** in the **Design** tab. Its **Complete** button adds what is missing. See [Complete missing data](/design/complete-gaps/).
 
-## What the bar cannot see
+## What the status line cannot see
 
 The analysis reads the workflow files and the contract. It does not run anything, so some effects only show up when you run:
 

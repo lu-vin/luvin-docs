@@ -1,6 +1,6 @@
 ---
 title: Errores y advertencias del contrato
-description: Cada mensaje que muestra el editor de contratos, para OpenAPI y AsyncAPI, qué significa para tus workflows y cómo corregirlo.
+description: Cada mensaje que el editor de contratos marca en el código, para OpenAPI y AsyncAPI, qué significa para tus workflows y cómo corregirlo.
 sidebar:
   order: 5
 ---
@@ -8,6 +8,8 @@ sidebar:
 import { Tabs, TabItem, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
 El editor de contratos revisa tu contrato mientras escribes. No revisa todo lo que dicen las especificaciones de OpenAPI o AsyncAPI. Revisa lo que importa para un workflow: que cada operación se pueda encontrar, que su URL se pueda armar y que sus respuestas se puedan comprobar. Esta página lista cada mensaje, agrupado por tema.
+
+Cada problema queda subrayado en el YAML, con una marca en el margen. Apunta a la línea o a la marca para leer su mensaje.
 
 Cada mensaje tiene un nivel:
 
@@ -50,9 +52,9 @@ paths:
       responses: {}
 ```
 
-El panel sobre la vista previa dice:
+El código marca cuatro líneas. Al apuntar a cada una, lees:
 
-```text title="Errores (4)"
+```text title="Problemas en pokeapi.openapi.yaml"
 Error        Línea 8   La ruta «pokemon/{idOrName}» debe empezar con /.
 Error        Línea 12  El parámetro de ruta «idOrName» debe tener required: true.
 Advertencia  Línea 19  GET /pokemon-species/{idOrName} no documenta ninguna respuesta.
@@ -93,7 +95,7 @@ paths:
           description: No existe
 ```
 
-El panel desaparece.
+Las marcas desaparecen.
 
 </TabItem>
 </Tabs>
@@ -138,7 +140,7 @@ Los parámetros compartidos por todas las operaciones de una ruta, escritos junt
 |---|---|---|---|
 | *El $ref «x» no apunta a nada dentro del contrato.* | Error | Un `$ref` que empieza con `#`, como `#/components/schemas/Pokemon`, apunta a un lugar que no existe. Suele ser un error de tipeo, o un schema que se renombró. | Corrige la ruta después de `#`, o agrega lo que apunta. |
 
-El editor solo revisa las referencias dentro del mismo archivo. Un `$ref` a otro archivo se revisa cuando el contrato carga: si ese archivo falta, la fila de la lista **Contratos** muestra ✕ y lo nombra. Mira [Referencias entre archivos](/es/contracts/references/).
+El editor solo revisa las referencias dentro del mismo archivo. Un `$ref` a otro archivo se revisa cuando el contrato carga: si ese archivo falta, la fila de la lista **Contratos** muestra un ícono tenue, y su tooltip nombra el archivo. Mira [Referencias entre archivos](/es/contracts/references/).
 
 ## AsyncAPI
 
@@ -153,18 +155,22 @@ Mira [Contratos AsyncAPI](/es/contracts/asyncapi/).
 
 ## YAML que no se puede leer
 
-Antes de revisar el contrato, Luvin lee el YAML. Un error de sintaxis, como una sangría equivocada, un espacio que falta después de `:` o un tabulador, aparece como **Error** con su línea y el mensaje del lector, en inglés. Corrígelo primero: las otras revisiones esperan hasta que el YAML se pueda leer.
+Antes de revisar el contrato, Luvin lee el YAML. Un error de sintaxis, como una sangría equivocada, un espacio que falta después de `:` o un tabulador, queda marcado como **Error** en su línea, con el mensaje del lector, en inglés. Corrígelo primero: las otras revisiones esperan hasta que el YAML se pueda leer.
 
 <Aside type="tip">
 Un mensaje puede venir de una línea más arriba de la que estás mirando. Una clave con la sangría equivocada, por ejemplo, mueve todo lo que está debajo. Cuando el número de línea parezca incorrecto, mira una o dos líneas más arriba.
 </Aside>
+
+## El esquema oficial de OpenAPI 3.0
+
+Además de estos mensajes, Luvin revisa cada contrato OpenAPI 3.0 contra el esquema oficial de OpenAPI 3.0. Cuando no lo pasa, el contrato tiene la sugerencia *El contrato no es un OpenAPI válido*, con el primer problema en palabras, como *En el encabezado falta «title».*, y **Ver en el código** te lleva a su línea. Mira [Sugerencias para mejorar un contrato](/es/contracts/suggestions/).
 
 ## Lo que el editor no revisa
 
 Estas cosas se revisan en otro lugar, o no se revisan:
 
 - **Los archivos de `$ref`**: cuando el contrato carga, en la lista **Contratos**. Mira [Referencias entre archivos](/es/contracts/references/).
-- **Tus workflows**: la barra sobre la vista previa muestra lo que tu cambio rompe en ellos. Mira [Cuando un cambio rompe un workflow](/es/contracts/impact/).
+- **Tus workflows**: la línea de estado de la vista muestra lo que tu cambio rompe en ellos. Mira [Cuando un cambio rompe un workflow](/es/contracts/impact/).
 - **Los ejemplos contra su schema**: un ejemplo que no cumple su propio schema no se marca. En **Simulación** es la respuesta igual, y entonces el paso termina con un aviso del contrato. Mira [Ejemplos, simulación y mocks](/es/contracts/examples/).
 - **Las respuestas reales**: cada respuesta de una ejecución se compara con el contrato. Mira [¿La respuesta cumple el contrato?](/es/contracts/response-check/).
 

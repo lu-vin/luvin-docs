@@ -1,6 +1,6 @@
 ---
 title: Probar una operación
-description: Cómo llamar a una sola operación de un contrato, desde Swagger UI o desde un paso, con el servidor y las credenciales del ambiente activo, y dónde aparece la llamada en Dev Tools.
+description: Cómo llamar a una sola operación de un contrato, desde la vista del contrato o desde un paso, con el servidor y la autorización del ambiente activo, y dónde aparece la llamada en Dev Tools.
 sidebar:
   order: 7
 ---
@@ -9,7 +9,7 @@ import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components'
 
 No necesitas un workflow para comprobar una operación. Luvin te deja llamar a una sola operación de un contrato, con los datos que escribas, y muestra si la respuesta cumple el contrato. Úsalo para ver que una API está arriba, para saber qué responde o para preparar los datos de un workflow.
 
-Hay dos formas: **Try it out** en la vista previa de Swagger UI del contrato, y **Probar sola** en un paso de un workflow.
+Hay dos formas: **Probar** en la vista del contrato, y **Probar sola** en un paso de un workflow.
 
 ## Ejemplo: llama a `getPokemon` por separado
 
@@ -17,34 +17,50 @@ Con el contrato de la PokéAPI y el ambiente `local`:
 
 | Haces | Luvin hace |
 |---|---|
-| Expandes `GET /pokemon/{idOrName}`, haces clic en **Try it out**, escribes `pikachu` en `idOrName` y haces clic en **Execute** | Envía `GET https://pokeapi.co/api/v2/pokemon/pikachu` con el servidor del ambiente activo |
-| Lees la respuesta en Swagger UI | Muestra el status `200` y el body JSON |
+| Expandes `GET /pokemon/{idOrName}`, haces clic en **Probar**, escribes `pikachu` en `idOrName` y haces clic en **Enviar** | Envía `GET https://pokeapi.co/api/v2/pokemon/pikachu` al servidor elegido en **Servidor** |
+| Lees la respuesta bajo la operación | Muestra el status `200` y el body JSON |
 | Abres **Dev Tools**, **Network** | Registra la llamada: **Caso** *Try it out*, **Paso** `/api/v2/pokemon/pikachu`, con la etiqueta **Swagger UI** |
 
 ## Probarla desde el contrato
 
 <Steps>
 
-1. Abre un contrato OpenAPI desde la lista **Contratos**.
-2. En la vista previa de la derecha, haz clic en una operación para expandirla.
-3. Haz clic en **Try it out**, completa los parámetros y el body, y haz clic en **Execute**.
+1. Abre un contrato OpenAPI desde la lista **Contratos**, en el modo **Dividido** o **Visual**.
+2. En la tarjeta **Servidor**, revisa el servidor y la autorización. Mira [Autorización](#autorización).
+3. Haz clic en una operación para abrirla, y haz clic en **Probar**. Su tooltip dice *Manda esta operación al servidor elegido arriba, con la autorización de «Autorizar»*.
+4. Completa los parámetros y el body, y haz clic en **Enviar**.
 
 </Steps>
 
-Swagger UI muestra la respuesta debajo. Sus botones y textos están en inglés, como en Swagger UI en cualquier lugar.
+La respuesta aparece bajo la operación: **Respuesta del servidor**, con su código, su body y sus headers, y un **cURL** de la llamada. **Limpiar** la quita, y **Cancelar** cierra el formulario. Los textos están en el idioma de la app.
 
 Lo que hace Luvin por ti:
 
-- **El servidor sale del ambiente activo.** La URL base del ambiente es la primera de **Servers**, con el nombre *Ambiente «nombre» (Luvin)*. Cambia el ambiente activo y la llamada va a otro servidor.
-- **Las credenciales también salen del ambiente.** Para los esquemas API key, bearer y basic del contrato, Luvin completa el **Authorize** de Swagger UI con los valores que definiste en el ambiente, así no tienes que escribirlos. Mira [Variables y secretos](/es/environments/variables-and-secrets/).
-- **La llamada sale de Luvin, no de la vista previa.** Usa el proxy y los certificados de [Preferencias → Red](/es/get-started/network/).
-- **Los secretos quedan ocultos.** El comando cURL que muestra Swagger UI oculta con `••••` los valores de los secretos del ambiente.
+- **El servidor sale del ambiente activo.** En la tarjeta **Servidor**, la URL base del ambiente es la primera, con el nombre *Ambiente «local»*, y después vienen los servidores del contrato, con el nombre *Del contrato*. Cambia el ambiente activo, o elige otro servidor, y la llamada va ahí.
+- **La autorización también sale del ambiente.** La tarjeta muestra la autorización que pide el contrato, y **Probar** manda el valor que definiste en el ambiente, así no tienes que escribirlo. Mira [Variables y secretos](/es/environments/variables-and-secrets/).
+- **La llamada sale de Luvin, no de la vista.** Usa el proxy y los certificados de [Preferencias → Red](/es/get-started/network/).
+- **Los secretos quedan ocultos.** El comando cURL oculta con `••••` los valores de los secretos del ambiente.
 
 Esta llamada es siempre contra la API real. Aquí no se simula nada.
 
+### Autorización
+
+Bajo **Autorización que pide**, cada esquema de seguridad del contrato es un chip, como **API Key** `header X-Api-Key`. Haz clic en **Autorizar** para ver de dónde sale cada valor:
+
+| El popup dice | Significado |
+|---|---|
+| **lista**, *de* `{{api_key}}` *en «local»* | **Probar** manda el valor de esa variable del ambiente. |
+| **falta el valor**, *sin valor en «local»* | El ambiente no tiene un valor para ella. La API probablemente responda 401. |
+
+**Usar otro valor** te deja escribir un valor solo para esta vista. **Usar el de «local»** vuelve al valor del ambiente. Pulsa **Listo** para cerrarlo. Mientras usas tu propio valor, la nota dice *Para «Probar» aquí se usa el valor que elegiste en «Autorizar».*
+
+Lo que eliges en **Autorizar** solo vale para **Probar** en esta vista. Los workflows usan la autorización de cada request. Mira [Dónde se aplica la autorización](/es/authorization/where-it-applies/).
+
 <Aside type="note" title="Un contrato que ningún workflow usa">
-El servidor y las credenciales del ambiente se guardan bajo el nombre que un archivo de workflow le da al contrato. Un contrato con ○ en la lista todavía no tiene ese nombre, así que **Servers** lista solo los servidores del contrato y **Authorize** empieza vacío. Agrega el contrato a un archivo de workflow para tenerlos. Mira [Agregar un contrato](/es/contracts/add/#un-contrato-agregado-después-del-archivo-de-workflow).
+El servidor y las credenciales del ambiente se guardan bajo el nombre que un archivo de workflow le da al contrato. Un contrato que agregaste y que ningún archivo de workflow nombra todavía no tiene ese nombre, así que **Servidor** lista solo los servidores del contrato y **Autorizar** empieza sin valor. Agrega el contrato a un archivo de workflow para tenerlos. Mira [Agregar un contrato](/es/contracts/add/#un-contrato-agregado-después-del-archivo-de-workflow). Un contrato armado desde tus requests siempre toma su servidor y su autorización de sus requests.
 </Aside>
+
+![El popup Autorización para probar del contrato pedidos: API Key en el header X-Api-Key, lista, de la variable api_key del ambiente local](/media/es/contract-authorize.webp)
 
 ## Probarla desde un paso
 
@@ -90,11 +106,11 @@ Con **Simulado**, Luvin responde desde los ejemplos del contrato y no envía nad
 
 ## Dónde aparece la llamada
 
-Cada llamada de **Try it out** y de **Probar sola** queda registrada en **Dev Tools**, en la pestaña **Network**, con los secretos tapados.
+Cada llamada de **Probar** y de **Probar sola** queda registrada en **Dev Tools**, en la pestaña **Network**, con los secretos tapados.
 
 | Dónde la probaste | En la fila de Network |
 |---|---|
-| **Try it out** en el contrato | **Caso**: *Try it out*. **Paso**: la ruta de la URL que se llamó. La llamada lleva la etiqueta **Swagger UI**. |
+| **Probar** en el contrato | **Caso**: *Try it out*. **Paso**: la ruta de la URL que se llamó. La llamada lleva la etiqueta **Swagger UI**. |
 | **Probar sola** en un paso | **Caso**: el método y la ruta, por ejemplo `GET /pokemon/{idOrName}`. **Paso**: el `operationId` (o `request` cuando no tiene). La llamada lleva la etiqueta **Probar operación**. |
 
 Abre la fila para ver los headers, el body y la respuesta. Mira [Network](/es/dev-tools/network/).

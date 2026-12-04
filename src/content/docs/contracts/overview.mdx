@@ -9,7 +9,9 @@ import { Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
 A contract is a file that describes an API: which calls it has, what each one receives and what it answers. Luvin reads two kinds, **OpenAPI** (REST APIs) and **AsyncAPI** (messages and events). Without a contract, Luvin does not know which operations exist, so you cannot design a workflow from them.
 
-Luvin never changes a contract on its own. You design, run and simulate workflows, and the contract stays as you wrote it. It changes only when you edit it.
+Luvin never changes a contract you added. You design, run and simulate workflows, and the contract stays as you wrote it. It changes only when you edit it.
+
+When you have no contract, Luvin builds one for you from your saved requests, one per folder, and keeps it up to date as you work. See [Contracts from your requests](/contracts/from-requests/).
 
 ## Example: one operation of the PokéAPI contract
 
@@ -59,7 +61,7 @@ This one operation is what Luvin needs to design, run and simulate a call:
 | `paths` and their operations | The **＋ Step** search of the **Design** tab. Each operation becomes a step. | [From operation to step](/contracts/operations-and-steps/) |
 | `parameters` and `requestBody` | The parameters and body of each step, the inputs of the workflow and the generated cases. | [Schemas, inputs and cases](/contracts/schemas-and-cases/) |
 | `responses` and their schemas | Success criteria, error branches, outputs and the check of each response. | [Does the response match the contract?](/contracts/response-check/) |
-| `example` and `examples` | **Simulation**, mock servers, **Try it out**, generated requests and the starting values of inputs. | [Examples, simulation and mocks](/contracts/examples/) |
+| `example` and `examples` | **Simulation**, mock servers, **Try**, generated requests and the starting values of inputs. | [Examples, simulation and mocks](/contracts/examples/) |
 | `servers` | The **Base URLs** of every environment. | [Servers and credentials](/contracts/servers-and-credentials/) |
 | `security` and `securitySchemes` | The **Credentials** of every environment, and the **Without credentials** case. | [Servers and credentials](/contracts/servers-and-credentials/) |
 | `tags` | The **＋ Step** search, and one folder per tag when you generate requests. | [Generate requests from a contract](/requests/generate-from-contract/) |
@@ -94,15 +96,16 @@ Luvin matches each address with a file of the collection by its file name. You d
 Luvin tells the kind of a file from its first fields: `openapi:` or `swagger:` for OpenAPI, `asyncapi:` for AsyncAPI. A YAML or JSON file with neither, such as a file of shared schemas, is listed as `schemas`. The file name does not decide the kind, but names such as `pokeapi.openapi.yaml` make the list easier to read.
 
 <Aside type="tip">
-You can test an API without a contract: send single requests and drag them into a workflow. Luvin then builds a small contract from your requests by itself. See [Workflows from requests](/design/from-requests/).
+You can test an API without a contract: send single requests and drag them into a workflow. Luvin then builds an OpenAPI contract from your requests, one per folder, that you can share with other teams. See [Contracts from your requests](/contracts/from-requests/).
 </Aside>
 
 ## Where to go next
 
 <CardGrid>
   <LinkCard title="Add a contract" href="/contracts/add/" description="Create, import, drop or attach a contract." />
-  <LinkCard title="The Contracts list" href="/contracts/list/" description="Marks, counts, menus and deleting." />
-  <LinkCard title="Edit a contract" href="/contracts/edit/" description="The YAML editor, the preview and saving." />
+  <LinkCard title="The Contracts list" href="/contracts/list/" description="Icons, counts, menus and deleting." />
+  <LinkCard title="Contracts from your requests" href="/contracts/from-requests/" description="One contract per folder, built and kept up to date by Luvin." />
+  <LinkCard title="Edit a contract" href="/contracts/edit/" description="The three modes, the view and saving." />
   <LinkCard title="Contract errors and warnings" href="/contracts/lint-errors/" description="Every message of the editor and how to fix it." />
   <LinkCard title="From operation to step" href="/contracts/operations-and-steps/" description="How a contract shapes the steps you design." />
   <LinkCard title="Troubleshooting contracts" href="/contracts/troubleshooting/" description="Symptoms, causes and fixes." />

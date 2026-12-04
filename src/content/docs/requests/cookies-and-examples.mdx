@@ -74,7 +74,7 @@ The example is stored in the request file, so it travels with the collection. It
 **Download as file**, in the same dialog, saves only the response body to a file and does not create an example.
 
 :::caution
-An example keeps the response as it arrived. Check that it holds no token or personal data before you share the collection.
+An example keeps the response as it arrived. Check that it holds no token or personal data before you share the collection. In the contract Luvin builds from your requests, secrets are hidden, and the contract's suggestions point out values that look personal.
 :::
 
 ### View and use an example
@@ -90,6 +90,12 @@ Click an example to open it. It shows the request on top and the saved response 
 | **⋯** → **Rename** | Changes the name. You can also edit the name at the top of the example. |
 
 The example also shows when it was saved (*Saved* and the date).
+
+Its response can sit below or beside its request, as in a request. With a JSON response, its tree has **Describe** on each field, for the contract. See [Read a response in detail](/requests/response-details/#below-or-beside).
+
+### Examples in the contract
+
+When a workflow uses the request, its examples go into the contract Luvin builds from your requests, with their names: the body as an example of the request, and the response as an example of its status. Tokens, passwords and secret values are hidden first. To leave one out, turn off its switch in the request's **Contract** tab. See [What a contract learns from your requests](/contracts/what-it-learns/#saved-examples-become-named-examples).
 
 ## Time, size and network of a response
 

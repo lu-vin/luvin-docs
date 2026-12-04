@@ -475,7 +475,7 @@ const scenes = {
     await page.locator('.sb-rail-btn[data-panel="collections"]').click()
     // Contrato con Swagger UI
     await page.locator('.tree-contract', { hasText: 'pokeapi' }).first().click()
-    await page.locator('.swagger-ui .opblock').first().waitFor({ timeout: 25000 })
+    await page.locator('.lv-op').first().waitFor({ timeout: 25000 })
     await shot(page, 'contract')
     // Generar requests desde el contrato
     const row = page.locator('.tree-list li', { hasText: 'pokeapi' }).first()

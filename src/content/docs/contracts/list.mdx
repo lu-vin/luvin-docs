@@ -1,6 +1,6 @@
 ---
 title: The Contracts list
-description: The Contracts section of the sidebar, what ✓, ✕ and ○ mean, the counter, the buttons of each row, the contracts Luvin builds from requests, and how to delete a contract.
+description: The Contracts section of the sidebar, how a row shows that a contract is not ready, the counter, the suggestion count, the buttons of each row, the contracts Luvin builds from requests, and how to delete a contract.
 sidebar:
   order: 3
 ---
@@ -15,59 +15,66 @@ Open the Pokédex example and look at the **Collections** panel of the sidebar, 
 
 ```text title="Contracts · Pokédex"
 Contracts  Pokédex  2
-✓ pokeapi        openapi   +  ⋯
-✓ pokedexEvents  asyncapi     ⋯
+{ }  pokeapi        openapi   +  ⋯
+{ }  pokedexEvents  asyncapi     ⋯
 ```
 
 Both contracts are loaded, so the counter says `2`. Now imagine the workflow file also named a contract published at a URL that you have not downloaded yet:
 
 ```text title="Contracts · Pokédex"
 Contracts  Pokédex  2/3
-✓ pokeapi        openapi   +  ⋯
-✓ pokedexEvents  asyncapi     ⋯
-✕ partnerApi     openapi   Attach  Download  ⋯
+{ }  pokeapi        openapi   +  ⋯
+{ }  pokedexEvents  asyncapi     ⋯
+{ }  partnerApi     openapi   Attach  Download  ⋯
 ```
 
-The counter turns to `2/3`, in a warning color. Its tooltip says *2 of 3 contracts loaded*. The row with ✕ offers **Attach** and **Download**.
+The counter turns to `2/3`, in a warning color. Its tooltip says *2 of 3 contracts loaded*. The icon of `partnerApi` is faint, and the row offers **Attach** and **Download**.
 
-![The sidebar of a collection whose contracts did not load: each one shows ✕ and an Attach link](/media/en/contract-missing.webp)
+![The sidebar of a collection whose contracts did not load: each one has a faint icon and an Attach link](/media/en/contract-missing.webp)
 
 ## Where it is
 
 The section is in the **Collections** panel of the sidebar, under the collections. Its title is **Contracts**, followed by the name of the open collection. Without an open collection, the section is not shown. Click the title to fold or unfold the list.
 
-The counter only counts the contracts that workflow files name. Files that no workflow uses yet (the ○ rows) are listed, but not counted.
+The counter only counts the contracts that workflow files name. Files that no workflow uses yet are listed, but not counted.
 
-## The marks
+## How a row shows its state
 
-| Mark | Meaning | Tooltip |
+Every contract has the same `{ }` icon. When the icon is faint, the contract is not ready to use, or no workflow uses it yet.
+
+| The row | Meaning | Tooltip |
 |---|---|---|
-| ✓ | Loaded, with every file it references. Ready to use. | The file name. |
-| ✕ | Not ready: the file is missing, it cannot be read, it is of the wrong kind, or files it references with `$ref` are missing. | The reason, for example *Files referenced with $ref are missing: schemas.yaml. Drop them into the upload area.* |
-| ○ | The file is in the collection, but no workflow file names it yet. | *No Arazzo in the collection uses this file yet*, or the reading error if the file cannot be read. |
+| Normal icon | Loaded, with every file it references. Ready to use. | The file name. |
+| Faint icon, with **Attach** | Not ready: the file is missing, it cannot be read, it is of the wrong kind, or files it references with `$ref` are missing. | The reason, for example *Files referenced with $ref are missing: schemas.yaml. Drop them into the upload area.* |
+| Faint icon, without **Attach** | The file is in the collection, but no workflow file names it yet. | *No Arazzo in the collection uses this file yet*, or the reading error if the file cannot be read. |
 
-A contract with ✕ is not always empty. When only `$ref` files are missing, the contract loads, but the parts that come from those files are not validated and are not used in simulation. See [References between files](/contracts/references/).
+A contract that is not ready is not always empty. When only `$ref` files are missing, the contract loads, but the parts that come from those files are not validated and are not used in simulation. See [References between files](/contracts/references/).
+
+### The suggestion count
+
+On the right of a contract, a number such as `3` says how many suggestions it has to improve. It is gray, and amber when one of them is a secret value or an invalid OpenAPI. Its tooltip says *3 suggestions to improve this contract. Open it to see them.* See [Suggestions to improve a contract](/contracts/suggestions/).
 
 ## The name of each row
 
 | Row | Name shown | Type shown |
 |---|---|---|
 | A contract that a workflow file names | The name of the source, for example `pokeapi`. It is the name that steps, base URLs and credentials use. | `openapi` or `asyncapi`, as the workflow file says. |
-| A ○ file | The file name, for example `pokeapi.openapi.yaml`. | `openapi`, `asyncapi`, or `schemas` for a file that is neither, such as a file of shared schemas. |
+| A file that no workflow file names | The file name, for example `pokeapi.openapi.yaml`. | `openapi`, `asyncapi`, or `schemas` for a file that is neither, such as a file of shared schemas. |
 
-Click the name to open the contract in the editor. Its tooltip says *Open pokeapi.openapi.yaml in the editor*, with the file name. A contract that never loaded has no file, so its name is plain text.
+Click the name to open the contract. Its tooltip says where it comes from: *Imported contract: it’s yours, Luvin doesn’t change it*, or *Contract that Luvin builds from the «orders» request folder*. A contract that never loaded has no file, so its name is plain text.
 
 ## The buttons of a row
 
 | Button | Shown on | What it does |
 |---|---|---|
-| **+** | Loaded OpenAPI contracts, including ○ ones | Opens **Generate requests from «name»**. See [Generate requests from a contract](/requests/generate-from-contract/). |
+| **+** | Loaded OpenAPI contracts you added, including the ones no workflow file names | Opens **Generate requests from «name»**. See [Generate requests from a contract](/requests/generate-from-contract/). |
 | **Attach** | Contracts that did not load | Opens a file picker. Choose the contract file and Luvin links it to that row. In a workspace, when the row's `url` is a path inside the collection, Luvin also saves the file there. |
 | **Download** | Contracts that did not load and whose address starts with `http://` or `https://` | Downloads the contract from its address. In a workspace, Luvin downloads it again each time you open the collection. See [Remote contracts and references](/contracts/remote-and-refs/). |
-| **⋯** | Every row except the contracts built from requests | Opens the menu of the row. |
+| **⋯** | Every row | Opens the menu of the row. |
 
-The **⋯** menu has:
+The **⋯** menu of a contract you added has:
 
+- **Export…**, which saves its YAML to a file you choose, for a file of the collection.
 - **Show in Finder** (macOS) or **Show in file explorer** (Windows) for a file of the collection.
 - **Delete contract…** for a contract with a file, or **Remove contract…** for a contract that never loaded.
 
@@ -75,14 +82,17 @@ The **⋯** menu has:
 
 ## Contracts built from requests
 
-When you add saved requests to a workflow, Luvin builds a small OpenAPI contract with them, so the workflow file stays standard. These contracts live in `requests/_contracts/` inside the collection, one per base URL (two requests with the same method and path go to a sibling contract, such as `baseUrl2`, which still counts as the same API), and they also show in the list. See [Build from saved requests](/design/from-requests/).
+When you add saved requests to a workflow, Luvin builds an OpenAPI contract with them, so the workflow file stays standard. It builds one per folder of requests, with the name of the folder, in `requests/_contracts/` inside the collection. They show in the list like any other contract. See [Contracts from your requests](/contracts/from-requests/).
 
-- They have no **⋯** menu. Luvin rebuilds them when your requests change, so you never delete them by hand.
+- Their **⋯** menu has **Open**, **Edit header**, **Rename…**, **Export…** and **Delete…**.
+- They have no **+**: their requests are already in the collection.
 - Their operations are not repeated in the **Add a step** dialog: you find them under **Collection requests**.
 
-See [Workflows from requests](/design/from-requests/).
+![The Contracts section with auth and orders, and the menu of orders open](/media/en/contracts-tree-menu.webp)
 
 ## Delete a contract
+
+This is how you delete a contract you added. A contract built from your requests has its own dialog: see [Delete a contract](/contracts/from-requests/#delete-a-contract).
 
 <Steps>
 
@@ -97,7 +107,7 @@ What Luvin asks and does depends on the contract:
 | Case | What Luvin says and does |
 |---|---|
 | No workflow uses it | *Delete the contract “name”? Its file is deleted. This can’t be undone.* The file is deleted. If a workflow file only declared it, without any step using it, that declaration is removed too. |
-| A workflow uses it | *“name” is used in: workflow names. Those steps will have no contract until you attach another one. Delete its file? This can’t be undone.* If you confirm, the file is deleted. The steps stay in the workflows and show an error, and the row stays in the list with ✕ and **Attach**. |
+| A workflow uses it | *“name” is used in: workflow names. Those steps will have no contract until you attach another one. Delete its file? This can’t be undone.* If you confirm, the file is deleted. The steps stay in the workflows and show an error, and the row stays in the list with a faint icon and **Attach**. |
 | It never loaded and no step uses it | *“name” has no file and no step uses it. Remove it from the workflows?* **Remove** takes it out of the workflow files. |
 | It never loaded and a step uses it | *“name” is used in: workflow names. Attach its file, or delete the steps that use it to remove it.* There is nothing to delete: use **Attach**, or delete the steps. The row offers only **Close**. |
 
