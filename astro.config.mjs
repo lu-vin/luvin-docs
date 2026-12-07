@@ -113,7 +113,7 @@ const sidebar = [
     ['Files and teams', 'Archivos y equipos', ['files', 'export-import', 'git', 'without-workspace']],
   ]),
   section('Git', 'Git', 'git', [
-    ['Start here', 'Empieza aquí', ['overview', 'commit-and-push']],
+    ['Start here', 'Empieza aquí', ['overview', 'clone', 'commit-and-push']],
     ['Changes and history', 'Cambios e historial', ['changes', 'repository']],
     ['Merge and rewrite history', 'Combinar y reescribir', ['conflicts', 'rebase']],
   ]),

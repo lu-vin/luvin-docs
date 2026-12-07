@@ -1,0 +1,129 @@
+---
+title: Clone a repository
+description: Bring into Luvin the collection or workspace your team shared, with or without a workspace open, and write the missing secrets.
+sidebar:
+  order: 2
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+When your team already keeps its workflows in a repository, you clone it from Luvin and start working: Luvin says what arrived, adds it to your workspace and shows which secrets you need to write.
+
+Luvin uses **the git on your computer** and its credentials (your SSH key or your credential manager). Opening what you cloned writes nothing into the repository: after cloning, `git status` stays clean.
+
+## Example: your team's collection
+
+Your team shares `https://github.com/team/pokedex.git`. After cloning, the folder looks like this:
+
+```text
+Documents/Luvin/        ← your workspace
+├── luvin.yaml
+└── pokedex/            ← the cloned repository, a collection
+    ├── .git/
+    ├── collection.yaml
+    ├── pokemon.arazzo.yaml
+    ├── pokeapi.openapi.yaml
+    └── environments/
+        ├── local.yaml
+        └── qa.yaml
+```
+
+## Where «Clone» is
+
+Clone is in five places, with or without a workspace open:
+
+| Where | What you do |
+|---|---|
+| **Welcome** | The **Clone a repository** card, also without a workspace. |
+| **Home** | The **Clone a repository** quick action. |
+| **Collections** | The sidebar's **＋** → **Clone a repository…**. |
+| **Search** (**⌘K**, **Ctrl+K**) | Type «Clone» → **Clone a repository…**. |
+| **Git** panel | The header's **⋯** → **Clone another repository…**. In a collection without a repository, the **Clone a repository…** button. |
+
+## Clone
+
+<Steps>
+
+1. Open **Clone a repository** from any of those places.
+2. Paste the repository address, SSH (`git@github.com:team/pokedex.git`) or HTTPS (`https://github.com/team/pokedex.git`). Luvin suggests a folder named after the repository.
+3. Check **Saved in**:
+   - With a workspace open, the repository goes into a new folder inside it. **Change…** lets you pick another name.
+   - Without a workspace, it goes into `Documents/Luvin`, which becomes your workspace. **Change…** lets you pick another folder: an empty one or a workspace you already have.
+4. Click **Clone**. You see it progress: the connection, what is received and the check of what arrived. **Cancel** stops everything and leaves nothing half done.
+5. Read the summary of what arrived and click **Open «Pokédex»**.
+
+</Steps>
+
+![The Clone a repository dialog, without a workspace: the repository address and where it is saved, in Documents/Luvin](/media/en/git-clone.webp)
+
+<Aside type="caution" title="No tokens in the address">
+If you paste an address with a token (`https://user:token@…`), Luvin warns you and offers **Clone without the token**: git would keep it as is in the repository's configuration. Use your computer's credential manager.
+</Aside>
+
+## What can arrive
+
+Luvin checks the repository before adding it and does what fits each case:
+
+| What arrived | What happens |
+|---|---|
+| **A collection** (`collection.yaml` at the top) | It joins your workspace. |
+| **A workspace** (`luvin.yaml` at the top) | You pick which collections join your workspace, or open it as your workspace. Without a workspace open, it opens as yours. |
+| **Collections in subfolders** | You pick which ones to add. They all share the same repository. |
+| **Loose Arazzo, OpenAPI or AsyncAPI files** | Luvin says what it found and adds no file on its own. You can open the folder as a collection, leave it where it is or delete it. |
+| **Nothing Luvin uses** | You can leave the folder or delete it. |
+
+A collection does not need `collection.yaml` to open: if it is missing, Luvin uses the folder name. Missing ids are computed from each file's path, without writing anything.
+
+## After cloning: the missing secrets
+
+A repository's files bring the secrets' names, never their values. The summary says which environments have secrets without a value, and which ones:
+
+![The summary of what arrived: workflows, requests, contracts and environments, and the two secrets missing in the qa environment](/media/en/git-clone-summary.webp)
+
+<Steps>
+
+1. In the summary, next to each environment, click **Write the secrets**.
+2. That environment opens, with the cursor on the first missing secret.
+3. Type the values. They stay only on your computer, never in the repository's files.
+
+</Steps>
+
+If the collection brings scripts, the summary says so: they do not run until you trust it, as with an imported collection.
+
+## If it cannot clone
+
+Luvin explains in words what happened and the next step. git's original text is under **See the details**.
+
+### An SSH key
+
+«Your computer has no SSH key this server accepts»: the address is SSH (`git@…`) and the server does not recognize any key of yours.
+
+- Create a key and add it to your account on the server. In a terminal:
+
+  ```sh
+  ssh-keygen -t ed25519 -C "you@example.com"
+  ```
+
+  Then copy the contents of `~/.ssh/id_ed25519.pub` into the SSH keys section of your account.
+- Or click **Use the HTTPS address** and follow [username and token](#username-and-token).
+
+«Your computer does not know this server yet»: it is the first SSH connection. Luvin does not accept fingerprints on its own. Copy the command Luvin shows (`ssh -T git@github.com`), run it in a terminal, accept the server's fingerprint and try again.
+
+### Username and token
+
+«Git needs your username and a token, and this computer has nowhere to keep them»: the address is HTTPS and your computer has no saved credentials for that server.
+
+- Create an access token in your account on the server, with permission to read repositories.
+- Clone once from a terminal with `git clone`: when git asks for the password, paste the token. Your computer's credential manager keeps it and Luvin uses it from then on.
+- Or click **Use the SSH address** if you already have a key.
+
+### We could not find the repository
+
+«We could not find the repository, or your account cannot see it»: the address does not exist or your account has no access. Check the address with whoever shared it, and that your account has access.
+
+## Next
+
+<CardGrid>
+  <LinkCard title="Commit and push" href="/git/commit-and-push/" description="Commit your changes and push them to your team's repository." />
+  <LinkCard title="Keep a workspace in git" href="/workspaces/git/" description="What goes into the repository and what stays on your computer." />
+</CardGrid>

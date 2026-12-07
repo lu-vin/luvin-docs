@@ -1,0 +1,129 @@
+---
+title: Clonar un repositorio
+description: Trae a Luvin la colección o el workspace que te pasó tu equipo, con o sin un workspace abierto, y escribe los secretos que faltan.
+sidebar:
+  order: 2
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Cuando tu equipo ya tiene sus workflows en un repositorio, lo clonas desde Luvin y empiezas a trabajar: Luvin dice qué llegó, lo suma a tu workspace y te muestra qué secretos tienes que escribir.
+
+Luvin usa **el git de tu computadora** y sus credenciales (tu llave SSH o tu gestor de credenciales). Abrir lo clonado no escribe nada en el repositorio: después de clonar, `git status` sigue limpio.
+
+## Ejemplo: la colección de tu equipo
+
+Tu equipo te pasa `https://github.com/equipo/pokedex.git`. Al clonarlo, la carpeta queda así:
+
+```text
+Documents/Luvin/        ← tu workspace
+├── luvin.yaml
+└── pokedex/            ← el repositorio clonado, una colección
+    ├── .git/
+    ├── collection.yaml
+    ├── pokemon.arazzo.yaml
+    ├── pokeapi.openapi.yaml
+    └── environments/
+        ├── local.yaml
+        └── qa.yaml
+```
+
+## Dónde está «Clonar»
+
+Clonar está en cinco lugares, con o sin un workspace abierto:
+
+| Dónde | Qué haces |
+|---|---|
+| **Bienvenida** | La tarjeta **Clonar un repositorio**, también sin workspace. |
+| **Inicio** | La acción rápida **Clonar un repositorio**. |
+| **Colecciones** | El **＋** de la barra lateral → **Clonar un repositorio…**. |
+| **Buscador** (**⌘K**, **Ctrl+K**) | Escribe «Clonar» → **Clonar un repositorio…**. |
+| Panel **Git** | El **⋯** de la cabecera → **Clonar otro repositorio…**. En una colección sin repositorio, el botón **Clonar un repositorio…**. |
+
+## Clonar
+
+<Steps>
+
+1. Abre **Clonar un repositorio** desde cualquiera de esos lugares.
+2. Pega la dirección del repositorio, SSH (`git@github.com:equipo/pokedex.git`) o HTTPS (`https://github.com/equipo/pokedex.git`). Luvin propone la carpeta con el nombre del repositorio.
+3. Revisa **Se guarda en**:
+   - Con un workspace abierto, el repositorio queda en una carpeta nueva dentro de él. **Cambiar…** deja elegir otro nombre.
+   - Sin workspace, queda en `Documents/Luvin`, que pasa a ser tu workspace. **Cambiar…** deja elegir otra carpeta: una vacía o un workspace que ya tengas.
+4. Haz clic en **Clonar**. Ves cómo avanza: la conexión, lo que se recibe y la revisión de lo que llegó. **Cancelar** detiene todo y no deja nada a medias.
+5. Lee el resumen de lo que llegó y haz clic en **Abrir «Pokédex»**.
+
+</Steps>
+
+![El diálogo Clonar un repositorio, sin workspace: la dirección del repositorio y dónde se guarda, en Documents/Luvin](/media/es/git-clone.webp)
+
+<Aside type="caution" title="Sin tokens en la dirección">
+Si pegas una dirección con un token (`https://usuario:token@…`), Luvin lo avisa y ofrece **Clonar sin el token**: git lo guardaría tal cual en la configuración del repositorio. Usa el gestor de credenciales de tu computadora.
+</Aside>
+
+## Lo que puede llegar
+
+Luvin revisa el repositorio antes de sumarlo y hace lo que corresponde a cada caso:
+
+| Lo que llegó | Qué pasa |
+|---|---|
+| **Una colección** (`collection.yaml` arriba) | Se suma a tu workspace. |
+| **Un workspace** (`luvin.yaml` arriba) | Eliges qué colecciones sumar a tu workspace, o lo abres como tu workspace. Sin workspace abierto, se abre como el tuyo. |
+| **Colecciones en subcarpetas** | Eliges cuáles sumar. Todas comparten el mismo repositorio. |
+| **Archivos Arazzo, OpenAPI o AsyncAPI sueltos** | Luvin dice qué encontró y no agrega ningún archivo por su cuenta. Puedes abrir la carpeta como colección, dejarla donde está o borrarla. |
+| **Nada que Luvin use** | Puedes dejar la carpeta o borrarla. |
+
+Una colección no necesita `collection.yaml` para abrirse: si falta, Luvin usa el nombre de la carpeta. Los ids que falten se calculan a partir de la ruta de cada archivo, sin escribir nada.
+
+## Después de clonar: los secretos que faltan
+
+Los archivos de un repositorio traen los nombres de los secretos, nunca sus valores. El resumen dice qué ambientes tienen secretos sin valor y cuáles son:
+
+![El resumen de lo que llegó: workflows, requests, contratos y ambientes, y los dos secretos que faltan en el ambiente qa](/media/es/git-clone-summary.webp)
+
+<Steps>
+
+1. En el resumen, junto a cada ambiente, haz clic en **Escribir los secretos**.
+2. Se abre ese ambiente, con el cursor en el primer secreto que falta.
+3. Escribe los valores. Quedan solo en tu computadora, nunca en los archivos del repositorio.
+
+</Steps>
+
+Si la colección trae scripts, el resumen lo dice: no corren hasta que confíes en ella, como con una colección importada.
+
+## Si no se puede clonar
+
+Luvin explica en palabras qué pasó y el siguiente paso. El texto original de git está en **Ver el detalle**.
+
+### Una llave SSH
+
+«Tu computadora no tiene una llave SSH que este servidor acepte»: la dirección es SSH (`git@…`) y el servidor no reconoce ninguna llave tuya.
+
+- Crea una llave y agrégala a tu cuenta del servidor. En una terminal:
+
+  ```sh
+  ssh-keygen -t ed25519 -C "tu-correo@ejemplo.com"
+  ```
+
+  Luego copia el contenido de `~/.ssh/id_ed25519.pub` en la sección de llaves SSH de tu cuenta.
+- O haz clic en **Usar la dirección HTTPS** y sigue con [usuario y token](#usuario-y-token).
+
+«Tu computadora todavía no conoce a este servidor»: es la primera conexión por SSH. Luvin no acepta huellas por su cuenta. Copia el comando que muestra Luvin (`ssh -T git@github.com`), córrelo en una terminal, acepta la huella del servidor y vuelve a intentar.
+
+### Usuario y token
+
+«Git necesita tu usuario y un token, y esta computadora no tiene dónde guardarlos»: la dirección es HTTPS y tu computadora no tiene credenciales guardadas para ese servidor.
+
+- Crea un token de acceso en tu cuenta del servidor, con permiso para leer repositorios.
+- Clona una vez desde una terminal con `git clone`: cuando git pida la contraseña, pega el token. El gestor de credenciales de tu computadora lo guarda y Luvin lo usa desde entonces.
+- O haz clic en **Usar la dirección SSH** si ya tienes una llave.
+
+### No encontramos el repositorio
+
+«No encontramos el repositorio, o tu cuenta no tiene permiso para verlo»: la dirección no existe o tu cuenta no tiene acceso. Revisa la dirección con quien te la pasó y que tu cuenta tenga acceso.
+
+## Siguiente
+
+<CardGrid>
+  <LinkCard title="Commit y subir" href="/es/git/commit-and-push/" description="Haz commit de tus cambios y súbelos al repositorio del equipo." />
+  <LinkCard title="Llevar un workspace en git" href="/es/workspaces/git/" description="Qué va al repositorio y qué se queda en tu computadora." />
+</CardGrid>
