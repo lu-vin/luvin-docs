@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs'
 import YAML from 'yaml'
 
 export default (ctx) => {
-  const { ES, path, writeFileSync, freshPage, shot, settle, openPokedex } = ctx
+  const { ES, path, writeFileSync, freshPage, shot, settle, openPokedex, tmp, root } = ctx
   const L = ES
     ? {
         last: 'Tu último workspace',
@@ -87,7 +87,61 @@ export default (ctx) => {
     await page.locator('[data-testid="git-panel"]').waitFor()
   }
 
+  /**
+   * Un remoto de ejemplo (app 0017) con la colección Pokédex y un ambiente con dos secretos sin valor. git lo encuentra
+   * en `url` gracias a `insteadOf` (solo en este proceso, por GIT_CONFIG_*): la captura muestra una dirección de verdad.
+   */
+  function teamRemote(url) {
+    const src = path.join(tmp, 'clone-src')
+    const bare = path.join(tmp, 'clone-remote.git')
+    execFileSync('rm', ['-rf', src, bare])
+    mkdirSync(path.join(src, 'environments'), { recursive: true })
+    const example = path.join(root, 'examples', 'pokemon')
+    for (const f of readdirSync(example)) if (/\.(arazzo|openapi|asyncapi)\.yaml$/.test(f)) writeFileSync(path.join(src, f), readFileSync(path.join(example, f)))
+    writeFileSync(path.join(src, 'collection.yaml'), 'version: 1\nname: Pokédex\n')
+    writeFileSync(path.join(src, 'environments', 'qa.yaml'), 'name: qa\nservers:\n  pokeapi: https://pokeapi.co/api/v2\nsecrets:\n  - client_secret\n  - password\n')
+    writeFileSync(path.join(src, 'environments', 'local.yaml'), 'name: local\nservers:\n  pokeapi: https://pokeapi.co/api/v2\n')
+    execFileSync('git', ['init', '-q', '--bare', '-b', 'main', bare])
+    git(src, 'Ana', 'init', '-q', '-b', 'main')
+    git(src, 'Ana', 'add', '-A')
+    git(src, 'Ana', 'commit', '-q', '-m', L.first)
+    git(src, 'Ana', 'push', '-q', bare, 'main')
+    Object.assign(process.env, { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: `url.file://${bare}.insteadOf`, GIT_CONFIG_VALUE_0: url })
+  }
+  const TEAM_URL = ES ? 'https://github.com/equipo/pokedex.git' : 'https://github.com/team/pokedex.git'
+
   return {
+    // Clonar un repositorio (app 0017): el diálogo desde la bienvenida, sin workspace, y lo que llegó.
+    async 'git-clone'() {
+      const page = await freshPage()
+      await page.locator('.welcome-dialog').first().waitFor()
+      await page.locator('.wd-card', { hasText: ES ? 'Clonar un repositorio' : 'Clone a repository' }).click()
+      await page.locator('[data-testid="clone-url"]').fill(TEAM_URL)
+      // La carpeta de la captura es temporal: se muestra como la vería una persona, en su carpeta Documentos.
+      await page.evaluate(() => {
+        const walk = document.createTreeWalker(document.querySelector('[data-testid="clone-where"]'), NodeFilter.SHOW_TEXT)
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) n.textContent = n.textContent.replace(/\S*\/Documents\//g, '~/Documents/')
+      })
+      await settle(page, 600)
+      await shot(page, 'git-clone')
+    },
+
+    async 'git-clone-summary'() {
+      teamRemote(TEAM_URL)
+      try {
+        const page = await freshPage()
+        await page.locator('.welcome-dialog').first().waitFor()
+        await page.locator('.wd-card', { hasText: ES ? 'Clonar un repositorio' : 'Clone a repository' }).click()
+        await page.locator('[data-testid="clone-url"]').fill(TEAM_URL)
+        await page.locator('[data-testid="clone-go"]').click()
+        await page.locator('[data-testid="clone-summary"]').waitFor({ timeout: 30000 })
+        await settle(page, 600)
+        await shot(page, 'git-clone-summary')
+      } finally {
+        for (const k of ['GIT_CONFIG_COUNT', 'GIT_CONFIG_KEY_0', 'GIT_CONFIG_VALUE_0']) delete process.env[k]
+      }
+    },
+
     async 'git-no-repo'() {
       const page = await freshPage()
       await openPokedex(page)

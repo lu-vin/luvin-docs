@@ -30,7 +30,7 @@ You added a step to the «Pokemon card» workflow, a language header, a request 
 
 </Steps>
 
-After the commit, a notice offers **Undo**: the commit is undone and the changes go back to the list, without losing anything.
+After the commit, a notice offers **Undo**: the commit is undone and the changes go back to the list, without losing anything. Later, while the commit is not on the remote, do the same with **Undo the last commit** in the **⋯** of the panel header.
 
 ## The secret review
 
@@ -61,10 +61,10 @@ Click **Pull changes** (↓) at the top, or press **⌘T** (**Ctrl+T**). Luvin s
 
 ## Stash and discard
 
-In the panel header:
+In the **⋯** of the panel header:
 
-- **Save the changes in a stash** sets all your changes aside, new files included, and leaves your files as in the last commit. You get them back from the [Repository tab](/git/repository/#stash).
-- **Discard** returns the checked changes to the last commit and deletes new files. It always asks first and offers to stash them instead of losing them.
+- **Save to a stash…** sets all your changes aside, new files included, and leaves your files as in the last commit. You get them back from the [Repository tab](/git/repository/#stash).
+- **Discard the checked changes…** returns the checked changes to the last commit and deletes new files. It always asks first and offers to stash them instead of losing them.
 
 <Aside type="note" title="Errors, in words">
 If git fails, Luvin says what happened and what to do. For example: «The remote has changes you do not have: pull first», or «git asked for a password: set up an SSH key or the credential manager on your computer». git's original text is under **See detail**.
