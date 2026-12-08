@@ -1,0 +1,171 @@
+---
+title: Requests from your team's contract
+description: How each request remembers the operation it came from, how workflows use the team contract, how to see and resolve the differences when the contract changes, and how to link or unlink a request by hand. Luvin never writes that contract.
+sidebar:
+  order: 8
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+A contract you add to the collection, like the `partners.openapi.yaml` the API team maintains, is **the team contract**. When you generate requests from it, each request remembers which operation it came from. From then on:
+
+- A workflow that uses those requests calls the operations of the team contract, not a copy.
+- The request's **Contract** tab shows the operation and warns you when the request and the contract no longer say the same thing.
+- **Luvin never writes the team contract.** It reads it to compare and to build the workflow. If the contract is what is wrong, it changes in its repository.
+
+![The Contract tab of a request that came from the team contract](/media/en/team-request-contract.webp)
+
+## Generate requests that remember their operation
+
+Generate the requests as usual (see [Generate requests from a contract](/requests/generate-from-contract/)). The foot of the dialog says it: *Each request remembers which operation it came from. Luvin never changes your contract.*
+
+![The Generate requests dialog, with the line that says each request remembers its operation](/media/en/team-generate.webp)
+
+Each request saves where it came from in its file:
+
+```yaml
+name: Create partner
+kind: http
+method: POST
+url: "{{partners}}/partners"
+contract:
+  file: partners.openapi.yaml
+  operation: createPartner
+  version: 2.3.0
+```
+
+| Field | What it is |
+|---|---|
+| `file` | The team contract, relative to the collection. |
+| `operation` | The operation's `operationId`. When the operation has no id, the request saves `method` and `path` instead. |
+| `version` | The contract version (`info.version`) when the request and the operation last matched. |
+| `ignore` | The differences you marked with **It is on purpose**. See [Resolve the differences](#resolve-the-differences). |
+
+`contract: none` says the request does not come from any team contract (see [Unlink](#link-or-unlink-by-hand)).
+
+## Older requests: Luvin recognizes them on its own
+
+A collection with requests generated before this version, or written by hand, has no `contract`. When you open it, Luvin links only the requests it is sure about. A request is linked to an operation when all of this is true:
+
+- The URL starts with the same variable as the contract: `{{partners}}` for `partners.openapi.yaml`, or the source name if a workflow already uses it.
+- The method is the same.
+- The path fits segment by segment: `/partners/ptn-1042` fits `/partners/{partnerId}`. When it fits two operations, the one with more fixed segments wins (`/partners/mine` before `/partners/{partnerId}`).
+
+If two operations tie, or the request fits two contracts, Luvin does not link it: the request stays as always and you can link it by hand. Opening the collection asks nothing and does not rewrite your requests. The link is saved in the request the next time you save it.
+
+## Workflows use the team contract
+
+When you drag a linked request into a workflow, the step calls the operation of the team contract, by its `operationId`:
+
+```yaml
+sourceDescriptions:
+  - name: partners
+    url: ./partners.openapi.yaml
+    type: openapi
+workflows:
+  - workflowId: myWorkflow
+    steps:
+      - stepId: createPartner
+        operationId: $sourceDescriptions.partners.createPartner
+```
+
+The step keeps sending what the request has: its URL, its headers, its body and its authorization, with nothing else to set up. The step panel says which source and which request it comes from.
+
+![A workflow with three steps that call the operations of the partners contract](/media/en/team-workflow.webp)
+
+Luvin no longer builds a contract of its own with those requests. Requests that do not come from a team contract stay as before: Luvin describes them in the contract it builds from the requests in their folder (see [Contracts from your requests](/contracts/from-requests/)).
+
+### An older workflow moves to the team contract
+
+If an older workflow called the contract Luvin built from your requests, and those requests are now linked, its steps move to the team contract when you open the collection. A notice at the top says so, for example *The 3 steps in «My workflow» now use your contract partners. Luvin did not change the contract.* The contract nobody uses anymore is removed.
+
+![The notice that the workflow steps now use the partners contract, with Undo](/media/en/team-migrated.webp)
+
+Click **Undo** in the notice to leave the workflow and the built contract as they were.
+
+When you unlink a request, the step that uses it goes back to the contract Luvin builds from the requests in its folder, and the notice says that too.
+
+## The request's Contract tab
+
+Open the request and choose the **Contract** tab. For a linked request it shows:
+
+| Part | What it shows |
+|---|---|
+| **Operation in the contract** | The contract name, the method and path of the operation, and its id. The id has a lock: the team contract defines it and it changes in its repository. At the top right, **Matches the contract** or how many differences there are. |
+| **What the contract knows about this operation** | The authorization it asks for, the required body fields and the responses it declares, each one marked *from the contract*. |
+| **Differences with the contract** | Shows on top when the request and the operation do not say the same thing. |
+
+From here you can also **Link to another operation…** or **Unlink**.
+
+## When the contract changes
+
+The team updates its contract and you get it with a `git pull`, or you edit the request. Luvin compares the request with its operation again and marks the differences:
+
+- A dot next to the request in the tree, with a tooltip that says how many differences it has.
+- A dot on the request's **Contract** tab.
+- On top of the tab, the **Differences with the contract** card, with the version that changed: *The contract changed in partners.openapi.yaml (version 2.3.0 → 2.4.0).*
+
+![The differences between a request and its contract, with Use the contract and It is on purpose](/media/en/team-differences.webp)
+
+Luvin compares the path and the method, the query parameters and the headers, and the body fields (nested objects too). Each difference says what happens:
+
+| Difference | Example |
+|---|---|
+| Something the contract requires is missing | *taxId is missing from the body, and the contract requires it.* |
+| The request sends something the contract does not define | *The body sends nickname, which the contract does not define.* |
+| The path or the method changed | *The request uses POST /partner, and the operation is POST /partners.* |
+
+The headers Luvin handles on its own (like `Content-Type` or `Authorization`) and the API key of the authorization do not count as differences.
+
+### Resolve the differences
+
+Each difference has two buttons:
+
+- **Use the contract** changes the request: it adds the missing field with the contract example, removes the extra one, or changes the method and path keeping the values it already had. The tooltip says what it will do. If the body has unquoted data, like `{{data}}`, the button cannot change it and asks you to do it by hand in the **Body** tab.
+- **It is on purpose** leaves the request as it is and stops warning about that difference. It is saved in the request (in `ignore`), so it holds for the whole team. What you marked stays under **On purpose (N)**, with **Warn again** for each one.
+
+When no difference is left to resolve, the request saves the new contract version and the dots go away. The team contract does not change in any case.
+
+### An operation that is gone
+
+If the contract no longer has the request's operation, the tab says so: *The contract no longer has GET /partners/mine. The request keeps working as before.* You can link it to another operation or unlink it.
+
+![A request whose operation is no longer in the team contract](/media/en/team-gone.webp)
+
+## Link or unlink by hand
+
+A request Luvin did not link on its own, for example one written by hand with another variable like `{{partnersQa}}`, looks the same as before. Its **Contract** tab offers **Link to an operation of a team contract…**.
+
+![A request without a link, with the button to link it to an operation](/media/en/team-unlinked.webp)
+
+<Steps>
+
+1. Open the request and choose the **Contract** tab.
+2. Click **Link to an operation of a team contract…** (or **Link to another operation…** if it is already linked).
+3. Choose the **Contract**. The operation that matches the method and path shows first, with *Matches method and path*. Use **Search by path or name** to find another one.
+4. Click **Link**.
+
+</Steps>
+
+![The dialog to link a request to an operation of the team contract](/media/en/team-link-dialog.webp)
+
+Linking changes neither the request nor the contract: the request keeps sending to its URL, and the foot of the dialog says so (*The request uses `{{partnersQa}}`: once linked, it keeps sending to that URL.*). It only changes which operation the workflow calls.
+
+**Unlink** saves `contract: none` in the request. Luvin does not link it again on its own, and the request goes back to the contract Luvin builds from the requests in its folder.
+
+## Luvin never writes the team contract
+
+No Luvin action writes an OpenAPI or AsyncAPI contract it did not build (the ones it builds live in `requests/_contracts/`). If something tried, Luvin does not write it and notes it in **Dev Tools**: *Luvin tried to write the team contract partners.openapi.yaml and did not.* You can still edit the contract in the contract editor, when the team asks you to.
+
+<Aside type="note">
+Request files with `contract` use version 12 of the format. An older Luvin version can see and use them, but does not save changes to them until you update it: that way the link is never lost.
+</Aside>
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Generate requests from a contract" href="/requests/generate-from-contract/" />
+  <LinkCard title="The request's Contract tab" href="/requests/contract/" />
+  <LinkCard title="Contracts from your requests" href="/contracts/from-requests/" />
+  <LinkCard title="Operations and steps" href="/contracts/operations-and-steps/" />
+</CardGrid>
