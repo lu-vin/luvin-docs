@@ -96,6 +96,10 @@ El contrato dice qué campos son obligatorios. Los params de query y los headers
 
 Luvin guarda esta información en el request. Cuando más tarde arrastres el request a un workflow, sabrá qué datos necesita el workflow y qué casos negativos generar. Mira [Workflows desde requests](/es/design/from-requests/).
 
+## Cada request recuerda su operación
+
+El pie del diálogo lo dice: *Cada request recuerda de qué operación salió. Luvin no cambia tu contrato.* Cada request guarda en su archivo el contrato, la operación y la versión de la que salió. Así, un workflow que lo usa llama a esa operación del contrato, y la pestaña **Contrato** del request avisa cuando el contrato cambia. Mira [Requests que salen del contrato del equipo](/es/contracts/team-contract/).
+
 ## Requests que ya existen
 
 Luvin compara cada operación con los requests de la colección. Cuando ya existe un request con el mismo método y la misma URL (sin la query), la fila muestra **ya existe** y queda sin marcar, así que abrir el diálogo dos veces no duplica nada. Puedes marcarla si quieres una segunda copia.

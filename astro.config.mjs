@@ -89,7 +89,7 @@ const sidebar = [
     ['Start here', 'Empieza aquí', ['overview', 'add', 'list']],
     ['Contracts from your requests', 'Contratos desde tus requests', ['from-requests', 'what-it-learns', 'header', 'suggestions']],
     ['Edit and validate', 'Editar y validar', ['edit', 'lint-errors', 'impact', 'try-it-out']],
-    ['How Luvin uses a contract', 'Cómo usa Luvin un contrato', ['operations-and-steps', 'schemas-and-cases', 'servers-and-credentials', 'examples', 'response-check']],
+    ['How Luvin uses a contract', 'Cómo usa Luvin un contrato', ['team-contract', 'operations-and-steps', 'schemas-and-cases', 'servers-and-credentials', 'examples', 'response-check']],
     ['Events, references and URLs', 'Eventos, referencias y URLs', ['asyncapi', 'references', 'remote-and-refs']],
     'troubleshooting',
   ]),

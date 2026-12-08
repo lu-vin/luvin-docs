@@ -1,0 +1,171 @@
+---
+title: Requests que salen del contrato del equipo
+description: Cómo recuerda cada request la operación de la que salió, cómo usan los workflows el contrato del equipo, cómo ver y resolver las diferencias cuando el contrato cambia, y cómo vincular o desvincular un request a mano. Luvin nunca escribe ese contrato.
+sidebar:
+  order: 8
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Un contrato que agregas a la colección, como el `partners.openapi.yaml` que mantiene el equipo de la API, es **el contrato del equipo**. Cuando generas requests desde él, cada request recuerda de qué operación salió. Desde ese momento:
+
+- Un workflow que usa esos requests llama a las operaciones del contrato del equipo, no a una copia.
+- La pestaña **Contrato** del request muestra la operación y avisa cuando el request y el contrato ya no dicen lo mismo.
+- **Luvin nunca escribe el contrato del equipo.** Lo lee para comparar y para armar el workflow. Si lo que está mal es el contrato, se cambia en su repositorio.
+
+![La pestaña Contrato de un request que salió del contrato del equipo](/media/es/team-request-contract.webp)
+
+## Generar requests que recuerdan su operación
+
+Genera los requests como siempre (mira [Generar requests desde un contrato](/es/requests/generate-from-contract/)). Al pie del diálogo lo ves escrito: *Cada request recuerda de qué operación salió. Luvin no cambia tu contrato.*
+
+![El diálogo Generar requests, con la línea que dice que cada request recuerda su operación](/media/es/team-generate.webp)
+
+Cada request guarda en su archivo de dónde salió:
+
+```yaml
+name: Crear partner
+kind: http
+method: POST
+url: "{{partners}}/partners"
+contract:
+  file: partners.openapi.yaml
+  operation: createPartner
+  version: 2.3.0
+```
+
+| Campo | Qué es |
+|---|---|
+| `file` | El contrato del equipo, relativo a la colección. |
+| `operation` | El `operationId` de la operación. Si la operación no tiene id, el request guarda `method` y `path` en su lugar. |
+| `version` | La versión del contrato (`info.version`) cuando el request y la operación coincidieron por última vez. |
+| `ignore` | Las diferencias que marcaste con **Es a propósito**. Mira [Resolver las diferencias](#resolver-las-diferencias). |
+
+`contract: none` dice que el request no sale de ningún contrato del equipo (mira [Desvincular](#vincular-o-desvincular-a-mano)).
+
+## Requests de antes: Luvin los reconoce solo
+
+Una colección con requests generados antes de esta versión, o escritos a mano, no tiene `contract`. Al abrirla, Luvin vincula solo los requests de los que está seguro. Un request se vincula con una operación cuando se cumple todo esto:
+
+- La URL empieza con la misma variable que el contrato: `{{partners}}` para `partners.openapi.yaml`, o el nombre de la fuente si un workflow ya lo usa.
+- El método es el mismo.
+- La ruta encaja segmento por segmento: `/partners/ptn-1042` encaja en `/partners/{partnerId}`. Si encaja en dos operaciones, gana la que tiene más segmentos fijos (`/partners/mine` antes que `/partners/{partnerId}`).
+
+Si dos operaciones empatan, o el request encaja en dos contratos, Luvin no lo vincula: el request sigue como siempre y puedes vincularlo a mano. Abrir la colección no pregunta nada ni reescribe tus requests. El vínculo se guarda en el request la próxima vez que lo guardas.
+
+## Los workflows usan el contrato del equipo
+
+Cuando arrastras un request vinculado a un workflow, el paso llama a la operación del contrato del equipo, con su `operationId`:
+
+```yaml
+sourceDescriptions:
+  - name: partners
+    url: ./partners.openapi.yaml
+    type: openapi
+workflows:
+  - workflowId: miWorkflow
+    steps:
+      - stepId: createPartner
+        operationId: $sourceDescriptions.partners.createPartner
+```
+
+El paso sigue enviando lo que tiene el request: su URL, sus headers, su body y su autorización, sin configurar nada más. El panel del paso dice de qué fuente y de qué request sale.
+
+![Un workflow con tres pasos que llaman a las operaciones del contrato partners](/media/es/team-workflow.webp)
+
+Luvin ya no arma un contrato propio con esos requests. Los requests que no salen de un contrato del equipo siguen como antes: Luvin los describe en el contrato que arma con los requests de su carpeta (mira [Contratos desde tus requests](/es/contracts/from-requests/)).
+
+### Un workflow de antes pasa al contrato del equipo
+
+Si un workflow de antes llamaba al contrato que Luvin armó con tus requests, y esos requests ahora están vinculados, sus pasos pasan al contrato del equipo al abrir la colección. Un aviso arriba lo dice, por ejemplo *Los 3 pasos de «Mi workflow» ahora usan tu contrato partners. Luvin no cambió el contrato.* El contrato que ya nadie usa se quita.
+
+![El aviso de que los pasos del workflow ahora usan el contrato partners, con Deshacer](/media/es/team-migrated.webp)
+
+Pulsa **Deshacer** en el aviso para dejar el workflow y el contrato armado como estaban.
+
+Cuando desvinculas un request, el paso que lo usa vuelve al contrato que arma Luvin con los requests de su carpeta, y el aviso lo dice también.
+
+## La pestaña Contrato del request
+
+Abre el request y elige la pestaña **Contrato**. Para un request vinculado muestra:
+
+| Parte | Qué muestra |
+|---|---|
+| **Operación en el contrato** | El nombre del contrato, el método y la ruta de la operación, y su id. El id tiene un candado: lo define el contrato del equipo y se cambia en su repositorio. Arriba a la derecha, **Coincide con el contrato** o cuántas diferencias hay. |
+| **Lo que el contrato sabe de esta operación** | La autorización que pide, los campos obligatorios del body y las respuestas que declara, cada uno marcado *del contrato*. |
+| **Diferencias con el contrato** | Aparece arriba de todo cuando el request y la operación no dicen lo mismo. |
+
+Desde aquí también puedes **Vincular con otra operación…** o **Desvincular**.
+
+## Cuando el contrato cambia
+
+El equipo actualiza su contrato y tú lo recibes con un `git pull`, o editas el request. Luvin compara de nuevo el request con su operación y marca las diferencias:
+
+- Un punto junto al request en el árbol, con un tooltip que dice cuántas diferencias tiene.
+- Un punto en la pestaña **Contrato** del request.
+- Arriba de la pestaña, la tarjeta **Diferencias con el contrato**, con la versión que cambió: *El contrato cambió en partners.openapi.yaml (versión 2.3.0 → 2.4.0).*
+
+![Las diferencias de un request con su contrato, con Usar lo del contrato y Es a propósito](/media/es/team-differences.webp)
+
+Luvin compara la ruta y el método, los parámetros de query y los headers, y los campos del body (también los de objetos anidados). Cada diferencia dice qué pasa:
+
+| Diferencia | Ejemplo |
+|---|---|
+| Falta algo que el contrato pide | *Falta taxId en el body, y el contrato lo pide.* |
+| El request manda algo que el contrato no define | *El body manda apodo, que el contrato no define.* |
+| La ruta o el método cambiaron | *El request usa POST /partner, y la operación es POST /partners.* |
+
+Los headers que Luvin maneja solo (como `Content-Type` o `Authorization`) y la API key de la autorización no cuentan como diferencias.
+
+### Resolver las diferencias
+
+Cada diferencia tiene dos botones:
+
+- **Usar lo del contrato** cambia el request: agrega el campo que falta con el ejemplo del contrato, quita el que sobra, o cambia el método y la ruta conservando los valores que ya tenía. El tooltip dice qué hará. Si el body tiene datos sin comillas, como `{{dato}}`, el botón no puede cambiarlo y te pide hacerlo a mano en la pestaña **Body**.
+- **Es a propósito** deja el request como está y no vuelve a avisar de esa diferencia. Se guarda en el request (en `ignore`), así que vale para todo el equipo. Lo marcado queda en **A propósito (N)**, con **Volver a avisar** para cada uno.
+
+Cuando no queda ninguna diferencia por resolver, el request guarda la nueva versión del contrato y los puntos desaparecen. El contrato del equipo no cambia en ningún caso.
+
+### Una operación que ya no está
+
+Si el contrato ya no tiene la operación del request, la pestaña lo dice: *El contrato ya no tiene GET /partners/mine. El request sigue funcionando como antes.* Puedes vincularlo con otra operación o desvincularlo.
+
+![Un request cuya operación ya no está en el contrato del equipo](/media/es/team-gone.webp)
+
+## Vincular o desvincular a mano
+
+Un request que Luvin no vinculó solo, por ejemplo uno escrito a mano con otra variable como `{{partnersQa}}`, se ve igual que antes. Su pestaña **Contrato** ofrece **Vincular con una operación de un contrato del equipo…**.
+
+![Un request sin vínculo, con el botón para vincularlo con una operación](/media/es/team-unlinked.webp)
+
+<Steps>
+
+1. Abre el request y elige la pestaña **Contrato**.
+2. Pulsa **Vincular con una operación de un contrato del equipo…** (o **Vincular con otra operación…** si ya está vinculado).
+3. Elige el **Contrato**. La operación que coincide en método y ruta aparece primero, con *Coincide en método y ruta*. Usa **Buscar por ruta o nombre** para encontrar otra.
+4. Pulsa **Vincular**.
+
+</Steps>
+
+![El diálogo para vincular un request con una operación del contrato del equipo](/media/es/team-link-dialog.webp)
+
+Vincular no cambia el request ni el contrato: el request sigue enviando a su URL, y el pie del diálogo lo dice (*El request usa `{{partnersQa}}`: al vincularlo, sigue enviando a esa URL.*). Solo cambia a qué operación llama el workflow.
+
+**Desvincular** guarda `contract: none` en el request. Luvin no vuelve a vincularlo solo, y el request vuelve al contrato que Luvin arma con los requests de su carpeta.
+
+## Luvin nunca escribe el contrato del equipo
+
+Ninguna acción de Luvin escribe un contrato OpenAPI o AsyncAPI que no haya armado él (los que arma están en `requests/_contracts/`). Si algo lo intentara, Luvin no lo escribe y lo anota en **Dev Tools**: *Luvin intentó escribir el contrato del equipo partners.openapi.yaml y no lo hizo.* Tú sí puedes editar el contrato en el editor de contratos, cuando el equipo te lo pide.
+
+<Aside type="note">
+Los archivos de request con `contract` usan la versión 12 del formato. Una versión anterior de Luvin los puede ver y usar, pero no guarda cambios en ellos hasta que la actualizas: así nunca pierde el vínculo.
+</Aside>
+
+## Relacionado
+
+<CardGrid>
+  <LinkCard title="Generar requests desde un contrato" href="/es/requests/generate-from-contract/" />
+  <LinkCard title="La pestaña Contrato del request" href="/es/requests/contract/" />
+  <LinkCard title="Contratos desde tus requests" href="/es/contracts/from-requests/" />
+  <LinkCard title="Operaciones y pasos" href="/es/contracts/operations-and-steps/" />
+</CardGrid>

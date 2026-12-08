@@ -96,6 +96,10 @@ The contract says which fields are required. Required query params and headers c
 
 Luvin keeps this information in the request. When you later drag the request into a workflow, it knows which data the workflow needs and which negative cases to generate. See [Workflows from requests](/design/from-requests/).
 
+## Each request remembers its operation
+
+The foot of the dialog says it: *Each request remembers which operation it came from. Luvin never changes your contract.* Each request saves in its file the contract, the operation and the version it came from. That way, a workflow that uses it calls that operation of the contract, and the request's **Contract** tab warns you when the contract changes. See [Requests from your team's contract](/contracts/team-contract/).
+
 ## Requests that already exist
 
 Luvin compares each operation with the requests of the collection. When a request with the same method and URL (without the query) already exists, the row shows **already exists** and is unticked, so running the dialog twice does not duplicate anything. You can tick it if you want a second copy.
