@@ -1,0 +1,154 @@
+---
+title: When the request or the contract changes
+description: How each step follows its request or its contract operation, what enters and leaves on its own, how your values are kept, the step line, «Update from…» and the notice with Undo. Also how contract changes reach the request.
+sidebar:
+  order: 12
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+A step is not a copy that goes stale. When you change the request it came from, or the contract it uses changes, the step changes with it: the workflow sends the same as the request, without rebuilding it. What you wrote by hand in the step is kept, and Luvin tells you when something of yours changed.
+
+- A step that came from a **request** follows that request.
+- A step that calls a **contract operation**, without a request, follows that operation.
+- A step that calls another workflow follows nothing.
+
+## The step line
+
+Open the step on the canvas. Below its name, a line says what it follows:
+
+- **Follows the request “Find partners”**, with the name as a link that opens the request.
+- **Follows the operation “createPartner” in “partners”**, with the contract name as a link that opens it at that operation.
+
+![The panel of a step with the line Follows the request Find partners](/media/en/follow-request.webp)
+
+## What changes on its own
+
+The step's parameters (path, query and headers) and its body follow the request, value by value. The step's id and name, its outputs, its success criteria and its cases belong to the workflow: they don't change.
+
+When the request changes, Luvin looks at each value in the step:
+
+| The request… | What happens in the step |
+|---|---|
+| no longer sends a value the step had as Luvin copied it | It leaves, without a notice. |
+| no longer sends a value you wrote by hand or wired to another step | It leaves anyway, because the request no longer sends it, and a notice says so with **Undo**. |
+| sends a new value | It enters. It is wired only if an earlier step delivers it, as when you add the step. |
+| changes a value the step had as Luvin copied it | It takes the new value, or the wiring if an earlier step delivers its `{{variable}}`. |
+| changes a value you changed in the step | Your value is kept, and the step line shows it in amber. |
+
+For example, the step **Find partners** sends `page=1` and `channel=app`. You remove `channel` from the request: it leaves the step, and the next **Run** sends the same as the request.
+
+It happens when you change the request in Luvin, and when you open the collection after the request changed while it was closed (for example, with a `git pull`). Every step in every workflow that uses that request changes together. It doesn't happen when you run, switch environments or learn a response.
+
+## When the step sends something different
+
+If you changed a value in the step and it is not the request's value, the line turns amber: **Sends 1 value that differs from its request: page is “2” here and “1” in the request.** The field says it too: *Its request sends “1”.* On the canvas, the step card has the same amber mark, with the text in its tooltip.
+
+![The step line in amber, with Use the request's values and Keep as is](/media/en/follow-differs.webp)
+
+- **Use the request's values:** those values take the request's and are wired again as when you add the step. The rest of the step doesn't change.
+- **Keep as is:** your values stay and the line goes back to *Follows the request*. It turns amber again only if the request changes that value again.
+
+## Update from the request
+
+To bring everything from the request again, including what you changed by hand:
+
+<Steps>
+
+1. Open the step on the canvas.
+2. Open the step menu (**⋯**).
+3. Choose **Update from the request**.
+
+</Steps>
+
+Luvin builds the step's parameters and body again as when you add it, and wires what earlier steps deliver. The step's id, name, outputs, success criteria and cases stay, and the next steps that use its outputs stay wired. A notice says so, with **Undo**: *Updated step “Find partners” from its request.*
+
+![The notice Updated step Find partners from its request, with Undo](/media/en/follow-updated.webp)
+
+## The notice when something of yours leaves
+
+When the request stops sending a value you wrote by hand or wired, the value leaves the step and a notice at the top says so: *Removed page from step “Find partners” in “My workflow”: the request no longer sends it.* If several steps change, one notice sums them up.
+
+![The notice that page left the step because the request no longer sends it, with Undo](/media/en/follow-lost.webp)
+
+**Undo** reverts that whole change, in every workflow. The notice asks for nothing and closes on its own. What leaves without being yours, what enters and the request's new values show nothing: the canvas and the YAML tab already reflect them.
+
+## A step that follows its contract
+
+A step you added from a contract operation, without a request, follows that operation with the same rule. The line says **Follows the operation “createPartner” in “partners”**.
+
+![The panel of a step that follows the operation createPartner in the contract partners](/media/en/follow-operation.webp)
+
+Click the contract name to open it at that operation, expanded.
+
+![The contract partners open at the operation POST /partners](/media/en/follow-operation-contract.webp)
+
+When the contract changes (you save it in Luvin, or it arrives with a `git pull`):
+
+| The contract… | What happens in the step |
+|---|---|
+| no longer has a value it had last time | It leaves. If it was yours, the notice says so with **Undo**: *Removed X-Channel from step “Create partner” in “My workflow”: the contract no longer has it.* |
+| never had a value the step sends | It stays. |
+| requires a new value | It enters, wired to an earlier step if one delivers it, and otherwise with a new workflow input. |
+| adds an optional value | It doesn't enter, as when you add the operation. You add it from the panel. |
+| changes a value's type, description or example | The step doesn't change. |
+
+![The notice that X-Channel left the step because the contract no longer has it](/media/en/follow-operation-lost.webp)
+
+A workflow input that ends up unused stays: it belongs to the workflow, and its cases may have values for it. In the step menu (**⋯**), **Update from the contract** builds the parameters and body again as when you add the operation. It also removes what the contract doesn't have and what you changed by hand, and gives a notice with **Undo**.
+
+Luvin never writes the contract: only the workflow and its print change.
+
+## Workflows saved before
+
+The first time you open a workflow saved with an earlier version of Luvin, Luvin doesn't know what you wrote. So it is careful:
+
+- What the request no longer sends leaves, and what it sends new enters.
+- A value equal to the request's follows the request from then on. A different value doesn't change on its own: the line shows it in amber with **Use the request's values**.
+- In a step that follows a contract, what the step sends and the contract doesn't have doesn't leave on its own. The line shows it in amber: **Sends 1 value its contract doesn't have: X-Debug**, with **Use the contract** (removes it) and **Keep as is**.
+
+![The amber line of a saved workflow that sends X-Debug, which the contract doesn't have](/media/en/follow-operation-extra.webp)
+
+## The request follows your team's contract
+
+A request that came from your team's contract (see [Requests from your team's contract](/contracts/team-contract/)) follows its operation with the same rule, and the step follows the request:
+
+- A new value the contract requires enters the request with the contract's example, and the step.
+- A value the contract no longer has leaves the request and the step, if it was the one Luvin wrote.
+- What you added or changed in the request stays. What you marked **It is on purpose** is never touched.
+
+What's yours and the contract doesn't have stays as a difference in the request's **Contract** tab, and the step line says it too, with the same buttons: **Sends 1 value its contract doesn't have: nickname**, with **Use the contract** and **It is on purpose**. If the request is missing something the contract requires, the line says **Missing 1 value its contract requires**.
+
+![The step line with the value nickname the contract doesn't have, with Use the contract and It is on purpose](/media/en/follow-team.webp)
+
+It happens when you open the collection if the contract changed, and when you save it in Luvin. Luvin never writes your team's contract.
+
+## What you edit in the generated contract reaches the request
+
+The contracts Luvin builds from your requests (see [Contracts from your requests](/contracts/from-requests/)) can be edited too. What you change in their parameters and body reaches the request, and from the request the step:
+
+| You edit in the contract… | What happens in the request |
+|---|---|
+| Remove a parameter or a body field | It leaves the request. |
+| Add a parameter or a body field | It enters the request, with its example if it has one, and otherwise empty. |
+| Change the body's content type | The request's body is built again with that type, with the fields it had. |
+| Change a description, a type, an example or whether it is required | Nothing: that belongs to the contract. |
+
+There is always a notice, because the request changes while you aren't looking at it: *Removed channel from request “Find partners”: you removed it from its contract.* **Undo** reverts the contract, the request and the steps.
+
+![The notice that channel left the request because you removed it from its contract, with Undo](/media/en/follow-contract-edit.webp)
+
+If the request also changed that same value (for example, both were edited before a `git pull`), the request wins, since it is what gets sent, and the notice says what wasn't applied: *page from the contract wasn't applied: the request changed it too.*
+
+## The print
+
+To know what you wrote and what Luvin wrote, Luvin keeps a print of what it last copied into each step and each request: `.luvin/steps-generated.yaml` and `.luvin/requests-generated.yaml`. It keeps a short hash of each value, never the value. It goes in the repository with the rest of `.luvin/`, so whoever clones the collection gets the same rule. Opening a collection writes nothing: the print is saved with your next change.
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Build from saved requests" href="/design/from-requests/" />
+  <LinkCard title="Requests from your team's contract" href="/contracts/team-contract/" />
+  <LinkCard title="Contracts from your requests" href="/contracts/from-requests/" />
+  <LinkCard title="Parameters and body" href="/design/parameters-and-body/" />
+</CardGrid>

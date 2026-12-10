@@ -117,6 +117,8 @@ Luvin compara la ruta y el método, los parámetros de query y los headers, y lo
 
 Los headers que Luvin maneja solo (como `Content-Type` o `Authorization`) y la API key de la autorización no cuentan como diferencias.
 
+Lo que Luvin escribió en el request sigue al contrato solo: un dato nuevo que el contrato pide como obligatorio entra con su ejemplo, y lo que el contrato quitó sale. Solo lo tuyo queda como diferencia, y la línea del paso que usa el request también lo dice. Mira [El request sigue a su contrato del equipo](/es/design/step-follows/#el-request-sigue-a-su-contrato-del-equipo).
+
 ### Resolver las diferencias
 
 Cada diferencia tiene dos botones:
@@ -168,4 +170,5 @@ Los archivos de request con `contract` usan la versión 12 del formato. Una vers
   <LinkCard title="La pestaña Contrato del request" href="/es/requests/contract/" />
   <LinkCard title="Contratos desde tus requests" href="/es/contracts/from-requests/" />
   <LinkCard title="Operaciones y pasos" href="/es/contracts/operations-and-steps/" />
+  <LinkCard title="Cuando cambia el request o el contrato" href="/es/design/step-follows/" />
 </CardGrid>

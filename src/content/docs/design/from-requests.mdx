@@ -52,6 +52,8 @@ Only HTTP requests with a URL can be added. For anything else Luvin says **Only 
 
 The step is sent exactly like the request: same URL, parameters, headers and body, with the `{{variables}}` of the environment kept. Luvin does not create inputs: what does not come from an earlier step keeps the value of the request.
 
+**It follows the request.** If you change the request later, the step changes with it and keeps what you wrote by hand. See [When the request or the contract changes](/design/step-follows/).
+
 **Its title is the name of the request.** The canvas, the sidebar, the results and the reports show **01 - Login**, as you named the request.
 
 **Its id is short and readable.** Luvin takes the name of the request without its leading numbering (`01 - `, `1.`, `#3`), drops filler words (*the*, *of*, *and*, *is*, *de*, *la*, *y*…) and keeps up to four words in camelCase:
@@ -153,4 +155,5 @@ The same dialog opens from the **Cases** tab, with the button **Choose data to v
   <LinkCard title="Connect data between steps" href="/design/wire-data/" />
   <LinkCard title="Parameters and body" href="/design/parameters-and-body/" />
   <LinkCard title="Inputs" href="/test/inputs/" />
+  <LinkCard title="When the request or the contract changes" href="/design/step-follows/" />
 </CardGrid>
