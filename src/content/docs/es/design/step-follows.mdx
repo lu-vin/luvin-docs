@@ -1,0 +1,154 @@
+---
+title: Cuando cambia el request o el contrato
+description: Cómo sigue cada paso a su request o a la operación de su contrato, qué entra y sale solo, cómo se respetan tus valores, la línea del paso, «Actualizar desde…» y el aviso con Deshacer. También cómo llegan al request los cambios del contrato.
+sidebar:
+  order: 12
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Un paso no es una copia que se queda vieja. Cuando cambias el request del que salió, o cambia el contrato que usa, el paso cambia con él: el workflow manda lo mismo que el request, sin rearmarlo. Lo que escribiste a mano en el paso se respeta, y Luvin te dice cuándo algo tuyo cambió.
+
+- Un paso que salió de un **request** sigue a ese request.
+- Un paso que llama a una **operación de un contrato**, sin request, sigue a esa operación.
+- Un paso que llama a otro workflow no sigue a nada.
+
+## La línea del paso
+
+Abre el paso en el lienzo. Debajo de su nombre, una línea dice a qué sigue:
+
+- **Sigue al request «Buscar partners»**, con el nombre como enlace que abre el request.
+- **Sigue a la operación «createPartner» de «partners»**, con el nombre del contrato como enlace que lo abre en esa operación.
+
+![El panel de un paso con la línea Sigue al request Buscar partners](/media/es/follow-request.webp)
+
+## Qué cambia solo
+
+Siguen al request los parámetros del paso (de ruta, de query y headers) y su body, dato por dato. El id y el nombre del paso, sus outputs, sus criterios de éxito y sus casos son del workflow: no cambian.
+
+Cuando el request cambia, Luvin mira cada dato del paso:
+
+| El request… | Qué pasa en el paso |
+|---|---|
+| ya no manda un dato que el paso tenía tal como lo copió Luvin | Sale, sin avisar. |
+| ya no manda un dato que escribiste a mano o que conectaste a otro paso | Sale igual, porque el request ya no lo manda, y un aviso lo dice con **Deshacer**. |
+| manda un dato nuevo | Entra. Se conecta solo si un paso anterior lo entrega, como al agregar el paso. |
+| cambia el valor de un dato que el paso tenía tal como lo copió Luvin | Toma el valor nuevo, o la conexión si su `{{variable}}` la entrega un paso anterior. |
+| cambia el valor de un dato que cambiaste en el paso | Se respeta tu valor, y la línea del paso lo muestra en ámbar. |
+
+Por ejemplo, el paso **Buscar partners** manda `page=1` y `channel=app`. Quitas `channel` del request: sale del paso, y el siguiente **Ejecutar** manda lo mismo que el request.
+
+Pasa cuando cambias el request en Luvin y cuando abres la colección después de que el request cambió con la colección cerrada (por ejemplo, con un `git pull`). Todos los pasos de todos los workflows que usan ese request cambian juntos. No pasa al ejecutar, al cambiar de ambiente ni al aprender una respuesta.
+
+## Cuando el paso manda algo distinto
+
+Si cambiaste un valor en el paso y ese valor no es el del request, la línea queda en ámbar: **Manda 1 valor distinto de su request: page es «2» aquí y «1» en el request.** El campo también lo dice: *Su request manda «1».* En el lienzo, la tarjeta del paso lleva la misma marca ámbar, con el texto en su tooltip.
+
+![La línea del paso en ámbar, con Usar lo del request y Dejar así](/media/es/follow-differs.webp)
+
+- **Usar lo del request:** esos valores toman lo del request y se vuelven a conectar como al agregar el paso. Lo demás del paso no cambia.
+- **Dejar así:** tus valores se quedan y la línea vuelve a *Sigue al request*. Vuelve a ámbar solo si el request cambia ese valor otra vez.
+
+## Actualizar desde el request
+
+Para traer todo del request de nuevo, también lo que tocaste a mano:
+
+<Steps>
+
+1. Abre el paso en el lienzo.
+2. Abre el menú del paso (**⋯**).
+3. Elige **Actualizar desde el request**.
+
+</Steps>
+
+Luvin arma de nuevo los parámetros y el body del paso como al agregarlo, y conecta lo que entregan los pasos anteriores. El id, el nombre, los outputs, los criterios de éxito y los casos del paso se quedan, y los pasos siguientes que usan sus outputs siguen conectados. Un aviso lo dice, con **Deshacer**: *Se actualizó el paso «Buscar partners» desde su request.*
+
+![El aviso Se actualizó el paso Buscar partners desde su request, con Deshacer](/media/es/follow-updated.webp)
+
+## El aviso cuando sale algo tuyo
+
+Cuando el request deja de mandar un dato que escribiste a mano o conectaste, el dato sale del paso y un aviso lo dice arriba: *Se quitó page del paso «Buscar partners» de «Mi workflow»: el request ya no lo manda.* Si son varios pasos, un solo aviso los resume.
+
+![El aviso de que page salió del paso porque el request ya no lo manda, con Deshacer](/media/es/follow-lost.webp)
+
+**Deshacer** vuelve atrás todo ese cambio, en todos los workflows. El aviso no pide nada y se cierra solo. Lo que sale sin ser tuyo, lo que entra y los valores nuevos del request no muestran nada: el lienzo y la pestaña YAML ya lo reflejan.
+
+## Un paso que sigue a su contrato
+
+Un paso que agregaste desde una operación de un contrato, sin request, sigue a esa operación con la misma regla. La línea dice **Sigue a la operación «createPartner» de «partners»**.
+
+![El panel de un paso que sigue a la operación createPartner del contrato partners](/media/es/follow-operation.webp)
+
+Haz clic en el nombre del contrato para abrirlo en esa operación, desplegada.
+
+![El contrato partners abierto en la operación POST /partners](/media/es/follow-operation-contract.webp)
+
+Cuando el contrato cambia (lo guardas en Luvin, o llega con un `git pull`):
+
+| El contrato… | Qué pasa en el paso |
+|---|---|
+| ya no tiene un dato que tenía la última vez | Sale. Si era tuyo, el aviso lo dice con **Deshacer**: *Se quitó X-Channel del paso «Crear partner» de «Mi workflow»: el contrato ya no lo tiene.* |
+| nunca tuvo un dato que el paso manda | Se queda. |
+| pide un dato nuevo como obligatorio | Entra, conectado a un paso anterior si lo entrega, y si no, con un input nuevo del workflow. |
+| agrega un dato opcional | No entra, como al agregar la operación. Lo agregas desde el panel. |
+| cambia el tipo, la descripción o el ejemplo de un dato | El paso no cambia. |
+
+![El aviso de que X-Channel salió del paso porque el contrato ya no lo tiene](/media/es/follow-operation-lost.webp)
+
+Un input del workflow que quedó sin usar se queda: es del workflow, y sus casos pueden tener valores para él. En el menú del paso (**⋯**), **Actualizar desde el contrato** arma de nuevo los parámetros y el body como al agregar la operación. Quita también lo que el contrato no tiene y lo que tocaste a mano, y avisa con **Deshacer**.
+
+Luvin nunca escribe el contrato: solo cambian el workflow y su huella.
+
+## Workflows guardados antes
+
+La primera vez que abres un workflow guardado con una versión anterior de Luvin, Luvin no sabe qué escribiste tú. Por eso es prudente:
+
+- Lo que el request ya no manda sale, y lo que manda nuevo entra.
+- Un valor igual al del request sigue al request desde ahí. Un valor distinto no cambia solo: la línea lo muestra en ámbar con **Usar lo del request**.
+- En un paso que sigue a un contrato, lo que el paso manda y el contrato no tiene no sale solo. La línea lo muestra en ámbar: **Manda 1 dato que su contrato no tiene: X-Debug**, con **Usar lo del contrato** (lo quita) y **Dejar así**.
+
+![La línea en ámbar de un workflow guardado que manda X-Debug, que el contrato no tiene](/media/es/follow-operation-extra.webp)
+
+## El request sigue a su contrato del equipo
+
+Un request que salió del contrato del equipo (mira [Requests que salen del contrato del equipo](/es/contracts/team-contract/)) sigue a su operación con la misma regla, y el paso sigue al request:
+
+- Un dato nuevo que el contrato pide como obligatorio entra al request con el ejemplo del contrato, y al paso.
+- Un dato que el contrato ya no tiene sale del request y del paso, si era el que escribió Luvin.
+- Lo que agregaste o cambiaste en el request se queda. Lo que marcaste con **Es a propósito** nunca se toca.
+
+Lo tuyo que el contrato no tiene sigue como diferencia en la pestaña **Contrato** del request, y la línea del paso también lo dice, con los mismos botones: **Manda 1 dato que su contrato no tiene: apodo**, con **Usar lo del contrato** y **Es a propósito**. Si al request le falta algo que el contrato pide, la línea dice **Le falta 1 dato que su contrato pide**.
+
+![La línea del paso con el dato apodo que el contrato no tiene, con Usar lo del contrato y Es a propósito](/media/es/follow-team.webp)
+
+Pasa al abrir la colección si el contrato cambió, y al guardarlo en Luvin. Luvin nunca escribe el contrato del equipo.
+
+## Lo que editas en el contrato generado llega al request
+
+Los contratos que Luvin arma con tus requests (mira [Contratos desde tus requests](/es/contracts/from-requests/)) también se pueden editar. Lo que cambias en sus parámetros y su body llega al request, y del request al paso:
+
+| Editas en el contrato… | Qué pasa en el request |
+|---|---|
+| Quitas un parámetro o un campo del body | Sale del request. |
+| Agregas un parámetro o un campo del body | Entra al request, con su ejemplo si lo tiene, y si no, vacío. |
+| Cambias el tipo de contenido del body | El body del request se arma de nuevo con ese tipo, con los campos que ya tenía. |
+| Cambias una descripción, un tipo, un ejemplo o si es obligatorio | Nada: es del contrato. |
+
+Siempre sale un aviso, porque el request cambia sin que lo estés mirando: *Se quitó channel del request «Buscar partners»: lo quitaste de su contrato.* **Deshacer** vuelve atrás el contrato, el request y los pasos.
+
+![El aviso de que channel salió del request porque lo quitaste de su contrato, con Deshacer](/media/es/follow-contract-edit.webp)
+
+Si el request también cambió ese mismo dato (por ejemplo, los dos se editaron antes de un `git pull`), gana el request, que es lo que se envía, y el aviso dice qué no se aplicó: *No se aplicó page del contrato: el request también lo cambió.*
+
+## La huella
+
+Para saber qué escribiste tú y qué escribió Luvin, Luvin guarda una huella de lo último que copió en cada paso y en cada request: `.luvin/steps-generated.yaml` y `.luvin/requests-generated.yaml`. Guarda un hash corto de cada valor, nunca el valor. Va en el repositorio con el resto de `.luvin/`, así quien clona la colección tiene la misma regla. Abrir una colección no escribe nada: la huella se guarda con tu próximo cambio.
+
+## Relacionado
+
+<CardGrid>
+  <LinkCard title="Armar desde requests guardados" href="/es/design/from-requests/" />
+  <LinkCard title="Requests que salen del contrato del equipo" href="/es/contracts/team-contract/" />
+  <LinkCard title="Contratos desde tus requests" href="/es/contracts/from-requests/" />
+  <LinkCard title="Parámetros y body" href="/es/design/parameters-and-body/" />
+</CardGrid>

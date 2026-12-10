@@ -117,6 +117,8 @@ Luvin compares the path and the method, the query parameters and the headers, an
 
 The headers Luvin handles on its own (like `Content-Type` or `Authorization`) and the API key of the authorization do not count as differences.
 
+What Luvin wrote in the request follows the contract on its own: a new value the contract requires enters with its example, and what the contract removed leaves. Only what's yours stays as a difference, and the line of the step that uses the request says so too. See [The request follows your team's contract](/design/step-follows/#the-request-follows-your-teams-contract).
+
 ### Resolve the differences
 
 Each difference has two buttons:
@@ -168,4 +170,5 @@ Request files with `contract` use version 12 of the format. An older Luvin versi
   <LinkCard title="The request's Contract tab" href="/requests/contract/" />
   <LinkCard title="Contracts from your requests" href="/contracts/from-requests/" />
   <LinkCard title="Operations and steps" href="/contracts/operations-and-steps/" />
+  <LinkCard title="When the request or the contract changes" href="/design/step-follows/" />
 </CardGrid>

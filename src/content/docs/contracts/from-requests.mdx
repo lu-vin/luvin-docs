@@ -135,6 +135,8 @@ You can edit a generated contract: its header, in the view, or anything in its Y
 | Responses, schemas, examples and `required` | Luvin, from the requests | Joins what is new with what it already knew. See [What a contract learns from your requests](/contracts/what-it-learns/). |
 | Anything you add in the YAML that Luvin does not write, such as a response, a field description or an extension | You | Keeps it as it is. |
 
+What you edit in the parameters and the body isn't lost: it reaches the request, and from the request the steps, with a notice and **Undo**. See [What you edit in the generated contract reaches the request](/design/step-follows/#what-you-edit-in-the-generated-contract-reaches-the-request).
+
 To know what you changed, Luvin keeps a copy of what it last generated in `.luvin/contracts-generated.yaml`, inside the collection. If that file is lost, Luvin treats every difference as yours: nothing is lost, but the parts you changed stop updating.
 
 <Aside type="caution">
@@ -211,4 +213,5 @@ Requests that came from a contract you added are not in these contracts: workflo
   <LinkCard title="The contract header" href="/contracts/header/" />
   <LinkCard title="Suggestions to improve a contract" href="/contracts/suggestions/" />
   <LinkCard title="Build from saved requests" href="/design/from-requests/" />
+  <LinkCard title="When the request or the contract changes" href="/design/step-follows/" />
 </CardGrid>

@@ -52,6 +52,8 @@ Solo se pueden agregar requests HTTP con una URL. Para cualquier otro, Luvin dic
 
 El paso se envía exactamente como el request: la misma URL, parámetros, headers y body, y se conservan las `{{variables}}` del ambiente. Luvin no crea inputs: lo que no viene de un paso anterior conserva el valor del request.
 
+**Sigue al request.** Si después cambias el request, el paso cambia con él y respeta lo que escribiste a mano. Mira [Cuando cambia el request o el contrato](/es/design/step-follows/).
+
 **Su título es el nombre del request.** El lienzo, la barra lateral, los resultados y los reportes muestran **01 - Login**, tal como nombraste el request.
 
 **Su id es corto y legible.** Luvin toma el nombre del request sin la numeración del principio (`01 - `, `1.`, `#3`), quita las palabras de relleno (*de*, *la*, *el*, *y*, *para*, *the*, *of*, *is*…) y deja hasta cuatro palabras en camelCase:
@@ -153,4 +155,5 @@ El mismo diálogo se abre desde la pestaña **Casos**, con el botón **Elegir da
   <LinkCard title="Conectar datos entre pasos" href="/es/design/wire-data/" />
   <LinkCard title="Parámetros y body" href="/es/design/parameters-and-body/" />
   <LinkCard title="Inputs" href="/es/test/inputs/" />
+  <LinkCard title="Cuando cambia el request o el contrato" href="/es/design/step-follows/" />
 </CardGrid>

@@ -43,7 +43,7 @@ const sidebar = [
   section('Tutorials', 'Tutoriales', 'tutorials', ['first-workflow', 'from-postman', 'oauth-payment', 'negative-cases', 'debug-failure', 'team-git']),
   section('Design workflows', 'Diseñar workflows', 'design', [
     ['Basics', 'Lo básico', ['overview', 'common-situations', 'canvas', 'create', 'add-steps', 'insert-step', 'organize', 'copy-and-extract', 'arazzo-file']],
-    ['Data between steps', 'Datos entre pasos', ['wire-data', 'parameters-and-body', 'outputs', 'complete-gaps', 'required-fields']],
+    ['Data between steps', 'Datos entre pasos', ['wire-data', 'parameters-and-body', 'outputs', 'complete-gaps', 'required-fields', 'step-follows']],
     ['Control the flow', 'Controlar el recorrido', [
       'success-and-errors',
       ['Routes', 'Rutas', ['branches', 'branch-menu', 'routes-panel', 'branch-other-status', 'branch-new-step', 'review']],

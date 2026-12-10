@@ -135,6 +135,8 @@ Puedes editar un contrato generado: su encabezado, en la vista, o cualquier cosa
 | Respuestas, esquemas, ejemplos y `required` | Luvin, desde los requests | Junta lo nuevo con lo que ya sabía. Ver [Lo que un contrato aprende de tus requests](/es/contracts/what-it-learns/). |
 | Todo lo que agregas en el YAML y Luvin no escribe, como una respuesta, la descripción de un dato o una extensión | Tú | Lo deja tal cual. |
 
+Lo que editas en los parámetros y el body no se pierde: llega al request, y del request a los pasos, con un aviso y **Deshacer**. Mira [Lo que editas en el contrato generado llega al request](/es/design/step-follows/#lo-que-editas-en-el-contrato-generado-llega-al-request).
+
 Para saber qué cambiaste, Luvin guarda una copia de lo último que generó en `.luvin/contracts-generated.yaml`, dentro de la colección. Si ese archivo se pierde, Luvin toma toda diferencia como tuya: no se pierde nada, pero las partes que cambiaste dejan de actualizarse.
 
 <Aside type="caution">
@@ -211,4 +213,5 @@ Los requests que salieron de un contrato que agregaste no van en estos contratos
   <LinkCard title="El encabezado del contrato" href="/es/contracts/header/" />
   <LinkCard title="Sugerencias para mejorar un contrato" href="/es/contracts/suggestions/" />
   <LinkCard title="Armar desde requests guardados" href="/es/design/from-requests/" />
+  <LinkCard title="Cuando cambia el request o el contrato" href="/es/design/step-follows/" />
 </CardGrid>
