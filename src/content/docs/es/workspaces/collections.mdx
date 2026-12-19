@@ -36,6 +36,7 @@ La colección se abre. Ya tiene un ambiente llamado **local**:
     - collection.yaml
     - environments/
       - local.yaml
+    - .gitattributes
 
 </FileTree>
 
@@ -56,7 +57,7 @@ Archivos aceptados: `.yaml`, `.yml` y `.json`. Pueden ser contratos OpenAPI o As
 
 </Steps>
 
-Los workflows aparecen en la barra lateral y los archivos se guardan en la carpeta de la colección. Agrega también los contratos a los que apuntan los Arazzo, o Luvin no encuentra sus operaciones.
+Los workflows aparecen en la barra lateral. Luvin guarda cada archivo Arazzo en `workflows/` y cada contrato en `contracts/`, y las fuentes de los Arazzo siguen apuntando a los mismos contratos. Agrega también los contratos a los que apuntan los Arazzo, o Luvin no encuentra sus operaciones.
 
 ### Arrastrar y soltar
 
@@ -122,12 +123,12 @@ La carpeta del disco también toma el nombre nuevo, así la carpeta del workspac
 |---|---|
 | Sus archivos: Arazzo, contratos, ambientes, requests, mocks | La carpeta se mueve entera. |
 | `luvin.yaml` | Lista la carpeta nueva. |
-| Los secretos de sus ambientes, requests y autorización | Pasan a la carpeta nueva en este equipo. |
-| El historial, el ambiente que elegiste y los contratos descargados | Luvin los recuerda para la carpeta nueva. |
+| Los secretos de sus ambientes, requests y autorización, su historial, los scripts en los que confiaste y las pausas de sus workflows | No hay nada que mover: en este equipo van por el `id` de la colección, en `collection.yaml`, no por su carpeta. |
+| El ambiente que elegiste y los contratos descargados | Luvin los recuerda para la carpeta nueva. |
 
 - El nombre de la carpeta es el nombre en minúsculas, sin tildes, con `-` en vez de espacios. Si otra carpeta ya lo tiene, Luvin agrega un número, como `pagos-2`, y nunca pisa una carpeta.
 - Si el nombre nuevo da la misma carpeta, por ejemplo `Pagos` → `PAGOS`, solo cambia el nombre visible.
-- Una colección cuya carpeta todavía tiene otro nombre, porque se renombró con una versión anterior, se arregla confirmando otra vez el mismo nombre: abre **Renombrar** y pulsa Enter.
+- Una colección cuya carpeta tiene otro nombre que la colección toma la carpeta de su nombre cuando confirmas el mismo nombre: abre **Renombrar** y pulsa Enter.
 - La colección de la raíz del workspace (carpeta `.`) no se mueve: solo cambia su nombre visible.
 - En git, el cambio aparece como archivos movidos a la carpeta nueva. Haz commit de todo junto, así tu equipo recibe la carpeta nueva.
 

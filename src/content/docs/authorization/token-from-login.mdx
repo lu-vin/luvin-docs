@@ -67,7 +67,7 @@ When you choose the token of a step, that step (the login) is set to **None**: i
 The step's own choice always wins: first the step, then the authorization of the API in the workflow, then the contract credentials.
 
 <Aside type="note">
-Arazzo cannot say that a step goes with no authorization. **None** is saved in `flow-auth.yaml`, next to the rest of the workflow authorization. See [Authorization of a workflow](/authorization/workflow/#example-the-paypal-setup-as-saved).
+Arazzo cannot say that a step goes with no authorization. **None** is saved in the workflow's `.luvin.yaml`, next to its Arazzo file, with the rest of the workflow authorization. See [Authorization of a workflow](/authorization/workflow/#example-the-paypal-setup-as-saved).
 </Aside>
 
 ![The Authorization tab of 02 - Create order: Token from «01 - Login», the sentence Uses the token from «01 - Login» as Bearer in Authorization, and See how it looks in the Arazzo open](/media/en/auth-step-token.webp)

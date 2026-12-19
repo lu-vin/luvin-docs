@@ -47,10 +47,10 @@ A workflow picks its authorization per API in its own **Authorization** tab, and
 
 ## Where it is saved
 
-```yaml title="shop/collection.yaml"
-version: 1
-name: Shop
-auth:
+```yaml title="shop/auth.yaml"
+kind: auth
+version: 13
+collection:
   type: bearer
   token: '{{apiToken}}'
 ```

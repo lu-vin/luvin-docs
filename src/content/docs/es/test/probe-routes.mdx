@@ -112,9 +112,9 @@ En **Pokemon card**, después de ejecutar sus dos casos, el menú dice **Cobertu
 
 **＋ Crear caso** solo aparece cuando ningún caso prueba todavía la ruta. Los **Casos por respuesta** que se generan solos ya cubren las rutas con status, así que sirve sobre todo para las rutas sin condición.
 
-El caso se guarda en el archivo de escenarios, junto al Arazzo, así que va a git con él. Dice qué responde el paso y qué ruta espera:
+El caso se guarda en el `.luvin.yaml` del workflow, junto al Arazzo, así que va a git con él. Dice qué responde el paso y qué ruta espera:
 
-```yaml title="pokemon.escenarios.yaml"
+```yaml title="workflows/pokemon.luvin.yaml"
 cases:
   - workflow: pokemonCard
     name: "Paso 2: 404 → otroError"

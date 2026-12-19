@@ -57,8 +57,10 @@ Solo dos filas tienen casilla: `Cache-Control` y `Cookie`.
 Luvin guarda la elección en el archivo del request, en `autoHeadersOff`, así que se mantiene después de cerrar la app:
 
 ```yaml title="requests/get-post.request.yaml"
+kind: request
+version: 13
 name: Get post
-kind: http
+protocol: http
 method: GET
 url: "{{baseUrl}}/posts/1"
 autoHeadersOff:

@@ -41,11 +41,11 @@ Si un archivo solo cambió de formato (por ejemplo, una descripción partida en 
 
 | Archivo | Qué cambios nombra |
 |---|---|
-| Workflows (`*.arazzo.yaml`) | Workflows nuevos o quitados; pasos nuevos, quitados o movidos; la operación de un paso, sus parámetros, headers, body, criterios de éxito, acciones (al tener éxito o al fallar) y outputs; de qué paso recibe cada dato; los inputs y outputs del workflow; las fuentes |
+| Workflows (`workflows/*.arazzo.yaml`) | Workflows nuevos o quitados; pasos nuevos, quitados o movidos; la operación de un paso, sus parámetros, headers, body, criterios de éxito, acciones (al tener éxito o al fallar) y outputs; de qué paso recibe cada dato; los inputs y outputs del workflow; las fuentes |
 | Requests | Nombre, método, URL, parámetros, headers, body, tipo de autorización, scripts, variables guardadas, comprobaciones y ejemplos |
 | Ambientes | Variables, servidores y secretos (solo su nombre: su valor nunca está en el archivo) |
-| Casos (`scenarios/`) | Casos nuevos, quitados o cambiados, y los valores por defecto |
-| Autorización de los workflows (`flow-auth.yaml`) | Qué API, workflow o paso cambió su autorización, y a qué tipo |
+| Casos y autorización de los workflows (`workflows/*.luvin.yaml`) | Casos nuevos, quitados o cambiados, y los valores por defecto; qué workflow o paso cambió su autorización, y a qué tipo |
+| Autorización (`auth.yaml`) | La autorización de la colección y qué API cambió su autorización, y a qué tipo |
 | Contratos (OpenAPI, AsyncAPI) | Operaciones nuevas o quitadas, y sus parámetros y respuestas |
 
 Un archivo que Luvin no entiende, o que no se puede leer (por ejemplo, un YAML a medio escribir), se muestra solo como texto.

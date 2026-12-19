@@ -31,8 +31,10 @@ GET https://jsonplaceholder.typicode.com/posts/1   →   200 OK
 Luvin lo guarda como este archivo, así que está ahí la próxima vez:
 
 ```yaml title="requests/get-post.request.yaml"
+kind: request
+version: 13
 name: Get post
-kind: http
+protocol: http
 method: GET
 url: https://jsonplaceholder.typicode.com/posts/1
 headers:

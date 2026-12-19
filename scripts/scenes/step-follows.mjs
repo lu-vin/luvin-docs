@@ -143,12 +143,14 @@ paths:
     mkdirSync(envDir, { recursive: true })
     const existing = readdirSync(envDir).find((f) => f.endsWith('.yaml'))
     const envFile = path.join(envDir, existing ?? 'local.yaml')
-    const env = existing ? (YAML.parse(readFileSync(envFile, 'utf8')) ?? {}) : { name: 'local', servers: {} }
+    const env = existing ? (YAML.parse(readFileSync(envFile, 'utf8')) ?? {}) : { kind: 'environment', version: 13, name: 'local', servers: {} }
     env.servers = { ...(env.servers ?? {}), partners: API }
     writeFileSync(envFile, YAML.stringify(env))
   }
   const files = (dir, end) => readdirSync(dir, { recursive: true }).map((f) => path.join(dir, String(f))).filter((f) => f.endsWith(end) && !f.includes(`${path.sep}.git${path.sep}`))
-  const arazzoFile = (dir) => files(dir, '.arazzo.yaml')[0]
+  const arazzoFile = (dir) => files(path.join(dir, 'workflows'), '.arazzo.yaml')[0]
+  // El contrato del equipo: en `contracts/`, donde Luvin lee los contratos del equipo.
+  const teamContract = (dir) => path.join(dir, 'contracts', 'partners.openapi.yaml')
   const readArazzo = (dir) => {
     for (let i = 0; i < 40; i++) {
       try {
@@ -178,7 +180,10 @@ paths:
     await page.locator('.home-new').getByRole('button', { name: T.create }).click()
     await page.locator('.tree-collection.current', { hasText: 'Partners' }).waitFor()
     const dir = await collectionDir(page)
-    if (contract) writeFileSync(path.join(dir, 'partners.openapi.yaml'), contract)
+    if (contract) {
+      mkdirSync(path.join(dir, 'contracts'), { recursive: true })
+      writeFileSync(teamContract(dir), contract)
+    }
     pointEnv(dir)
     return dir
   }
@@ -229,8 +234,8 @@ paths:
       const reqDir = path.join(dir, 'requests', 'partners')
       mkdirSync(reqDir, { recursive: true })
       const searchFile = path.join(reqDir, 'buscar-partners.request.yaml')
-      const search = { version: 2, name: N.search, kind: 'http', method: 'GET', url: '{{partners}}/partners', params: [{ key: 'page', value: '1', enabled: true }, { key: 'channel', value: 'app', enabled: true }] }
-      writeFileSync(path.join(reqDir, 'iniciar-sesion.request.yaml'), YAML.stringify({ version: 2, name: N.login, kind: 'http', method: 'POST', url: '{{partners}}/auth/login', headers: [{ key: 'Content-Type', value: 'application/json' }], body: { mode: 'json', text: '{"user": "ana", "password": "demo"}' } }, { blockQuote: 'literal' }))
+      const search = { kind: 'request', version: 13, id: 'buscar-partners-docs', name: N.search, protocol: 'http', method: 'GET', url: '{{partners}}/partners', params: [{ key: 'page', value: '1', enabled: true }, { key: 'channel', value: 'app', enabled: true }] }
+      writeFileSync(path.join(reqDir, 'iniciar-sesion.request.yaml'), YAML.stringify({ kind: 'request', version: 13, id: 'iniciar-sesion-docs', name: N.login, protocol: 'http', method: 'POST', url: '{{partners}}/auth/login', headers: [{ key: 'Content-Type', value: 'application/json' }], body: { mode: 'json', text: '{"user": "ana", "password": "demo"}' } }, { blockQuote: 'literal' }))
       writeFileSync(searchFile, YAML.stringify(search))
       const ready = () => page.locator('.tree-request', { hasText: N.search })
       await reopen(page, ready)
@@ -277,11 +282,11 @@ paths:
       log('5. Lo que se edita en el contrato generado llega al request y al paso: quitar channel.')
       // 5. Lo que se edita en el contrato generado llega al request y al paso: quitar channel.
       await calm(page)
-      const contractsDir = path.join(dir, 'requests', '_contracts')
-      const contractFile = files(contractsDir, '.openapi.yaml').find((f) => readFileSync(f, 'utf8').includes('buscar-partners.request.yaml'))
-      for (let i = 0; i < 60 && !existsSync(path.join(dir, '.luvin', 'contracts-generated.yaml')); i++) await wait(150)
+      const contractsDir = path.join(dir, 'contracts', 'generated')
+      const contractFile = files(contractsDir, '.openapi.yaml').find((f) => readFileSync(f, 'utf8').includes(search.id))
+      for (let i = 0; i < 60 && !existsSync(path.join(dir, '.luvin', 'contracts.yaml')); i++) await wait(150)
       const doc = YAML.parse(readFileSync(contractFile, 'utf8'))
-      const op = Object.values(doc.paths).flatMap((m) => Object.values(m)).find((o) => o?.['x-luvin-request']?.includes('buscar-partners'))
+      const op = Object.values(doc.paths).flatMap((m) => Object.values(m)).find((o) => o?.['x-luvin-request'] === search.id)
       op.parameters = op.parameters.filter((p) => p.name !== 'channel')
       writeFileSync(contractFile, YAML.stringify(doc, { lineWidth: 0 }))
       await reopen(page, ready)
@@ -318,7 +323,7 @@ paths:
       await openWorkflow(page)
       await calm(page)
       editStep(dir, isCreate, (s) => (s.parameters.find((p) => p.name === 'X-Channel').value = 'app'))
-      writeFileSync(path.join(dir, 'partners.openapi.yaml'), NO_CHANNEL)
+      writeFileSync(teamContract(dir), NO_CHANNEL)
       await reopen(page, ready)
       await openWorkflow(page)
       await page.locator('[data-testid="steps-changed"]').waitFor({ timeout: 10000 })
@@ -329,7 +334,7 @@ paths:
       // 3. Un workflow guardado (sin huella) que manda un header que el contrato nunca tuvo: la línea en ámbar.
       await calm(page)
       editStep(dir, isCreate, (s) => (s.parameters = [...(s.parameters ?? []), { name: 'X-Debug', in: 'header', value: '1' }]))
-      rmSync(path.join(dir, '.luvin', 'steps-generated.yaml'), { force: true })
+      rmSync(path.join(dir, '.luvin', 'steps.yaml'), { force: true })
       await reopen(page, ready)
       await openStep(page, id)
       await page.locator('[data-testid="step-follows-differs"]').waitFor({ timeout: 10000 })
@@ -348,18 +353,18 @@ paths:
       await page.locator('.gen-req').waitFor()
       await page.locator('.gen-req button.primary').click()
       await page.locator('.gen-req').waitFor({ state: 'detached' })
-      for (let i = 0; i < 80 && files(dir, '.request.yaml').filter((f) => !f.endsWith('_folder.request.yaml')).length < 3; i++) await wait(125)
+      for (let i = 0; i < 80 && files(dir, '.request.yaml').length < 3; i++) await wait(125)
       pointEnv(dir)
       await reopen(page, ready)
       await addSteps(page, dir, [N.create])
       const createPath = files(dir, '.request.yaml').find((f) => readFileSync(f, 'utf8').includes('createPartner'))
-      for (let i = 0; i < 60 && !existsSync(path.join(dir, '.luvin', 'requests-generated.yaml')); i++) await wait(150)
+      for (let i = 0; i < 60 && !existsSync(path.join(dir, '.luvin', 'requests.yaml')); i++) await wait(150)
       // La persona agrega apodo al request y el equipo pide country (un git pull): country entra con su ejemplo.
       await calm(page)
       const req = YAML.parse(readFileSync(createPath, 'utf8'))
       req.body.text = JSON.stringify({ ...JSON.parse(req.body.text), [L('apodo', 'nickname')]: 'La Andina' }, null, 2)
       writeFileSync(createPath, YAML.stringify(req, { lineWidth: 0, blockQuote: 'literal' }))
-      writeFileSync(path.join(dir, 'partners.openapi.yaml'), BODY_COUNTRY)
+      writeFileSync(teamContract(dir), BODY_COUNTRY)
       await reopen(page, ready)
       for (let i = 0; i < 60 && JSON.parse(YAML.parse(readFileSync(createPath, 'utf8')).body.text).country !== 'CO'; i++) await wait(150)
       const id = readArazzo(dir).workflows[0].steps.find((s) => /createPartner/.test(s.operationId ?? '')).stepId

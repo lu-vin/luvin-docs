@@ -57,8 +57,10 @@ Only two rows have a checkbox: `Cache-Control` and `Cookie`.
 Luvin keeps the choice in the request file, in `autoHeadersOff`, so it stays after you close the app:
 
 ```yaml title="requests/get-post.request.yaml"
+kind: request
+version: 13
 name: Get post
-kind: http
+protocol: http
 method: GET
 url: "{{baseUrl}}/posts/1"
 autoHeadersOff:

@@ -41,11 +41,11 @@ If a file only changed its formatting (for example, a description split across o
 
 | File | Which changes it names |
 |---|---|
-| Workflows (`*.arazzo.yaml`) | Workflows added or removed; steps added, removed or moved; a step's operation, parameters, headers, body, success criteria, actions (on success or on failure) and outputs; which step each value comes from; the workflow's inputs and outputs; the sources |
+| Workflows (`workflows/*.arazzo.yaml`) | Workflows added or removed; steps added, removed or moved; a step's operation, parameters, headers, body, success criteria, actions (on success or on failure) and outputs; which step each value comes from; the workflow's inputs and outputs; the sources |
 | Requests | Name, method, URL, parameters, headers, body, authorization type, scripts, saved variables, checks and examples |
 | Environments | Variables, servers and secrets (only their name: their value is never in the file) |
-| Cases (`scenarios/`) | Cases added, removed or changed, and the default values |
-| Workflow authorization (`flow-auth.yaml`) | Which API, workflow or step changed its authorization, and to which type |
+| Cases and workflow authorization (`workflows/*.luvin.yaml`) | Cases added, removed or changed, and the default values; which workflow or step changed its authorization, and to which type |
+| Authorization (`auth.yaml`) | The collection's authorization and which API changed its authorization, and to which type |
 | Contracts (OpenAPI, AsyncAPI) | Operations added or removed, and their parameters and responses |
 
 A file Luvin does not understand, or one that cannot be read (for example, a half-written YAML), shows only as text.

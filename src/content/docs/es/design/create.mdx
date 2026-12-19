@@ -17,18 +17,21 @@ La colección Pokédex tiene un archivo Arazzo con cuatro workflows. Apunta a lo
   <TabItem label="En la colección">
 
 <FileTree>
-- pokemon.arazzo.yaml el archivo con los cuatro workflows
-- pokeapi.openapi.yaml
-- pokedex-events.asyncapi.yaml
+- workflows/
+  - pokemon.arazzo.yaml el archivo con los cuatro workflows
+  - pokemon.luvin.yaml sus inputs y casos
+- contracts/
+  - pokeapi.openapi.yaml
+  - pokedex-events.asyncapi.yaml
 </FileTree>
 
   </TabItem>
   <TabItem label="Dentro del archivo">
 
-```yaml title="pokemon.arazzo.yaml" {2-3,5-6,10}
+```yaml title="workflows/pokemon.arazzo.yaml" {2-3,5-6,10}
 sourceDescriptions:
   - name: pokeapi
-    url: ./pokeapi.openapi.yaml
+    url: ../contracts/pokeapi.openapi.yaml
     type: openapi
 workflows:
   - workflowId: pokemonCard
@@ -45,7 +48,7 @@ workflows:
 
 ## Qué es un archivo Arazzo
 
-[Arazzo](https://spec.openapis.org/arazzo/latest.html) es un estándar abierto de la OpenAPI Initiative para describir secuencias de llamadas a APIs. Un archivo Arazzo es un archivo de texto de tu colección, por ejemplo `pokemon.arazzo.yaml`, con dos cosas dentro:
+[Arazzo](https://spec.openapis.org/arazzo/latest.html) es un estándar abierto de la OpenAPI Initiative para describir secuencias de llamadas a APIs. Un archivo Arazzo es un archivo de texto de la carpeta `workflows/` de tu colección, por ejemplo `pokemon.arazzo.yaml`, con dos cosas dentro:
 
 - La lista de contratos que usa (los archivos OpenAPI y AsyncAPI de tus APIs).
 - Uno o más workflows armados con las operaciones de esos contratos.
@@ -69,7 +72,7 @@ Necesitas una colección abierta.
 
 ![El menú + junto a las pestañas, con Nuevo request, Nuevo workflow en este archivo y Nuevo Arazzo](/media/es/design-plus-menu.webp)
 
-Luvin crea el archivo `nuevo.arazzo.yaml` en la colección, le agrega los contratos de la colección y abre su primer workflow, **Mi workflow**, en la pestaña **Diseño**. El lienzo está vacío y muestra la tarjeta **Arma tu workflow**, con **Agregar el primer paso**.
+Luvin crea el archivo `workflows/nuevo.arazzo.yaml` en la colección, le agrega los contratos de la colección y abre su primer workflow, **Mi workflow**, en la pestaña **Diseño**. El lienzo está vacío y muestra la tarjeta **Arma tu workflow**, con **Agregar el primer paso**.
 
 Si ya existe un archivo con ese nombre, el nuevo se llama `nuevo-2.arazzo.yaml`, y así sucesivamente.
 

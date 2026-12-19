@@ -111,9 +111,9 @@ Unticking keeps a case in the list. To take it out, press **Delete** on its row.
 | A case of yours (**Custom data cases**) | Removes it. |
 | A generated case | Removes it from the list, from the runner and from the counts, and Luvin doesn't generate it again. The happy path can't be deleted. |
 
-Deleted generated cases are saved in the scenarios file of the workflow file, under `removed`, so your team doesn't get them either. To bring them back, open the **⋯** menu at the top right of the **Cases** tab and choose **Restore deleted cases (N)**.
+Deleted generated cases are saved in the `.luvin.yaml` next to the workflow file, under `removed`, so your team doesn't get them either. To bring them back, open the **⋯** menu at the top right of the **Cases** tab and choose **Restore deleted cases (N)**.
 
-```yaml title="scenarios/pokemon.arazzo.yaml"
+```yaml title="workflows/pokemon.luvin.yaml"
 removed:
   - pokemonCard::scenario-getPokemon-onFailure-pokemonNotFound
 ```

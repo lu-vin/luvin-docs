@@ -13,9 +13,11 @@ Some APIs take a file: an avatar, a PDF, a CSV. Luvin sends a file in two ways. 
 
 A shop API has `POST {{baseUrl}}/avatars`. It wants a text field `name` and a file field `avatar`. The request file stores the path of the file, not its content:
 
-```yaml title="requests/uploads/upload-avatar.request.yaml" {8-18}
+```yaml title="requests/uploads/upload-avatar.request.yaml" {10-20}
+kind: request
+version: 13
 name: Upload avatar
-kind: http
+protocol: http
 method: POST
 url: "{{baseUrl}}/avatars"
 auth:

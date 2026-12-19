@@ -47,10 +47,10 @@ Un workflow elige su autorización por API en su propia pestaña **Autorización
 
 ## Dónde se guarda
 
-```yaml title="tienda/collection.yaml"
-version: 1
-name: Tienda
-auth:
+```yaml title="tienda/auth.yaml"
+kind: auth
+version: 13
+collection:
   type: bearer
   token: '{{apiToken}}'
 ```

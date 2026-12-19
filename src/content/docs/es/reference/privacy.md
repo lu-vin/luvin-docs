@@ -27,7 +27,7 @@ Luvin corre en tu equipo. Esta página dice dónde vive cada tipo de dato y qué
 | Preferencias como el tema, la interfaz y el tamaño de los paneles | Este equipo. | No. |
 | Historial de requests y ejecuciones, con los secretos tapados | Este equipo, en el almacenamiento de la app (IndexedDB). | No. |
 | Mock servers: nombre, puerto, fuente y rutas propias | `mocks/*.mock.yaml`. | Sí. |
-| Scripts de los requests, las carpetas y la colección | Los archivos de los requests, `_folder.request.yaml` y `collection.yaml`. | Sí. |
+| Scripts de los requests, las carpetas y la colección | Los archivos de los requests, `_folder.yaml` y `collection.yaml`. | Sí. |
 | Valores actuales que guardan los scripts | Cifrados en este equipo. | No. |
 | Las colecciones en las que confías para correr scripts | Este equipo. | No. |
 | El Log de un mock | La memoria. Se vacía cuando la app se recarga. | No. |
@@ -38,7 +38,7 @@ Si el llavero del sistema operativo no está disponible, Luvin no guarda los val
 ## Qué conviene seguir cuidando
 
 :::caution[Los inputs se escriben tal como los tecleas]
-Los valores que escribes en **Inputs** y en los casos se guardan en los archivos `scenarios/` del workspace, tal cual. No pongas ahí una contraseña real. Usa un secreto y escribe `{{clientSecret}}`.
+Los valores que escribes en **Inputs** y en los casos se guardan en los archivos `workflows/<nombre>.luvin.yaml` de la colección, tal cual. No pongas ahí una contraseña real. Usa un secreto y escribe `{{clientSecret}}`.
 :::
 
 :::tip[Compartir un workspace]

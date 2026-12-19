@@ -26,19 +26,19 @@ What a reviewer reads, and where:
 
 | Change | File that shows it |
 |---|---|
-| A new step, a new wiring between steps, a different success criterion | The `*.arazzo.yaml` file. |
-| New starting inputs or a new custom case | The file with the same name inside `scenarios/`. |
+| A new step, a new wiring between steps, a different success criterion | The `workflows/*.arazzo.yaml` file. |
+| New starting inputs or a new custom case | The `.luvin.yaml` file with the same name, next to the Arazzo file in `workflows/`. |
 | A different base URL or variable in an environment | `environments/<name>.yaml`. |
-| A contract change that can break a workflow | The `*.openapi.yaml` or `*.asyncapi.yaml` file. |
-| A new request saved for debugging | `requests/*.request.yaml`. |
+| A contract change that can break a workflow | The `*.openapi.yaml` or `*.asyncapi.yaml` file in `contracts/`. |
+| A new request saved for debugging | `requests/<folder>/<name>.request.yaml`. |
 
 The reviewer can also open the branch in Luvin, run the cases and read the results. Keep the [generated documentation](/workspaces/documentation/) in the repository so the pull request shows how the summary of the workflows changes.
 
 ## What to commit
 
-Commit the whole workspace folder: `luvin.yaml`, the optional `README.md` and every collection folder. Luvin writes nothing in it that you need to ignore. [What is on disk](/workspaces/files/) lists each file.
+Commit the whole workspace folder: `luvin.yaml`, the optional `README.md`, the global `environments/` and every collection folder, `.luvin/` included. Luvin writes nothing in it that you need to ignore, except the `.env` files. [What is on disk](/workspaces/files/) lists each file.
 
-You can also commit a single collection, if each collection has its own repository. A folder with `collection.yaml` and Arazzo files opens as a workspace.
+You can also commit a single collection, if each collection has its own repository. A folder with `collection.yaml` opens as a workspace.
 
 ## Why secrets are safe
 
@@ -46,12 +46,14 @@ Luvin keeps secret values out of the files:
 
 - An environment file lists only the **names** of its secrets. The values are stored encrypted on each computer.
 - Credentials, such as a token or an API key, are not written to the files.
-- The workflow authorization (`flow-auth.yaml`) points to variables, for example `clientSecret: '{{clientSecret}}'`, instead of holding the value.
+- The authorization (`auth.yaml` and the `.luvin.yaml` of each Arazzo file) points to variables, for example `clientSecret: '{{clientSecret}}'`, instead of holding the value.
 - The generated documentation says it too: credentials and secrets are not in the repository.
 
 An environment file in the repository looks like this:
 
 ```yaml
+kind: environment
+version: 13
 name: Staging
 servers:
   shop: https://staging.api.shop.test
@@ -59,10 +61,11 @@ variables:
   clientId: shop-staging-client
 secrets:
   - clientSecret
+id: 5c2e8f1a-3d4b-4a6e-9f70-1b2c3d4e5f60
 ```
 
 <Aside type="caution" title="Check what you type in Inputs">
-Luvin does not hide the values you type in **Inputs** or in the cases: they go to `scenarios/` as written. Do not paste a real password or token there. Use a secret and write `{{clientSecret}}`.
+Luvin does not hide the values you type in **Inputs** or in the cases: they go to `workflows/<name>.luvin.yaml` as written. Do not paste a real password or token there. Use a secret and write `{{clientSecret}}`.
 </Aside>
 
 ## After cloning: add your secrets

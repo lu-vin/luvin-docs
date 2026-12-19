@@ -108,12 +108,11 @@ Un caso por respuesta puesto en **API real** llama a la API incluso cuando la ba
 
 Arriba a la derecha de la pestaña **Casos**, el menú **⋯** tiene dos acciones:
 
-- **Exportar casos** descarga un archivo YAML con el nombre del archivo Arazzo, terminado en `.escenarios.yaml`: `orders.arazzo.yaml` da `orders.arazzo.escenarios.yaml`. Contiene los inputs por defecto de cada workflow de ese archivo, tus casos con datos propios y los inputs que cambiaste en los casos generados.
+- **Exportar casos** descarga un archivo YAML con el nombre del archivo Arazzo, terminado en `.escenarios.yaml`: `orders.arazzo.yaml` da `orders.arazzo.escenarios.yaml`. Contiene los inputs por defecto de cada workflow de ese archivo, tus casos con datos propios, los inputs que cambiaste en los casos generados y los casos generados que eliminaste.
 - **Importar casos** lee un archivo `.yaml`, `.yml` o `.json` con ese formato. Reemplaza los casos con datos propios de este archivo Arazzo y los inputs por defecto de los workflows que nombra el archivo. Luego un mensaje dice cuántos se agregaron y actualizaron, y lista lo que no se pudo aplicar.
 
 ```yaml
-version: 1
-defaults:
+inputs:
   pokemonCard:
     pokemon: pikachu
 cases:
@@ -127,15 +126,16 @@ cases:
       action: pokemonNotFound
 ```
 
-Un archivo exportado empieza con tres líneas de comentario y el título del archivo Arazzo. Este se exportó desde **Place order**, con dos casos con datos propios:
+Un archivo exportado empieza con unas líneas de comentario que explican sus claves. Este se exportó desde **Place order**, con dos casos con datos propios:
 
 ```yaml title="orders.arazzo.escenarios.yaml"
-# Luvin scenarios
-# defaults: default input values per workflow. cases: what each case changes (inputs) and what it does not send (omit).
+# Luvin cases
+# inputs: default input values per workflow. cases: what each case changes (inputs) and what it does not send (omit).
+# removed: generated cases deleted on purpose; they are not generated again.
+# simulate: what a step responds in simulation (status, body) to test a route; expect.action: the route it takes.
+# send: what one step sends differently in this case (omit or values), named with Arazzo request expressions.
 # Supports generators: {{email}} {{cpf}} {{rut}} {{uuid}} {{number:8}} {{date}} {{timestamp}}
-version: 1
-arazzo: Shop orders
-defaults:
+inputs:
   placeOrder:
     sku: SKU-103
     quantity: 2
@@ -163,9 +163,9 @@ cases:
 | `case` | En un caso generado: su id. Luvin lo usa para encontrar el caso y aplicarle sus `inputs` y `omit`. |
 | `mode` | En un caso por respuesta: `real` o `simulated`. |
 
-Las claves están en inglés sea cual sea el idioma de la app, así el archivo es el mismo para todo el equipo. Los archivos escritos con las claves en español de versiones anteriores (`bases`, `casos`, `nombre`, `espera`) se siguen leyendo.
+Las claves están en inglés sea cual sea el idioma de la app, así el archivo es el mismo para todo el equipo.
 
-En un workspace no necesitas exportar para conservar tus casos: Luvin guarda esta misma información en la colección, en `scenarios/`. Mira [Archivos de un workspace](/es/workspaces/files/).
+En un workspace no necesitas exportar para conservar tus casos: Luvin guarda esta misma información en la colección, en `workflows/<nombre>.luvin.yaml`, junto al archivo Arazzo. Mira [Archivos de un workspace](/es/workspaces/files/).
 
 ## Relacionado
 

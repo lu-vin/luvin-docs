@@ -49,7 +49,7 @@ Los niveles son los de la tarjeta de variables. Mira [Dónde vive una variable](
 |---|---|---|
 | `'environment'` | El ambiente activo de la colección | Sí: un valor actual en este equipo |
 | `'collection'` | Las variables de la colección | Sí: un valor actual en este equipo |
-| `'global'` | El ambiente global activo. Si no hay ninguno, Luvin crea uno con el nombre del ambiente activo | Sí: un valor actual en este equipo |
+| `'global'` | El ambiente global activo. Si no hay ninguno, Luvin crea uno con el nombre del ambiente activo. En un workspace cuya carpeta es la colección, que no tiene ambientes globales, guardar o quitar va al ambiente activo, y no se crea ningún ambiente global | Sí: un valor actual en este equipo |
 | `'run'` | Solo para este envío o esta corrida: por ejemplo, lo lee el script **Después de la respuesta** del mismo request | Sí, y no se conserva |
 | `'request'` | Las variables de este request | No: `lu.get` lo lee, y su valor está en el archivo del request |
 

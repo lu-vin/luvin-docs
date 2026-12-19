@@ -17,6 +17,8 @@ The shop collection has two environments. The same request, `{{baseUrl}}/custome
 <TabItem label="local">
 
 ```yaml title="environments/local.yaml"
+kind: environment
+version: 13
 name: local
 color: green
 servers:
@@ -29,6 +31,8 @@ servers:
 <TabItem label="production">
 
 ```yaml title="environments/production.yaml"
+kind: environment
+version: 13
 name: production
 color: red
 servers:
@@ -72,13 +76,13 @@ Luvin remembers the active environment of each collection on this computer. It i
 
 ### Global environments
 
-A workspace can also have global environments, which every collection of the workspace uses. Put there what several collections share, such as the address of a login server. At most one global environment is active at a time, and it is optional. When you choose a collection environment, the global environment with the same name is chosen too, if there is one. See [Global environments](/environments/variable-levels/#global-environments).
+A workspace can also have global environments, which every collection of the workspace uses. Put there what several collections share, such as the address of a login server. At most one global environment is active at a time, and it is optional. When you choose a collection environment, the global environment with the same name is chosen too, if there is one. A workspace whose folder is the collection has no global environments: its collection's environments are the only ones. See [Global environments](/environments/variable-levels/#global-environments).
 
 ## Where environments are
 
 | Place | What you find |
 |---|---|
-| Top bar | The active environments, at the top right of the window, in one pill with two halves. On the left, the collection environment, with a database icon, in its color or in Luvin green without one. On the right, the global environment, with a globe, or a gray **No global** when there is none. It is always visible while a collection is open. |
+| Top bar | The active environments, at the top right of the window, in one pill with two halves. On the left, the collection environment, with a database icon, in its color or in Luvin green without one. On the right, the global environment, with a globe, or a gray **No global** when there is none. When the workspace has no global environments (its folder is the collection), the pill has only the collection environment half. It is always visible while a collection is open. |
 | Sidebar | The **Environments** panel: click the **Environments** icon at the top of the sidebar. **Global environments** come first, then the environments of the open collection, under a title with its name. The active one has its dot filled in. A row with variables shows how many, such as **3 vars**. |
 | The environment tab | Titled **Environment “name”**. It shows the active environment: its base URLs, credentials, variables and secrets, with a row of every environment at the top. |
 | Runner | The **Environment** list, at the top left while you set up a run. |

@@ -111,9 +111,9 @@ Desmarcar deja el caso en la lista. Para sacarlo, pulsa **Eliminar** en su fila.
 | Un caso tuyo (**Casos con datos propios**) | Lo borra. |
 | Un caso generado | Lo saca de la lista, del runner y de los conteos, y Luvin no lo vuelve a generar. El camino feliz no se puede eliminar. |
 
-Los casos generados eliminados se guardan en el archivo de escenarios del archivo de workflows, en `removed`, así tu equipo tampoco los recibe. Para recuperarlos, abre el menú **⋯** arriba a la derecha de la pestaña **Casos** y elige **Restaurar casos eliminados (N)**.
+Los casos generados eliminados se guardan en el `.luvin.yaml` que está junto al archivo de workflows, en `removed`, así tu equipo tampoco los recibe. Para recuperarlos, abre el menú **⋯** arriba a la derecha de la pestaña **Casos** y elige **Restaurar casos eliminados (N)**.
 
-```yaml title="scenarios/pokemon.arazzo.yaml"
+```yaml title="workflows/pokemon.luvin.yaml"
 removed:
   - pokemonCard::scenario-getPokemon-onFailure-pokemonNotFound
 ```

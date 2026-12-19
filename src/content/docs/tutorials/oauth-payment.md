@@ -45,7 +45,7 @@ One card shows the API `paypal`. It says **In use: OAuth 2.0 · set for every wo
 
 ![The Authorization tab of a workflow, with one card per API](/media/en/workflow-auth.webp)
 
-The client id and the secret are not typed here: they are variables, `{{clientId}}` and `{{clientSecret}}`, that take their values from the active environment. The Arazzo file knows nothing about authorization. Luvin keeps this setting in `flow-auth.yaml`. See [Authorization of a workflow](/authorization/workflow/) and [OAuth 2.0](/authorization/oauth2/).
+The client id and the secret are not typed here: they are variables, `{{clientId}}` and `{{clientSecret}}`, that take their values from the active environment. The Arazzo file knows nothing about authorization. Luvin keeps this setting in `auth.yaml`, in the folder of the collection. See [Authorization of a workflow](/authorization/workflow/) and [OAuth 2.0](/authorization/oauth2/).
 
 ## 4. Run Capture order in Simulation
 

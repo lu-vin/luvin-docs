@@ -82,7 +82,7 @@ A server in the contract written as a path, such as `/api/v2`, is completed with
 
 The file must be of the kind the workflow file asks for. Otherwise the row says *"name" does not look like an OpenAPI document.* (or AsyncAPI).
 
-In a workspace, when the `url` of the row is a path inside the collection, such as `./pokeapi.openapi.yaml`, Luvin saves the file you choose into the collection folder under that path. From then on it is an ordinary contract of the collection: it is still there when you open the collection again, and you can edit it. Outside a workspace, or when `url` is an address or a path outside the collection (`../…`), the file is only linked to the row, read-only, and is not saved with the collection.
+In a workspace, when the `url` of the row is a path inside the collection, such as `../contracts/pokeapi.openapi.yaml` (relative to the workflow file), Luvin saves the file you choose at that path: `contracts/pokeapi.openapi.yaml`. From then on it is an ordinary contract of the collection: it is still there when you open the collection again, and you can edit it. Outside a workspace, or when `url` is an address or a path outside the collection (`../../…`), the file is only linked to the row, read-only, and is not saved with the collection.
 
 ## Read-only, and how to edit it
 
@@ -91,7 +91,7 @@ A downloaded contract, or an attached file that Luvin did not save in the collec
 - The text of a downloaded contract is Luvin's reading of the file. Comments and the original layout may not be there.
 - An attached file shows its text as it was.
 
-To change it, click **Make a local copy**. Luvin adds it to the collection as a file with the same name, and from then on it is an ordinary contract you can edit. See [Edit a contract](/contracts/edit/#make-a-local-copy).
+To change it, click **Make a local copy**. Luvin saves it in the collection's `contracts/` folder with the name of its file, and points the source's `url` in the workflow file to that copy. From then on it is an ordinary contract you can edit. See [Edit a contract](/contracts/edit/#make-a-local-copy).
 
 ## Keep it, or get a newer version
 
@@ -101,9 +101,9 @@ A downloaded contract is not written to the collection folder. In a workspace, L
 
 | You want | Do |
 |---|---|
-| The contract to stay with the collection, also for your team | **Make a local copy**. The file goes into the collection folder, and into git if you use it. A download is remembered only on this computer. |
+| The contract to stay with the collection, also for your team | **Make a local copy**. The file goes into the collection's `contracts/` folder, and into git if you use it. A download is remembered only on this computer. |
 | Always the version published at the address | Keep it remote. Luvin downloads it again each time you open the collection. |
-| A newer version after a local copy | Download the file and import it: a file with the same name replaces the copy. |
+| A newer version after a local copy | Download the file and import it. It goes to `contracts/` with its file name and replaces the file with that name, so give it the copy's name: if Luvin added `-2` to the copy, name it `pokeapi-2.openapi.yaml`. |
 
 While a remote contract is loaded, the row has no **Download** button. Opening the collection again is how you take the version that is published now.
 

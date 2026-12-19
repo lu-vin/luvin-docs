@@ -14,8 +14,10 @@ In a workspace, every request is one readable YAML file. You can open it in any 
 This is the file that Luvin writes for a request named **Create post**: a POST with a Bearer token from a variable and a JSON body.
 
 ```yaml title="requests/create-post.request.yaml"
+kind: request
+version: 13
 name: Create post
-kind: http
+protocol: http
 method: POST
 url: "{{baseUrl}}/posts"
 headers:
@@ -36,11 +38,12 @@ body:
 requiredFields:
   - body:title
   - body:userId
+id: 6f1c2a9e-3b4d-4e5f-8a7b-9c0d1e2f3a4b
 ```
 
 ## Where the files live
 
-Requests are in the `requests/` folder of the collection. A folder in the sidebar is a real subfolder, with a small marker file inside.
+Requests are in the `requests/` folder of the collection. A folder in the sidebar is a real subfolder, with a `_folder.yaml` file inside.
 
 <FileTree>
 
@@ -52,27 +55,29 @@ Requests are in the `requests/` folder of the collection. A folder in the sideba
     - get-post.request.yaml
     - create-post.request.yaml
     - customers/
-      - _folder.request.yaml the folder marker
+      - _folder.yaml the folder file
       - list-customers.request.yaml
       - create-customer.request.yaml
     - uploads/
-      - _folder.request.yaml
+      - _folder.yaml
       - upload-avatar.request.yaml
 
 </FileTree>
 
 - The file name is the request name in lowercase, without accents, with hyphens: **Create post** becomes `create-post.request.yaml`. If the name is taken, Luvin adds `-2`, `-3` and so on.
 - Renaming a request in Luvin renames the file. Dragging a request onto a folder moves the file.
-- The marker `_folder.request.yaml` keeps the visible name of the folder, with spaces and capitals:
+- The file `_folder.yaml` keeps the id of the folder and its visible name, with spaces and capitals:
 
-```yaml title="requests/customers/_folder.request.yaml"
+```yaml title="requests/customers/_folder.yaml"
 kind: folder
+version: 13
 name: Customers
+id: 3d2f8a41-7c6e-4b1a-9f2d-5e8c0a7b6d13
 ```
 
-A subfolder you create by hand on disk also appears in the sidebar, even without a marker. Its name is the name of the folder.
+A subfolder you create by hand on disk also appears in the sidebar, even without a `_folder.yaml`. Its name is the name of the folder.
 
-When a folder has [scripts](/requests/scripts/), its marker also keeps them, under `scripts`, and starts with `version: 2`.
+The same file keeps the folder's place in the sidebar (`seq`), its documentation (`description`) and its [scripts](/requests/scripts/) (`scripts`). In a folder right under `requests/`, it also keeps, under `contract`, the name of the [contract Luvin builds from its requests](/contracts/from-requests/) and the examples you chose not to publish.
 
 ## The keys
 
@@ -80,7 +85,10 @@ Luvin leaves out every key that is empty, so a file only has what the request us
 
 | Key | What it holds |
 |---|---|
-| `name`, `kind` | The name, and the type: `http`, `graphql`, `grpc` or `websocket`. A file without a valid `kind` is not read as a request. |
+| `kind`, `version` | Always `kind: request` and `version: 13`. A file without them is not read as a request: Luvin warns about it, as with a broken file. |
+| `name`, `protocol` | The name, and the type: `http`, `graphql`, `grpc` or `websocket`. |
+| `id` | The stable id of the request. Workflows and other files point to the request by this id, so renaming or moving the file does not break them. Do not change it. |
+| `seq` | The place of the request in its folder, when you have reordered it. |
 | `description` | The text of the request, when it has one. |
 | `method`, `url` | The method (HTTP and GraphQL) and the address. For gRPC the `url` is `host:port`; for WebSocket it starts with `ws://` or `wss://`. |
 | `params`, `headers` | A list of rows (see below). In gRPC the headers are saved as `metadata`. |
@@ -92,8 +100,10 @@ Luvin leaves out every key that is empty, so a file only has what the request us
 | `autoHeadersOff` | The automatic headers you unticked, in lowercase. |
 | `requiredFields` | The fields you marked as required, such as `query:bank` or `body:title`. |
 | `examples` | The responses saved as examples. |
+| `requestVariables` | The variables of the request itself. See [Where a variable lives](/environments/variable-levels/). |
+| `contract` | HTTP: the operation of the team contract the request comes from. See [Requests from your team's contract](/contracts/team-contract/). |
 | `vars`, `asserts` | HTTP and GraphQL: the rows of the **Variables** and **Checks** tabs. See [Variables and checks](/requests/variables-and-checks/#in-the-request-file). |
-| `scripts` | HTTP and GraphQL: the code of the **Scripts** tab, in `before` (**Before request**) and `after` (**After response**). A file with scripts starts with `version: 2`. See [Scripts](/requests/scripts/#how-scripts-are-saved). |
+| `scripts` | HTTP and GraphQL: the code of the **Scripts** tab, in `before` (**Before request**) and `after` (**After response**). See [Scripts](/requests/scripts/#how-scripts-are-saved). |
 
 ### Rows
 
@@ -118,8 +128,10 @@ params:
 A file field of a **Multipart Form** keeps the path of the file, not its content:
 
 ```yaml title="requests/uploads/upload-avatar.request.yaml"
+kind: request
+version: 13
 name: Upload avatar
-kind: http
+protocol: http
 method: POST
 url: "{{baseUrl}}/avatars"
 auth:
@@ -190,12 +202,12 @@ auth:
 Only the fields listed above are treated as secrets. Everything else you type in the **Authorization** tab, such as a username, a Client ID or an Access Key ID, is written to the file as it is. Use a `{{variable}}` for any value you do not want in git.
 :::
 
-The authorization of the whole collection is written to `collection.yaml`, with the same rules:
+The authorization of the whole collection is written to `auth.yaml`, under `collection`, with the same rules:
 
-```yaml title="collection.yaml"
-version: 1
-name: Shop
-auth:
+```yaml title="auth.yaml"
+kind: auth
+version: 13
+collection:
   type: bearer
   token: "{{token}}"
 ```

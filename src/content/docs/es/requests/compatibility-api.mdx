@@ -131,7 +131,7 @@ Los miembros de abajo corren tal cual. Lo que no está aquí falla con un mensaj
 | `pm.variables` | `get`, `has`, `set`, `unset`, `clear`, `toObject`, `replaceIn` | `get` encuentra el valor en cualquier nivel, como lo haría `{{nombre}}`. `set` dura solo este envío. |
 | `pm.environment` | `get`, `has`, `set`, `unset`, `clear`, `toObject`, `replaceIn`, `name` | El ambiente activo. `set` guarda un valor actual en este equipo. |
 | `pm.collectionVariables` | `get`, `has`, `set`, `unset`, `clear`, `toObject`, `replaceIn` | Las variables de la colección. `set` guarda un valor actual en este equipo. |
-| `pm.globals` | `get`, `has`, `set`, `unset`, `clear`, `toObject`, `replaceIn` | El ambiente global activo. `set` guarda un valor actual en este equipo. |
+| `pm.globals` | `get`, `has`, `set`, `unset`, `clear`, `toObject`, `replaceIn` | El ambiente global activo. `set` guarda un valor actual en este equipo. En un workspace cuya carpeta es la colección, que no tiene ambientes globales, `set` y `unset` van al valor actual del ambiente activo. |
 | `pm.iterationData` | `get`, `has`, `toObject` | La fila del archivo de datos en el runner. Vacío cuando pulsas **Enviar**. |
 
 `replaceIn("{{baseUrl}}/orders")` devuelve el texto con sus `{{variables}}` reemplazadas. Los valores siempre se guardan como texto: un objeto se guarda como JSON. Una variable secreta de la colección vive en un ambiente, porque en Luvin los secretos solo viven en los ambientes: `pm.collectionVariables.get` y `set` la encuentran igual ahí.
@@ -222,7 +222,7 @@ Muchas colecciones siguen usando la API que tenía Postman antes de `pm`. Luvin 
 | `bru.getEnvVar`, `setEnvVar` | El ambiente activo. `setEnvVar` guarda un valor actual en este equipo. |
 | `bru.getEnvName()` | El nombre del ambiente activo. |
 | `bru.getCollectionVar` | Una variable de la colección. |
-| `bru.getGlobalEnvVar`, `setGlobalEnvVar` | El ambiente global activo. |
+| `bru.getGlobalEnvVar`, `setGlobalEnvVar` | El ambiente global activo, igual que `pm.globals`. |
 | `bru.getRequestVar` | Una variable del request. |
 | `bru.getRequestName()` | El nombre del request. |
 | `bru.interpolate(texto)` | El texto con sus `{{variables}}` reemplazadas. |

@@ -93,7 +93,7 @@ En el panel de un paso, **Marcar campos obligatorios** (o **Campos obligatorios 
 
 ## Cómo arma Luvin un contrato por ti
 
-Un archivo Arazzo necesita un contrato al que apuntar. Luvin crea uno desde tus requests, **uno por cada carpeta de requests**, con el nombre de la carpeta, en `requests/_contracts` de la colección. Cada request es una operación, y los pasos apuntan a ella con el nombre del contrato: un paso de **Crear pedido**, en la carpeta `pedidos`, llama a `$sourceDescriptions.pedidos.crearPedido`.
+Un archivo Arazzo necesita un contrato al que apuntar. Luvin crea uno desde tus requests, **uno por cada carpeta de requests**, con el nombre de la carpeta, en `contracts/generated/` de la colección. Cada request es una operación, y los pasos apuntan a ella con el nombre del contrato: un paso de **Crear pedido**, en la carpeta `pedidos`, llama a `$sourceDescriptions.pedidos.crearPedido`.
 
 Dos requests de una carpeta con el mismo método y la misma ruta, como dos variantes de `GET /items`, son una sola operación, y cada request es un ejemplo con nombre de ella.
 

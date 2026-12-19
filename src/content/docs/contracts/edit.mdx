@@ -160,10 +160,12 @@ A contract that was downloaded from a URL, or that you attached to a row with **
 
 </Steps>
 
-Luvin adds the contract as a file of the collection, with the same name. The top bar now says *imported, it’s yours* and you can edit it. Workflows keep using it, now from the copy.
+Luvin saves the copy in the collection's `contracts/` folder, with the name of its file: `contracts/pokeapi.openapi.yaml`. If that name is taken, it adds `-2`, `-3`… before the first dot, as in `contracts/pokeapi-2.openapi.yaml`. In the same change, the `url` of the source in the Arazzo file points to the copy, with a path relative to the workflow file: `../contracts/pokeapi.openapi.yaml`. When you open the collection again, Luvin reads the copy from there, with no notice about files outside their folder.
+
+The top bar now says *imported, it’s yours* and you can edit it. Workflows keep using it, now from the copy.
 
 <Aside type="note">
-From then on, the copy and the original are separate. Edits to the copy do not change the original, and changes published at the URL do not reach your copy. To take a newer version, import the new file: a file with the same name replaces the copy.
+From then on, the copy and the original are separate. Edits to the copy do not change the original, and changes published at the URL do not reach your copy. To take a newer version, import the new file with the copy's file name: it replaces the file of `contracts/` with that name.
 </Aside>
 
 The text of a downloaded contract is Luvin's reading of the file, so comments and the original layout may not be there. An attached file keeps its text as it was.

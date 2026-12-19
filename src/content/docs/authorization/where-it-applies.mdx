@@ -15,7 +15,7 @@ Luvin keeps authorization in four places. Each one answers a different question:
 |---|---|---|---|---|
 | Covers | One saved request | Requests set to **Inherit from collection** | The steps of a workflow, per API | Steps whose API uses **From the contract** |
 | Types | All, plus **Inherit from collection** | All except **Inherit from collection** | All, plus **From the contract** and **Inherit from collection** | One value per `securitySchemes` entry of the contract |
-| Saved in | `requests/<name>.request.yaml` | `collection.yaml` | `flow-auth.yaml` | The environment (values encrypted on this computer) |
+| Saved in | `requests/<name>.request.yaml` | `auth.yaml`, under `collection` | `auth.yaml`, under `apis` (all workflows), and `workflows/<name>.luvin.yaml` (one workflow) | The environment (values encrypted on this computer) |
 | Sign-in for OAuth 2.0 | **Get new token** | **Get new token** | **Sign in**, or **Run** | Not applicable: you paste a token |
 
 ## How to reach each one

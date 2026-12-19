@@ -32,9 +32,9 @@ Armas un workflow con los tres requests. Luvin escribe dos contratos en la colec
 
 ![La sección Contratos con auth y pedidos, y el menú de pedidos abierto con Abrir, Editar encabezado, Renombrar…, Exportar… y Eliminar…](/media/es/contracts-tree-menu.webp)
 
-El archivo `requests/_contracts/pedidos.openapi.yaml` empieza así:
+El archivo `contracts/generated/pedidos.openapi.yaml` empieza así:
 
-```yaml title="requests/_contracts/pedidos.openapi.yaml"
+```yaml title="contracts/generated/pedidos.openapi.yaml"
 openapi: 3.0.3
 info:
   title: pedidos
@@ -65,7 +65,7 @@ Cada request es una operación. Su nombre es el `summary`, su descripción es la
 
 | Tus requests | El contrato |
 |---|---|
-| Una carpeta justo dentro de los requests, como `pedidos/` | Un contrato con el nombre de la carpeta: `pedidos`. Su archivo es `requests/_contracts/pedidos.openapi.yaml`. |
+| Una carpeta justo dentro de los requests, como `pedidos/` | Un contrato con el nombre de la carpeta: `pedidos`. Su archivo es `contracts/generated/pedidos.openapi.yaml`. |
 | Una subcarpeta, como `pedidos/devoluciones/` | Un tag del mismo contrato, con la descripción de la subcarpeta. |
 | Requests en la raíz, fuera de toda carpeta | Un contrato con el nombre de la colección. |
 | Dos requests de una carpeta con el mismo método y la misma ruta, como dos variantes de `GET /orders` | Una sola operación. Sus parámetros se juntan y cada request es un ejemplo con nombre. |
@@ -120,7 +120,7 @@ example:
   expires_in: 3600
 ```
 
-Los contratos que armó una versión anterior de Luvin pueden tener valores reales. Luvin los limpia al abrir la colección, y lo avisa una vez: *Luvin ocultó 2 valores secretos (tokens, contraseñas o valores de variables secretas) en los contratos que arma desde los requests. En su lugar, los archivos dicen &lt;valor oculto&gt;.*
+Si alguien edita un contrato generado fuera de Luvin y le deja un valor real, Luvin lo oculta al abrir la colección, guarda el archivo en ese momento y lo avisa una vez: *Luvin ocultó 2 valores secretos (tokens, contraseñas o valores de variables secretas) en los contratos que arma desde los requests. En su lugar, los archivos dicen &lt;valor oculto&gt;.*
 
 Un valor personal sin nombre de credencial, como un teléfono en un ejemplo, no se oculta solo. Las [sugerencias](/es/contracts/suggestions/) del contrato lo señalan, primero en la lista, con **Ocultar**.
 
@@ -137,7 +137,7 @@ Puedes editar un contrato generado: su encabezado, en la vista, o cualquier cosa
 
 Lo que editas en los parámetros y el body no se pierde: llega al request, y del request a los pasos, con un aviso y **Deshacer**. Mira [Lo que editas en el contrato generado llega al request](/es/design/step-follows/#lo-que-editas-en-el-contrato-generado-llega-al-request).
 
-Para saber qué cambiaste, Luvin guarda una copia de lo último que generó en `.luvin/contracts-generated.yaml`, dentro de la colección. Si ese archivo se pierde, Luvin toma toda diferencia como tuya: no se pierde nada, pero las partes que cambiaste dejan de actualizarse.
+Para saber qué cambiaste, Luvin guarda una copia de lo último que generó en `.luvin/contracts.yaml`, dentro de la colección. Si ese archivo se pierde, Luvin toma toda diferencia como tuya: no se pierde nada, pero las partes que cambiaste dejan de actualizarse.
 
 <Aside type="caution">
 Los comentarios que escribes en el YAML de un contrato generado se pierden cuando Luvin reescribe el archivo. Tus cambios de datos se respetan.
@@ -157,7 +157,7 @@ Los comentarios que escribes en el YAML de un contrato generado se pierden cuand
 
 ![El diálogo Renombrar el contrato «pedidos», con su Nombre, la opción Renombrar también la carpeta de requests «pedidos» y Lo usan 1 workflow(s)](/media/es/contract-rename.webp)
 
-El diálogo dice cuántos workflows usan el contrato, por ejemplo *Lo usan 1 workflow(s): se actualizan solos.* En un solo cambio, Luvin renombra el archivo y el título, y actualiza los archivos de workflows, `flow-auth.yaml`, los ambientes y los archivos de `.luvin/`. Un aviso dice *Renombraste el contrato:* con el nombre anterior y el nuevo, y **Deshacer** lo revierte todo.
+El diálogo dice cuántos workflows usan el contrato, por ejemplo *Lo usan 1 workflow(s): se actualizan solos.* En un solo cambio, Luvin renombra el archivo y el título, y actualiza los archivos de workflows, la autorización, los ambientes y los archivos de `.luvin/`. Un aviso dice *Renombraste el contrato:* con el nombre anterior y el nuevo, y **Deshacer** lo revierte todo.
 
 Si el nombre está ocupado, el diálogo dice *Ya hay un contrato o una fuente que se llama «nombre».*
 
@@ -182,26 +182,13 @@ Todo va a la Papelera.
 
 Luvin también limpia solo: un contrato generado que se quedó sin operaciones y que ningún workflow usa se elimina.
 
-## Contratos de una versión anterior
-
-Las versiones anteriores de Luvin armaban un contrato por URL base, con nombres como `baseUrl`, `apiUrl` o `baseUrl2`. La primera vez que abres una colección así, Luvin los ordena por carpeta, una sola vez:
-
-1. arma un contrato por cada carpeta de requests;
-2. les pasa lo que habías editado;
-3. actualiza los archivos de workflows, `flow-auth.yaml` y los ambientes;
-4. oculta los secretos de los ejemplos.
-
-Un aviso cuenta lo que cambió, por ejemplo *Luvin ordenó tus contratos por carpetas: apiUrl → auth, …* y *Tus workflows siguen llamando a las mismas operaciones.* Un contrato que ya no usaba ningún request aparece como *(sin requests) → eliminado*. **Deshacer** lo deja todo como estaba, mientras la app está abierta.
-
-Cada paso sigue llamando a la misma operación con la misma autorización. Los archivos que cambian se escriben con la nueva versión de formato, así que una versión anterior de Luvin los puede leer pero no los pisa.
-
 ## Exportar un contrato
 
 Abre el menú **⋯** del contrato y elige **Exportar…**. Luvin guarda su YAML en un archivo que eliges. **Exportar…** también está en el menú de los contratos que agregaste tú.
 
 ## Un contrato que agregaste nunca se cambia
 
-Todo esto vale solo para los contratos de `requests/_contracts/`. Un OpenAPI que importaste o escribiste queda como lo escribiste: Luvin nunca lo cambia, y su menú no tiene **Renombrar…**. Ver [Editar un contrato](/es/contracts/edit/).
+Todo esto vale solo para los contratos de `contracts/generated/`. Un OpenAPI que importaste o escribiste queda como lo escribiste: Luvin nunca lo cambia, y su menú no tiene **Renombrar…**. Ver [Editar un contrato](/es/contracts/edit/).
 
 Los requests que salieron de un contrato que agregaste no van en estos contratos: los workflows usan la operación de ese contrato. Mira [Requests que salen del contrato del equipo](/es/contracts/team-contract/).
 

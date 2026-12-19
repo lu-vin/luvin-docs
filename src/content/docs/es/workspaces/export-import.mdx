@@ -20,9 +20,11 @@ Exportar la colección Pokédex guarda `Pokédex.luvin.json`:
   "exportedAt": "2026-11-26T15:04:05.000Z",
   "name": "Pokédex",
   "files": [
-    { "path": "collection.yaml", "text": "version: 1\nname: Pokédex\n…" },
-    { "path": "environments/local.yaml", "text": "name: local\n…\nsecrets:\n  - apiKey\n…" },
-    { "path": "pokemon.arazzo.yaml", "text": "arazzo: 1.0.1\n…" }
+    { "path": "collection.yaml", "text": "# Luvin collection: …\nkind: collection\nversion: 13\n…\nname: Pokédex\n" },
+    { "path": "contracts/pokeapi.openapi.yaml", "text": "openapi: 3.0.3\n…" },
+    { "path": "environments/local.yaml", "text": "# Luvin environment. …\nkind: environment\nversion: 13\nname: local\n…\nsecrets:\n  - apiKey\n…" },
+    { "path": "workflows/pokemon.arazzo.yaml", "text": "arazzo: 1.0.1\n…" },
+    { "path": "workflows/pokemon.luvin.yaml", "text": "# Luvin: …\nkind: workflow\nversion: 13\n…" }
   ]
 }
 ```
@@ -49,12 +51,12 @@ Todos los archivos que Luvin lee de la carpeta de la colección, tal cual están
 
 | Va | No va |
 |---|---|
-| `collection.yaml`, con la autorización de la colección (sin sus secretos) y sus scripts | Los **valores de los secretos**: las variables secretas de los ambientes y la autorización guardada como secreta. Quedan cifrados en este equipo |
-| Los requests y sus carpetas (`requests/`), con sus scripts y ejemplos guardados | Los **valores que guardan los scripts** con `pm.environment.set` y parecidos (valores actuales) |
-| Los archivos Arazzo, los contratos OpenAPI y AsyncAPI, los mocks y los archivos `.proto` | El ambiente elegido, en qué colecciones confías, los resultados y el historial |
+| `collection.yaml`, con las variables y los scripts de la colección, y `auth.yaml`, con la autorización (sin sus secretos) | Los **valores de los secretos**: las variables secretas de los ambientes y la autorización guardada como secreta. Quedan cifrados en este equipo |
+| Los requests y sus carpetas (`requests/`), con sus variables, sus scripts y sus ejemplos guardados | Los **valores que guardan los scripts** con `pm.environment.set` y parecidos (valores actuales) |
+| Los archivos Arazzo (`workflows/`), los contratos OpenAPI y AsyncAPI (`contracts/`), los mocks y los archivos `.proto` | El ambiente elegido, en qué colecciones confías, los resultados y el historial |
 | Los ambientes (`environments/`), con los **nombres** de sus variables secretas | **Los archivos que manda un request** (un body de archivo): el request conserva su nombre, y quien importa elige el archivo de nuevo |
-| Los casos de cada workflow (`scenarios/`), `flow-auth.yaml`, `README.md` y las variables de `.luvin/` | Los archivos de la carpeta que Luvin no lee. El diálogo los nombra |
-| Las **imágenes de la documentación** (`docs/images/`), si dejas marcada **Llevar las imágenes de la documentación**. Mira [Imágenes en la documentación](/es/document/images/#al-exportar-e-importar) | |
+| Los inputs, los casos y la autorización de cada workflow (`workflows/*.luvin.yaml`) y el `README.md` | Los archivos de la carpeta que Luvin no lee. El diálogo los nombra |
+| Las **imágenes de la documentación** (`docs/images/`), si dejas marcada **Llevar las imágenes de la documentación**. Mira [Imágenes en la documentación](/es/document/images/#al-exportar-e-importar) | Lo que deriva Luvin (`.luvin/`): Luvin lo vuelve a calcular después de importar |
 | Las URLs de los contratos que vienen de una URL, para volver a descargarlos | |
 
 Si la colección usa variables del **ambiente global** activo que no define ella misma, una casilla ofrece llevarlas, marcada. Las secretas van sin valor. Mira [Dónde vive una variable](/es/environments/variable-levels/).
@@ -99,7 +101,7 @@ Si llegaron secretos sin valor, un aviso los lista: **Faltan 1 secreto(s) de «P
 
 Una colección importada nunca llega confiada, aunque confiaras en ella en la otra computadora. Sus scripts no corren hasta que lo digas: Luvin pregunta **¿Confías en esta colección?** antes de correr uno, como con las colecciones de Postman y Bruno. Mira [Scripts](/es/requests/scripts/).
 
-Las variables de un ambiente global que venían en el archivo se suman al global del mismo nombre. Una variable que ya existe nunca se pisa.
+Las variables de un ambiente global que venían en el archivo se suman al global del mismo nombre. Una variable que ya existe nunca se pisa. Si la carpeta del workspace es la colección, que no tiene ambientes globales, van en cambio a cada ambiente de la colección importada que no las tiene.
 
 ### Cuando no se importa nada
 

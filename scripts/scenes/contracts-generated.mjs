@@ -81,11 +81,12 @@ export default (ctx) => {
     const createBody = { mode: 'json', text: json({ customer: 'Ana', lines: [{ sku: 'SKU-100', qty: 2 }] }) }
     const ct = [{ key: 'Content-Type', value: 'application/json' }]
     mkdirSync(path.join(dir, 'requests', N.orders), { recursive: true })
-    writeFileSync(path.join(dir, 'requests', N.orders, '_folder.request.yaml'), YAML.stringify({ version: 5, kind: 'folder', name: N.orders, description: `${TEXT.folderDocs}\n` }, { blockQuote: 'literal' }))
+    writeFileSync(path.join(dir, 'requests', N.orders, '_folder.yaml'), YAML.stringify({ kind: 'folder', version: 13, name: N.orders, description: `${TEXT.folderDocs}\n` }, { blockQuote: 'literal' }))
     req(`auth/login.request.yaml`, {
-      version: 2,
+      kind: 'request',
+      version: 13,
       name: N.login,
-      kind: 'http',
+      protocol: 'http',
       method: 'POST',
       url: '{{api_url}}/login',
       headers: ct,
@@ -93,9 +94,10 @@ export default (ctx) => {
       auth: { type: 'none' },
     })
     req(`${N.orders}/create-order.request.yaml`, {
-      version: 10,
+      kind: 'request',
+      version: 13,
       name: N.create,
-      kind: 'http',
+      protocol: 'http',
       method: 'POST',
       url: '{{api_url}}/orders',
       description: TEXT.createDesc,
@@ -121,9 +123,10 @@ export default (ctx) => {
       ],
     })
     req(`${N.orders}/get-order.request.yaml`, {
-      version: 2,
+      kind: 'request',
+      version: 13,
       name: N.get,
-      kind: 'http',
+      protocol: 'http',
       method: 'GET',
       url: '{{api_url}}/orders/:orderId',
       description: TEXT.getDesc,
@@ -136,7 +139,7 @@ export default (ctx) => {
     mkdirSync(envDir, { recursive: true })
     const existing = readdirSync(envDir).find((f) => f.endsWith('.yaml'))
     const envFile = path.join(envDir, existing ?? 'local.yaml')
-    const env = existing ? (YAML.parse(readFileSync(envFile, 'utf8')) ?? {}) : { name: 'local', servers: {}, id: 'local-0016-docs' }
+    const env = existing ? (YAML.parse(readFileSync(envFile, 'utf8')) ?? {}) : { kind: 'environment', version: 13, name: 'local', servers: {}, id: 'local-0016-docs' }
     env.variables = { ...(env.variables ?? {}), api_url: API, api_key: 'demo-key-123', password: 'demo' }
     writeFileSync(envFile, YAML.stringify(env))
   }
@@ -278,7 +281,7 @@ export default (ctx) => {
     await shot(page, 'contract-delete')
     await del.getByRole('button', { name: L('Cancelar', 'Cancel') }).click()
     // Los contratos como quedaron, para citarlos en la documentación (no se publican).
-    const contracts = path.join(dir, 'requests', '_contracts')
+    const contracts = path.join(dir, 'contracts', 'generated')
     for (const f of readdirSync(contracts)) writeFileSync(path.join(ctx.OUT, `_${f}`), readFileSync(path.join(contracts, f), 'utf8'))
     await done()
   }

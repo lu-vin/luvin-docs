@@ -163,24 +163,25 @@ The test data is in the **Inputs** tab.`,
     writeFileSync(path.join(images, screen), SCREEN)
     writeFileSync(path.join(images, lienzo), canvas)
     const link = (text, from) => text.replace(/IMG_SCREEN/g, `${from}docs/images/${screen}`).replace(/IMG_CANVAS/g, `${from}docs/images/${lienzo}`).replace(/IMG_MISSING/g, `${from}docs/images/resultados-0a1b2c.png`)
-    // Las docs del archivo y del workflow, en sus description (Arazzo estándar).
-    const file = path.join(dir, readdirSync(dir).find((f) => f.endsWith('.arazzo.yaml')))
+    // Las docs del archivo y del workflow, en sus description (Arazzo estándar). El Arazzo está en workflows/.
+    const workflows = path.join(dir, 'workflows')
+    const file = path.join(workflows, readdirSync(workflows).find((f) => f.endsWith('.arazzo.yaml')))
     const doc = YAML.parseDocument(readFileSync(file, 'utf8'))
-    doc.setIn(['info', 'description'], link(L.file, ''))
+    doc.setIn(['info', 'description'], link(L.file, '../'))
     const flows = doc.get('workflows')
     const card = flows.items.find((w) => w.get('workflowId') === 'pokemonCard')
-    card.set('description', link(L.workflow, ''))
+    card.set('description', link(L.workflow, '../'))
     writeFileSync(file, doc.toString({ lineWidth: 0 }))
     // Una carpeta de requests documentada, con un request.
     const folder = path.join(dir, 'requests', 'pokemon')
     mkdirSync(folder, { recursive: true })
-    writeFileSync(path.join(folder, '_folder.request.yaml'), YAML.stringify({ version: 5, kind: 'folder', name: L.folder, description: L.folderDocs }))
+    writeFileSync(path.join(folder, '_folder.yaml'), YAML.stringify({ kind: 'folder', version: 13, name: L.folder, description: L.folderDocs }))
     writeFileSync(
       path.join(folder, 'buscar.request.yaml'),
-      YAML.stringify({ name: L.request, kind: 'http', description: link(L.req, '../../'), method: 'GET', url: 'https://pokeapi.co/api/v2/pokemon/{{pokemon}}' }, { lineWidth: 0, blockQuote: 'literal' }),
+      YAML.stringify({ kind: 'request', version: 13, name: L.request, protocol: 'http', description: link(L.req, '../../'), method: 'GET', url: 'https://pokeapi.co/api/v2/pokemon/{{pokemon}}' }, { lineWidth: 0, blockQuote: 'literal' }),
     )
-    writeFileSync(path.join(folder, 'referencias.request.yaml'), YAML.stringify({ name: L.tricky_name, kind: 'http', description: L.tricky, method: 'GET', url: 'https://pokeapi.co/api/v2/pokemon/{{pokemon}}' }, { lineWidth: 0, blockQuote: 'literal' }))
-    writeFileSync(path.join(folder, 'resultados.request.yaml'), YAML.stringify({ name: L.missing_name, kind: 'http', description: link(L.missing, '../../'), method: 'GET', url: 'https://pokeapi.co/api/v2/pokemon?limit=20' }, { lineWidth: 0, blockQuote: 'literal' }))
+    writeFileSync(path.join(folder, 'referencias.request.yaml'), YAML.stringify({ kind: 'request', version: 13, name: L.tricky_name, protocol: 'http', description: L.tricky, method: 'GET', url: 'https://pokeapi.co/api/v2/pokemon/{{pokemon}}' }, { lineWidth: 0, blockQuote: 'literal' }))
+    writeFileSync(path.join(folder, 'resultados.request.yaml'), YAML.stringify({ kind: 'request', version: 13, name: L.missing_name, protocol: 'http', description: link(L.missing, '../../'), method: 'GET', url: 'https://pokeapi.co/api/v2/pokemon?limit=20' }, { lineWidth: 0, blockQuote: 'literal' }))
     // El ambiente trae el Pokémon que busca el request.
     const envDir = path.join(dir, 'environments')
     const envFile = path.join(envDir, readdirSync(envDir)[0])

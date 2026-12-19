@@ -49,7 +49,7 @@ The levels are the ones of the variables card. See [Variable levels](/environmen
 |---|---|---|
 | `'environment'` | The active environment of the collection | Yes: a current value on this computer |
 | `'collection'` | The collection variables | Yes: a current value on this computer |
-| `'global'` | The active global environment. If there is none, Luvin creates one named like the active environment | Yes: a current value on this computer |
+| `'global'` | The active global environment. If there is none, Luvin creates one named like the active environment. In a workspace whose folder is the collection, which has no global environments, setting or unsetting goes to the active environment, and no global environment is created | Yes: a current value on this computer |
 | `'run'` | Only for this send or this run: for example, the after-response script of the same request reads it | Yes, and it is not kept |
 | `'request'` | The variables of this request | No: `lu.get` reads it, and its value is in the request's file |
 

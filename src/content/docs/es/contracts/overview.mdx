@@ -72,13 +72,13 @@ Esta única operación es lo que Luvin necesita para diseñar, ejecutar y simula
 
 Un archivo de workflows (el archivo Arazzo) lista los contratos que usa en `sourceDescriptions`. Cada uno tiene un nombre, una dirección y un tipo:
 
-```yaml title="pokemon.arazzo.yaml"
+```yaml title="workflows/pokemon.arazzo.yaml"
 sourceDescriptions:
   - name: pokeapi
-    url: ./pokeapi.openapi.yaml
+    url: ../contracts/pokeapi.openapi.yaml
     type: openapi
   - name: pokedexEvents
-    url: ./pokedex-events.asyncapi.yaml
+    url: ../contracts/pokedex-events.asyncapi.yaml
     type: asyncapi
 ```
 

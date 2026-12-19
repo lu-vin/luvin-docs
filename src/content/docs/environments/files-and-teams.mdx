@@ -19,13 +19,14 @@ The shop collection has two environments. In the workspace folder:
   - luvin.yaml
   - shop/
     - collection.yaml
-    - shop.openapi.yaml
-    - orders.arazzo.yaml
+    - contracts/
+      - shop.openapi.yaml
+    - workflows/
+      - orders.arazzo.yaml
+      - orders.luvin.yaml
     - environments/
       - local.yaml
       - staging.yaml
-    - scenarios/
-      - orders.arazzo.yaml
 
 </FileTree>
 
@@ -33,6 +34,8 @@ And `staging.yaml`, after Ana filled it in:
 
 ```yaml title="my-workspace/shop/environments/staging.yaml"
 # Luvin environment. Secret and credential values are not stored here: they live encrypted on each computer.
+kind: environment
+version: 13
 name: staging
 color: yellow
 servers:
@@ -61,13 +64,14 @@ Capitals become lowercase, accents are removed and anything that is not a letter
 
 If a file has a name that does not match, such as `prod.yaml` for the environment `production`, Luvin keeps writing to `prod.yaml`. When you rename the environment in the app, it moves to the file of its new name.
 
-Global environments, collection variables and request variables live in hidden `.luvin/` folders: `.luvin/environments/` at the root of the workspace, and `.luvin/variables.yaml` and `.luvin/request-variables.yaml` in each collection. They are committed like any other file and never hold secret values. See [Where a variable lives](/environments/variable-levels/).
+Global environments live in the `environments/` folder at the root of the workspace. When the workspace folder is the collection, that folder holds the collection's environments, and there are no global ones. Collection variables live in `collection.yaml`, under `variables`, and the variables of a request live inside its `.request.yaml`, under `requestVariables`. They are committed like any other file and never hold secret values. See [Where a variable lives](/environments/variable-levels/).
 
 ## The format of the file
 
 | Key | What it holds |
 |---|---|
 | The comment on the first line | Written in English, whatever the language of the app, so files do not change between teammates. |
+| `kind` and `version` | The type of file (`environment`) and the version of its format. |
 | `name` | The visible name. |
 | `color` | `gray`, `green`, `blue`, `purple`, `yellow`, `orange` or `red`. Missing means no color. Any other value is ignored. |
 | `servers` | The base URLs, by name: those of the contracts and your own. Empty ones are not written. |
@@ -90,7 +94,7 @@ Each computer stores the secret values and credentials of an environment under i
 |---|---|
 | `environments/*.yaml` | Yes. They hold no secret values. |
 | A value under `variables` | Only if anyone in the repository may read it. Otherwise make it a secret. |
-| Values in **Inputs** and cases (`scenarios/`) | They are written as typed. Use `{{clientSecret}}` there, never the value. |
+| Values in **Inputs** and cases (`workflows/*.luvin.yaml`) | They are written as typed. Use `{{clientSecret}}` there, never the value. |
 | Secret values and credentials | They are never in the folder, so there is nothing to commit. |
 | The active environment | It is remembered per computer, not in the files. |
 
@@ -111,9 +115,9 @@ If someone runs against the real API with a credential missing, a notice above t
 In the README of the workspace or the collection, list the secrets each environment needs and who can give them. See [Keep a workspace in git](/workspaces/git/).
 </Aside>
 
-### Values are per computer, and per copy
+### Values are per computer
 
-Secret values belong to this computer and to this copy of the workspace. Two clones of the same repository on the same computer, or a clone and a git worktree, do not share them: type them in each copy. Deleting a collection from the workspace with its files also deletes its secrets from this computer.
+Secret values belong to this computer. They are stored by the `id` of the collection, which is in its `collection.yaml`, so two clones of the same repository on the same computer, or a clone and a git worktree, share them. Moving the folder does not lose them either. Deleting a collection from the workspace with its files also deletes its secrets from this computer.
 
 ## Edit a file by hand
 

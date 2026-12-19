@@ -19,13 +19,14 @@ La colección de la tienda tiene dos ambientes. En la carpeta del workspace:
   - luvin.yaml
   - shop/
     - collection.yaml
-    - shop.openapi.yaml
-    - orders.arazzo.yaml
+    - contracts/
+      - shop.openapi.yaml
+    - workflows/
+      - orders.arazzo.yaml
+      - orders.luvin.yaml
     - environments/
       - local.yaml
       - staging.yaml
-    - scenarios/
-      - orders.arazzo.yaml
 
 </FileTree>
 
@@ -33,6 +34,8 @@ Y `staging.yaml`, después de que Ana lo completó:
 
 ```yaml title="my-workspace/shop/environments/staging.yaml"
 # Luvin environment. Secret and credential values are not stored here: they live encrypted on each computer.
+kind: environment
+version: 13
 name: staging
 color: yellow
 servers:
@@ -61,13 +64,14 @@ Las mayúsculas pasan a minúsculas, se quitan los acentos y todo lo que no es l
 
 Si un archivo tiene un nombre que no coincide, como `prod.yaml` para el ambiente `production`, Luvin sigue escribiendo en `prod.yaml`. Cuando renombras el ambiente en la app, pasa al archivo de su nombre nuevo.
 
-Los ambientes globales, las variables de la colección y las variables de request viven en carpetas ocultas `.luvin/`: `.luvin/environments/` en la raíz del workspace, y `.luvin/variables.yaml` y `.luvin/request-variables.yaml` en cada colección. Se suben a git como cualquier otro archivo y nunca guardan valores secretos. Consulta [Dónde vive una variable](/es/environments/variable-levels/).
+Los ambientes globales viven en la carpeta `environments/` de la raíz del workspace. Cuando la carpeta del workspace es la colección, esa carpeta tiene los ambientes de la colección, y no hay globales. Las variables de la colección van en `collection.yaml`, bajo `variables`, y las de un request van dentro de su `.request.yaml`, bajo `requestVariables`. Se suben a git como cualquier otro archivo y nunca guardan valores secretos. Consulta [Dónde vive una variable](/es/environments/variable-levels/).
 
 ## El formato del archivo
 
 | Clave | Qué guarda |
 |---|---|
 | El comentario de la primera línea | Va en inglés, sea cual sea el idioma de la app, para que los archivos no cambien entre personas del equipo. |
+| `kind` y `version` | El tipo de archivo (`environment`) y la versión de su formato. |
 | `name` | El nombre visible. |
 | `color` | `gray`, `green`, `blue`, `purple`, `yellow`, `orange` o `red`. Si falta, el ambiente no tiene color. Cualquier otro valor se ignora. |
 | `servers` | Las URLs base, por nombre: las de los contratos y las tuyas. Las vacías no se escriben. |
@@ -90,7 +94,7 @@ Cada equipo guarda los valores de los secretos y las credenciales de un ambiente
 |---|---|
 | `environments/*.yaml` | Sí. No guardan valores de secretos. |
 | Un valor en `variables` | Solo si cualquiera con acceso al repositorio puede leerlo. Si no, conviértelo en secreto. |
-| Los valores de **Inputs** y de los casos (`scenarios/`) | Se escriben tal como los tecleaste. Ahí usa `{{clientSecret}}`, nunca el valor. |
+| Los valores de **Inputs** y de los casos (`workflows/*.luvin.yaml`) | Se escriben tal como los tecleaste. Ahí usa `{{clientSecret}}`, nunca el valor. |
 | Los valores de secretos y credenciales | Nunca están en la carpeta, así que no hay nada que subir. |
 | El ambiente activo | Se recuerda en cada equipo, no en los archivos. |
 
@@ -111,9 +115,9 @@ Si alguien ejecuta contra la API real con una credencial vacía, un aviso sobre 
 En el README del workspace o de la colección, lista los secretos que necesita cada ambiente y quién puede dártelos. Mira [Llevar un workspace en git](/es/workspaces/git/).
 </Aside>
 
-### Los valores son por equipo, y por copia
+### Los valores son por equipo
 
-Los valores de los secretos son de este equipo y de esta copia del workspace. Dos clones del mismo repositorio en el mismo equipo, o un clon y un worktree de git, no los comparten: escríbelos en cada copia. Si quitas una colección del workspace junto con sus archivos, también se borran sus secretos de este equipo.
+Los valores de los secretos son de este equipo. Se guardan por el `id` de la colección, que está en su `collection.yaml`, así que dos clones del mismo repositorio en el mismo equipo, o un clon y un worktree de git, los comparten. Mover la carpeta tampoco los pierde. Si quitas una colección del workspace junto con sus archivos, también se borran sus secretos de este equipo.
 
 ## Edita un archivo a mano
 

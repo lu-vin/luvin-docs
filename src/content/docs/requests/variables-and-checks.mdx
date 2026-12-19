@@ -88,7 +88,6 @@ If the request, its folder or its collection has [scripts](/requests/scripts/), 
 Variables and checks are saved in the request file, so they travel with the collection in git. The value a variable saved is never written there. For **Get pokemon**:
 
 ```yaml
-version: 11
 vars:
   - name: pokemonId
     from: $response.body#/id
@@ -113,7 +112,6 @@ asserts:
 - A secret variable has `secret: true`.
 - A variable that saves only with some responses has `when`, an Arazzo condition such as `$statusCode == 200`.
 - **Response time (ms)** is saved as `responseTime`, and **has N items** as `hasLength`. Arazzo has no expression for them, so they have names of their own.
-- A request whose rows use Arazzo expressions, `responseTime`, `hasLength` or `when` is written with `version: 11`, so an older version of Luvin opens it but does not overwrite it. A request without them keeps its version.
 - Checks without an expected value, such as **exists**, have no `value`.
 - A variable row with no name and no expression, or a check with no expression, is not saved.
 

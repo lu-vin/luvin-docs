@@ -39,7 +39,7 @@ export default (ctx) => {
       mkdirSync(path.join(dir, 'requests'), { recursive: true })
       writeFileSync(
         path.join(dir, 'requests', 'my-trainer.request.yaml'),
-        `version: 2\nname: ${ES ? 'Mi entrenador' : 'My trainer'}\nkind: http\nmethod: GET\nurl: https://pokeapi.co/api/v2/pokemon/25\nheaders:\n  - key: Authorization\n    value: Bearer ${JWT}\nscripts:\n  after: |-\n    pm.environment.set("gh", "ghp_docsExampleKey1234567890");\n`,
+        `kind: request\nversion: 13\nname: ${ES ? 'Mi entrenador' : 'My trainer'}\nprotocol: http\nmethod: GET\nurl: https://pokeapi.co/api/v2/pokemon/25\nheaders:\n  - key: Authorization\n    value: Bearer ${JWT}\nscripts:\n  after: |-\n    pm.environment.set("gh", "ghp_docsExampleKey1234567890");\n`,
       )
       await page.reload()
       if (await page.locator('.welcome-dialog').isVisible({ timeout: 3000 }).catch(() => false)) await page.getByText(L.last).click()

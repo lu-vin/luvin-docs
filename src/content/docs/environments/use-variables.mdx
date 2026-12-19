@@ -116,7 +116,7 @@ An input of a workflow can hold a variable. Luvin replaces it at the start of ea
 In the **Inputs** tab, set `customerId` to `{{testCustomer}}`. With `testCustomer` set to `42` in `staging` and to `7` in `local`, the cases use the test customer of each environment.
 
 - A dynamic variable in an input, such as `{{$guid}}`, is generated once per case, and every step of that case shares it. The Pokédex example does this with its `correlationId` input.
-- What goes to the `scenarios/` files is `{{testCustomer}}` as you wrote it, not its value. A secret written as `{{clientSecret}}` stays out of git.
+- What goes to the workflow's `.luvin.yaml` file is `{{testCustomer}}` as you wrote it, not its value. A secret written as `{{clientSecret}}` stays out of git.
 - When you edit the data of a case in the **Cases** tab, a note below lists *Generators (a new value on every run):* and, under *Environment variables:*, the names of the active environment.
 
 See [Inputs](/test/inputs/) and [Custom data cases](/test/custom-cases/).

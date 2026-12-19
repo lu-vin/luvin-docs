@@ -18,14 +18,18 @@ A **workspace** is the folder that holds all your work. Inside it, each **collec
 - my-workspace/ the workspace
   - luvin.yaml the list of collections
   - README.md the workspace documentation (optional)
+  - environments/ the global environments
   - pokedex/ a collection
-    - collection.yaml its name, version and authorization
+    - collection.yaml its name, version and variables
+    - auth.yaml its authorization
     - README.md the collection documentation (optional)
-    - pokeapi.openapi.yaml a contract
-    - pokemon.arazzo.yaml an Arazzo file with workflows
+    - workflows/
+      - pokemon.arazzo.yaml an Arazzo file with workflows
+      - pokemon.luvin.yaml its inputs and cases
+    - contracts/
+      - pokeapi.openapi.yaml a contract
     - environments/
       - local.yaml an environment
-    - scenarios/ the inputs and cases of each Arazzo file
     - requests/ the saved requests
   - partners/ another collection
 
@@ -39,7 +43,7 @@ Everything is a plain text file, so you can keep the workspace in git. [What is 
 |---|---|---|
 | **What it is** | The folder that holds collections. | A subfolder for one topic. |
 | **File that describes it** | `luvin.yaml` | `collection.yaml` |
-| **What it holds** | The list of collections and an optional README. | Contracts, Arazzo files, environments, cases, requests, an authorization and an optional README. |
+| **What it holds** | The list of collections, the global environments and an optional README. | Contracts, Arazzo files, environments, cases, requests, an authorization and an optional README. |
 | **How many** | You work in one at a time. | One or many per workspace. One is open at a time. |
 
 Each has its own documentation, a `README.md`. See [Write documentation](/workspaces/documentation/).
@@ -56,7 +60,7 @@ You never press Save. About half a second after your last change, Luvin writes o
 
 In the editors (an environment, a request) the same state appears as **Unsaved changes…**, **Saving…**, **Saved** and then **Saved automatically**. If it fails you see **Could not save** and **Retry**. **⌘S** (**Ctrl+S**) saves right now.
 
-Luvin also saves before it switches collection or closes the workspace. Saving never deletes an Arazzo file or a contract. Environments and requests that you delete in the app are deleted from disk.
+Luvin also saves before it switches collection or closes the workspace. Running writes nothing: what Luvin learns from the responses (the response schemas of the contracts it builds and what it derives in `.luvin/`) is written when you leave the collection, switch workspace or quit Luvin, even if you changed nothing else. Saving never deletes an Arazzo file or a contract. Environments and requests that you delete in the app are deleted from disk.
 
 <Aside type="note" title="No workspace?">
 You can open files for a quick try without a workspace. Then nothing is written to disk. See [Use Luvin without a workspace](/workspaces/without-workspace/).

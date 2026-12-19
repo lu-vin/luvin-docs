@@ -13,9 +13,11 @@ Algunas APIs reciben un archivo: un avatar, un PDF, un CSV. Luvin envía un arch
 
 Una API de tienda tiene `POST {{baseUrl}}/avatars`. Quiere un campo de texto `name` y un campo de archivo `avatar`. El archivo del request guarda la ruta del archivo, no su contenido:
 
-```yaml title="requests/uploads/upload-avatar.request.yaml" {8-18}
+```yaml title="requests/uploads/upload-avatar.request.yaml" {10-20}
+kind: request
+version: 13
 name: Upload avatar
-kind: http
+protocol: http
 method: POST
 url: "{{baseUrl}}/avatars"
 auth:

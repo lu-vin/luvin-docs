@@ -54,9 +54,10 @@ export default (ctx) => {
     await page.locator('.tree-step').first().waitFor()
   }
 
-  /** Cambia el workflow «Pokemon card» del Arazzo de la colección. */
+  /** Cambia el workflow «Pokemon card» del Arazzo de la colección (en `workflows/`). */
   function editCard(dir, fn) {
-    const file = path.join(dir, readdirSync(dir).find((f) => f.endsWith('.arazzo.yaml')))
+    const workflows = path.join(dir, 'workflows')
+    const file = path.join(workflows, readdirSync(workflows).find((f) => f.endsWith('.arazzo.yaml')))
     const doc = YAML.parse(readFileSync(file, 'utf8'))
     fn(doc.workflows.find((w) => w.workflowId === 'pokemonCard'))
     writeFileSync(file, YAML.stringify(doc))
@@ -96,11 +97,16 @@ export default (ctx) => {
     const bare = path.join(tmp, 'clone-remote.git')
     execFileSync('rm', ['-rf', src, bare])
     mkdirSync(path.join(src, 'environments'), { recursive: true })
+    // Los workflows y contratos del ejemplo, cada uno en su carpeta (workflows/, contracts/), como los escribe Luvin.
     const example = path.join(root, 'examples', 'pokemon')
-    for (const f of readdirSync(example)) if (/\.(arazzo|openapi|asyncapi)\.yaml$/.test(f)) writeFileSync(path.join(src, f), readFileSync(path.join(example, f)))
-    writeFileSync(path.join(src, 'collection.yaml'), 'version: 1\nname: Pokédex\n')
-    writeFileSync(path.join(src, 'environments', 'qa.yaml'), 'name: qa\nservers:\n  pokeapi: https://pokeapi.co/api/v2\nsecrets:\n  - client_secret\n  - password\n')
-    writeFileSync(path.join(src, 'environments', 'local.yaml'), 'name: local\nservers:\n  pokeapi: https://pokeapi.co/api/v2\n')
+    for (const sub of ['workflows', 'contracts']) {
+      mkdirSync(path.join(src, sub), { recursive: true })
+      for (const f of readdirSync(path.join(example, sub))) if (/\.(arazzo|luvin|openapi|asyncapi)\.yaml$/.test(f)) writeFileSync(path.join(src, sub, f), readFileSync(path.join(example, sub, f)))
+    }
+    writeFileSync(path.join(src, 'collection.yaml'), 'kind: collection\nversion: 13\nid: 5d0c1f9e-7a3b-4c2d-9e8f-1a2b3c4d5e6f\nname: Pokédex\n')
+    writeFileSync(path.join(src, '.gitattributes'), '.luvin/** linguist-generated=true gitlab-generated=true\n')
+    writeFileSync(path.join(src, 'environments', 'qa.yaml'), 'kind: environment\nversion: 13\nname: qa\nservers:\n  pokeapi: https://pokeapi.co/api/v2\nsecrets:\n  - client_secret\n  - password\nid: env-qa-ejemplo\n')
+    writeFileSync(path.join(src, 'environments', 'local.yaml'), 'kind: environment\nversion: 13\nname: local\nservers:\n  pokeapi: https://pokeapi.co/api/v2\nid: env-local-ejemplo\n')
     execFileSync('git', ['init', '-q', '--bare', '-b', 'main', bare])
     git(src, 'Ana', 'init', '-q', '-b', 'main')
     git(src, 'Ana', 'add', '-A')
@@ -167,7 +173,7 @@ export default (ctx) => {
       const env = path.join(envDir, readdirSync(envDir)[0])
       writeFileSync(env, readFileSync(env, 'utf8').replace(/^servers:/m, 'variables:\n  lang: es\nservers:'))
       mkdirSync(path.join(dir, 'requests'), { recursive: true })
-      writeFileSync(path.join(dir, 'requests', 'search.request.yaml'), `version: 2\nid: r-search\nname: ${L.request}\nkind: http\nmethod: GET\nurl: https://pokeapi.co/api/v2/pokemon/{{name}}\n`)
+      writeFileSync(path.join(dir, 'requests', 'search.request.yaml'), `kind: request\nversion: 13\nid: r-search\nname: ${L.request}\nprotocol: http\nmethod: GET\nurl: https://pokeapi.co/api/v2/pokemon/{{name}}\n`)
       await reopen(page)
       await gitPanel(page)
       await page.locator('.git-change').nth(2).waitFor()
@@ -200,7 +206,7 @@ export default (ctx) => {
       const dir = await repo(page)
       git(dir, 'Diego', 'tag', 'v0.1')
       const envDir = path.join(dir, 'environments')
-      writeFileSync(path.join(envDir, 'staging.yaml'), 'name: staging\nservers:\n  pokeapi: https://staging.pokeapi.co/api/v2\nid: env-staging\n')
+      writeFileSync(path.join(envDir, 'staging.yaml'), 'kind: environment\nversion: 13\nname: staging\nservers:\n  pokeapi: https://staging.pokeapi.co/api/v2\nid: env-staging\n')
       git(dir, 'Luis', 'add', '-A')
       git(dir, 'Luis', 'commit', '-q', '-m', L.staging)
       git(dir, 'Ana', 'checkout', '-q', '-b', 'feature/battle-tests')
@@ -210,7 +216,7 @@ export default (ctx) => {
       git(dir, 'Ana', 'commit', '-q', '-am', L.ability)
       git(dir, 'Diego', 'checkout', '-q', 'main')
       mkdirSync(path.join(dir, 'requests'), { recursive: true })
-      writeFileSync(path.join(dir, 'requests', 'search.request.yaml'), `version: 2\nid: r-search\nname: ${L.request}\nkind: http\nmethod: GET\nurl: https://pokeapi.co/api/v2/pokemon/{{name}}\n`)
+      writeFileSync(path.join(dir, 'requests', 'search.request.yaml'), `kind: request\nversion: 13\nid: r-search\nname: ${L.request}\nprotocol: http\nmethod: GET\nurl: https://pokeapi.co/api/v2/pokemon/{{name}}\n`)
       git(dir, 'Diego', 'add', '-A')
       git(dir, 'Diego', 'commit', '-q', '-m', L.request)
       git(dir, 'Diego', 'merge', '-q', '--no-edit', 'feature/battle-tests')
