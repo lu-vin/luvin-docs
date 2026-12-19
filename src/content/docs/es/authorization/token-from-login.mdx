@@ -67,7 +67,7 @@ Cuando eliges el token de un paso, ese paso (el login) queda en **Ninguna**: su 
 Lo que elige el paso siempre gana: primero el paso, después la autorización de la API en el workflow y al final las credenciales del contrato.
 
 <Aside type="note">
-Arazzo no puede decir que un paso va sin autorización. **Ninguna** se guarda en `flow-auth.yaml`, junto con el resto de la autorización del workflow. Mira [Autorización de un workflow](/es/authorization/workflow/#ejemplo-la-configuración-de-paypal-como-se-guarda).
+Arazzo no puede decir que un paso va sin autorización. **Ninguna** se guarda en el `.luvin.yaml` del workflow, junto a su archivo Arazzo, con el resto de la autorización del workflow. Mira [Autorización de un workflow](/es/authorization/workflow/#ejemplo-la-configuración-de-paypal-como-se-guarda).
 </Aside>
 
 ![La pestaña Autorización de 02 - Create order: Token de «01 - Login», la frase Usa el token de «01 - Login» como Bearer en Authorization, y Ver cómo queda en el Arazzo abierto](/media/es/auth-step-token.webp)

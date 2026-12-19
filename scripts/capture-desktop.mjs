@@ -176,10 +176,10 @@ await electronApp.evaluate(({ BrowserWindow }, v) => {
 await page.evaluate(
   ([loc, th]) => {
     localStorage.clear()
-    localStorage.setItem('luvin.locale', loc)
-    localStorage.setItem('theme', th)
-    localStorage.setItem('tourHint.dismissed', '1')
-    localStorage.setItem('profile', JSON.stringify({ role: 'developer', purposes: ['journeys'] }))
+    localStorage.setItem('ui.locale', loc)
+    localStorage.setItem('ui.theme', th)
+    localStorage.setItem('tour.hintDismissed', '1')
+    localStorage.setItem('ui.profile', JSON.stringify({ role: 'developer', purposes: ['journeys'] }))
   },
   [locale, 'light'],
 )

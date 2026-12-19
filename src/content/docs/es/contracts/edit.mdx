@@ -160,10 +160,12 @@ Un contrato que se descargó de una URL, o que adjuntaste a una fila con **Adjun
 
 </Steps>
 
-Luvin agrega el contrato como un archivo de la colección, con el mismo nombre. La barra superior ahora dice *importado, es tuyo* y puedes editarlo. Los workflows siguen usándolo, ahora desde la copia.
+Luvin guarda la copia en la carpeta `contracts/` de la colección, con el nombre de su archivo: `contracts/pokeapi.openapi.yaml`. Si ese nombre ya está tomado, agrega `-2`, `-3`… antes del primer punto, como en `contracts/pokeapi-2.openapi.yaml`. En el mismo cambio, la `url` de la fuente en el archivo Arazzo apunta a la copia, con una ruta relativa al archivo del workflow: `../contracts/pokeapi.openapi.yaml`. Cuando vuelves a abrir la colección, Luvin lee la copia desde ahí, sin ningún aviso de archivos fuera de su carpeta.
+
+La barra superior ahora dice *importado, es tuyo* y puedes editarlo. Los workflows siguen usándolo, ahora desde la copia.
 
 <Aside type="note">
-Desde ese momento, la copia y el original son independientes. Las ediciones de la copia no cambian el original, y los cambios publicados en la URL no llegan a tu copia. Para tomar una versión más nueva, importa el archivo nuevo: un archivo con el mismo nombre reemplaza la copia.
+Desde ese momento, la copia y el original son independientes. Las ediciones de la copia no cambian el original, y los cambios publicados en la URL no llegan a tu copia. Para tomar una versión más nueva, importa el archivo nuevo con el nombre de archivo de la copia: reemplaza el archivo de `contracts/` con ese nombre.
 </Aside>
 
 El texto de un contrato descargado es la lectura que hace Luvin del archivo, así que puede no tener los comentarios ni el formato original. Un archivo adjuntado conserva su texto tal como era.

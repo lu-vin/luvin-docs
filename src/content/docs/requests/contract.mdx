@@ -72,7 +72,7 @@ A description whose field is no longer in the request or its responses is listed
 
 ### Published examples
 
-Each example you saved in the request is listed with what it has, such as *body and 201 response*, and a switch. Turn the switch off and the example leaves the contract; turn it on and it comes back. The choice is kept in `.luvin/contracts.yaml`.
+Each example you saved in the request is listed with what it has, such as *body and 201 response*, and a switch. Turn the switch off and the example leaves the contract; turn it on and it comes back. The choice is kept under `contract` in the `_folder.yaml` of the folder the contract comes from.
 
 Before publishing, Luvin hides tokens, passwords and secret values. The card says which ones, for example *Tokens, passwords and secret values are hidden before publishing: access_token.* See [No secrets in the contract](/contracts/from-requests/#no-secrets-in-the-contract).
 
@@ -122,7 +122,7 @@ The items of a list are described once: `lines[].qty` describes the `qty` of eve
 While a request has fields without a description, the tree of the body and the tree of the response end with a note such as *11 fields without a description in this request: customer (body), lines (body), lines[].qty (body) and 8 more.* **See in Contract** opens the **Contract** tab.
 
 <Aside type="note">
-The descriptions of a JSON body and of the responses are saved in the request file, in `fieldDocs`. A request with them is written with the new format version, so an earlier version of Luvin can read it but does not overwrite it. See [How a request is saved](/requests/files/).
+The descriptions of a JSON body and of the responses are saved in the request file, in `fieldDocs`. See [How a request is saved](/requests/files/).
 </Aside>
 
 ## Related

@@ -115,9 +115,9 @@ To call it as a step instead, click **＋ Step**. The group **From other Arazzo 
   </TabItem>
   <TabItem label="In the YAML">
 
-```yaml title="profile.arazzo.yaml" {3,7,16}
+```yaml title="workflows/profile.arazzo.yaml" {3,7,16}
 sourceDescriptions:
-  - { name: dummyjson, url: ./dummyjson.openapi.yaml, type: openapi }
+  - { name: dummyjson, url: ../contracts/dummyjson.openapi.yaml, type: openapi }
   - { name: auth, url: ./auth.arazzo.yaml, type: arazzo }
 workflows:
   - workflowId: myProfile
@@ -149,7 +149,7 @@ The workflows of an `arazzo` source are named `$sourceDescriptions.<source>.<wor
 A workflow called as a step uses its own default or example value for every input the step does not pass.
 
 :::note
-The other file is found by its file name, so it must be in the same collection. A source of type `arazzo` does not appear in the contracts list. The analysis shows an info note: **Source "auth" is another Arazzo document (auth.arazzo.yaml): its workflows can be used as `$sourceDescriptions.auth.<workflowId>`.**
+The other file is found by its file name, so it must be in the `workflows/` folder of the same collection. A source of type `arazzo` does not appear in the contracts list. The analysis shows an info note: **Source "auth" is another Arazzo document (auth.arazzo.yaml): its workflows can be used as `$sourceDescriptions.auth.<workflowId>`.**
 :::
 
 Runnable example: [Use a workflow from another Arazzo file](/recipes/cross-document/).

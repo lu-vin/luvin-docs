@@ -1,6 +1,6 @@
 ---
 title: Autorización de un workflow
-description: Elige, por API y por workflow, cómo se autoriza cada llamada, inicia sesión antes de ejecutar y encuentra el archivo flow-auth.yaml.
+description: Elige, por API y por workflow, cómo se autoriza cada llamada, inicia sesión antes de ejecutar y encuentra dónde se guarda la configuración.
 sidebar:
   order: 22
 ---
@@ -17,31 +17,36 @@ Si la API tiene su propia llamada de login, un paso de login le puede dar su tok
 
 ## Ejemplo: la configuración de PayPal, como se guarda
 
-La configuración se guarda en `flow-auth.yaml`, en la carpeta de la colección. Este es el archivo del ejemplo de PayPal:
+La configuración para todos los workflows se guarda en `auth.yaml`, en la carpeta de la colección, bajo `apis`. Este es el archivo del ejemplo de PayPal:
 
-```yaml title="flow-auth.yaml"
+```yaml title="auth.yaml"
+kind: auth
+version: 13
 apis:
   paypal:
     type: oauth2
     grantType: client_credentials
     accessTokenUrl: https://api-m.sandbox.paypal.com/v1/oauth2/token
-    clientId: '{{clientId}}'
-    clientSecret: '{{clientSecret}}'
+    clientId: "{{clientId}}"
+    clientSecret: "{{clientSecret}}"
     credentialsIn: header
     tokenIn: header
     headerPrefix: Bearer
 ```
 
-La configuración de un solo workflow va bajo una segunda clave, `journeys`, por archivo Arazzo e id del workflow (`archivo.arazzo.yaml#workflowId`). Si renombras el archivo Arazzo en Luvin, la configuración lo sigue. El archivo se escribe solo cuando configuras algo.
+La configuración de un solo workflow va junto a su archivo Arazzo, en `workflows/<nombre>.luvin.yaml`, bajo `auth` y el id del workflow. Un paso en **Ninguna**, en su propia pestaña **Autorización**, también va ahí, bajo `noAuth`, porque Arazzo no lo puede decir:
 
-Un paso en **Ninguna**, en su propia pestaña **Autorización**, va bajo una tercera clave, `noAuth`, porque Arazzo no lo puede decir. Entonces el archivo empieza con `version: 3`:
-
-```yaml title="flow-auth.yaml"
-version: 3
-noAuth:
-  tienda.arazzo.yaml#hacerPedido:
-    - login
+```yaml title="workflows/tienda.luvin.yaml"
+kind: workflow
+version: 13
+id: 6b1f0c52-3a7e-8d41-9c2b-5e8a1d4f7c30
+auth:
+  hacerPedido:
+    noAuth:
+      - login
 ```
+
+Si renombras o mueves el archivo Arazzo en Luvin, su `.luvin.yaml` se va con él. `auth.yaml` se escribe solo cuando configuras algo.
 
 ## Abrir la pestaña
 
@@ -106,7 +111,7 @@ En la tarjeta, **Obtener token nuevo** hace lo mismo para una API. Con **Client 
 - Con cualquier opción distinta de **Del contrato**, los pasos de esa API dejan de usar las credenciales del contrato.
 - Los casos que prueban una llamada *sin credenciales* siguen yendo sin autorización. Esperan el rechazo del primer paso protegido que no es el login.
 - Se aplica contra la API real. En [simulación](/es/test/simulation/) ninguna llamada sale de tu computadora.
-- Un secreto escrito tal cual no se escribe en `flow-auth.yaml`: se guarda cifrado en tu equipo. Usa `{{clientSecret}}` para compartir la configuración.
+- Un secreto escrito tal cual no se escribe en `auth.yaml` ni en el `.luvin.yaml` del workflow: se guarda cifrado en tu equipo. Usa `{{clientSecret}}` para compartir la configuración.
 
 ## Relacionado
 

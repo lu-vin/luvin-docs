@@ -135,7 +135,7 @@ Un script guarda valores con `lu.set(nombre, valor, nivel?)`. Dónde queda el va
 |---|---|---|
 | `lu.set('token', valor, 'environment')` | El **valor actual** de la variable en el ambiente activo | Hasta que lo restableces |
 | `lu.set('token', valor, 'collection')` | El valor actual de la variable de la colección | Hasta que lo restableces |
-| `lu.set('token', valor, 'global')` | El valor actual en el ambiente global activo. Si no hay ninguno, Luvin crea uno con el nombre del ambiente activo | Hasta que lo restableces |
+| `lu.set('token', valor, 'global')` | El valor actual en el ambiente global activo. Si no hay ninguno, Luvin crea uno con el nombre del ambiente activo. En un workspace cuya carpeta es la colección, que no tiene ambientes globales, va en cambio al valor actual del ambiente activo | Hasta que lo restableces |
 | `lu.set('token', valor, 'run')` | Solo este envío o esta corrida: lo lee el script de después de la respuesta del mismo request | Este envío o esta corrida |
 | `lu.set('token', valor)` | Donde `token` ya vive. Si no vive en ninguno, el ambiente activo y, sin ambiente activo, la colección | Hasta que lo restableces |
 
@@ -215,12 +215,13 @@ Cada `lu.send` tiene un límite de 30 segundos, y reemplaza las `{{variables}}` 
 
 ## Cómo se guardan los scripts
 
-Los scripts se guardan en los archivos YAML de la colección, así que viajan con ella por git: los del request en su `.request.yaml`, los de una carpeta en su `_folder.request.yaml` y los de la colección en `collection.yaml`.
+Los scripts se guardan en los archivos YAML de la colección, así que viajan con ella por git: los del request en su `.request.yaml`, los de una carpeta en su `_folder.yaml` y los de la colección en `collection.yaml`.
 
 ```yaml title="requests/get-pokemon.request.yaml"
-version: 2
+kind: request
+version: 13
 name: Get pokemon
-kind: http
+protocol: http
 method: GET
 url: https://pokeapi.co/api/v2/pokemon/pikachu
 scripts:
@@ -228,7 +229,7 @@ scripts:
     lu.check('status is 200', () => lu.response.status === 200)
 ```
 
-`before` tiene el script **Antes del request** y `after` el de **Después de la respuesta**. Un archivo con scripts se escribe con `version: 2`, así una versión anterior de Luvin que no conoce los scripts lo abre pero no lo sobrescribe. Los valores actuales que guardan los scripts nunca se escriben en estos archivos. Mira [Cómo se guarda un request](/es/requests/files/).
+`before` tiene el script **Antes del request** y `after` el de **Después de la respuesta**. Los valores actuales que guardan los scripts nunca se escriben en estos archivos. Mira [Cómo se guarda un request](/es/requests/files/).
 
 ## ¿Scripts o las pestañas Variables y Comprobaciones?
 

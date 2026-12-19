@@ -137,9 +137,9 @@ When a step uses something the canvas does not edit, its panel says so and offer
 
 ## Take the file to other tools
 
-The file is a standard Arazzo 1.0 or 1.1 file. Any tool that reads Arazzo can use it, for example in a CI job. Luvin adds a few fields starting with `x-`, which the standard allows and other tools ignore. For example, `x-luvin-name` keeps a workflow name with capitals or accents. The inputs and cases are kept in a separate file in `scenarios/`.
+The file is a standard Arazzo 1.0 or 1.1 file. Any tool that reads Arazzo can use it, for example in a CI job. Luvin adds a few fields starting with `x-`, which the standard allows and other tools ignore. For example, `x-luvin-name` keeps a workflow name with capitals or accents. The inputs and cases are kept in a separate file next to it, `workflows/<name>.luvin.yaml`.
 
-The file is in the folder of your collection, next to its contracts. See [What is on disk](/workspaces/files/). For what Luvin supports of Arazzo, see [Specification support](/reference/support/).
+The file is in the `workflows/` folder of your collection, and its contracts are in `contracts/`. See [What is on disk](/workspaces/files/). For what Luvin supports of Arazzo, see [Specification support](/reference/support/).
 
 ## Related
 

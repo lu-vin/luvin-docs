@@ -112,9 +112,9 @@ In **Pokemon card**, after running its two cases, the menu says **Route coverage
 
 **＋ Create case** only appears when no case tests the route yet. The generated **Cases by response** already cover the routes that have a status, so it is most useful for routes without a condition.
 
-The case is saved in the scenarios file, next to the Arazzo, so it goes to git with it. It says what the step answers and which route it expects:
+The case is saved in the workflow's `.luvin.yaml`, next to the Arazzo, so it goes to git with it. It says what the step answers and which route it expects:
 
-```yaml title="pokemon.escenarios.yaml"
+```yaml title="workflows/pokemon.luvin.yaml"
 cases:
   - workflow: pokemonCard
     name: "Step 2: 404 → otherError"

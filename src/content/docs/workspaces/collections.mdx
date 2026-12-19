@@ -36,6 +36,7 @@ The collection opens. It already has an environment called **local**:
     - collection.yaml
     - environments/
       - local.yaml
+    - .gitattributes
 
 </FileTree>
 
@@ -56,7 +57,7 @@ Accepted files: `.yaml`, `.yml` and `.json`. They can be OpenAPI or AsyncAPI con
 
 </Steps>
 
-The workflows appear in the sidebar and the files are saved in the collection folder. Add the contracts the Arazzo files point to, or Luvin cannot find their operations.
+The workflows appear in the sidebar. Luvin saves each Arazzo file in `workflows/` and each contract in `contracts/`, and the sources of the Arazzo files keep pointing to the same contracts. Add the contracts the Arazzo files point to, or Luvin cannot find their operations.
 
 ### Drag and drop
 
@@ -122,12 +123,12 @@ The folder on disk takes the new name too, so the workspace folder (and git) sho
 |---|---|
 | Its files: Arazzo files, contracts, environments, requests, mocks | The folder is moved as a whole. |
 | `luvin.yaml` | Lists the new folder. |
-| Secrets of its environments, requests and authorization | They are moved to the new folder on this computer. |
-| History, the environment you chose and the downloaded contracts | Luvin remembers them for the new folder. |
+| Secrets of its environments, requests and authorization, its history, the scripts you trusted and the pauses of its workflows | Nothing to move: on this computer they go by the collection's `id`, in `collection.yaml`, not by its folder. |
+| The environment you chose and the downloaded contracts | Luvin remembers them for the new folder. |
 
 - The folder name is the name in lowercase, without accents, with `-` instead of spaces. If another folder already has it, Luvin adds a number, such as `pagos-2`, and never overwrites a folder.
 - If the new name gives the same folder, for example `Pagos` → `PAGOS`, only the visible name changes.
-- A collection whose folder still has another name, because it was renamed with an older version, is fixed by confirming the same name again: open **Rename** and press Enter.
+- A collection whose folder has another name than the collection takes the folder of its name when you confirm the same name: open **Rename** and press Enter.
 - The collection at the root of the workspace (folder `.`) does not move: only its visible name changes.
 - In git, the change shows as files moved to the new folder. Commit it together, so your team gets the new folder.
 

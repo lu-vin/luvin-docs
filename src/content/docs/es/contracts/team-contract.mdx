@@ -24,12 +24,14 @@ Genera los requests como siempre (mira [Generar requests desde un contrato](/es/
 Cada request guarda en su archivo de dónde salió:
 
 ```yaml
+kind: request
+version: 13
 name: Crear partner
-kind: http
+protocol: http
 method: POST
 url: "{{partners}}/partners"
 contract:
-  file: partners.openapi.yaml
+  file: contracts/partners.openapi.yaml
   operation: createPartner
   version: 2.3.0
 ```
@@ -60,7 +62,7 @@ Cuando arrastras un request vinculado a un workflow, el paso llama a la operaci�
 ```yaml
 sourceDescriptions:
   - name: partners
-    url: ./partners.openapi.yaml
+    url: ../contracts/partners.openapi.yaml
     type: openapi
 workflows:
   - workflowId: miWorkflow
@@ -157,11 +159,7 @@ Vincular no cambia el request ni el contrato: el request sigue enviando a su URL
 
 ## Luvin nunca escribe el contrato del equipo
 
-Ninguna acción de Luvin escribe un contrato OpenAPI o AsyncAPI que no haya armado él (los que arma están en `requests/_contracts/`). Si algo lo intentara, Luvin no lo escribe y lo anota en **Dev Tools**: *Luvin intentó escribir el contrato del equipo partners.openapi.yaml y no lo hizo.* Tú sí puedes editar el contrato en el editor de contratos, cuando el equipo te lo pide.
-
-<Aside type="note">
-Los archivos de request con `contract` usan la versión 12 del formato. Una versión anterior de Luvin los puede ver y usar, pero no guarda cambios en ellos hasta que la actualizas: así nunca pierde el vínculo.
-</Aside>
+Ninguna acción de Luvin escribe un contrato OpenAPI o AsyncAPI que no haya armado él (los que arma están en `contracts/generated/`). Si algo lo intentara, Luvin no lo escribe y lo anota en **Dev Tools**: *Luvin intentó escribir el contrato del equipo partners.openapi.yaml y no lo hizo.* Tú sí puedes editar el contrato en el editor de contratos, cuando el equipo te lo pide.
 
 ## Relacionado
 

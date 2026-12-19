@@ -108,8 +108,7 @@ workflows:
       product: $steps.getProduct.outputs.name
 `
   // Casos propios para importar: uno que falla (la tienda no responde 404) y uno inconcluso.
-  const ORDERS_CASES = `version: 1
-cases:
+  const ORDERS_CASES = `cases:
   - workflow: placeOrder
     name: ${ES ? 'Producto que no existe' : 'Unknown product'}
     inputs: { sku: SKU-999 }

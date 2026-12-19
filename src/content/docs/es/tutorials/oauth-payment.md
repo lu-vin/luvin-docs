@@ -45,7 +45,7 @@ Una tarjeta muestra la API `paypal`. Dice **Se usa: OAuth 2.0 · definida para t
 
 ![La pestaña Autorización de un workflow, con una tarjeta por API](/media/es/workflow-auth.webp)
 
-El client id y el secret no se escriben aquí: son variables, `{{clientId}}` y `{{clientSecret}}`, que toman su valor del ambiente activo. El archivo Arazzo no sabe nada de autorización. Luvin guarda este ajuste en `flow-auth.yaml`. Mira [Autorización de un workflow](/es/authorization/workflow/) y [OAuth 2.0](/es/authorization/oauth2/).
+El client id y el secret no se escriben aquí: son variables, `{{clientId}}` y `{{clientSecret}}`, que toman su valor del ambiente activo. El archivo Arazzo no sabe nada de autorización. Luvin guarda este ajuste en `auth.yaml`, en la carpeta de la colección. Mira [Autorización de un workflow](/es/authorization/workflow/) y [OAuth 2.0](/es/authorization/oauth2/).
 
 ## 4. Ejecuta Capture order en Simulación
 

@@ -14,8 +14,10 @@ En un workspace, cada request es un archivo YAML legible. Puedes abrirlo en cual
 Este es el archivo que Luvin escribe para un request llamado **Create post**: un POST con un Bearer token que viene de una variable y un body JSON.
 
 ```yaml title="requests/create-post.request.yaml"
+kind: request
+version: 13
 name: Create post
-kind: http
+protocol: http
 method: POST
 url: "{{baseUrl}}/posts"
 headers:
@@ -36,11 +38,12 @@ body:
 requiredFields:
   - body:title
   - body:userId
+id: 6f1c2a9e-3b4d-4e5f-8a7b-9c0d1e2f3a4b
 ```
 
 ## Dónde viven los archivos
 
-Los requests están en la carpeta `requests/` de la colección. Una carpeta de la barra lateral es una subcarpeta real, con un pequeño archivo marcador dentro.
+Los requests están en la carpeta `requests/` de la colección. Una carpeta de la barra lateral es una subcarpeta real, con un archivo `_folder.yaml` dentro.
 
 <FileTree>
 
@@ -52,27 +55,29 @@ Los requests están en la carpeta `requests/` de la colección. Una carpeta de l
     - get-post.request.yaml
     - create-post.request.yaml
     - customers/
-      - _folder.request.yaml el marcador de la carpeta
+      - _folder.yaml el archivo de la carpeta
       - list-customers.request.yaml
       - create-customer.request.yaml
     - uploads/
-      - _folder.request.yaml
+      - _folder.yaml
       - upload-avatar.request.yaml
 
 </FileTree>
 
 - El nombre del archivo es el nombre del request en minúsculas, sin tildes y con guiones: **Create post** pasa a ser `create-post.request.yaml`. Si el nombre ya está ocupado, Luvin agrega `-2`, `-3` y así sucesivamente.
 - Renombrar un request en Luvin renombra el archivo. Arrastrar un request sobre una carpeta mueve el archivo.
-- El marcador `_folder.request.yaml` guarda el nombre visible de la carpeta, con espacios y mayúsculas:
+- El archivo `_folder.yaml` guarda el id de la carpeta y su nombre visible, con espacios y mayúsculas:
 
-```yaml title="requests/customers/_folder.request.yaml"
+```yaml title="requests/customers/_folder.yaml"
 kind: folder
+version: 13
 name: Customers
+id: 3d2f8a41-7c6e-4b1a-9f2d-5e8c0a7b6d13
 ```
 
-Una subcarpeta que creas a mano en el disco también aparece en la barra lateral, aunque no tenga marcador. Su nombre es el de la carpeta.
+Una subcarpeta que creas a mano en el disco también aparece en la barra lateral, aunque no tenga `_folder.yaml`. Su nombre es el de la carpeta.
 
-Cuando una carpeta tiene [scripts](/es/requests/scripts/), su marcador también los guarda, en `scripts`, y empieza con `version: 2`.
+El mismo archivo guarda el lugar de la carpeta en la barra lateral (`seq`), su documentación (`description`) y sus [scripts](/es/requests/scripts/) (`scripts`). En una carpeta que está justo dentro de `requests/`, también guarda en `contract` el nombre del [contrato que Luvin arma con sus requests](/es/contracts/from-requests/) y los ejemplos que elegiste no publicar.
 
 ## Las claves
 
@@ -80,7 +85,10 @@ Luvin omite toda clave vacía, así que un archivo solo tiene lo que usa el requ
 
 | Clave | Qué contiene |
 |---|---|
-| `name`, `kind` | El nombre y el tipo: `http`, `graphql`, `grpc` o `websocket`. Un archivo sin un `kind` válido no se lee como request. |
+| `kind`, `version` | Siempre `kind: request` y `version: 13`. Un archivo sin ellos no se lee como request: Luvin avisa, como con un archivo roto. |
+| `name`, `protocol` | El nombre y el tipo: `http`, `graphql`, `grpc` o `websocket`. |
+| `id` | El id estable del request. Los workflows y los demás archivos apuntan al request por este id, así que renombrar o mover el archivo no los rompe. No lo cambies. |
+| `seq` | El lugar del request en su carpeta, cuando lo reordenaste. |
 | `description` | El texto del request, cuando lo tiene. |
 | `method`, `url` | El método (HTTP y GraphQL) y la dirección. En gRPC la `url` es `host:puerto`; en WebSocket empieza con `ws://` o `wss://`. |
 | `params`, `headers` | Una lista de filas (mira abajo). En gRPC los headers se guardan como `metadata`. |
@@ -92,8 +100,10 @@ Luvin omite toda clave vacía, así que un archivo solo tiene lo que usa el requ
 | `autoHeadersOff` | Los headers automáticos que desmarcaste, en minúsculas. |
 | `requiredFields` | Los campos que marcaste como obligatorios, como `query:bank` o `body:title`. |
 | `examples` | Las respuestas guardadas como ejemplos. |
+| `requestVariables` | Las variables del propio request. Mira [Dónde vive una variable](/es/environments/variable-levels/). |
+| `contract` | HTTP: la operación del contrato del equipo de la que sale el request. Mira [Requests que salen del contrato del equipo](/es/contracts/team-contract/). |
 | `vars`, `asserts` | HTTP y GraphQL: las filas de las pestañas **Variables** y **Comprobaciones**. Mira [Variables y comprobaciones](/es/requests/variables-and-checks/#en-el-archivo-del-request). |
-| `scripts` | HTTP y GraphQL: el código de la pestaña **Scripts**, en `before` (**Antes del request**) y `after` (**Después de la respuesta**). Un archivo con scripts empieza con `version: 2`. Mira [Scripts](/es/requests/scripts/#cómo-se-guardan-los-scripts). |
+| `scripts` | HTTP y GraphQL: el código de la pestaña **Scripts**, en `before` (**Antes del request**) y `after` (**Después de la respuesta**). Mira [Scripts](/es/requests/scripts/#cómo-se-guardan-los-scripts). |
 
 ### Las filas
 
@@ -118,8 +128,10 @@ params:
 Un campo de archivo de un **Multipart Form** guarda la ruta del archivo, no su contenido:
 
 ```yaml title="requests/uploads/upload-avatar.request.yaml"
+kind: request
+version: 13
 name: Upload avatar
-kind: http
+protocol: http
 method: POST
 url: "{{baseUrl}}/avatars"
 auth:
@@ -190,12 +202,12 @@ auth:
 Solo los campos de la lista de arriba se tratan como secretos. Todo lo demás que escribes en la pestaña **Autorización**, como un usuario, un Client ID o un Access Key ID, se escribe en el archivo tal cual. Usa una `{{variable}}` para cualquier valor que no quieras en git.
 :::
 
-La autorización de toda la colección se escribe en `collection.yaml`, con las mismas reglas:
+La autorización de toda la colección se escribe en `auth.yaml`, en `collection`, con las mismas reglas:
 
-```yaml title="collection.yaml"
-version: 1
-name: Shop
-auth:
+```yaml title="auth.yaml"
+kind: auth
+version: 13
+collection:
   type: bearer
   token: "{{token}}"
 ```

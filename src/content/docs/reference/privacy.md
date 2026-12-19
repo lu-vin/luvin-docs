@@ -27,7 +27,7 @@ Luvin runs on your machine. This page says where each kind of data lives and wha
 | Preferences such as theme, interface and panel sizes | This computer. | No. |
 | History of requests and runs, with secrets masked | This computer, in the storage of the app (IndexedDB). | No. |
 | Mock servers: name, port, source and own routes | `mocks/*.mock.yaml`. | Yes. |
-| Scripts of requests, folders and the collection | The request files, `_folder.request.yaml` and `collection.yaml`. | Yes. |
+| Scripts of requests, folders and the collection | The request files, `_folder.yaml` and `collection.yaml`. | Yes. |
 | Current values that scripts save | Encrypted on this computer. | No. |
 | The collections you trust to run scripts | This computer. | No. |
 | The Log of a mock | Memory. It is emptied when the app reloads. | No. |
@@ -38,7 +38,7 @@ If the operating system keychain is not available, Luvin does not store secret v
 ## What you should still watch
 
 :::caution[Inputs are written as you type them]
-The values you type in **Inputs** and in the cases are saved in the `scenarios/` files of the workspace, as written. Do not put a real password there. Use a secret and write `{{clientSecret}}`.
+The values you type in **Inputs** and in the cases are saved in the `workflows/<name>.luvin.yaml` files of the collection, as written. Do not put a real password there. Use a secret and write `{{clientSecret}}`.
 :::
 
 :::tip[Sharing a workspace]

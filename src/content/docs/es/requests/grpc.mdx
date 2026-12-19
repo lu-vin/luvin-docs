@@ -14,8 +14,10 @@ Un request gRPC llama a un método de un servicio gRPC. Le das a Luvin el archiv
 Una llamada al método `SayHello` del servicio `helloworld.Greeter`, con el mensaje `{"name": "Ana"}` y un token como metadata, se guarda así:
 
 ```yaml title="requests/say-hello.request.yaml"
+kind: request
+version: 13
 name: Say hello
-kind: grpc
+protocol: grpc
 url: localhost:50051
 metadata:
   - key: authorization

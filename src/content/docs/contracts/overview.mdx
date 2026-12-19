@@ -72,13 +72,13 @@ This one operation is what Luvin needs to design, run and simulate a call:
 
 A workflow file (the Arazzo file) lists the contracts it uses in `sourceDescriptions`. Each one has a name, an address and a type:
 
-```yaml title="pokemon.arazzo.yaml"
+```yaml title="workflows/pokemon.arazzo.yaml"
 sourceDescriptions:
   - name: pokeapi
-    url: ./pokeapi.openapi.yaml
+    url: ../contracts/pokeapi.openapi.yaml
     type: openapi
   - name: pokedexEvents
-    url: ./pokedex-events.asyncapi.yaml
+    url: ../contracts/pokedex-events.asyncapi.yaml
     type: asyncapi
 ```
 

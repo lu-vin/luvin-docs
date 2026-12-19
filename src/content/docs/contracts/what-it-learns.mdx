@@ -15,7 +15,7 @@ The contract describes the API. How your steps chain together lives in the workf
 
 The request **Create order** has two saved examples, `201 - Order created` and `400 - No customer`, and a description. Its operation in the contract looks like this (trimmed):
 
-```yaml title="requests/_contracts/orders.openapi.yaml"
+```yaml title="contracts/generated/orders.openapi.yaml"
   /orders:
     post:
       operationId: createOrder
@@ -93,7 +93,7 @@ Each example you save in a request (see [Save a response as an example](/request
 
 What a run answered is used only for a status that has no saved example, as a single `example`.
 
-You choose which examples are published. In the request's **Contract** tab, **Published examples** lists them with a switch each. Turn one off and it leaves the contract. The choice is stored in `.luvin/contracts.yaml`. See [The request's Contract tab](/requests/contract/#the-contract-tab).
+You choose which examples are published. In the request's **Contract** tab, **Published examples** lists them with a switch each. Turn one off and it leaves the contract. The choice is stored under `contract` in the `_folder.yaml` of the folder the contract comes from. See [The request's Contract tab](/requests/contract/#the-contract-tab).
 
 Secrets are hidden in every example. See [No secrets in the contract](/contracts/from-requests/#no-secrets-in-the-contract).
 
@@ -133,6 +133,8 @@ Each response teaches the schema something, and nothing it learned is lost:
 - Object schemas that repeat go to `components/schemas`, with a readable name such as `OrdersResponse` or `LinesItem`, and the operations point to them with `$ref`. In the example, **Create order** and **Get order** answer the same order, so both responses point to `OrdersResponse`. The names stay the same from one version of the contract to the next.
 
 In the view, **Data schemas** lists them, with their type and how many fields they have.
+
+A run does not write the file: what Luvin learned is written when you leave the collection, switch workspace or quit Luvin, even if you changed nothing else. See [Opening and running never write](/workspaces/files/#opening-and-running-never-write).
 
 ## Every field can have a description
 

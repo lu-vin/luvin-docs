@@ -17,18 +17,21 @@ The Pokédex collection has one Arazzo file with four workflows. It points to th
   <TabItem label="In the collection">
 
 <FileTree>
-- pokemon.arazzo.yaml the file with the four workflows
-- pokeapi.openapi.yaml
-- pokedex-events.asyncapi.yaml
+- workflows/
+  - pokemon.arazzo.yaml the file with the four workflows
+  - pokemon.luvin.yaml its inputs and cases
+- contracts/
+  - pokeapi.openapi.yaml
+  - pokedex-events.asyncapi.yaml
 </FileTree>
 
   </TabItem>
   <TabItem label="Inside the file">
 
-```yaml title="pokemon.arazzo.yaml" {2-3,5-6,10}
+```yaml title="workflows/pokemon.arazzo.yaml" {2-3,5-6,10}
 sourceDescriptions:
   - name: pokeapi
-    url: ./pokeapi.openapi.yaml
+    url: ../contracts/pokeapi.openapi.yaml
     type: openapi
 workflows:
   - workflowId: pokemonCard
@@ -45,7 +48,7 @@ workflows:
 
 ## What an Arazzo file is
 
-[Arazzo](https://spec.openapis.org/arazzo/latest.html) is an open standard of the OpenAPI Initiative for describing sequences of API calls. An Arazzo file is a text file in your collection, for example `pokemon.arazzo.yaml`, with two things inside:
+[Arazzo](https://spec.openapis.org/arazzo/latest.html) is an open standard of the OpenAPI Initiative for describing sequences of API calls. An Arazzo file is a text file in the `workflows/` folder of your collection, for example `pokemon.arazzo.yaml`, with two things inside:
 
 - The list of contracts it uses (the OpenAPI and AsyncAPI files of your APIs).
 - One or more workflows built from the operations of those contracts.
@@ -69,7 +72,7 @@ You need an open collection.
 
 ![The + menu next to the tabs, with New request, New workflow in this file and New Arazzo](/media/en/design-plus-menu.webp)
 
-Luvin creates the file `new.arazzo.yaml` in the collection, adds the contracts of the collection to it, and opens its first workflow, **My workflow**, in the **Design** tab. The canvas is empty and shows the card **Build your workflow**, with **Add the first step**.
+Luvin creates the file `workflows/new.arazzo.yaml` in the collection, adds the contracts of the collection to it, and opens its first workflow, **My workflow**, in the **Design** tab. The canvas is empty and shows the card **Build your workflow**, with **Add the first step**.
 
 If a file with that name already exists, the new one is called `new-2.arazzo.yaml`, and so on.
 

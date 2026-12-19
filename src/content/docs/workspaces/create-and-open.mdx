@@ -32,8 +32,9 @@ Luvin creates the folder and its `luvin.yaml`, opens the workspace and shows the
 A workspace cannot be created inside another one, because opening the outer one would not show it. If the location you chose is inside a workspace, nothing is created and the welcome screen names that workspace: choose another location, or open that one with **Open a workspace**. Go on with [Create a collection](/workspaces/collections/#create-a-collection).
 
 ```yaml title="shop-tests/luvin.yaml"
-# Workspace de Luvin. Cada colección es una carpeta con su collection.yaml.
-version: 1
+# Luvin workspace. Each collection is a folder with its collection.yaml.
+kind: workspace
+version: 13
 id: 4f0c6a3e-2b1d-4c58-9a77-0d3a5e9b1c22
 name: Shop tests
 collections: []
@@ -63,11 +64,9 @@ If you pick a folder that is not a workspace, Luvin never turns it into one on i
 When Luvin asks, you can also click **Create a workspace in «tests»** (with the name of your folder), **Choose another folder** or **Cancel**. If the folder has collections or Arazzo files, a line says the new workspace includes them:
 
 - Each subfolder that has a `collection.yaml` becomes a collection.
-- If the folder itself has Arazzo files or contracts, the folder becomes a collection, named like the workspace.
+- If the folder itself has Arazzo files or contracts, the folder becomes a collection, named like the workspace. Luvin offers to move them to `workflows/` and `contracts/`: see [What is on disk](/workspaces/files/).
 
 The notice closes with its **×** button.
-
-A workspace created with the old name of the app, with a `studio.yaml`, is renamed to `luvin.yaml` when you open it.
 
 ## Open the last workspace
 

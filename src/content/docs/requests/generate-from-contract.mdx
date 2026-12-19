@@ -14,8 +14,10 @@ If you have the OpenAPI contract of an API, you do not need to write its request
 The bundled `pokeapi.openapi.yaml` describes the operation `listPokemon`. Luvin turns it into this request, in the folder of its tag `pokemon`:
 
 ```yaml
+kind: request
+version: 13
 name: Lista Pokémon (paginado)
-kind: http
+protocol: http
 description: Lista Pokémon (paginado)
 method: GET
 url: "{{pokeapi}}/pokemon"

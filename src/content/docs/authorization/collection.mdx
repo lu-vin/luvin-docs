@@ -54,21 +54,21 @@ With **OAuth 2.0**, the tab has **Get new token** and **Clear token**. All inher
 
 ## Where it is saved
 
-In `collection.yaml`, in the folder of the collection, under `auth`. Secrets typed as-is are left out of the file:
+In `auth.yaml`, in the folder of the collection, under `collection`. Secrets typed as-is are left out of the file:
 
-```yaml title="collection.yaml" {3-6}
-version: 1
-name: Shop
-auth:
+```yaml title="auth.yaml" {3-6}
+kind: auth
+version: 13
+collection:
   type: bearer
   token: "{{token}}"
   prefix: Bearer
 ```
 
-With **No Auth**, the `auth` key is not written. A secret typed as-is, for example `abc123` in **Token**, is stored encrypted on your computer and the file keeps only `type: bearer`. Your teammates will not receive it. Use `{{token}}` and fill the value in each environment. See [Secrets](/authorization/secrets/).
+With **No Auth**, the `collection` key is not written. A secret typed as-is, for example `abc123` in **Token**, is stored encrypted on your computer and the file keeps only `type: bearer`. Your teammates will not receive it. Use `{{token}}` and fill the value in each environment. See [Secrets](/authorization/secrets/).
 
 <Aside type="note">
-Set the authorization in the app. Do not edit it by hand in `collection.yaml`.
+Set the authorization in the app. Do not edit it by hand in `auth.yaml`.
 </Aside>
 
 ## Related

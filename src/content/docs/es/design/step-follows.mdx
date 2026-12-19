@@ -99,9 +99,9 @@ Un input del workflow que quedó sin usar se queda: es del workflow, y sus casos
 
 Luvin nunca escribe el contrato: solo cambian el workflow y su huella.
 
-## Workflows guardados antes
+## Pasos sin huella
 
-La primera vez que abres un workflow guardado con una versión anterior de Luvin, Luvin no sabe qué escribiste tú. Por eso es prudente:
+Un paso puede no tener [huella](#la-huella) todavía: en un workflow escrito fuera de Luvin, o después de un merge en que los dos lados cambiaron el mismo paso. Entonces Luvin no sabe qué escribiste tú. Por eso es prudente:
 
 - Lo que el request ya no manda sale, y lo que manda nuevo entra.
 - Un valor igual al del request sigue al request desde ahí. Un valor distinto no cambia solo: la línea lo muestra en ámbar con **Usar lo del request**.
@@ -142,7 +142,7 @@ Si el request también cambió ese mismo dato (por ejemplo, los dos se editaron 
 
 ## La huella
 
-Para saber qué escribiste tú y qué escribió Luvin, Luvin guarda una huella de lo último que copió en cada paso y en cada request: `.luvin/steps-generated.yaml` y `.luvin/requests-generated.yaml`. Guarda un hash corto de cada valor, nunca el valor. Va en el repositorio con el resto de `.luvin/`, así quien clona la colección tiene la misma regla. Abrir una colección no escribe nada: la huella se guarda con tu próximo cambio.
+Para saber qué escribiste tú y qué escribió Luvin, Luvin guarda una huella de lo último que copió en cada paso y en cada request: `.luvin/steps.yaml` y `.luvin/requests.yaml`. Guarda un hash corto de cada valor, nunca el valor. Va en el repositorio con el resto de `.luvin/`, así quien clona la colección tiene la misma regla. Abrir una colección no escribe nada: la huella se guarda con tu próximo cambio.
 
 ## Relacionado
 

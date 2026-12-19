@@ -37,6 +37,8 @@ In Luvin's other files (requests, environments, cases and authorization), the co
 - **Keep mine** or **Keep …'s**: for the whole file.
 - **Open the file**: the text with git's markers, to merge it by hand. Saving it without markers resolves it. This is the way for a file Luvin does not understand.
 
+A conflict inside `.luvin/` never reaches you: Luvin joins both sides by id and calculates again what changed on both. See [What Luvin derives](/workspaces/files/#what-luvin-derives-luvin).
+
 ## While the conflict lasts
 
 - **A banner at the top** says what is in progress and where: «Merge in progress: 1 conflict in «Pokemon card». Luvin does not run that workflow until it is resolved».

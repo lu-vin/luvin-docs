@@ -47,10 +47,11 @@ Import it with an environment file that defines `baseUrl`, and Luvin creates a c
   - collection.yaml
   - requests/
     - customers/
-      - _folder.request.yaml
+      - _folder.yaml
       - get-customer.request.yaml
   - environments/
     - sandbox.yaml
+  - .gitattributes
 
 </FileTree>
 
@@ -99,7 +100,7 @@ Luvin opens the new collection. If it has scripts, Luvin asks **Do you trust thi
 | Bruno `vars:post-response` and `assert` blocks, as variables and checks | |
 
 - A variable marked as secret stays a secret. Bruno does not save its secrets' values, so they arrive empty: type them again in the environment.
-- Each variable lands on its level. Postman collection variables and Bruno's collection `vars:pre-request` become [collection variables](/environments/variable-levels/); the secret ones go to the collection's environments as secrets, because a collection variable is never secret. A Postman globals file becomes a global environment of the workspace; if one with that name exists, only the variables it lacks are added. Bruno's `vars:pre-request` of a request become that request's variables.
+- Each variable lands on its level. Postman collection variables and Bruno's collection `vars:pre-request` become [collection variables](/environments/variable-levels/); the secret ones go to the collection's environments as secrets, because a collection variable is never secret. A Postman globals file becomes a global environment of the workspace; if one with that name exists, only the variables it lacks are added. If the workspace folder is the collection, which has no global environments, its variables go into the collection's environments instead. See [Import environments](/environments/import/#what-each-variable-becomes). Bruno's `vars:pre-request` of a request become that request's variables.
 
 ### Scripts come over whole
 

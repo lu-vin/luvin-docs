@@ -7,7 +7,7 @@ sidebar:
 
 import { Steps, Tabs, TabItem, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Un contrato vive en una colección, junto a los archivos de workflows que lo usan. Puedes escribir uno nuevo en Luvin o traer los archivos que ya tienes. En todos los casos necesitas una colección abierta: sin una, al soltar archivos ves *Abre o crea una colección para agregarle archivos*.
+Un contrato vive en la carpeta `contracts/` de una colección. Los archivos de workflows que lo usan están en `workflows/`. Puedes escribir uno nuevo en Luvin o traer los archivos que ya tienes. En todos los casos necesitas una colección abierta: sin una, al soltar archivos ves *Abre o crea una colección para agregarle archivos*.
 
 ## Ejemplo: agregar el contrato de la PokéAPI a una colección nueva
 
@@ -22,7 +22,7 @@ Tienes una colección vacía y el archivo `pokeapi.openapi.yaml`.
 
 </Steps>
 
-Luvin crea `nuevo.arazzo.yaml` y lista el contrato en él:
+Luvin crea `workflows/nuevo.arazzo.yaml` y lista el contrato en él:
 
 <Tabs>
 <TabItem label="Antes">
@@ -34,10 +34,10 @@ Luvin crea `nuevo.arazzo.yaml` y lista el contrato en él:
 </TabItem>
 <TabItem label="Después">
 
-```yaml title="nuevo.arazzo.yaml"
+```yaml title="workflows/nuevo.arazzo.yaml"
 sourceDescriptions:
   - name: pokeapi
-    url: ./pokeapi.openapi.yaml
+    url: ../contracts/pokeapi.openapi.yaml
     type: openapi
 ```
 
@@ -64,7 +64,7 @@ El **+** (**Crear o importar**) a la derecha de las pestañas tiene las mismas d
 <Tabs>
 <TabItem label="Nuevo contrato OpenAPI">
 
-```yaml title="nuevo-contrato.openapi.yaml"
+```yaml title="contracts/nuevo-contrato.openapi.yaml"
 openapi: 3.0.3
 info:
   title: Nueva API
@@ -87,7 +87,7 @@ paths:
 </TabItem>
 <TabItem label="Nuevo contrato AsyncAPI">
 
-```yaml title="nuevos-eventos.asyncapi.yaml"
+```yaml title="contracts/nuevos-eventos.asyncapi.yaml"
 asyncapi: 3.0.0
 info:
   title: Nuevos eventos
@@ -110,7 +110,7 @@ operations:
 </TabItem>
 </Tabs>
 
-Los textos de `title`, `summary` y `description` siguen el idioma de la app. Los nombres de archivo son siempre `nuevo-contrato.openapi.yaml` y `nuevos-eventos.asyncapi.yaml`. Cuando el nombre ya existe, Luvin agrega un número antes del tipo: `nuevo-contrato-2.openapi.yaml` o `nuevos-eventos-2.asyncapi.yaml`.
+Los textos de `title`, `summary` y `description` siguen el idioma de la app. Los archivos van a `contracts/` y se llaman siempre `nuevo-contrato.openapi.yaml` y `nuevos-eventos.asyncapi.yaml`. Cuando el nombre ya existe, Luvin agrega un número antes del tipo: `nuevo-contrato-2.openapi.yaml` o `nuevos-eventos-2.asyncapi.yaml`.
 
 Reemplaza `https://api.example.com` por la dirección de tu API antes de ejecutar algo contra ella. Mira [Servidores y credenciales](/es/contracts/servers-and-credentials/).
 
@@ -137,11 +137,13 @@ Arrastra los archivos desde tu computador a la ventana de Luvin. La ventana dice
 | Archivos YAML o JSON y otros archivos | *Se agregaron N archivo(s); M no eran .yaml, .yml ni .json* |
 | Ningún archivo YAML o JSON | *Solo se pueden agregar archivos .yaml, .yml o .json* |
 
-Puedes soltar de una vez un contrato, sus archivos de `$ref` y los archivos de workflows que lo usan.
+Puedes soltar de una vez un contrato, sus archivos de `$ref` y los archivos de workflows que lo usan. Cada archivo va a su carpeta: un contrato a `contracts/` y un archivo Arazzo a `workflows/`. La `url` de cada fuente sigue apuntando al mismo archivo.
 
 ## Abrir una carpeta
 
-Cuando abres un workspace, o una carpeta como colección, Luvin carga todos los archivos YAML y JSON que contiene, incluidos los contratos. Los contratos de un workspace son archivos comunes en la carpeta de la colección: también puedes copiarlos ahí con tu explorador de archivos o con git.
+Cuando abres un workspace, o una carpeta como colección, Luvin lee los contratos de la carpeta `contracts/` de cada colección y los archivos de workflows de `workflows/`. Son archivos comunes: también puedes copiarlos ahí con tu explorador de archivos o con git.
+
+Un contrato o un archivo Arazzo en otra carpeta no se lee. Luvin avisa *Hay archivos fuera de su carpeta: Luvin no los lee hasta moverlos.*, con **Ver cuáles** y un botón como **Mover a contracts/**. Al moverlos, la `url` de cada fuente sigue apuntando al mismo archivo.
 
 <Aside type="caution" title="Mismo nombre, mismo archivo">
 Un archivo que agregas con el mismo nombre que un archivo de la colección lo reemplaza. Así actualizas un contrato con una versión más nueva. Si quieres conservar los dos, renombra uno antes.
@@ -172,13 +174,13 @@ Un archivo de workflows nombra sus contratos en `sourceDescriptions`, cada uno c
 
 Un archivo de workflows que ya existe no lista los contratos que agregas después, así que el contrato nuevo muestra un ícono tenue. No hace falta editar el YAML: sus operaciones están en **＋ Paso** de cada workflow, en un grupo propio con la marca **nuevo**. Agrega una y Luvin suma el contrato a las `sourceDescriptions` de ese archivo de workflows, con su ruta relativa al archivo:
 
-```yaml title="pokemon.arazzo.yaml" {5-7}
+```yaml title="workflows/pokemon.arazzo.yaml" {5-7}
 sourceDescriptions:
   - name: pokeapi
-    url: ./pokeapi.openapi.yaml
+    url: ../contracts/pokeapi.openapi.yaml
     type: openapi
   - name: nuevocontrato
-    url: ./nuevo-contrato.openapi.yaml
+    url: ../contracts/nuevo-contrato.openapi.yaml
     type: openapi
 ```
 

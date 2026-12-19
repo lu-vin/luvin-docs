@@ -24,12 +24,14 @@ Generate the requests as usual (see [Generate requests from a contract](/request
 Each request saves where it came from in its file:
 
 ```yaml
+kind: request
+version: 13
 name: Create partner
-kind: http
+protocol: http
 method: POST
 url: "{{partners}}/partners"
 contract:
-  file: partners.openapi.yaml
+  file: contracts/partners.openapi.yaml
   operation: createPartner
   version: 2.3.0
 ```
@@ -60,7 +62,7 @@ When you drag a linked request into a workflow, the step calls the operation of 
 ```yaml
 sourceDescriptions:
   - name: partners
-    url: ./partners.openapi.yaml
+    url: ../contracts/partners.openapi.yaml
     type: openapi
 workflows:
   - workflowId: myWorkflow
@@ -157,11 +159,7 @@ Linking changes neither the request nor the contract: the request keeps sending 
 
 ## Luvin never writes the team contract
 
-No Luvin action writes an OpenAPI or AsyncAPI contract it did not build (the ones it builds live in `requests/_contracts/`). If something tried, Luvin does not write it and notes it in **Dev Tools**: *Luvin tried to write the team contract partners.openapi.yaml and did not.* You can still edit the contract in the contract editor, when the team asks you to.
-
-<Aside type="note">
-Request files with `contract` use version 12 of the format. An older Luvin version can see and use them, but does not save changes to them until you update it: that way the link is never lost.
-</Aside>
+No Luvin action writes an OpenAPI or AsyncAPI contract it did not build (the ones it builds live in `contracts/generated/`). If something tried, Luvin does not write it and notes it in **Dev Tools**: *Luvin tried to write the team contract partners.openapi.yaml and did not.* You can still edit the contract in the contract editor, when the team asks you to.
 
 ## Related
 

@@ -99,9 +99,9 @@ A workflow input that ends up unused stays: it belongs to the workflow, and its 
 
 Luvin never writes the contract: only the workflow and its print change.
 
-## Workflows saved before
+## Steps without a print
 
-The first time you open a workflow saved with an earlier version of Luvin, Luvin doesn't know what you wrote. So it is careful:
+A step can have no [print](#the-print) yet: in a workflow written outside Luvin, or after a merge where both sides changed the same step. Then Luvin doesn't know what you wrote. So it is careful:
 
 - What the request no longer sends leaves, and what it sends new enters.
 - A value equal to the request's follows the request from then on. A different value doesn't change on its own: the line shows it in amber with **Use the request's values**.
@@ -142,7 +142,7 @@ If the request also changed that same value (for example, both were edited befor
 
 ## The print
 
-To know what you wrote and what Luvin wrote, Luvin keeps a print of what it last copied into each step and each request: `.luvin/steps-generated.yaml` and `.luvin/requests-generated.yaml`. It keeps a short hash of each value, never the value. It goes in the repository with the rest of `.luvin/`, so whoever clones the collection gets the same rule. Opening a collection writes nothing: the print is saved with your next change.
+To know what you wrote and what Luvin wrote, Luvin keeps a print of what it last copied into each step and each request: `.luvin/steps.yaml` and `.luvin/requests.yaml`. It keeps a short hash of each value, never the value. It goes in the repository with the rest of `.luvin/`, so whoever clones the collection gets the same rule. Opening a collection writes nothing: the print is saved with your next change.
 
 ## Related
 

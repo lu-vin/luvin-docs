@@ -5,7 +5,7 @@ sidebar:
   order: 7
 ---
 
-import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
 A `{{variable}}` can live in four places. Put each value where it belongs and you write it once: a value that changes per environment goes in an environment, a value that is the same everywhere goes in the collection, and a value only one request needs stays in that request.
 
@@ -55,7 +55,7 @@ Point at a red `{{name}}` in any field (URL, params, headers, body…) to open i
 
 - **In a request**, type the value: the variable already exists, as a request variable. The card shows **R Request** at the top right.
 - **Add to** moves it to another level. The list shows a letter per level: **E** the collection environment, **E** with a lock as a secret there, **C** the collection, **G** the global environment and **G** with a lock as a secret there.
-- If there is no global environment yet, choosing **G** creates one named like the active collection environment.
+- If there is no global environment yet, choosing **G** creates one named like the active collection environment. In a workspace whose folder is the collection, which has no global environments, **G** is not offered.
 - **Variables in request →** opens the Variables panel on that variable.
 
 Outside a request, for example in a workflow, press **Enter** to create it in the active collection environment. The strip under the URL, **Create in “intg”**, creates every missing variable of the request at once in the collection environment.
@@ -78,26 +78,24 @@ The picker at the top right shows both active environments in one pill: the coll
 
 When you choose a collection environment, the global environment with the same name is chosen too, if there is one. If there is none with that name, the global one stays as it was. You can always choose the global one apart.
 
+### When the workspace folder is the collection
+
+If the workspace folder is itself the collection (`luvin.yaml` lists the collection `.`), the workspace has no global environments. The collection's `environments/` folder holds the only environments: the **Environments** panel has no **Global environments** section, and the picker and the Variables panel have no global level. Global variables that an import brings go into the collection's environments. See [Import environments](/environments/import/#what-each-variable-becomes).
+
 ## Where they are saved
 
-Collection environments stay in `environments/` as before. The other levels live in hidden `.luvin/` folders, which git shares like any other file:
+Every level lives in a plain file that git shares:
 
 ```text
 payments/                          ← the workspace
 ├─ luvin.yaml
-├─ .luvin/environments/intg.yaml   ← global environments
+├─ environments/intg.yaml          ← global environments
 └─ checkout/                       ← a collection
+   ├─ collection.yaml              ← collection variables, under variables
    ├─ environments/intg.yaml       ← collection environments
-   └─ .luvin/
-      ├─ variables.yaml            ← collection variables
-      └─ request-variables.yaml    ← each request's variables, by its id
+   └─ requests/orders/
+      └─ create-order.request.yaml ← that request's variables, under requestVariables
 ```
-
-Finder and the file explorer hide folders that start with a dot. Your editor and git show them.
-
-<Aside type="note" title="Teammates with an older version of Luvin">
-An older version does not read `.luvin/`, so it does not see these levels: a `{{name}}` defined there shows in red. It does not erase them either. When your teammate updates, they appear.
-</Aside>
 
 ## Related
 

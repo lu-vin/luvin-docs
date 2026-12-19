@@ -82,7 +82,7 @@ Un servidor del contrato escrito como una ruta, como `/api/v2`, se completa con 
 
 El archivo tiene que ser del tipo que pide el archivo de workflow. Si no, la fila dice *"nombre" no parece un OpenAPI.* (o AsyncAPI).
 
-En un workspace, cuando la `url` de la fila es una ruta dentro de la colección, como `./pokeapi.openapi.yaml`, Luvin guarda el archivo que eliges en la carpeta de la colección, con esa ruta. Desde ese momento es un contrato normal de la colección: sigue ahí cuando vuelves a abrir la colección, y puedes editarlo. Fuera de un workspace, o cuando `url` es una dirección o una ruta fuera de la colección (`../…`), el archivo solo queda vinculado a la fila, de solo lectura, y no se guarda con la colección.
+En un workspace, cuando la `url` de la fila es una ruta dentro de la colección, como `../contracts/pokeapi.openapi.yaml` (relativa al archivo de workflows), Luvin guarda el archivo que eliges en esa ruta: `contracts/pokeapi.openapi.yaml`. Desde ese momento es un contrato normal de la colección: sigue ahí cuando vuelves a abrir la colección, y puedes editarlo. Fuera de un workspace, o cuando `url` es una dirección o una ruta fuera de la colección (`../../…`), el archivo solo queda vinculado a la fila, de solo lectura, y no se guarda con la colección.
 
 ## Solo lectura, y cómo editarlo
 
@@ -91,7 +91,7 @@ Un contrato descargado, o un archivo adjuntado que Luvin no guardó en la colecc
 - El texto de un contrato descargado es la lectura que Luvin hace del archivo. Puede que no estén los comentarios ni el formato original.
 - Un archivo adjuntado muestra su texto tal como era.
 
-Para cambiarlo, haz clic en **Hacer copia local**. Luvin lo agrega a la colección como un archivo con el mismo nombre, y desde ese momento es un contrato normal que puedes editar. Mira [Editar un contrato](/es/contracts/edit/#hacer-una-copia-local).
+Para cambiarlo, haz clic en **Hacer copia local**. Luvin lo guarda en la carpeta `contracts/` de la colección con el nombre de su archivo, y hace que la `url` de la fuente en el archivo del workflow apunte a esa copia. Desde ese momento es un contrato normal que puedes editar. Mira [Editar un contrato](/es/contracts/edit/#hacer-una-copia-local).
 
 ## Conservarlo, u obtener una versión más nueva
 
@@ -101,9 +101,9 @@ Un contrato descargado no se escribe en la carpeta de la colección. En un works
 
 | Quieres | Haz esto |
 |---|---|
-| Que el contrato se quede con la colección, también para tu equipo | **Hacer copia local**. El archivo va a la carpeta de la colección, y a git si lo usas. Una descarga se recuerda solo en este equipo. |
+| Que el contrato se quede con la colección, también para tu equipo | **Hacer copia local**. El archivo va a la carpeta `contracts/` de la colección, y a git si lo usas. Una descarga se recuerda solo en este equipo. |
 | Siempre la versión publicada en la dirección | Déjalo remoto. Luvin lo vuelve a descargar cada vez que abres la colección. |
-| Una versión más nueva después de una copia local | Descarga el archivo e impórtalo: un archivo con el mismo nombre reemplaza la copia. |
+| Una versión más nueva después de una copia local | Descarga el archivo e impórtalo. Va a `contracts/` con el nombre de su archivo y reemplaza el archivo con ese nombre, así que dale el nombre de la copia: si Luvin le agregó `-2` a la copia, llámalo `pokeapi-2.openapi.yaml`. |
 
 Mientras un contrato remoto está cargado, la fila no tiene botón **Descargar**. Volver a abrir la colección es la forma de tomar la versión que está publicada ahora.
 

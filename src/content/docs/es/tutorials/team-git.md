@@ -36,26 +36,30 @@ La carpeta se ve así:
 shop-tests/
 ├── luvin.yaml
 └── payments/
+    ├── .gitattributes
     ├── collection.yaml
-    ├── payments.openapi.yaml
-    ├── new.arazzo.yaml
-    ├── environments/
-    │   └── staging.yaml
-    └── scenarios/
-        └── new.arazzo.yaml
+    ├── contracts/
+    │   └── payments.openapi.yaml
+    ├── workflows/
+    │   ├── new.arazzo.yaml
+    │   └── new.luvin.yaml
+    └── environments/
+        └── staging.yaml
 ```
 
 | Archivo | Qué contiene |
 |---|---|
 | `luvin.yaml` | El workspace: su nombre y la lista de colecciones. |
-| `payments.openapi.yaml` | Tu contrato, tal como lo importaste. |
-| `new.arazzo.yaml` | Los workflows. Este es el archivo que revisa tu equipo. |
+| `contracts/payments.openapi.yaml` | Tu contrato, tal como lo importaste. |
+| `workflows/new.arazzo.yaml` | Los workflows. Este es el archivo que revisa tu equipo. |
 | `environments/staging.yaml` | URLs base, variables y los **nombres** de los secretos. |
-| `scenarios/new.arazzo.yaml` | Los inputs y los casos con datos propios de ese archivo Arazzo. |
+| `workflows/new.luvin.yaml` | Los inputs y los casos con datos propios de ese archivo Arazzo. |
 
 Abre `environments/staging.yaml` en un editor:
 
 ```yaml
+kind: environment
+version: 13
 name: staging
 servers:
   shop: https://staging.api.shop.test
@@ -63,12 +67,13 @@ variables:
   clientId: shop-staging-client
 secrets:
   - clientSecret
+id: 5c2e8f1a-3d4b-4a6e-9f70-1b2c3d4e5f60
 ```
 
 El secreto tiene un nombre y ningún valor. El valor se guarda cifrado en tu computador, nunca en los archivos. Mira [Qué hay en el disco](/es/workspaces/files/).
 
 :::caution[Los valores de Inputs se guardan tal como los escribes]
-Luvin no oculta los valores que escribes en la pestaña **Inputs** ni en un caso: se escriben en `scenarios/` tal como los tecleaste. Si un valor es una contraseña o un token, crea un secreto y escribe `{{clientSecret}}` en su lugar.
+Luvin no oculta los valores que escribes en la pestaña **Inputs** ni en un caso: se escriben en `workflows/new.luvin.yaml` tal como los tecleaste. Si un valor es una contraseña o un token, crea un secreto y escribe `{{clientSecret}}` en su lugar.
 :::
 
 ## 4. Haz commit y push
@@ -83,7 +88,7 @@ git remote add origin <tu repositorio>
 git push -u origin main
 ```
 
-No hay nada que poner en `.gitignore`: Luvin no escribe en la carpeta nada que debas dejar fuera. Mira [Llevar un workspace en git](/es/workspaces/git/).
+No hay nada que poner en `.gitignore`: Luvin no escribe en la carpeta nada que debas dejar fuera. El archivo `.gitattributes` pliega lo que Luvin vuelve a calcular (`.luvin/`) en los diffs de GitHub y GitLab. Mira [Llevar un workspace en git](/es/workspaces/git/).
 
 ## 5. Un compañero lo abre
 
@@ -122,8 +127,8 @@ El pull request muestra qué cambió, línea por línea. Qué lee quien revisa:
 
 | Cambio | Dónde se ve |
 |---|---|
-| Un paso nuevo, una conexión nueva o un criterio de éxito distinto | El archivo `*.arazzo.yaml` |
-| Inputs iniciales nuevos o un caso con datos propios nuevo | El mismo archivo en `scenarios/` |
+| Un paso nuevo, una conexión nueva o un criterio de éxito distinto | El archivo `workflows/*.arazzo.yaml` |
+| Inputs iniciales nuevos o un caso con datos propios nuevo | El archivo `.luvin.yaml` del mismo nombre, en `workflows/` |
 | Una URL base o una variable distinta | `environments/<nombre>.yaml` |
 
 Quien revisa también puede traer la rama y abrir el workspace en Luvin para ejecutar los casos. Luvin lee los archivos cuando abres una colección y no vigila la carpeta: después de un `git pull` o de cambiar de rama, abre **Opciones del workspace**, elige **Cerrar y cambiar de workspace** y abre el workspace otra vez.
@@ -134,7 +139,7 @@ Quien revisa también puede traer la rama y abrir el workspace en Luvin para eje
 - Los valores de los secretos nunca van a los archivos: solo sus nombres.
 - Un compañero agrega sus propios secretos después de clonar.
 - Un pull request muestra el cambio de un workflow como un diff del Arazzo.
-- Los valores escritos en **Inputs** se guardan tal como los escribes en `scenarios/`: usa un secreto para todo lo sensible.
+- Los valores escritos en **Inputs** se guardan tal como los escribes en `workflows/<nombre>.luvin.yaml`: usa un secreto para todo lo sensible.
 
 ## Siguiente
 

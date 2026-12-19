@@ -18,14 +18,18 @@ Un **workspace** es la carpeta que contiene todo tu trabajo. Dentro, cada **cole
 - mi-workspace/ el workspace
   - luvin.yaml la lista de colecciones
   - README.md la documentación del workspace (opcional)
+  - environments/ los ambientes globales
   - pokedex/ una colección
-    - collection.yaml su nombre, versión y autorización
+    - collection.yaml su nombre, versión y variables
+    - auth.yaml su autorización
     - README.md la documentación de la colección (opcional)
-    - pokeapi.openapi.yaml un contrato
-    - pokemon.arazzo.yaml un archivo Arazzo con workflows
+    - workflows/
+      - pokemon.arazzo.yaml un archivo Arazzo con workflows
+      - pokemon.luvin.yaml sus inputs y casos
+    - contracts/
+      - pokeapi.openapi.yaml un contrato
     - environments/
       - local.yaml un ambiente
-    - scenarios/ los inputs y casos de cada Arazzo
     - requests/ los requests guardados
   - partners/ otra colección
 
@@ -39,7 +43,7 @@ Todo son archivos de texto, así que puedes guardar el workspace en git. [Qué h
 |---|---|---|
 | **Qué es** | La carpeta que contiene colecciones. | Una subcarpeta para un tema. |
 | **Archivo que la describe** | `luvin.yaml` | `collection.yaml` |
-| **Qué contiene** | La lista de colecciones y un README opcional. | Contratos, archivos Arazzo, ambientes, casos, requests, una autorización y un README opcional. |
+| **Qué contiene** | La lista de colecciones, los ambientes globales y un README opcional. | Contratos, archivos Arazzo, ambientes, casos, requests, una autorización y un README opcional. |
 | **Cuántas** | Trabajas en uno a la vez. | Una o muchas por workspace. Hay una abierta a la vez. |
 
 Cada uno tiene su propia documentación, un `README.md`. Mira [Escribir documentación](/es/workspaces/documentation/).
@@ -56,7 +60,7 @@ Nunca presionas Guardar. Medio segundo después de tu último cambio, Luvin escr
 
 En los editores (un ambiente, un request) el mismo estado aparece como **Cambios sin guardar…**, **Guardando…**, **Guardado** y luego **Guardado automáticamente**. Si falla, ves **No se pudo guardar** y **Reintentar**. **⌘S** (**Ctrl+S**) guarda al instante.
 
-Luvin también guarda antes de cambiar de colección o cerrar el workspace. Guardar nunca borra un archivo Arazzo ni un contrato. Los ambientes y requests que eliminas en la app se eliminan del disco.
+Luvin también guarda antes de cambiar de colección o cerrar el workspace. Ejecutar no escribe nada: lo que Luvin aprende de las respuestas (los esquemas de respuesta de los contratos que arma y lo que deriva en `.luvin/`) se escribe cuando sales de la colección, cambias de workspace o cierras Luvin, aunque no hayas cambiado nada más. Guardar nunca borra un archivo Arazzo ni un contrato. Los ambientes y requests que eliminas en la app se eliminan del disco.
 
 <Aside type="note" title="¿Sin workspace?">
 Puedes abrir archivos para una prueba rápida sin workspace. Entonces no se escribe nada en el disco. Mira [Usar Luvin sin workspace](/es/workspaces/without-workspace/).

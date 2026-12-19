@@ -72,7 +72,7 @@ Una descripción cuyo dato ya no está en el request ni en sus respuestas aparec
 
 ### Ejemplos que se publican
 
-Cada ejemplo que guardaste en el request aparece con lo que tiene, como *body y respuesta 201*, y un interruptor. Apágalo y el ejemplo sale del contrato; enciéndelo y vuelve. La elección se guarda en `.luvin/contracts.yaml`.
+Cada ejemplo que guardaste en el request aparece con lo que tiene, como *body y respuesta 201*, y un interruptor. Apágalo y el ejemplo sale del contrato; enciéndelo y vuelve. La elección se guarda en `contract`, dentro del `_folder.yaml` de la carpeta de la que sale el contrato.
 
 Antes de publicar, Luvin oculta tokens, contraseñas y valores secretos. La tarjeta dice cuáles, por ejemplo *Los tokens, contraseñas y valores secretos se ocultan antes de publicar: access_token.* Ver [Sin secretos en el contrato](/es/contracts/from-requests/#sin-secretos-en-el-contrato).
 
@@ -122,7 +122,7 @@ Los elementos de una lista se describen una vez: `lines[].qty` describe el `qty`
 Mientras un request tiene datos sin descripción, el árbol del body y el árbol de la respuesta terminan con una nota como *11 datos sin descripción en este request: customer (body), lines (body), lines[].qty (body) y 8 más.* **Ver en Contrato** abre la pestaña **Contrato**.
 
 <Aside type="note">
-Las descripciones de un body JSON y de las respuestas se guardan en el archivo del request, en `fieldDocs`. Un request con ellas se escribe con la nueva versión de formato, así que una versión anterior de Luvin lo puede leer pero no lo pisa. Ver [Cómo se guarda un request](/es/requests/files/).
+Las descripciones de un body JSON y de las respuestas se guardan en el archivo del request, en `fieldDocs`. Ver [Cómo se guarda un request](/es/requests/files/).
 </Aside>
 
 ## Relacionado

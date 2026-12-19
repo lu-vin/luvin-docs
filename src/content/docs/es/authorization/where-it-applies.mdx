@@ -15,7 +15,7 @@ Luvin guarda la autorización en cuatro lugares. Cada uno responde una pregunta 
 |---|---|---|---|---|
 | Cubre | Un request guardado | Los requests con **Heredar de la colección** | Los pasos de un workflow, por API | Los pasos cuya API usa **Del contrato** |
 | Tipos | Todos, más **Heredar de la colección** | Todos menos **Heredar de la colección** | Todos, más **Del contrato** y **Heredar de la colección** | Un valor por cada `securitySchemes` del contrato |
-| Se guarda en | `requests/<nombre>.request.yaml` | `collection.yaml` | `flow-auth.yaml` | El ambiente (valores cifrados en este equipo) |
+| Se guarda en | `requests/<nombre>.request.yaml` | `auth.yaml`, bajo `collection` | `auth.yaml`, bajo `apis` (todos los workflows), y `workflows/<nombre>.luvin.yaml` (un workflow) | El ambiente (valores cifrados en este equipo) |
 | Inicio de sesión de OAuth 2.0 | **Obtener token nuevo** | **Obtener token nuevo** | **Iniciar sesión**, o **Ejecutar** | No aplica: pegas un token |
 
 ## Cómo llegar a cada uno

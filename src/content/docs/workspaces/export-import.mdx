@@ -20,9 +20,11 @@ Exporting the Pokédex collection saves `Pokédex.luvin.json`:
   "exportedAt": "2026-11-26T15:04:05.000Z",
   "name": "Pokédex",
   "files": [
-    { "path": "collection.yaml", "text": "version: 1\nname: Pokédex\n…" },
-    { "path": "environments/local.yaml", "text": "name: local\n…\nsecrets:\n  - apiKey\n…" },
-    { "path": "pokemon.arazzo.yaml", "text": "arazzo: 1.0.1\n…" }
+    { "path": "collection.yaml", "text": "# Luvin collection: …\nkind: collection\nversion: 13\n…\nname: Pokédex\n" },
+    { "path": "contracts/pokeapi.openapi.yaml", "text": "openapi: 3.0.3\n…" },
+    { "path": "environments/local.yaml", "text": "# Luvin environment. …\nkind: environment\nversion: 13\nname: local\n…\nsecrets:\n  - apiKey\n…" },
+    { "path": "workflows/pokemon.arazzo.yaml", "text": "arazzo: 1.0.1\n…" },
+    { "path": "workflows/pokemon.luvin.yaml", "text": "# Luvin: …\nkind: workflow\nversion: 13\n…" }
   ]
 }
 ```
@@ -49,12 +51,12 @@ Every file Luvin reads from the collection folder, as it is on disk:
 
 | Goes | Does not go |
 |---|---|
-| `collection.yaml`, with the collection authorization (without its secrets) and scripts | The **values of secrets**: secret environment variables and the authorization saved as secret. They stay encrypted on this computer |
-| Requests and folders (`requests/`), with their scripts and saved examples | The **values scripts save** with `pm.environment.set` and similar (current values) |
-| Arazzo files, OpenAPI and AsyncAPI contracts, mocks and `.proto` files | The chosen environment, which collection you trust, results and history |
+| `collection.yaml`, with the collection variables and scripts, and `auth.yaml`, with the authorization (without its secrets) | The **values of secrets**: secret environment variables and the authorization saved as secret. They stay encrypted on this computer |
+| Requests and folders (`requests/`), with their variables, scripts and saved examples | The **values scripts save** with `pm.environment.set` and similar (current values) |
+| Arazzo files (`workflows/`), OpenAPI and AsyncAPI contracts (`contracts/`), mocks and `.proto` files | The chosen environment, which collection you trust, results and history |
 | Environments (`environments/`), with the **names** of their secret variables | **Files a request sends** (a body file): the request keeps its name, and whoever imports chooses the file again |
-| Cases of each workflow (`scenarios/`), `flow-auth.yaml`, `README.md` and the variables in `.luvin/` | Files in the folder that Luvin does not read. The dialog names them |
-| The **documentation images** (`docs/images/`), if you leave **Take the documentation images** checked. See [Images in documentation](/document/images/#on-export-and-import) | |
+| Inputs, cases and authorization of each workflow (`workflows/*.luvin.yaml`) and `README.md` | Files in the folder that Luvin does not read. The dialog names them |
+| The **documentation images** (`docs/images/`), if you leave **Take the documentation images** checked. See [Images in documentation](/document/images/#on-export-and-import) | What Luvin derives (`.luvin/`): Luvin calculates it again after the import |
 | The URLs of contracts that come from a URL, to download them again | |
 
 If the collection uses variables of the active **global environment** that it does not define itself, a box offers to take them along, checked. Secret ones go without a value. See [Where a variable lives](/environments/variable-levels/).
@@ -99,7 +101,7 @@ If secrets arrived without a value, a notice lists them: **1 secret(s) of «Pok�
 
 An imported collection is never trusted, even if you trusted it on the other computer. Its scripts do not run until you say so: Luvin asks **Do you trust this collection?** before running one, as with collections from Postman and Bruno. See [Scripts](/requests/scripts/).
 
-The variables of a global environment that came in the file join the global with the same name. A variable that already exists is never overwritten.
+The variables of a global environment that came in the file join the global with the same name. A variable that already exists is never overwritten. If the workspace folder is the collection, which has no global environments, they go into each environment of the imported collection that lacks them instead.
 
 ### When nothing is imported
 

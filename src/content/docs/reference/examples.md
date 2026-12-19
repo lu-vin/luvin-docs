@@ -179,9 +179,11 @@ Webhooks are always simulated. Luvin does not receive PayPal events.
 
 ### Authorization
 
-PayPal wants an OAuth 2.0 token on every call. It is not inside the Arazzo: it is set per API in the **Authorization** tab of the workflows and saved in `flow-auth.yaml`:
+PayPal wants an OAuth 2.0 token on every call. It is not inside the Arazzo: it is set per API in the **Authorization** tab of the workflows and saved in `auth.yaml`:
 
-```yaml
+```yaml title="auth.yaml"
+kind: auth
+version: 13
 apis:
   paypal:
     type: oauth2

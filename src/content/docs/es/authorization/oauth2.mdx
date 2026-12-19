@@ -15,9 +15,11 @@ Con OAuth 2.0 la API no acepta una clave fija. Primero le pides a un servidor de
 
 El ejemplo de PayPal incluido usa Client Credentials. Este es un request que lo usa:
 
-```yaml title="requests/orders.request.yaml" {5-13}
+```yaml title="requests/orders.request.yaml" {7-15}
+kind: request
+version: 13
 name: List orders
-kind: http
+protocol: http
 method: GET
 url: "{{baseUrl}}/v2/checkout/orders/{{orderId}}"
 auth:
@@ -40,7 +42,7 @@ Al pulsar **Enviar**, Luvin hace dos llamadas:
 
 </Steps>
 
-Los envíos siguientes reutilizan el token hasta que vence. En un workflow, la misma configuración es el `flow-auth.yaml` del ejemplo de PayPal: mira [Autorización de un workflow](/es/authorization/workflow/).
+Los envíos siguientes reutilizan el token hasta que vence. En un workflow, la misma configuración es el `auth.yaml` del ejemplo de PayPal: mira [Autorización de un workflow](/es/authorization/workflow/).
 
 ## Elige el tipo de grant
 

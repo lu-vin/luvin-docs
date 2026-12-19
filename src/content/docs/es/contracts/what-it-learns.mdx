@@ -15,7 +15,7 @@ El contrato describe la API. Cómo se encadenan tus pasos vive en el archivo Ara
 
 El request **Crear pedido** tiene dos ejemplos guardados, `201 - Pedido creado` y `400 - Sin cliente`, y una descripción. Su operación en el contrato se ve así (recortada):
 
-```yaml title="requests/_contracts/pedidos.openapi.yaml"
+```yaml title="contracts/generated/pedidos.openapi.yaml"
   /orders:
     post:
       operationId: crearPedido
@@ -93,7 +93,7 @@ Cada ejemplo que guardas en un request (ver [Guardar una respuesta como ejemplo]
 
 Lo que respondió una ejecución se usa solo para un status sin ejemplo guardado, como un único `example`.
 
-Tú eliges qué ejemplos se publican. En la pestaña **Contrato** del request, **Ejemplos que se publican** los muestra con un interruptor cada uno. Apaga uno y sale del contrato. La elección se guarda en `.luvin/contracts.yaml`. Ver [La pestaña Contrato del request](/es/requests/contract/#la-pestaña-contrato).
+Tú eliges qué ejemplos se publican. En la pestaña **Contrato** del request, **Ejemplos que se publican** los muestra con un interruptor cada uno. Apaga uno y sale del contrato. La elección se guarda en `contract`, dentro del `_folder.yaml` de la carpeta de la que sale el contrato. Ver [La pestaña Contrato del request](/es/requests/contract/#la-pestaña-contrato).
 
 Los secretos se ocultan en todos los ejemplos. Ver [Sin secretos en el contrato](/es/contracts/from-requests/#sin-secretos-en-el-contrato).
 
@@ -133,6 +133,8 @@ Cada respuesta le enseña algo al esquema, y nada de lo que aprendió se pierde:
 - Los esquemas de objeto que se repiten van a `components/schemas`, con un nombre legible como `OrdersResponse` o `LinesItem`, y las operaciones apuntan a ellos con `$ref`. Los nombres se mantienen de una versión del contrato a la siguiente. En el ejemplo, **Crear pedido** y **Consultar pedido** responden el mismo pedido, así que las dos respuestas apuntan a `OrdersResponse`.
 
 En la vista, **Esquemas de datos** los muestra, con su tipo y cuántos campos tienen.
+
+Una ejecución no escribe el archivo: lo aprendido se escribe cuando sales de la colección, cambias de workspace o cierras Luvin, aunque no hayas cambiado nada más. Mira [Abrir y ejecutar nunca escriben](/es/workspaces/files/#abrir-y-ejecutar-nunca-escriben).
 
 ## Cada dato puede tener descripción
 

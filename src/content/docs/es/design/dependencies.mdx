@@ -115,9 +115,9 @@ Para llamarlo como paso, haz clic en **＋ Paso**. El grupo **De otros archivos 
   </TabItem>
   <TabItem label="En el YAML">
 
-```yaml title="profile.arazzo.yaml" {3,7,16}
+```yaml title="workflows/profile.arazzo.yaml" {3,7,16}
 sourceDescriptions:
-  - { name: dummyjson, url: ./dummyjson.openapi.yaml, type: openapi }
+  - { name: dummyjson, url: ../contracts/dummyjson.openapi.yaml, type: openapi }
   - { name: auth, url: ./auth.arazzo.yaml, type: arazzo }
 workflows:
   - workflowId: myProfile
@@ -149,7 +149,7 @@ Los workflows de una fuente `arazzo` se llaman `$sourceDescriptions.<fuente>.<wo
 Un workflow llamado como paso usa su propio valor por defecto o de ejemplo para cada input que el paso no pasa.
 
 :::note
-El otro archivo se encuentra por su nombre de archivo, así que tiene que estar en la misma colección. Una fuente de tipo `arazzo` no aparece en la lista de contratos. El análisis muestra una nota informativa: **La fuente "auth" es otro documento Arazzo (auth.arazzo.yaml): sus workflows se pueden usar como `$sourceDescriptions.auth.<workflowId>`.**
+El otro archivo se encuentra por su nombre de archivo, así que tiene que estar en la carpeta `workflows/` de la misma colección. Una fuente de tipo `arazzo` no aparece en la lista de contratos. El análisis muestra una nota informativa: **La fuente "auth" es otro documento Arazzo (auth.arazzo.yaml): sus workflows se pueden usar como `$sourceDescriptions.auth.<workflowId>`.**
 :::
 
 Ejemplo ejecutable: [Usa un workflow de otro archivo Arazzo](/es/recipes/cross-document/).

@@ -7,7 +7,7 @@ sidebar:
 
 import { Steps, Tabs, TabItem, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-A contract lives in a collection, next to the workflow files that use it. You can write a new one in Luvin or bring the files you already have. In every case you need an open collection: without one, dropping files says *Open or create a collection to add files to it*.
+A contract lives in the `contracts/` folder of a collection. The workflow files that use it are in `workflows/`. You can write a new one in Luvin or bring the files you already have. In every case you need an open collection: without one, dropping files says *Open or create a collection to add files to it*.
 
 ## Example: add the PokéAPI contract to a new collection
 
@@ -22,7 +22,7 @@ You have an empty collection and the file `pokeapi.openapi.yaml`.
 
 </Steps>
 
-Luvin creates `new.arazzo.yaml` and lists the contract in it:
+Luvin creates `workflows/new.arazzo.yaml` and lists the contract in it:
 
 <Tabs>
 <TabItem label="Before">
@@ -34,10 +34,10 @@ Luvin creates `new.arazzo.yaml` and lists the contract in it:
 </TabItem>
 <TabItem label="After">
 
-```yaml title="new.arazzo.yaml"
+```yaml title="workflows/new.arazzo.yaml"
 sourceDescriptions:
   - name: pokeapi
-    url: ./pokeapi.openapi.yaml
+    url: ../contracts/pokeapi.openapi.yaml
     type: openapi
 ```
 
@@ -64,7 +64,7 @@ The **+** (**Create or import**) to the right of the tabs has the same two optio
 <Tabs>
 <TabItem label="New OpenAPI contract">
 
-```yaml title="nuevo-contrato.openapi.yaml"
+```yaml title="contracts/nuevo-contrato.openapi.yaml"
 openapi: 3.0.3
 info:
   title: New API
@@ -87,7 +87,7 @@ paths:
 </TabItem>
 <TabItem label="New AsyncAPI contract">
 
-```yaml title="nuevos-eventos.asyncapi.yaml"
+```yaml title="contracts/nuevos-eventos.asyncapi.yaml"
 asyncapi: 3.0.0
 info:
   title: New events
@@ -110,7 +110,7 @@ operations:
 </TabItem>
 </Tabs>
 
-The texts of `title`, `summary` and `description` follow the language of the app. The file names are always `nuevo-contrato.openapi.yaml` and `nuevos-eventos.asyncapi.yaml`. When the name is taken, Luvin adds a number before the type: `nuevo-contrato-2.openapi.yaml` or `nuevos-eventos-2.asyncapi.yaml`.
+The texts of `title`, `summary` and `description` follow the language of the app. The files go to `contracts/` and their names are always `nuevo-contrato.openapi.yaml` and `nuevos-eventos.asyncapi.yaml`. When the name is taken, Luvin adds a number before the type: `nuevo-contrato-2.openapi.yaml` or `nuevos-eventos-2.asyncapi.yaml`.
 
 Replace `https://api.example.com` with the address of your API before you run anything against it. See [Servers and credentials](/contracts/servers-and-credentials/).
 
@@ -137,11 +137,13 @@ Drag the files from your computer onto the Luvin window. The window says *Drop t
 | YAML or JSON files and other files | *Added N file(s); M were not .yaml, .yml or .json* |
 | No YAML or JSON file | *Only .yaml, .yml or .json files can be added* |
 
-You can drop a contract, its `$ref` files and the workflow files that use it in one go.
+You can drop a contract, its `$ref` files and the workflow files that use it in one go. Each file goes to its folder: a contract to `contracts/`, an Arazzo file to `workflows/`. The `url` of each source still points to the same file.
 
 ## Open a folder
 
-When you open a workspace, or a folder as a collection, Luvin loads every YAML and JSON file in it, contracts included. The contracts of a workspace are plain files in the collection folder: you can also copy them there with your file manager or with git.
+When you open a workspace, or a folder as a collection, Luvin reads the contracts in the `contracts/` folder of each collection and the workflow files in `workflows/`. They are plain files: you can also copy them there with your file manager or with git.
+
+A contract or an Arazzo file in another folder is not read. Luvin says *Some files are outside their folder: Luvin doesn’t read them until they’re moved.*, with **See which** and a button such as **Move to contracts/**. Moving them keeps the `url` of each source pointing to the same file.
 
 <Aside type="caution" title="Same name, same file">
 A file you add with the same name as a file of the collection replaces it. That is how you update a contract with a newer version. If you want to keep both, rename one first.
@@ -172,13 +174,13 @@ A workflow file names its contracts in `sourceDescriptions`, each with an addres
 
 A workflow file that already exists doesn't list contracts you add later, so the new contract shows a faint icon. You don't need to edit the YAML: its operations are in **＋ Step** of every workflow, in their own group with the mark **new**. Add one and Luvin adds the contract to the `sourceDescriptions` of that workflow file, with its path relative to the file:
 
-```yaml title="pokemon.arazzo.yaml" {5-7}
+```yaml title="workflows/pokemon.arazzo.yaml" {5-7}
 sourceDescriptions:
   - name: pokeapi
-    url: ./pokeapi.openapi.yaml
+    url: ../contracts/pokeapi.openapi.yaml
     type: openapi
   - name: nuevocontrato
-    url: ./nuevo-contrato.openapi.yaml
+    url: ../contracts/nuevo-contrato.openapi.yaml
     type: openapi
 ```
 

@@ -88,7 +88,6 @@ Si el request, su carpeta o su colección tienen [scripts](/es/requests/scripts/
 Las variables y las comprobaciones se guardan en el archivo del request, así que viajan con la colección en git. El valor que guardó una variable nunca se escribe ahí. Para **Get pokemon**:
 
 ```yaml
-version: 11
 vars:
   - name: pokemonId
     from: $response.body#/id
@@ -113,7 +112,6 @@ asserts:
 - Una variable secreta lleva `secret: true`.
 - Una variable que se guarda solo con algunas respuestas lleva `when`, una condición de Arazzo como `$statusCode == 200`.
 - **Tiempo de respuesta (ms)** se guarda como `responseTime`, y **tiene N elementos** como `hasLength`. Arazzo no tiene una expresión para ellos, así que tienen nombre propio.
-- Un request cuyas filas usan expresiones de Arazzo, `responseTime`, `hasLength` o `when` se escribe con `version: 11`, así una versión anterior de Luvin lo abre pero no lo sobrescribe. Un request sin ellos conserva su versión.
 - Las comprobaciones sin valor esperado, como **existe**, no llevan `value`.
 - Una fila de variable sin nombre ni expresión, o una comprobación sin expresión, no se guarda.
 

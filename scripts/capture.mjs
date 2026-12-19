@@ -197,7 +197,7 @@ async function freshPage({ theme = 'light', video, size = VIEW } = {}) {
     height: size.height,
     scale,
     colorScheme: theme,
-    storage: { 'luvin.locale': locale, theme, 'tourHint.dismissed': '1', profile: JSON.stringify({ role: 'developer', purposes: ['journeys'] }) },
+    storage: { 'ui.locale': locale, 'ui.theme': theme, 'tour.hintDismissed': '1', 'ui.profile': JSON.stringify({ role: 'developer', purposes: ['journeys'] }) },
     // Sin el espacio vacío de los botones de la ventana de Mac (no salen en la captura) ni barras de scroll.
     initScripts: [noMacWindowButtonsGap, hideScrollbars, catchDownloads, ...(video ? [videoOverlay] : [])],
     onPageError: (e) => console.log('  PAGEERROR', String(e).slice(0, 200)),
@@ -686,7 +686,7 @@ Object.assign(scenes, {
     await page.locator('.home-new').getByRole('button', { name: T.create }).click()
     await page.locator('.tree-collection.current').waitFor()
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.home-action', { hasText: T.importFiles }).click()])
-    await chooser.setFiles([path.join(root, 'examples', 'pokemon', 'pokemon.arazzo.yaml')])
+    await chooser.setFiles([path.join(root, 'examples', 'pokemon', 'workflows', 'pokemon.arazzo.yaml')])
     await page.locator('.tree-step').first().waitFor()
     await settle(page, 900)
     const side = await page.locator('aside').first().boundingBox()

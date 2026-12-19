@@ -116,7 +116,7 @@ Un input de un workflow puede tener una variable. Luvin la reemplaza al comienzo
 En la pestaña **Inputs**, pon `customerId` en `{{testCustomer}}`. Con `testCustomer` en `42` en `staging` y en `7` en `local`, los casos usan el cliente de prueba de cada ambiente.
 
 - Una variable dinámica en un input, como `{{$guid}}`, se genera una vez por caso, y todos los pasos de ese caso la comparten. El ejemplo de la Pokédex lo hace con su input `correlationId`.
-- Lo que va a los archivos de `scenarios/` es `{{testCustomer}}` tal como lo escribiste, no su valor. Un secreto escrito como `{{clientSecret}}` queda fuera de git.
+- Lo que va al archivo `.luvin.yaml` del workflow es `{{testCustomer}}` tal como lo escribiste, no su valor. Un secreto escrito como `{{clientSecret}}` queda fuera de git.
 - Cuando editas los datos de un caso en la pestaña **Casos**, una nota debajo lista *Generadores (un valor nuevo en cada corrida):* y, en *Variables del ambiente:*, los nombres del ambiente activo.
 
 Mira [Inputs](/es/test/inputs/) y [Casos con datos propios](/es/test/custom-cases/).

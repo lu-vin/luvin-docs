@@ -112,7 +112,7 @@ What happens next:
 
 ## Your inputs and cases are kept
 
-The inputs and cases of a workflow are not in the Arazzo file: they are in a separate file in `scenarios/`. See [What is on disk](/workspaces/files/).
+The inputs and cases of a workflow are not in the Arazzo file: they are in a separate file next to it, in `workflows/`, with the same name and `.luvin.yaml` at the end: `pokemon.luvin.yaml` for `pokemon.arazzo.yaml`. See [What is on disk](/workspaces/files/).
 
 - While you edit, they stay as they are.
 - After a reopen with the file broken, Luvin does not load them, but keeps them in the workspace. When the file can be read again, it loads them with the workflows, including the cases you adjusted and your own cases.

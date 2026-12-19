@@ -2,7 +2,7 @@
 // pestaña Contrato de un request vinculado, las diferencias cuando el contrato cambia, una operación que ya no está, un
 // request sin vínculo y el diálogo para vincularlo, el workflow que usa el contrato del equipo y el aviso cuando una
 // colección de antes se reconoce sola.
-// La colección se escribe como archivos (el contrato del equipo en la raíz) y la API es local, con un puerto libre.
+// La colección se escribe como archivos (el contrato del equipo en contracts/) y la API es local, con un puerto libre.
 import { createServer } from 'node:http'
 import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs'
 import YAML from 'yaml'
@@ -117,16 +117,18 @@ paths:
     mkdirSync(envDir, { recursive: true })
     const existing = readdirSync(envDir).find((f) => f.endsWith('.yaml'))
     const envFile = path.join(envDir, existing ?? 'local.yaml')
-    const env = existing ? (YAML.parse(readFileSync(envFile, 'utf8')) ?? {}) : { name: 'local', servers: {} }
+    const env = existing ? (YAML.parse(readFileSync(envFile, 'utf8')) ?? {}) : { kind: 'environment', version: 13, name: 'local', servers: {} }
     env.servers = { ...(env.servers ?? {}), partners: API, partnersQa: API }
     writeFileSync(envFile, YAML.stringify(env))
   }
+  /** El contrato del equipo: en `contracts/`, donde Luvin lee los contratos del equipo. */
+  const teamContract = (dir) => path.join(dir, 'contracts', 'partners.openapi.yaml')
   const requestFiles = (dir) => {
     const out = []
     const walk = (d) => {
       for (const e of readdirSync(d, { withFileTypes: true })) {
         if (e.isDirectory()) walk(path.join(d, e.name))
-        else if (e.name.endsWith('.request.yaml') && e.name !== '_folder.request.yaml') out.push(path.join(d, e.name))
+        else if (e.name.endsWith('.request.yaml')) out.push(path.join(d, e.name))
       }
     }
     if (existsSync(path.join(dir, 'requests'))) walk(path.join(dir, 'requests'))
@@ -144,7 +146,8 @@ paths:
     await page.locator('.home-new').getByRole('button', { name: T.create }).click()
     await page.locator('.tree-collection.current', { hasText: 'Partners' }).waitFor()
     const dir = await collectionDir(page)
-    writeFileSync(path.join(dir, 'partners.openapi.yaml'), CONTRACT)
+    mkdirSync(path.join(dir, 'contracts'), { recursive: true })
+    writeFileSync(teamContract(dir), CONTRACT)
     pointEnv(dir)
     await reopen(page)
     return dir
@@ -197,7 +200,7 @@ paths:
       const req = YAML.parse(readFileSync(createPath, 'utf8'))
       req.body.text = JSON.stringify({ name: 'Andina', [L('apodo', 'nickname')]: 'La Andina' }, null, 2)
       writeFileSync(createPath, YAML.stringify(req, { lineWidth: 0, blockQuote: 'literal' }))
-      writeFileSync(path.join(dir, 'partners.openapi.yaml'), CHANGED)
+      writeFileSync(teamContract(dir), CHANGED)
       await reopen(page)
       await contractTab(page, N.create)
       await page.locator('[data-testid="team-difference"]').first().waitFor()
@@ -207,7 +210,7 @@ paths:
       await page.locator('[data-testid="team-gone"]').waitFor()
       await shot(page, 'team-gone')
       // Un request escrito a mano con otra variable: no se vincula solo; se vincula a mano.
-      writeFileSync(path.join(path.dirname(path.dirname(createPath)), 'buscar-partner.request.yaml'), YAML.stringify({ name: N.search, kind: 'http', method: 'GET', url: '{{partnersQa}}/partners/ptn-7' }))
+      writeFileSync(path.join(path.dirname(path.dirname(createPath)), 'buscar-partner.request.yaml'), YAML.stringify({ kind: 'request', version: 13, name: N.search, protocol: 'http', method: 'GET', url: '{{partnersQa}}/partners/ptn-7' }))
       await reopen(page)
       await contractTab(page, N.search)
       await page.locator('[data-testid="team-link"]').waitFor()
@@ -226,7 +229,6 @@ paths:
       const strip = (none) => {
         for (const f of requestFiles(dir)) {
           const doc = YAML.parse(readFileSync(f, 'utf8'))
-          delete doc.version
           if (none) doc.contract = 'none'
           else delete doc.contract
           writeFileSync(f, YAML.stringify(doc, { lineWidth: 0, blockQuote: 'literal' }))

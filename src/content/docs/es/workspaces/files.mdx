@@ -17,26 +17,32 @@ Un workspace con el ejemplo de la Pokédex se ve así:
 
 - mi-workspace/
   - luvin.yaml **manifiesto del workspace**
+  - README.md
+  - environments/ ambientes globales
   - pokedex/ una colección
     - collection.yaml manifiesto de la colección
-    - pokeapi.openapi.yaml contrato
-    - pokedex-events.asyncapi.yaml contrato
-    - pokemon.arazzo.yaml archivo Arazzo con los cuatro workflows
+    - workflows/
+      - pokemon.arazzo.yaml archivo Arazzo con los cuatro workflows
+      - pokemon.luvin.yaml inputs y casos de `pokemon.arazzo.yaml`
+    - contracts/
+      - pokeapi.openapi.yaml
+      - pokedex-events.asyncapi.yaml
     - environments/
       - local.yaml
-    - scenarios/
-      - pokemon.arazzo.yaml inputs y casos de `pokemon.arazzo.yaml`
+    - .gitattributes
+    - .luvin/ lo que deriva Luvin
 
 </FileTree>
 
-Las carpetas y archivos que empiezan con punto, como `.git`, y las carpetas llamadas `node_modules` se ignoran. Una colección que los usa también tiene `requests/`, `flow-auth.yaml` y `README.md`: mira la tabla de abajo.
+Una colección con requests guardados también tiene `requests/`, y una con autorización tiene `auth.yaml`: mira la tabla de abajo. La carpeta `.git` y las carpetas llamadas `node_modules` se ignoran.
 
 <Tabs>
 <TabItem label="luvin.yaml">
 
 ```yaml title="mi-workspace/luvin.yaml"
 # Luvin workspace. Each collection is a folder with its collection.yaml.
-version: 1
+kind: workspace
+version: 13
 id: 4f0c6a3e-2b1d-4c58-9a77-0d3a5e9b1c22
 name: Mi workspace
 collections:
@@ -48,8 +54,32 @@ collections:
 
 ```yaml title="mi-workspace/pokedex/collection.yaml"
 # Luvin collection: the Arazzo files and contracts in this folder, their environments and their cases.
-version: 1
+kind: collection
+version: 13
+id: 0e36e391-6723-88dd-8c9f-5b7926449d90
 name: Pokédex
+```
+
+</TabItem>
+<TabItem label="workflows/pokemon.luvin.yaml">
+
+```yaml title="mi-workspace/pokedex/workflows/pokemon.luvin.yaml"
+# Luvin: the inputs, the cases, the authorization and the request of each step of pokemon.arazzo.yaml.
+kind: workflow
+version: 13
+id: f3a522b9-9070-869a-97a3-7f38a7bfbe51
+inputs:
+  pokemonCard:
+    pokemon: pikachu
+cases:
+  - workflow: pokemonCard
+    name: Pokémon que no existe
+    inputs:
+      pokemon: missingno
+    expect:
+      step: getPokemon
+      status:
+        - 404
 ```
 
 </TabItem>
@@ -57,51 +87,94 @@ name: Pokédex
 
 ```yaml title="mi-workspace/pokedex/environments/local.yaml"
 # Luvin environment. Secret and credential values are not stored here: they live encrypted on each computer.
+kind: environment
+version: 13
 name: local
 servers:
   pokeapi: https://pokeapi.co/api/v2
+id: 9b1d2c4e-7a3f-4e21-8c55-2f6a0d9e1b37
 ```
 
 </TabItem>
 </Tabs>
 
-El comentario de la primera línea está en inglés sea cual sea el idioma de la app, así los archivos no cambian cuando el equipo usa idiomas distintos. Si defines una versión en el resumen de la colección, se agrega `collectionVersion` a `collection.yaml`.
+El comentario de la primera línea es el mismo sea cual sea el idioma de la app, así los archivos no cambian cuando el equipo usa idiomas distintos. Si defines una versión en el resumen de la colección, se agrega `collectionVersion` a `collection.yaml`.
 
 ## Qué es cada archivo
+
+En la carpeta del workspace:
 
 | Archivo | Qué contiene |
 |---|---|
 | `luvin.yaml` | El workspace: su nombre, un `id` estable y la lista de carpetas de colecciones. |
-| `README.md` en la carpeta del workspace | El texto del panel de documentación del **Inicio**. |
-| `collection.yaml` | El nombre visible de la colección, su versión opcional y, si definiste una, su autorización a nivel de colección (sin valores secretos). |
-| `README.md` en la carpeta de una colección | La documentación de la colección. Mira [Escribir documentación](/es/workspaces/documentation/). |
-| Contratos (`*.openapi.yaml`, `*.asyncapi.yaml`) | Los archivos OpenAPI y AsyncAPI, tal como los importaste o editaste. |
-| Archivos Arazzo (`*.arazzo.yaml`) | Los workflows. Un archivo puede tener varios workflows. |
-| `environments/*.yaml` | Un archivo por ambiente: URLs base, variables, color y los **nombres** de sus secretos. Mira [URLs base, variables y secretos](/es/environments/variables-and-secrets/). |
-| `scenarios/<archivo Arazzo>` | Los inputs y los casos de cada archivo Arazzo. Tiene el mismo nombre que su archivo Arazzo. |
-| `requests/*.request.yaml` | Un [request](/es/requests/overview/) guardado por archivo. Las subcarpetas de `requests/` son las carpetas que ves en la barra lateral. |
-| `requests/**/_folder.request.yaml` | Marca una carpeta de requests y guarda su nombre visible. |
-| `flow-auth.yaml` | La [autorización de los workflows](/es/authorization/workflow/), por API y por workflow. Solo se escribe cuando configuras una. |
-| Archivos `.proto` | Las definiciones que usan los requests gRPC. |
+| `README.md` y `docs/images/` | El texto del panel de documentación del **Inicio** y sus imágenes. |
+| `environments/<nombre>.yaml` | Los ambientes globales, comunes a todas las colecciones del workspace. Si la carpeta del workspace es la colección (`collections` lista `.`), esta carpeta es la de la colección y no hay ambientes globales. Mira [Cuando la carpeta del workspace es la colección](/es/environments/variable-levels/#cuando-la-carpeta-del-workspace-es-la-colección). |
+| `.env`, `.env.*` | Variables locales de este computador. |
 
-Luvin carga como contratos o archivos Arazzo todos los `.yaml`, `.yml` y `.json` de la carpeta de la colección, salvo los de la lista que son propios de Luvin. Los demás tipos de archivo se dejan quietos.
+En la carpeta de cada colección:
 
-Los archivos de `scenarios/` usan claves en inglés (`defaults` para los inputs de partida de cada workflow, `cases` para los casos), sin importar el idioma de la app. Los archivos escritos con las claves en español de versiones anteriores se siguen leyendo:
+| Archivo | Qué contiene |
+|---|---|
+| `collection.yaml` | La colección: su `id`, su nombre visible, su `collectionVersion` opcional, sus `variables`, sus `scripts` y cómo se publica su documentación (`publish`). |
+| `auth.yaml` | La autorización de la colección y la de cada API, sin valores secretos. Mira [Autorización de un workflow](/es/authorization/workflow/). |
+| `requests/<carpeta>/<nombre>.request.yaml` | Un [request](/es/requests/overview/) guardado por archivo, con sus propias variables adentro. Las subcarpetas de `requests/` son las carpetas que ves en la barra lateral. |
+| `requests/<carpeta>/_folder.yaml` | Una carpeta de requests: su `id`, su nombre visible, su orden, sus scripts, su descripción y el contrato que Luvin arma con ella. |
+| `workflows/<nombre>.arazzo.yaml` | Los workflows, en Arazzo estándar. Un archivo puede tener varios workflows. |
+| `workflows/<nombre>.luvin.yaml` | Lo que Luvin guarda sobre el archivo Arazzo del mismo nombre: los `inputs` por defecto y los `cases` de cada workflow, la autorización de cada workflow y de cada paso (`auth`) y el request de cada paso (`steps`). Existe siempre, como mínimo con `kind`, `version` e `id`. |
+| `contracts/<nombre>.openapi.yaml`, `contracts/<nombre>.asyncapi.yaml` | Los contratos OpenAPI y AsyncAPI de tu equipo, tal como los importaste o editaste. Luvin nunca los escribe. |
+| `contracts/generated/<carpeta>.openapi.yaml` | Los contratos que Luvin arma desde tus requests, uno por carpeta. Mira [Contratos desde tus requests](/es/contracts/from-requests/). |
+| `protos/` | Las definiciones `.proto` que usan los requests gRPC. |
+| `environments/<nombre>.yaml` | Un archivo por ambiente: URLs base, variables, color y los **nombres** de sus secretos. Mira [URLs base, variables y secretos](/es/environments/variables-and-secrets/). |
+| `mocks/<nombre>.mock.yaml` | Un archivo por [mock](/es/mocks/overview/). |
+| `README.md` y `docs/images/` | La documentación de la colección y sus imágenes. Mira [Escribir documentación](/es/workspaces/documentation/). |
+| `.gitignore`, `.gitattributes` | Para git. Mira [Lo que deriva Luvin: `.luvin/`](#lo-que-deriva-luvin-luvin). |
+| `.env`, `.env.*` | Variables locales de este computador. Un `.env` que creas en Luvin se agrega al `.gitignore`. |
+| `.luvin/` | Lo que deriva Luvin. Mira más abajo. |
 
-```yaml
-version: 1
-defaults:
-  placeOrder:
-    customerId: C-1001
-cases:
-  - workflow: placeOrder
-    name: Cliente sin crédito
-    inputs:
-      customerId: C-0000
-    expect:
-      step: createOrder
-      status: [402]
+La carpeta dice qué es cada archivo. Luvin lee los archivos Arazzo solo de `workflows/` y los contratos solo de `contracts/`. Si un Arazzo o un contrato está en otro lugar, por ejemplo en un repositorio que clonaste, Luvin no lo lee y avisa **Hay archivos fuera de su carpeta: Luvin no los lee hasta moverlos.** **Ver cuáles** los lista, y **Mover a workflows/**, **Mover a contracts/** o **Mover a workflows/ y contracts/** los mueve por ti. Los archivos que Luvin no conoce se dejan quietos.
+
+## Tipo y versión
+
+Cada archivo de Luvin empieza con `kind:` y `version: 13`. Los archivos de los estándares (Arazzo, OpenAPI, AsyncAPI) no: su versión es la de su estándar.
+
+- Un archivo escrito por una versión más nueva de Luvin se abre en solo lectura. Un aviso dice **Este workspace tiene 1 archivo(s) de una versión más nueva de Luvin: se pueden ver y usar, pero los cambios en ellos no se guardan. Actualiza Luvin para editarlos.**
+- Un archivo de Luvin que no se puede leer, por ejemplo uno sin su `kind`, no se usa. Luvin avisa, por ejemplo, **No se pudo leer auth.yaml (¿un conflicto de git sin resolver, o un archivo de otra versión de Luvin?). Luvin no lo usa ni lo va a modificar: arréglalo y vuelve a abrir la colección.**
+- `luvin.yaml` sigue la misma regla. Si no tiene `kind: workspace`, es de una versión anterior o tiene otro `kind`, Luvin no abre el workspace y dice **No se pudo abrir el workspace: su luvin.yaml no es de esta versión de Luvin (le falta «kind: workspace» o es de una versión anterior). No se cambió nada.** Un `luvin.yaml` de una versión más nueva se abre: Luvin lo lee y nunca lo reescribe.
+- Las claves que Luvin no conoce y tus comentarios quedan como están cuando Luvin guarda un archivo.
+
+## Los archivos se nombran por id
+
+Un request, una carpeta, una colección y cada `workflows/<nombre>.luvin.yaml` tienen un `id`. Un paso apunta a su request por ese id, y los secretos de cada computador se guardan por el id de la colección. Si renombras o mueves el archivo de un request fuera de Luvin, los pasos lo siguen encontrando.
+
+Para renombrar un archivo Arazzo fuera de Luvin, renombra igual su `.luvin.yaml`: van juntos por el nombre. En la app, renombrar el archivo Arazzo renombra los dos.
+
+## Lo que deriva Luvin: `.luvin/`
+
+La carpeta `.luvin/` de una colección tiene solo lo que Luvin calcula a partir de los demás archivos. Va en git y nunca se edita a mano: Luvin lo vuelve a calcular.
+
+| Archivo | Qué contiene |
+|---|---|
+| `.luvin/contracts.yaml` | Lo último que Luvin generó para cada contrato y la forma de las respuestas que vio. Nunca sus valores. |
+| `.luvin/steps.yaml` | Una huella de lo último que Luvin copió en cada paso. Mira [Cuando cambia el request o el contrato](/es/design/step-follows/). |
+| `.luvin/requests.yaml` | Una huella de lo último que Luvin copió en cada request. |
+
+Luvin agrega esta línea al `.gitattributes` de la colección cuando la crea o la importa, y en **Crear repositorio**:
+
+```text title=".gitattributes"
+.luvin/** linguist-generated=true gitlab-generated=true
 ```
+
+Con ella, GitHub y GitLab pliegan estos archivos en el diff de un pull request o merge request.
+
+Un conflicto de merge dentro de `.luvin/` se resuelve solo: Luvin une las entradas de los dos lados por id y vuelve a calcular las que cambiaron en los dos. Si hiciste el merge fuera de Luvin y un archivo de `.luvin/` quedó con marcas de conflicto (`<<<<<<<`), Luvin lo lee resuelto y lo escribe limpio con tu próximo cambio.
+
+## Abrir y ejecutar nunca escriben
+
+Abrir un workspace o una colección solo lee. Lo que Luvin calcula al abrir, como un `id` que falta, se escribe con el próximo cambio que guardes.
+
+Ejecutar tampoco escribe. Lo que Luvin aprende de las respuestas, los esquemas de respuesta en los contratos de `contracts/generated/` y lo que deriva en `.luvin/`, se escribe cuando sales de la colección, cambias de workspace o cierras Luvin, aunque no hayas cambiado nada más. Luvin nunca escribe por su cuenta un contrato del equipo (cualquier contrato de `contracts/` fuera de `contracts/generated/`): solo lo escribe guardar tu propia edición.
+
+La única excepción es un valor secreto que llegó a un contrato generado desde fuera de Luvin: Luvin lo oculta y guarda el archivo en ese momento. Mira [Sin secretos en el contrato](/es/contracts/from-requests/#sin-secretos-en-el-contrato).
 
 ## Qué no está en el disco
 
@@ -112,7 +185,7 @@ Algunos datos nunca van a los archivos:
 - **El registro de Dev Tools.** Vive solo en memoria.
 
 <Aside type="caution" title="Cuidado con los inputs">
-Los valores que escribes en **Inputs** y en los casos se escriben tal cual en `scenarios/`. Si un valor es una contraseña o un token, usa un secreto y escribe `{{clientSecret}}`, para que el valor real quede fuera de git.
+Los valores que escribes en **Inputs** y en los casos se escriben tal cual en `workflows/<nombre>.luvin.yaml`. Si un valor es una contraseña o un token, usa un secreto y escribe `{{clientSecret}}`, para que el valor real quede fuera de git.
 </Aside>
 
 ## Qué archivos puedes editar a mano
@@ -120,18 +193,17 @@ Los valores que escribes en **Inputs** y en los casos se escriben tal cual en `s
 | Archivo | ¿A mano? |
 |---|---|
 | Archivos Arazzo | Sí. El YAML es la fuente de verdad: Luvin conserva lo que escribes. La pestaña **YAML** hace lo mismo con validación en vivo. |
-| Contratos | Sí, en el editor de contratos o en cualquier editor. |
+| Contratos de `contracts/` | Sí, en el editor de contratos o en cualquier editor. |
 | Archivos `README.md` | Sí. Es Markdown. |
 | `environments/*.yaml` | Sí para URLs, variables y color. Nunca escribas un valor secreto ahí: solo su nombre va bajo `secrets`. Para renombrar un ambiente, hazlo en la app, porque el nombre del archivo sigue al nombre. |
 | `luvin.yaml` | Con cuidado. Puedes cambiar `name` y el orden o el contenido de `collections`. No cambies `id`: los secretos guardados en cada computador dependen de él y no se encontrarían. |
-| `collection.yaml` | Puedes cambiar `name` y `collectionVersion`. La autorización se define en la app. |
-| `scenarios/*`, `requests/*`, `flow-auth.yaml` | Mejor en la app. Tienen una forma fija y Luvin los reescribe cuando cambias algo. |
+| `collection.yaml` | Puedes cambiar `name` y `collectionVersion`. No cambies `id`: los secretos, el historial y los scripts de confianza de cada computador van por él. |
+| `requests/**`, `workflows/*.luvin.yaml`, `auth.yaml`, `contracts/generated/*` | Mejor en la app. Tienen una forma fija y Luvin los reescribe cuando cambias algo. |
+| `.luvin/*` | No. Luvin los vuelve a calcular. |
 
 <Aside type="note" title="Luvin no vigila la carpeta">
 Luvin lee los archivos cuando abres una colección. Si editas un archivo con otro programa mientras la colección está abierta, cierra el workspace (**Cerrar y cambiar de workspace**) y ábrelo otra vez para ver el cambio.
 </Aside>
-
-Para renombrar un archivo Arazzo, usa la app: también renombra su archivo en `scenarios/`.
 
 ## Siguiente
 

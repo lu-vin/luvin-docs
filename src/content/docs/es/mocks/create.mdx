@@ -146,13 +146,15 @@ Cada mock es un archivo en la carpeta `mocks/` de la colección. El nombre del a
 Luvin lo guarda solo, un momento después de cada cambio. Viaja con la colección, también en git. Si el mock está encendido o no, no se guarda.
 
 ```yaml title="mocks/mock-de-pokedex.mock.yaml"
-# Mock server de Luvin: rutas propias y la fuente de sus respuestas.
+# Luvin mock server: its own routes and the source of its responses.
+kind: mock
+version: 13
 id: 6f1c…
 name: Mock de Pokédex
 port: 4010
 delay: 500
 source:
-  contract: pokeapi.openapi.yaml
+  contract: contracts/pokeapi.openapi.yaml
 routes:
   - id: m3k…
     name: Pokémon no encontrado
@@ -166,6 +168,7 @@ routes:
 
 | Clave | Qué guarda |
 |---|---|
+| `kind`, `version` | Siempre `kind: mock` y `version: 13`. |
 | `id` | Un identificador que crea Luvin. |
 | `name` | El nombre del mock. |
 | `port` | El puerto. |

@@ -17,26 +17,32 @@ A workspace with the Pokédex example looks like this:
 
 - my-workspace/
   - luvin.yaml **workspace manifest**
+  - README.md
+  - environments/ global environments
   - pokedex/ a collection
     - collection.yaml collection manifest
-    - pokeapi.openapi.yaml contract
-    - pokedex-events.asyncapi.yaml contract
-    - pokemon.arazzo.yaml Arazzo file with the four workflows
+    - workflows/
+      - pokemon.arazzo.yaml Arazzo file with the four workflows
+      - pokemon.luvin.yaml inputs and cases of `pokemon.arazzo.yaml`
+    - contracts/
+      - pokeapi.openapi.yaml
+      - pokedex-events.asyncapi.yaml
     - environments/
       - local.yaml
-    - scenarios/
-      - pokemon.arazzo.yaml inputs and cases of `pokemon.arazzo.yaml`
+    - .gitattributes
+    - .luvin/ what Luvin derives
 
 </FileTree>
 
-Files and folders that start with a dot, like `.git`, and folders called `node_modules` are ignored. A collection that uses them also has `requests/`, `flow-auth.yaml` and `README.md`: see the table below.
+A collection with saved requests also has `requests/`, and one with authorization has `auth.yaml`: see the table below. The `.git` folder and folders called `node_modules` are ignored.
 
 <Tabs>
 <TabItem label="luvin.yaml">
 
 ```yaml title="my-workspace/luvin.yaml"
 # Luvin workspace. Each collection is a folder with its collection.yaml.
-version: 1
+kind: workspace
+version: 13
 id: 4f0c6a3e-2b1d-4c58-9a77-0d3a5e9b1c22
 name: My workspace
 collections:
@@ -48,8 +54,32 @@ collections:
 
 ```yaml title="my-workspace/pokedex/collection.yaml"
 # Luvin collection: the Arazzo files and contracts in this folder, their environments and their cases.
-version: 1
+kind: collection
+version: 13
+id: 0e36e391-6723-88dd-8c9f-5b7926449d90
 name: Pokédex
+```
+
+</TabItem>
+<TabItem label="workflows/pokemon.luvin.yaml">
+
+```yaml title="my-workspace/pokedex/workflows/pokemon.luvin.yaml"
+# Luvin: the inputs, the cases, the authorization and the request of each step of pokemon.arazzo.yaml.
+kind: workflow
+version: 13
+id: f3a522b9-9070-869a-97a3-7f38a7bfbe51
+inputs:
+  pokemonCard:
+    pokemon: pikachu
+cases:
+  - workflow: pokemonCard
+    name: Pokémon that does not exist
+    inputs:
+      pokemon: missingno
+    expect:
+      step: getPokemon
+      status:
+        - 404
 ```
 
 </TabItem>
@@ -57,51 +87,94 @@ name: Pokédex
 
 ```yaml title="my-workspace/pokedex/environments/local.yaml"
 # Luvin environment. Secret and credential values are not stored here: they live encrypted on each computer.
+kind: environment
+version: 13
 name: local
 servers:
   pokeapi: https://pokeapi.co/api/v2
+id: 9b1d2c4e-7a3f-4e21-8c55-2f6a0d9e1b37
 ```
 
 </TabItem>
 </Tabs>
 
-The comment on the first line is written in English whatever language the app is in, so the files do not change when teammates use different languages. If you set a version in the collection overview, `collectionVersion` is added to `collection.yaml`.
+The comment on the first line is the same whatever language the app is in, so the files do not change when teammates use different languages. If you set a version in the collection overview, `collectionVersion` is added to `collection.yaml`.
 
 ## What each file is
+
+In the workspace folder:
 
 | File | What it holds |
 |---|---|
 | `luvin.yaml` | The workspace: its name, a stable `id` and the list of collection folders. |
-| `README.md` in the workspace folder | The text of the documentation panel on **Home**. |
-| `collection.yaml` | The visible name of the collection, its optional version and, if you set one, its collection-level authorization (without secret values). |
-| `README.md` in a collection folder | The documentation of the collection. See [Write documentation](/workspaces/documentation/). |
-| Contracts (`*.openapi.yaml`, `*.asyncapi.yaml`) | The OpenAPI and AsyncAPI files, exactly as you imported or edited them. |
-| Arazzo files (`*.arazzo.yaml`) | The workflows. One file can hold several workflows. |
-| `environments/*.yaml` | One file per environment: base URLs, variables, color and the **names** of its secrets. See [Base URLs, variables and secrets](/environments/variables-and-secrets/). |
-| `scenarios/<arazzo file>` | The inputs and the cases of each Arazzo file. It has the same name as its Arazzo file. |
-| `requests/*.request.yaml` | One saved [request](/requests/overview/) per file. Subfolders of `requests/` are the folders you see in the sidebar. |
-| `requests/**/_folder.request.yaml` | Marks a folder of requests and keeps its visible name. |
-| `flow-auth.yaml` | The [authorization of workflows](/authorization/workflow/), per API and per workflow. Written only when you configure one. |
-| `.proto` files | The definitions that gRPC requests use. |
+| `README.md` and `docs/images/` | The text of the documentation panel on **Home**, and its images. |
+| `environments/<name>.yaml` | The global environments, shared by every collection of the workspace. If the workspace folder is the collection (`collections` lists `.`), this folder is the collection's and there are no global environments. See [When the workspace folder is the collection](/environments/variable-levels/#when-the-workspace-folder-is-the-collection). |
+| `.env`, `.env.*` | Local variables of this computer. |
 
-Luvin loads, as contracts or Arazzo files, every `.yaml`, `.yml` and `.json` file of the collection folder, except the ones above that belong to Luvin. Other kinds of file are left alone.
+In each collection folder:
 
-The `scenarios/` files use English keys (`defaults` for the starting inputs of each workflow, `cases` for the cases), whatever language the app is in. Files written with the Spanish keys of earlier versions are still read:
+| File | What it holds |
+|---|---|
+| `collection.yaml` | The collection: its `id`, visible name, optional `collectionVersion`, its `variables`, its `scripts` and how its documentation is published (`publish`). |
+| `auth.yaml` | The authorization of the collection and of each API, without secret values. See [Authorization of a workflow](/authorization/workflow/). |
+| `requests/<folder>/<name>.request.yaml` | One saved [request](/requests/overview/) per file, with its own variables inside. Subfolders of `requests/` are the folders you see in the sidebar. |
+| `requests/<folder>/_folder.yaml` | A folder of requests: its `id`, visible name, order, scripts, description and the contract Luvin builds from it. |
+| `workflows/<name>.arazzo.yaml` | The workflows, in standard Arazzo. One file can hold several workflows. |
+| `workflows/<name>.luvin.yaml` | What Luvin keeps about the Arazzo file with the same name: the default `inputs` and the `cases` of each workflow, the authorization of each workflow and step (`auth`), and the request behind each step (`steps`). It always exists, with at least `kind`, `version` and `id`. |
+| `contracts/<name>.openapi.yaml`, `contracts/<name>.asyncapi.yaml` | Your team's OpenAPI and AsyncAPI contracts, exactly as you imported or edited them. Luvin never writes them. |
+| `contracts/generated/<folder>.openapi.yaml` | The contracts Luvin builds from your requests, one per folder. See [Contracts from your requests](/contracts/from-requests/). |
+| `protos/` | The `.proto` definitions that gRPC requests use. |
+| `environments/<name>.yaml` | One file per environment: base URLs, variables, color and the **names** of its secrets. See [Base URLs, variables and secrets](/environments/variables-and-secrets/). |
+| `mocks/<name>.mock.yaml` | One file per [mock](/mocks/overview/). |
+| `README.md` and `docs/images/` | The documentation of the collection and its images. See [Write documentation](/workspaces/documentation/). |
+| `.gitignore`, `.gitattributes` | For git. See [What Luvin derives: `.luvin/`](#what-luvin-derives-luvin). |
+| `.env`, `.env.*` | Local variables of this computer. A `.env` file you create in Luvin is added to `.gitignore`. |
+| `.luvin/` | What Luvin derives. See below. |
 
-```yaml
-version: 1
-defaults:
-  placeOrder:
-    customerId: C-1001
-cases:
-  - workflow: placeOrder
-    name: Customer without credit
-    inputs:
-      customerId: C-0000
-    expect:
-      step: createOrder
-      status: [402]
+The folder says what each file is. Luvin reads Arazzo files only from `workflows/` and contracts only from `contracts/`. If an Arazzo or a contract is somewhere else, for example in a repository you cloned, Luvin does not read it and says **Some files are outside their folder: Luvin doesn’t read them until they’re moved.** **See which** lists them, and **Move to workflows/**, **Move to contracts/** or **Move to workflows/ and contracts/** moves them for you. Files Luvin does not know are left alone.
+
+## Kind and version
+
+Every Luvin file starts with `kind:` and `version: 13`. The standard files (Arazzo, OpenAPI, AsyncAPI) do not: their version is the one of their standard.
+
+- A file written by a newer version of Luvin opens read-only. A notice says **This workspace has 1 file(s) from a newer version of Luvin: you can see and use them, but changes to them are not saved. Update Luvin to edit them.**
+- A Luvin file that cannot be read, for example one without its `kind`, is not used. Luvin says, for example, **auth.yaml couldn’t be read (an unresolved git conflict, or a file from another Luvin version?). Luvin doesn’t use it and won’t change it: fix it and reopen the collection.**
+- `luvin.yaml` follows the same rule. If it has no `kind: workspace`, is from an earlier version or has another `kind`, Luvin does not open the workspace and says **Could not open the workspace: its luvin.yaml is not from this version of Luvin (it has no «kind: workspace» or it is from an earlier version). Nothing was changed.** A `luvin.yaml` from a newer version opens: Luvin reads it and never rewrites it.
+- Keys Luvin does not know, and your comments, stay as they are when Luvin saves a file.
+
+## Links between files go by id
+
+A request, a folder, a collection and each `workflows/<name>.luvin.yaml` have an `id`. A step points to its request by that id, and the secrets on each computer are stored by the id of the collection. If you rename or move a request file outside Luvin, the steps still find it.
+
+To rename an Arazzo file outside Luvin, rename its `.luvin.yaml` the same way: they go together by name. In the app, renaming the Arazzo file renames both.
+
+## What Luvin derives: `.luvin/`
+
+The `.luvin/` folder of a collection holds only what Luvin calculates from the other files. It goes in git, and you never edit it by hand: Luvin calculates it again.
+
+| File | What it holds |
+|---|---|
+| `.luvin/contracts.yaml` | What Luvin last generated for each contract, and the shape of the responses it saw. Never their values. |
+| `.luvin/steps.yaml` | A print of what Luvin last copied into each step. See [When the request or the contract changes](/design/step-follows/). |
+| `.luvin/requests.yaml` | A print of what Luvin last copied into each request. |
+
+Luvin adds this line to the collection's `.gitattributes` when it creates or imports a collection, and in **Create repository**:
+
+```text title=".gitattributes"
+.luvin/** linguist-generated=true gitlab-generated=true
 ```
+
+With it, GitHub and GitLab fold these files in the diff of a pull request or merge request.
+
+A merge conflict inside `.luvin/` resolves itself: Luvin joins the entries of both sides by id, and calculates again the ones that changed on both. If you merged outside Luvin and a `.luvin/` file was left with conflict markers (`<<<<<<<`), Luvin reads it resolved and writes it clean with your next change.
+
+## Opening and running never write
+
+Opening a workspace or a collection only reads. What Luvin calculates when it opens, such as a missing `id`, is written with the next change you save.
+
+Running does not write either. What Luvin learns from the responses, the response schemas in the contracts of `contracts/generated/` and what it derives in `.luvin/`, is written when you leave the collection, switch workspace or quit Luvin, even if you changed nothing else. Luvin never writes a team contract (any contract in `contracts/` outside `contracts/generated/`) on its own: only saving your own edit writes it.
+
+The one exception is a secret value that reached a generated contract from outside Luvin: Luvin hides it and saves the file right away. See [No secrets in the contract](/contracts/from-requests/#no-secrets-in-the-contract).
 
 ## What is not on disk
 
@@ -112,7 +185,7 @@ Some data never goes into the files:
 - **The Dev Tools log.** It lives in memory only.
 
 <Aside type="caution" title="Type inputs with care">
-The values you type in **Inputs** and in the cases are written as you typed them in `scenarios/`. If a value is a password or a token, use a secret instead and write `{{clientSecret}}`, so the real value stays out of git.
+The values you type in **Inputs** and in the cases are written as you typed them in `workflows/<name>.luvin.yaml`. If a value is a password or a token, use a secret instead and write `{{clientSecret}}`, so the real value stays out of git.
 </Aside>
 
 ## Which files are safe to edit by hand
@@ -120,18 +193,17 @@ The values you type in **Inputs** and in the cases are written as you typed them
 | File | By hand? |
 |---|---|
 | Arazzo files | Yes. The YAML is the source of truth: Luvin keeps what you write. The **YAML** tab does the same with live validation. |
-| Contracts | Yes, in the contract editor or in any editor. |
+| Contracts in `contracts/` | Yes, in the contract editor or in any editor. |
 | `README.md` files | Yes. It is Markdown. |
 | `environments/*.yaml` | Yes for URLs, variables and color. Never write a secret value there: only its name goes under `secrets`. To rename an environment, do it in the app, because the file name follows the name. |
 | `luvin.yaml` | Carefully. You can change `name` and the order or content of `collections`. Do not change `id`: the secrets stored on each computer are tied to it, and they would not be found. |
-| `collection.yaml` | You can change `name` and `collectionVersion`. Set authorization in the app. |
-| `scenarios/*`, `requests/*`, `flow-auth.yaml` | Better in the app. They have a fixed shape and Luvin rewrites them when you change something. |
+| `collection.yaml` | You can change `name` and `collectionVersion`. Do not change `id`: the secrets, the history and the trusted scripts on each computer go by it. |
+| `requests/**`, `workflows/*.luvin.yaml`, `auth.yaml`, `contracts/generated/*` | Better in the app. They have a fixed shape and Luvin rewrites them when you change something. |
+| `.luvin/*` | No. Luvin calculates them again. |
 
 <Aside type="note" title="Luvin does not watch the folder">
 Luvin reads the files when you open a collection. If you edit a file with another program while the collection is open, close the workspace (**Close and switch workspace**) and open it again to see the change.
 </Aside>
-
-To rename an Arazzo file, use the app: it renames the file in `scenarios/` too.
 
 ## Next
 

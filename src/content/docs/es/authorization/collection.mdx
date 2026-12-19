@@ -54,21 +54,21 @@ Con **OAuth 2.0**, la pestaña tiene **Obtener token nuevo** y **Borrar token**.
 
 ## Dónde se guarda
 
-En `collection.yaml`, en la carpeta de la colección, bajo `auth`. Los secretos escritos tal cual no van al archivo:
+En `auth.yaml`, en la carpeta de la colección, bajo `collection`. Los secretos escritos tal cual no van al archivo:
 
-```yaml title="collection.yaml" {3-6}
-version: 1
-name: Shop
-auth:
+```yaml title="auth.yaml" {3-6}
+kind: auth
+version: 13
+collection:
   type: bearer
   token: "{{token}}"
   prefix: Bearer
 ```
 
-Con **Sin autorización**, la clave `auth` no se escribe. Un secreto escrito tal cual, por ejemplo `abc123` en **Token**, se guarda cifrado en tu equipo y el archivo conserva solo `type: bearer`. Tu equipo no lo recibe. Usa `{{token}}` y completa el valor en cada ambiente. Mira [Secretos](/es/authorization/secrets/).
+Con **Sin autorización**, la clave `collection` no se escribe. Un secreto escrito tal cual, por ejemplo `abc123` en **Token**, se guarda cifrado en tu equipo y el archivo conserva solo `type: bearer`. Tu equipo no lo recibe. Usa `{{token}}` y completa el valor en cada ambiente. Mira [Secretos](/es/authorization/secrets/).
 
 <Aside type="note">
-Configura la autorización en la app. No la edites a mano en `collection.yaml`.
+Configura la autorización en la app. No la edites a mano en `auth.yaml`.
 </Aside>
 
 ## Relacionado

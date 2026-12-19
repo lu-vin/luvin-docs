@@ -17,6 +17,8 @@ La colección de la tienda tiene dos ambientes. El mismo request, `{{baseUrl}}/c
 <TabItem label="local">
 
 ```yaml title="environments/local.yaml"
+kind: environment
+version: 13
 name: local
 color: green
 servers:
@@ -29,6 +31,8 @@ servers:
 <TabItem label="producción">
 
 ```yaml title="environments/production.yaml"
+kind: environment
+version: 13
 name: production
 color: red
 servers:
@@ -72,13 +76,13 @@ Luvin recuerda en este equipo el ambiente activo de cada colección. No se escri
 
 ### Ambientes globales
 
-Un workspace también puede tener ambientes globales, que usan todas sus colecciones. Pon ahí lo que comparten varias colecciones, como la dirección de un servidor de login. Hay como máximo un ambiente global activo a la vez, y es opcional. Cuando eliges un ambiente de la colección, también se elige el ambiente global con el mismo nombre, si existe. Mira [Ambientes globales](/es/environments/variable-levels/#ambientes-globales).
+Un workspace también puede tener ambientes globales, que usan todas sus colecciones. Pon ahí lo que comparten varias colecciones, como la dirección de un servidor de login. Hay como máximo un ambiente global activo a la vez, y es opcional. Cuando eliges un ambiente de la colección, también se elige el ambiente global con el mismo nombre, si existe. Un workspace cuya carpeta es la colección no tiene ambientes globales: los ambientes de su colección son los únicos. Mira [Ambientes globales](/es/environments/variable-levels/#ambientes-globales).
 
 ## Dónde están los ambientes
 
 | Lugar | Qué encuentras |
 |---|---|
-| Barra superior | Los ambientes activos, arriba a la derecha de la ventana, en una pastilla con dos mitades. A la izquierda, el ambiente de la colección, con un ícono de base de datos, de su color o en el verde de Luvin si no tiene. A la derecha, el ambiente global, con un globo, o un **Sin global** gris cuando no hay ninguno. Siempre se ve mientras hay una colección abierta. |
+| Barra superior | Los ambientes activos, arriba a la derecha de la ventana, en una pastilla con dos mitades. A la izquierda, el ambiente de la colección, con un ícono de base de datos, de su color o en el verde de Luvin si no tiene. A la derecha, el ambiente global, con un globo, o un **Sin global** gris cuando no hay ninguno. Cuando el workspace no tiene ambientes globales (su carpeta es la colección), la pastilla tiene solo la mitad del ambiente de la colección. Siempre se ve mientras hay una colección abierta. |
 | Barra lateral | El panel **Ambientes**: haz clic en el ícono **Ambientes** arriba de la barra lateral. Primero van los **Ambientes globales**, después los ambientes de la colección abierta, bajo un título con su nombre. El activo tiene su punto relleno. Una fila con variables dice cuántas tiene, por ejemplo **3 var.** |
 | La pestaña del ambiente | Con el título **Ambiente «nombre»**. Muestra el ambiente activo: sus URLs base, credenciales, variables y secretos, con una fila de todos los ambientes arriba. |
 | Runner | La lista **Ambiente**, arriba a la izquierda mientras configuras una ejecución. |

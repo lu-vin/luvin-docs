@@ -5,7 +5,7 @@ sidebar:
   order: 7
 ---
 
-import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
 Una `{{variable}}` puede vivir en cuatro lugares. Si pones cada valor donde corresponde, lo escribes una sola vez: un valor que cambia por ambiente va en un ambiente, uno que es igual en todos lados va en la colección, y uno que solo usa un request se queda en ese request.
 
@@ -55,7 +55,7 @@ Pasa el mouse por un `{{nombre}}` en rojo en cualquier campo (URL, params, heade
 
 - **En un request**, escribe el valor: la variable ya existe, como variable del request. La tarjeta muestra **R Request** arriba a la derecha.
 - **Agregar a** la lleva a otro nivel. La lista muestra una letra por nivel: **E** el ambiente de la colección, **E** con candado como secreto ahí, **C** la colección, **G** el ambiente global y **G** con candado como secreto ahí.
-- Si todavía no hay ambiente global, elegir **G** crea uno con el nombre del ambiente activo de la colección.
+- Si todavía no hay ambiente global, elegir **G** crea uno con el nombre del ambiente activo de la colección. En un workspace cuya carpeta es la colección, que no tiene ambientes globales, **G** no se ofrece.
 - **Variables en el request →** abre el panel Variables en esa variable.
 
 Fuera de un request, por ejemplo en un workflow, presiona **Enter** para crearla en el ambiente activo de la colección. El aviso bajo la URL, **Crear en «intg»**, crea de una vez en el ambiente de la colección todas las variables que le faltan al request.
@@ -78,26 +78,24 @@ El selector de arriba a la derecha muestra los dos ambientes activos en una sola
 
 Cuando eliges un ambiente de la colección, también se elige el ambiente global con el mismo nombre, si existe. Si no hay uno con ese nombre, el global queda como estaba. Siempre puedes elegir el global aparte.
 
+### Cuando la carpeta del workspace es la colección
+
+Si la carpeta del workspace es ella misma la colección (`luvin.yaml` lista la colección `.`), el workspace no tiene ambientes globales. La carpeta `environments/` de la colección tiene los únicos ambientes: el panel **Ambientes** no tiene la sección **Ambientes globales**, y el selector y el panel Variables no tienen nivel global. Las variables globales que trae un import van a los ambientes de la colección. Mira [Importar ambientes](/es/environments/import/#en-qué-se-convierte-cada-variable).
+
 ## Dónde se guardan
 
-Los ambientes de la colección siguen en `environments/`, como antes. Los demás niveles viven en carpetas ocultas `.luvin/`, que git comparte como cualquier otro archivo:
+Cada nivel vive en un archivo de texto que git comparte:
 
 ```text
 pagos/                             ← el workspace
 ├─ luvin.yaml
-├─ .luvin/environments/intg.yaml   ← ambientes globales
+├─ environments/intg.yaml          ← ambientes globales
 └─ checkout/                       ← una colección
+   ├─ collection.yaml              ← variables de la colección, en variables
    ├─ environments/intg.yaml       ← ambientes de la colección
-   └─ .luvin/
-      ├─ variables.yaml            ← variables de la colección
-      └─ request-variables.yaml    ← las variables de cada request, por su id
+   └─ requests/pedidos/
+      └─ crear-pedido.request.yaml ← las variables de ese request, en requestVariables
 ```
-
-Finder y el explorador de archivos ocultan las carpetas que empiezan con punto. Tu editor y git las muestran.
-
-<Aside type="note" title="Compañeros con una versión anterior de Luvin">
-Una versión anterior no lee `.luvin/`, así que no ve estos niveles: un `{{nombre}}` definido ahí se ve en rojo. Tampoco los borra. Cuando tu compañero actualiza, aparecen.
-</Aside>
 
 ## Relacionado
 

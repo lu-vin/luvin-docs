@@ -47,10 +47,11 @@ Impórtala con un archivo de ambiente que defina `baseUrl` y Luvin crea una cole
   - collection.yaml
   - requests/
     - customers/
-      - _folder.request.yaml
+      - _folder.yaml
       - get-customer.request.yaml
   - environments/
     - sandbox.yaml
+  - .gitattributes
 
 </FileTree>
 
@@ -99,7 +100,7 @@ Luvin abre la colección nueva. Si tiene scripts, Luvin pregunta **¿Confías en
 | Los bloques `vars:post-response` y `assert` de Bruno, como variables y comprobaciones | |
 
 - Una variable marcada como secreta sigue siendo secreta. Bruno no guarda el valor de sus secretos, así que llegan vacíos: escríbelos de nuevo en el ambiente.
-- Cada variable llega a su nivel. Las variables de colección de Postman y los `vars:pre-request` de la colección en Bruno pasan a ser [variables de la colección](/es/environments/variable-levels/); las secretas van como secretos a los ambientes de la colección, porque una variable de la colección nunca es secreta. Un archivo de globals de Postman pasa a ser un ambiente global del workspace; si ya hay uno con ese nombre, solo se agregan las variables que le faltan. Los `vars:pre-request` de un request en Bruno pasan a ser variables de ese request.
+- Cada variable llega a su nivel. Las variables de colección de Postman y los `vars:pre-request` de la colección en Bruno pasan a ser [variables de la colección](/es/environments/variable-levels/); las secretas van como secretos a los ambientes de la colección, porque una variable de la colección nunca es secreta. Un archivo de globals de Postman pasa a ser un ambiente global del workspace; si ya hay uno con ese nombre, solo se agregan las variables que le faltan. Si la carpeta del workspace es la colección, que no tiene ambientes globales, sus variables van en cambio a los ambientes de la colección. Mira [Importar ambientes](/es/environments/import/#en-qué-se-convierte-cada-variable). Los `vars:pre-request` de un request en Bruno pasan a ser variables de ese request.
 
 ### Los scripts se traen completos
 
