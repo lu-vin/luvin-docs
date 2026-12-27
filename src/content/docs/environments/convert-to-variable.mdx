@@ -1,0 +1,203 @@
+---
+title: Turn a value into a variable
+description: Right-click a value in a request, a response or a workflow step and turn it into a {{variable}}, with the name and the place suggested, in every request or step that has the same value, undone in one go.
+sidebar:
+  order: 6
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+You wrote the same server, token or customer by hand in several requests. Select it, right-click and choose **Convert to variable…**: Luvin suggests a name and where to keep it, offers the other requests that have the same value, and changes them all at once. From a response, **Save as variable…** keeps a value the API returned. In a workflow, a fixed value becomes an input and a value from a step's response becomes an output.
+
+<video controls muted playsinline preload="metadata" poster="/media/en/convert-variable.webp" src="/media/en/convert-variable.mp4"></video>
+
+## Example: the server of four requests
+
+The folder **Shop** has four requests written against the same local server: **List products**, **Get product**, **Create order** and **Cancel order**. Each one has `http://127.0.0.1:18080` written in its URL.
+
+<Steps>
+
+1. Open **List products** and select the start of its URL, `http://127.0.0.1:18080`.
+2. Right-click the selection. The menu shows **Cut**, **Copy**, **Paste** and **Select all**, and below them **Convert to variable…**.
+
+   ![The right-click menu of the URL of List products: Cut, Copy, Paste and Select all, and below a line, Convert to variable…](/media/en/convert-menu.webp)
+
+3. Choose **Convert to variable…**. A card opens with the value at the top.
+   - **Name** says `baseUrl`, and under it *Suggested: it is the start of the URL.*
+   - Under **Where to keep it**, **Collection environment (local)** is chosen, with the reason *changes between environments*.
+   - *Also use it in **3 requests** of “Shop” that start the same way.* is ticked. Click **See which** to see them, each with its method and **URL**, the place where it has the value.
+   - **It will read** shows the field as it will stay: `{{baseUrl}}/products`.
+
+   ![The card Convert to variable for http://127.0.0.1:18080: the name baseUrl, Collection environment (local) chosen because it changes between environments, Also use it in 3 requests of Shop that start the same way with the list open (Cancel order, Create order, Get product), and It will read baseUrl/products](/media/en/convert-card.webp)
+
+4. Click **Convert**. The four requests now start with `{{baseUrl}}`, the `local` environment has `baseUrl`, and a notice at the top says ***baseUrl** is now in the “local” environment and 4 requests of “Shop” use it.*
+
+   ![The notice baseUrl is now in the local environment and 4 requests of Shop use it, with Undo ⌘Z and Open the environment; the URL of List products now reads baseUrl/products](/media/en/convert-done.webp)
+
+</Steps>
+
+To point the four requests at another server, change `baseUrl` once in another environment. See [Create, rename, color and delete](/environments/manage/).
+
+## Where it appears
+
+The option is in the right-click menu. In a field you can edit, it comes after **Cut**, **Copy**, **Paste** and **Select all**:
+
+| Where | Option |
+|---|---|
+| A request: the URL, query params, path variables, headers, every field of the **Authorization** tab, the body and the rows of a form body | **Convert to variable…** |
+| A response: the body (**Pretty**, **Raw** and the tree of **Preview**), the **Headers** and the **Cookies** | **Save as variable…** |
+| A workflow step: a fixed value in the step's panel, and the body when you edit it as JSON | **Convert to variable…** |
+| The response of a step, after a run | **Save as variable…** |
+
+It is not offered in the history, the runner, saved examples or the sent request, which are records of what happened. A value that already is a `{{variable}}`, or an Arazzo expression such as `$inputs.customer` or `$steps.login.outputs.token`, does not offer it either.
+
+### What it takes
+
+- **What you selected**, without the spaces around it. Part of a field works too: in `Bearer tok-7Hq2v8Kd`, select only the token and the field becomes `Bearer {{token}}`.
+- **Nothing selected:** the whole field. In a JSON body, the value under the cursor: right-click `"Ana"` in `{"customer": "Ana"}` and it takes `Ana`, the value of `customer`.
+- A selection that crosses from one JSON value to another, or that cuts a `{{variable}}` in half, offers nothing.
+
+## The card
+
+| Part | What it does |
+|---|---|
+| **Name** | The suggested name, ready to change. Under it, why it was suggested. |
+| **Where to keep it** | The places where the variable can live, with the suggested one chosen and its reason on the right. |
+| A note | When you choose a secret, how it is stored. From a step, what happens with the input. |
+| **Also use it in…** | The other requests or steps with the same value, ticked. **See which** opens the list: untick one to leave it as it is. |
+| **It will read** | The field as it will stay. |
+| **Cancel** and **Convert** | **Convert** is grey while the name has a problem, and the reason is shown under the name. |
+
+### The suggested name
+
+| The value is… | Name | The card says |
+|---|---|---|
+| The start of a URL (server, and the fixed part of the path) | `baseUrl` | *Suggested: it is the start of the URL.* |
+| The value of a header | The header name without `X-`, in camelCase: `X-Tenant-Id` → `tenantId` | *Suggested: it is the header name.* |
+| The token of the `Authorization` header | `token` | *Suggested: it is the token in the Authorization header.* |
+| A cookie in a `Cookie` header | The cookie name | *Suggested: it is the cookie name.* |
+| A query param or a path variable | The param name | *Suggested: it is the param name.* |
+| A field of the **Authorization** tab | The field name; `apiKey` for the value of an API key | *Suggested: it is the authorization field.* |
+| A field of a JSON body or of a form | The field name: `items/0/sku` → `sku` | *Suggested: it is the field name.* |
+
+The name follows the same rule as **→ input** in workflows: letters, numbers, `_`, `.` and `-`, starting with a letter or `_`.
+
+### The suggested place
+
+The places are the four levels of a variable: **Collection environment (…)**, **Secret in the environment (…)**, **Collection**, **This request**, and the global environment when one is active. See [Where a variable lives](/environments/variable-levels/).
+
+| When | Suggested | Reason on the card |
+|---|---|---|
+| The value looks like a credential: a field of the **Authorization** tab, a header or field called like `token`, `password`, `apiKey` or `secret`, or a value with the shape of a token | **Secret in the environment (…)** | *looks like a credential* |
+| It is the start of a URL | **Collection environment (…)** | *changes between environments* |
+| Other requests of the collection have the same value | **Collection** | *N requests use it* |
+| Anything else in a request | **This request** | |
+
+With a secret, the card says: *As a secret, the value is encrypted on this computer: it is not written to the collection files and never reaches git. Whoever clones the collection sets their own.* See [Variables and secrets](/environments/variables-and-secrets/).
+
+![The card for the token of the Authorization header of Create order: the name token, Secret in the environment (local) chosen because it looks like a credential, the note on how a secret is stored, and It will read Authorization: Bearer token](/media/en/convert-secret.webp)
+
+### When the name is a problem
+
+| Situation | What the card does |
+|---|---|
+| The name is empty | *Type a name.* and **Convert** stays grey. |
+| The name has a character that is not allowed | *A name starts with a letter or _ and continues with letters, numbers, _, . or -.* |
+| The name already exists in that place with another value | *“name” already exists in the “local” environment with another value (…). Choose another name.* Nothing is overwritten. |
+| The name exists in another level | A note: *It hides “name” from … in this request.*, or *“name” from … hides it in this request.* You can still convert. |
+| A variable with this same value already exists | The card says that `name` *already exists with this same value in* that place, and offers **Use `{{name}}`**, which only replaces the text, or **Create another with a different name**. |
+
+### The same value in other requests
+
+Luvin looks in the requests of the same collection for the same text in the same place: the same server at the start of the URL, the same header with the same value, the same field of the body. A request that already uses a `{{variable}}` there is left out, and XML or plain text bodies are not searched.
+
+Everything changes in one move: the variable, the request you were in and the ticked requests.
+
+## Undo it
+
+The notice stays at the top with **Undo ⌘Z** and a button to open the place: **Open the environment** or **Open the collection**.
+
+- **Undo ⌘Z** in the notice, or **⌘Z** (**Ctrl+Z**) when the focus is not in a text field, undoes everything at once: the variable, and every request goes back to what it had.
+- Inside a text field, **⌘Z** undoes your typing, as always.
+
+## From a response
+
+In a response, the option is **Save as variable…**. Send the request first, then right-click a value of its body, a header or a cookie.
+
+The card asks **When**:
+
+| Choice | What it does |
+|---|---|
+| **Every time it is sent** (*always the new value*) | Adds a row to the request's **Save from response** tab, such as `sku ← $response.body#/items/0/sku`. The value of this response is kept now, and every time you send the request it is updated. The card says: *It is kept in the “local” environment as this computer’s value: it is not written to files. Every time you send “List products”, it is updated.* |
+| **Only this value** (*stays fixed*) | Creates the variable with this value, in the place you choose, as from a request. |
+
+With **Every time it is sent**, Luvin also looks for the requests that send a field, header, param or cookie with the same name and a hand-written value, and offers them: *Use it in the **2 requests** that send sku with a hand-written value: Create order and Get product.*
+
+![The card Save as variable for SKU-100 in the response of List products: the name sku, Every time it is sent chosen, Added to Save from response: sku ← $response.body#/items/0/sku, the note on where it is kept, and Use it in the 2 requests that send sku with a hand-written value: Create order and Get product](/media/en/convert-response.webp)
+
+Some cases:
+
+- If a row of **Save from response** already saves that value, the card uses its name: *A row in “Save from response” already saves this value: that one is used.*
+- A cookie: Luvin already keeps cookies and sends them to the same server on its own, and the card says so. Save one as a variable only if you need it somewhere else. See [Cookies and saved examples](/requests/cookies-and-examples/).
+- A cookie, a body that is not JSON, or only part of a value: there is no field to read on the next send, so the card has no **When** and works as **Only this value**.
+
+The rows of **Save from response**, their **When** and their lock are explained in [Save values from a response](/requests/save-variables/).
+
+## In a workflow
+
+### A fixed value becomes an input
+
+A step that sends a fixed value, such as `customer: Ana`, always sends the same thing. Make it an input and cases can vary it.
+
+<Steps>
+
+1. Open the workflow in **Design** and click the step to open its panel.
+2. Right-click the fixed value and choose **Convert to variable…**.
+3. **Workflow input** is chosen, with the reason *changes in each case*. The note says: *“Ana” becomes the input’s default value: the workflow stays the same and cases can vary it.*
+4. If other steps send the same field with the same value, the card offers them: *Also use it in **step 3**, which has the same value: `customer: Ana`.*
+5. **It will read** shows `customer: $inputs.customer`. Click **Convert**.
+
+</Steps>
+
+The notice says ***customer** is a workflow input, with “Ana” by default. Steps 2 and 3 use it, and cases can vary it.* and offers **See the inputs**. It does exactly what **→ input** does on the canvas: the same input, with the same default value. See [Turn a fixed value into an input](/design/parameters-and-body/#turn-a-fixed-value-into-an-input).
+
+![The card Convert to variable for Ana in the step Create order: the name customer, Workflow input chosen because it changes in each case, the note on the default value, Also use it in step 3, which has the same value: customer: Ana, and It will read customer: $inputs.customer](/media/en/convert-step.webp)
+
+**Workflow input** shows in grey, with the reason, when:
+
+- you selected only part of the value: *an input replaces the whole value*. Choose an environment or the collection, and the step gets `{{name}}` in that part;
+- the value looks like a credential: *its default value would be written in the Arazzo*. The card suggests a secret instead.
+
+The places for a step are **Workflow input**, the environment, a secret in the environment, the collection and the global environment. **This request** is not offered: a step is not a request.
+
+In a body you edit with **Edit as JSON**, right-click a field's value: the card is the same as for that field's fixed value.
+
+![The notice customer is a workflow input, with Ana by default. Steps 2 and 3 use it, and cases can vary it, with See the inputs](/media/en/convert-step-done.webp)
+
+### A value from a step's response becomes an output
+
+After a run, open a step's **Response** tab, right-click a value of its JSON body and choose **Save as variable…**.
+
+| Choice | What it does |
+|---|---|
+| **For the next steps** (*the one from each run*) | Adds an output to the step, such as `itemsSku ← $response.body#/items/0/sku`, and the later steps that send a field with that name by hand read it: *Use it in **steps 2 and 3**, which send sku with a hand-written value.* **Steps 2 and 3 will read** shows `sku: $steps.listProducts.outputs.itemsSku`. |
+| **Only this value** (*stays fixed*) | Creates a `{{variable}}` with the value of this run, in the place you choose, and offers the later steps that send that same value. |
+
+The suggested name comes from the path of the field. If the step already has an output with that expression, the card says *The step already has an output with this value: that one is used.* The notice offers **See step 1**. See [Connect data between steps](/design/wire-data/).
+
+![The card Save as variable for SKU-100 in the response of the step List products: the name itemsSku, For the next steps chosen, Added to this step's outputs: itemsSku ← $response.body#/items/0/sku, and Use it in steps 2 and 3, which send sku with a hand-written value](/media/en/convert-step-output.webp)
+
+In a step, the change goes to the Arazzo file in one move, and **⌘Z**, the notice's **Undo** or the canvas's undo button take it back.
+
+<Aside type="note" title="The same rules everywhere">
+The name, the place and which other requests or steps have the same value follow the same rules in a request, a response and a workflow step. A header you turn into a variable in a request is found the same way in a step.
+</Aside>
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Use variables" href="/environments/use-variables/" />
+  <LinkCard title="Where a variable lives" href="/environments/variable-levels/" />
+  <LinkCard title="Save values from a response" href="/requests/save-variables/" />
+  <LinkCard title="Inputs" href="/test/inputs/" />
+</CardGrid>

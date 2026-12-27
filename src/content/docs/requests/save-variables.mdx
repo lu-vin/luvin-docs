@@ -38,6 +38,10 @@ If the login answers `401`, `{{token}}` keeps the value it had, and **Saved vari
 
 ![The Variables tab of Log in: the row token ← $response.body#/accessToken, with If it responds 200 in the When column and the lock on, and the note The login token needs no script](/media/en/request-vars-token.webp)
 
+<Aside type="tip" title="From the response itself">
+Right-click a value in the response body, a header or a cookie and choose **Save as variable…**: with **Every time it is sent**, Luvin adds the row for you and offers the requests that send that value by hand. See [Turn a value into a variable](/environments/convert-to-variable/#from-a-response).
+</Aside>
+
 ## The row, field by field
 
 Each row of the **Variables** tab reads, from left to right:
