@@ -1,22 +1,22 @@
 ---
 title: Dónde se aplica la autorización
-description: Request, colección, workflow y credenciales del ambiente lado a lado, con los clics exactos para llegar a cada uno.
+description: Request, colección, paso, workflow y ambiente lado a lado, con los clics exactos para llegar a cada uno y cuál usar.
 sidebar:
   order: 2
 ---
 
 import { Tabs, TabItem, Steps, Aside } from '@astrojs/starlight/components';
 
-Luvin guarda la autorización en cuatro lugares. Cada uno responde una pregunta distinta: qué requests, qué workflows, qué APIs.
+La autorización se elige en cuatro lugares: un request, la colección, un paso y un workflow. El ambiente guarda los valores que cambian según el ambiente, y las credenciales que pide un contrato.
 
 ## Lado a lado
 
-| | Request | Colección | Workflow | Credenciales del ambiente |
-|---|---|---|---|---|
-| Cubre | Un request guardado | Los requests con **Heredar de la colección** | Los pasos de un workflow, por API | Los pasos cuya API usa **Del contrato** |
-| Tipos | Todos, más **Heredar de la colección** | Todos menos **Heredar de la colección** | Todos, más **Del contrato** y **Heredar de la colección** | Un valor por cada `securitySchemes` del contrato |
-| Se guarda en | `requests/<nombre>.request.yaml` | `auth.yaml`, bajo `collection` | `auth.yaml`, bajo `apis` (todos los workflows), y `workflows/<nombre>.luvin.yaml` (un workflow) | El ambiente (valores cifrados en este equipo) |
-| Inicio de sesión de OAuth 2.0 | **Obtener token nuevo** | **Obtener token nuevo** | **Iniciar sesión**, o **Ejecutar** | No aplica: pegas un token |
+| | Request | Colección | Paso | Workflow | Ambiente |
+|---|---|---|---|---|---|
+| Cubre | Un request guardado, solo y como paso | Los requests en **Heredar de la colección** | Un paso de un workflow | Una tabla con todos los pasos, y una tarjeta por API | Los valores de todas las autorizaciones, para ese ambiente |
+| Tipos | Todos, más **Heredar de la colección** y **Sin autorización** | Todos, más **Sin autorización** | **Token de un paso anterior**, todos los tipos, **Heredar del workflow** (o **Como el request**) y **Ninguna** | Por API: todos los tipos, **Del contrato**, **Heredar de la colección** y **Sin autorización** | Sin tipos: un valor por variable o por credencial del contrato |
+| Se guarda en | `requests/…/<nombre>.request.yaml` | `auth.yaml`, bajo `collection` | El archivo Arazzo para un token, `workflows/<nombre>.luvin.yaml` para lo demás | `auth.yaml`, bajo `apis` (todos los workflows), y `workflows/<nombre>.luvin.yaml` (un workflow) | El ambiente; los secretos, cifrados en este equipo |
+| Inicio de sesión con OAuth 2.0 | **Obtener token nuevo** | **Obtener token nuevo** | Comparte el token de su request | **Iniciar sesión**, o **Ejecutar** | No aplica |
 
 ## Cómo llegar a cada uno
 
@@ -43,38 +43,49 @@ Luvin guarda la autorización en cuatro lugares. Cada uno responde una pregunta 
 
     Desde un request que hereda, **Configurar en la colección** te lleva a la misma pestaña.
   </TabItem>
+  <TabItem label="Paso">
+    <Steps>
+
+    1. Abre un workflow y quédate en **Diseño**.
+    2. Haz clic en un paso del lienzo.
+    3. En su panel, haz clic en la pestaña **Autorización**.
+
+    </Steps>
+
+    Desde la pestaña **Autorización** del workflow, **Abrir** en la fila de un paso lleva al mismo lugar.
+  </TabItem>
   <TabItem label="Workflow">
     <Steps>
 
     1. Abre un workflow desde la barra lateral.
     2. Haz clic en la pestaña **Autorización**, junto a **Casos**.
-    3. En la tarjeta de una API, elige **Todos los workflows** o **Solo este workflow**, y luego un **Tipo**.
 
     </Steps>
+
+    La tabla lista todos los pasos. Bajo **Por API**, cada tarjeta tiene **Solo este workflow** y **Todos los workflows**.
   </TabItem>
   <TabItem label="Ambiente">
     <Steps>
 
     1. Abre el ambiente de la colección.
-    2. Abre la sección **Credenciales** y completa un campo por cada esquema.
+    2. Haz clic en su pestaña **Autorización**.
 
     </Steps>
 
-    Desde la documentación de un contrato, **Autorizar** abre el mismo lugar. Desde la tarjeta de un workflow en **Del contrato**, **Abrir el ambiente** también.
+    Desde un paso, **Completar** abre el mismo lugar. Desde la tarjeta de una API en **Del contrato**, también **Abrir el ambiente**. Mira [La pestaña Autorización](/es/environments/credentials/).
   </TabItem>
 </Tabs>
 
-![La pestaña Autorización de un workflow, con una tarjeta por API](/media/es/workflow-auth.webp)
+![La pestaña Autorización de un workflow: una fila por paso con Usa, De dónde sale y Va en, y bajo Por API la tarjeta baseUrl](/media/es/auth-workflow-steps.webp)
 
-## Cuál usar
+## Cuál uso
 
-- **Una llamada puntual o explorar una API:** el request.
+- **Una llamada suelta o explorar una API:** el request.
 - **Todos tus requests guardados comparten un login:** la colección, y deja los requests en **Heredar de la colección**.
-- **Un workflow necesita un token que vence o se pide al ejecutar:** la pestaña del workflow con **OAuth 2.0**.
-- **La API tiene su propia llamada de login que devuelve un token:** un paso de login en el workflow que le da su token a los pasos siguientes. Mira [Pasa el token del login a los pasos siguientes](/es/authorization/token-from-login/).
-- **El contrato ya dice lo que necesita y basta con pegar un token:** las credenciales del ambiente.
-
-La autorización de la colección es para requests sueltos. Un workflow la usa solo si una API está en **Heredar de la colección** en la pestaña del workflow.
+- **Armas un workflow con requests guardados:** nada. Cada paso manda lo que manda su request.
+- **La API tiene su propia llamada de login que devuelve un token:** un paso de login que da su token a los pasos siguientes. Luvin suele conectarlo solo. Mira [Pasa el token del login a los pasos siguientes](/es/authorization/token-from-login/).
+- **Un paso tiene que mandar algo distinto de su request:** la pestaña **Autorización** del propio paso. Mira [Autorización de un paso](/es/authorization/step/).
+- **Los pasos vienen de un contrato que trajiste, sin requests:** la tarjeta de su API en la pestaña del workflow, o las credenciales del contrato en el ambiente.
 
 <Aside type="note">
 Las variables como `{{clientId}}` funcionan en todos los campos de todos los lugares. Se reemplazan por los valores del ambiente activo al enviar o ejecutar.
@@ -85,4 +96,5 @@ Las variables como `{{clientId}}` funcionan en todos los campos de todos los lug
 - [Resumen de la autorización](/es/authorization/overview/)
 - [Autorización de la colección](/es/authorization/collection/)
 - [Autorización de un workflow](/es/authorization/workflow/)
+- [Autorización de un paso](/es/authorization/step/)
 - [Credenciales del contrato](/es/authorization/contract-credentials/)

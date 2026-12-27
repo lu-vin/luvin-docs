@@ -7,7 +7,7 @@ sidebar:
 
 Esta página lista los atajos de teclado que tiene Luvin. En macOS la tecla principal es **⌘**. En Windows es **Ctrl**.
 
-**Preferencias**, en su sección **Atajos**, lista los principales en tres grupos: **General** (ejecutar o enviar, guardar, buscar, abrir Preferencias, cerrar diálogos y menús), **Pestañas** y **Canvas de un workflow** (deshacer y rehacer).
+**Preferencias**, en su sección **Atajos**, lista los principales en cinco grupos: **General** (ejecutar o enviar, guardar, buscar, abrir Preferencias, cerrar diálogos y menús, abrir el menú de lo elegido), **Pestañas**, **Canvas de un workflow** (deshacer y rehacer), **Árbol** y **Git**.
 
 ## Los primeros que conviene aprender
 
@@ -25,11 +25,23 @@ Con el repositorio de la colección abierto (mira [Git en Luvin](/es/git/overvie
 
 | Atajo | Qué hace |
 |---|---|
-| **⌘T** (**Ctrl+T**) | Trae los cambios del remoto. |
-| **⌘⌥K** (**Ctrl+Alt+K**) | Abre el panel Commit con el cursor en el mensaje. |
-| **⌘⇧K** (**Ctrl+Shift+K**) | Sube tus commits. |
-| **⌘9** (**Ctrl+9**) | Abre la pestaña Repositorio. |
+| **⌥⌘K** (**Ctrl+Alt+K**) | **Commit**: abre la ventana Commit con el cursor en el mensaje. |
+| **⌘T** (**Ctrl+T**) | **Traer cambios** del remoto. |
+| **⇧⌘K** (**Ctrl+Shift+K**) | **Subir** tus commits. |
+| **⌘9** (**Ctrl+9**) | **Abrir u ocultar la ventana Git**. |
+| **⌥⌘M** (**Ctrl+Alt+M**) | **Mensajes recientes**: los asuntos de tus últimos commits. Mira [Commit y subir](/es/git/commit-and-push/). |
+| **⌥⌘B** (**Ctrl+Alt+B**) | **Quién cambió cada línea**. Mira [Ver los cambios en palabras](/es/git/changes/). |
 | **⌘Enter** (**Ctrl+Enter**) | En el mensaje del commit, hace el commit. |
+
+En la pestaña **Log** de la ventana Git, con un commit elegido:
+
+| Atajo | Qué hace |
+|---|---|
+| **↑** y **↓** | Commit de arriba o de abajo. |
+| **←** y **→** | Ir al commit hijo o al padre. |
+| **F2** | Editar el mensaje del commit. |
+| **⌥⇧⌘C** (**Ctrl+Alt+Shift+C**) | Copiar el hash del commit. |
+| **⌥⌘N** (**Ctrl+Alt+N**) | Nueva rama desde el commit. |
 
 ## Buscador
 
@@ -64,7 +76,7 @@ El primer grupo del buscador, **Acciones**, reúne cosas que no son un archivo. 
 | **⌘Enter** (**Ctrl+Enter**) | En cualquier parte | Ejecuta los casos marcados del workflow abierto. No hace nada mientras el YAML del workflow no se puede leer. |
 | **⌘Enter** (**Ctrl+Enter**) | En cualquier parte de un request abierto: la URL, los headers, el body | Envía el request. Los requests WebSocket son la excepción. |
 | **Enter** | La URL de un request HTTP, GraphQL o gRPC | Envía el request. Si hay una lista de sugerencias de `{{` abierta, Enter elige la sugerencia. |
-| **⌘Enter** (**Ctrl+Enter**) | En **Try it out** de un contrato | Envía esa operación. No ejecuta el workflow que hay detrás. |
+| **⌘Enter** (**Ctrl+Enter**) | En **Probar** de un contrato | Envía esa operación. No ejecuta el workflow que hay detrás. |
 | **⌘Enter** (**Ctrl+Enter**) | En el cuadro de **Importar desde cURL** | Importa el comando pegado. |
 | **⌘Enter** (**Ctrl+Enter**) | En **Editar como JSON** del body de un request, en la pestaña Diseño | Aplica el JSON. |
 | **⌘S** (**Ctrl+S**) | En cualquier parte | Guarda ahora el workspace abierto. Sin workspace no hace nada. |
@@ -95,6 +107,7 @@ En el lienzo. Presiona **?**, o elige **Atajos de teclado** en **⋯**, para ver
 | **⇧ clic (Shift+clic)** | Elegir varios pasos |
 | **⌘A (Ctrl+A)** | Elegir todos los pasos |
 | **⌘C ⌘V (Ctrl+C Ctrl+V)** | Copiar y pegar pasos |
+| **⇧F10 (Mayús+F10)** | Abrir el menú del paso elegido |
 | **⇧1 (Shift+1)** | Ajustar el zoom |
 | **?** | Ver estos atajos |
 
@@ -115,11 +128,43 @@ El historial de **Deshacer** se conserva cuando vas a otra pestaña del workflow
 | **⌘W** (**Ctrl+W**) | **Cerrar**: cierra la pestaña actual. |
 | **⇧⌘W** (**Ctrl+Shift+W**) | **Cerrar todas**: cierra todas las pestañas que se pueden cerrar. |
 
+## El árbol de la barra lateral
+
+Con el foco en una fila de la sección **REQUESTS**. Mira [Elegir varios requests y carpetas](/es/workspaces/organize-requests/).
+
+| Atajo | Qué hace |
+|---|---|
+| **⌘A** (**Ctrl+A**) | Elegir todo en la carpeta; otra vez, toda la sección |
+| **⌘-clic** (**Ctrl-clic**) | Sumar o quitar una fila |
+| **⇧-clic** (**Mayús-clic**) | Elegir un tramo |
+| **⇧↑ ⇧↓** (**Mayús+↑ Mayús+↓**) | Ampliar la selección |
+| **⌘X** (**Ctrl+X**) | Cortar |
+| **⌘C** (**Ctrl+C**) | Copiar |
+| **⌘V** (**Ctrl+V**) | Pegar en la carpeta con el foco |
+| **⌘D** (**Ctrl+D**) | Duplicar |
+| **⌫** (**Supr**) | Eliminar, con confirmación |
+| **⌘Z** (**Ctrl+Z**) | Deshacer lo último |
+| **⇧F10** (**Mayús+F10**) | El menú de la selección |
+| **Esc** | Soltar la selección o cancelar lo cortado |
+| **F2** | Renombrar la fila con el foco. Funciona en todas las filas con nombre, también fuera de **REQUESTS**. |
+
+## La barra lateral
+
+| Atajo | Qué hace |
+|---|---|
+| **⌘B** (**Ctrl+B**) | Oculta o muestra la barra lateral. No hace nada mientras escribes en un campo. |
+
 ## Menús, diálogos y campos
 
 | Tecla | Dónde | Qué hace |
 |---|---|---|
+| **⇧F10** (**Mayús+F10**) o la tecla de menú | Una fila, pestaña o paso con el foco | Abre su menú, lo mismo que un clic derecho o su **⋯**. Mira [Menús y clic derecho](/es/get-started/interface/#menús-y-clic-derecho). |
+| **↑** y **↓** | Un menú abierto | Se mueven por los elementos, saltando separadores, títulos y elementos apagados. |
+| **Inicio** y **Fin** | Un menú abierto | Van al primer y al último elemento. |
+| **→** y **←** | Un menú abierto | Abren un submenú, como **Mover a ›**, y vuelven. |
+| **Enter** o **Espacio** | Un menú abierto | Eligen el elemento. |
 | **Esc** | Diálogos, menús y el buscador | Los cierra. Incluye **Preferencias**, la pantalla de bienvenida, los menús **⋯** y el menú del workspace. |
+| **F2** | Una fila de la barra lateral | Abre su nombre para renombrarlo ahí mismo. Mira [Renombra ahí mismo](/es/get-started/sidebar/#renombra-ahí-mismo). |
 | **Esc** | Un campo que estás renombrando | Cancela el cambio y conserva el nombre anterior. |
 | **Enter** | Un campo que estás renombrando, como un ambiente o una colección | Guarda el nombre nuevo. |
 | **Enter** | El campo **Otro (Enter)** del status esperado de un caso | Agrega ese status. |
@@ -129,14 +174,6 @@ El historial de **Deshacer** se conserva cuando vas a otra pestaña del workflow
 | **Esc** | Una lista de sugerencias de `{{` | Cierra las sugerencias. |
 | **↑** y **↓** | El selector de método de un request | Se mueven por los métodos. |
 | **Esc** | La búsqueda de la barra lateral | La cierra. |
-
-## El tour guiado
-
-| Tecla | Qué hace |
-|---|---|
-| **→** | Siguiente paso del tour. |
-| **←** | Paso anterior. |
-| **Esc** | Cierra el selector de secciones. |
 
 ## Cambiar tamaños con el teclado
 

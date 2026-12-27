@@ -1,6 +1,6 @@
 ---
 title: Editar un contrato
-description: La vista de un contrato, sus tres modos, su barra superior y su línea de estado, la tarjeta Servidor y Autorización, cómo se guardan los cambios y cómo hacer una copia local de un contrato que no puedes editar.
+description: "Cómo abrir y editar un contrato: sus tres modos, su barra superior, el editor, la vista que lo acompaña, cómo se guardan los cambios y cómo hacer una copia local de un contrato que no puedes editar."
 sidebar:
   order: 4
 ---
@@ -9,7 +9,7 @@ import { Steps, Tabs, TabItem, Aside, LinkCard, CardGrid } from '@astrojs/starli
 
 Haz clic en un contrato en la barra lateral y Luvin lo abre. A la izquierda editas el YAML. A la derecha ves el contrato como una página legible, que se actualiza mientras escribes. Los workflows que usan el contrato se analizan de nuevo con cada cambio, así que ves el efecto de una edición antes de ejecutar nada.
 
-![El contrato pokeapi abierto en el modo Dividido: el YAML a la izquierda, y a la derecha la línea de estado, el encabezado y la tarjeta Servidor](/media/es/contract.webp)
+![El contrato pedidos abierto en el modo Dividido: el YAML a la izquierda, y a la derecha la tarjeta del encabezado y la tarjeta Probar con](/media/es/contract-generated-split.webp)
 
 ## Ejemplo: agregar una operación al contrato de la PokéAPI
 
@@ -62,7 +62,7 @@ Los botones de la barra superior eligen cómo ves el contrato:
 | **Visual** | Solo la vista, como la lee quien recibe el contrato. |
 | **Código** | Solo el YAML. |
 
-![El contrato pedidos en el modo Dividido: su YAML a la izquierda, con el servidor {api_url} y el tag pedidos, y a la derecha la línea de estado y el encabezado](/media/es/contract-generated-split.webp)
+![El contrato orders en el modo Visual: solo la vista, con la tarjeta del encabezado, Probar con y las operaciones](/media/es/contract-view.webp)
 
 Luvin recuerda el último modo que elegiste y abre todos los contratos en él. Mientras editas el encabezado de un contrato armado desde tus requests, **Código** espera: su tooltip dice *Guarda o cancela el encabezado para ver solo el código.* Ver [El encabezado del contrato](/es/contracts/header/).
 
@@ -71,8 +71,7 @@ Luvin recuerda el último modo que elegiste y abre todos los contratos en él. M
 | Elemento | Qué muestra o hace |
 |---|---|
 | Nombre | El nombre del contrato, por ejemplo `pokeapi`. Su tooltip muestra el archivo. |
-| Tipo y origen | El tipo y la versión, como **OpenAPI 3.0**, **Swagger 2.0** o **AsyncAPI 3.0**, y de dónde viene el contrato: *Luvin lo arma desde la carpeta «pedidos»*, *importado, es tuyo* o *remoto, solo lectura*. |
-| **$ref: archivo** | Un botón por cada archivo de la colección que este contrato menciona, como un archivo de schemas. Haz clic para abrir ese archivo. |
+| Tipo y origen | El tipo y la versión, como **OpenAPI 3.0.3**, **Swagger 2.0** o **AsyncAPI 3.0.0**, y de dónde viene el contrato: *Luvin lo arma desde la carpeta «pedidos»*, *importado, es tuyo* o *remoto, solo lectura*. |
 | **Dividido**, **Visual**, **Código** | El modo. Mira [Los tres modos](#los-tres-modos). |
 | Estado del guardado | En un workspace, **Guardado automáticamente**. Fuera de un workspace, **Cambios sin guardar en un archivo** mientras tienes cambios sin guardar. |
 | **Generar requests** | Contratos OpenAPI que agregaste tú. Abre **Generar requests de «nombre»**. Mira [Generar requests desde un contrato](/es/requests/generate-from-contract/). |
@@ -98,38 +97,20 @@ Un error de sintaxis del YAML, como una sangría equivocada, queda marcado como 
 
 ## La vista
 
+El lado derecho muestra el contrato como una página: su encabezado, **Probar con**, las operaciones agrupadas por tag, cada una con sus parámetros, su body y sus respuestas, y los esquemas de datos. Es la vista propia de Luvin y es la misma para OpenAPI 3.x, Swagger 2.0 y AsyncAPI. Cómo leerla está en [Leer un contrato](/es/contracts/view/).
+
 | Archivo | Vista |
 |---|---|
-| OpenAPI | Swagger UI, dentro de Luvin y en el idioma de la app: las operaciones agrupadas por tag, cada una con sus parámetros, su body y sus respuestas. Puedes probar una operación desde ella. Mira [Probar una operación](/es/contracts/try-it-out/). |
-| AsyncAPI | La vista propia de Luvin, con operaciones **SEND** y **RECEIVE**. Mira [Contratos AsyncAPI](/es/contracts/asyncapi/). |
-| Un archivo de schemas que otros archivos referencian | Una sección **Schemas**, con cada schema como un árbol que puedes desplegar. |
+| OpenAPI 3.x o Swagger 2.0 | El encabezado, **Probar con**, las operaciones y **Esquemas de datos**. Puedes probar una operación desde ella. Mira [Probar una operación](/es/contracts/try-it-out/). |
+| AsyncAPI | El encabezado, **Servidores**, las operaciones **SEND** y **RECEIVE** y **Esquemas de datos**. Mira [Contratos AsyncAPI](/es/contracts/asyncapi/#la-vista). |
+| Un archivo de schemas al que otros archivos hacen referencia | La misma vista. Sin operaciones dice *El contrato todavía no tiene operaciones.*, y sus schemas están en **Esquemas de datos**. |
 | Un archivo que no se puede mostrar | *No se puede mostrar la documentación de este archivo.* |
 
-Cuando un archivo de workflows nombra el contrato, la vista lo muestra completo: las partes que vienen de otros archivos con `$ref` ya están unidas.
+Cuando un archivo de workflow nombra el contrato, la vista lo muestra completo: las partes que vienen de otros archivos con `$ref` ya están unidas.
 
-Un contrato OpenAPI empieza con su encabezado: título, versión, descripción y contacto. Un contrato que agregaste lo muestra de solo lectura, con *Es tu contrato: Luvin no lo cambia.* y **Editar en el código**. Un contrato armado desde tus requests tiene **Editar encabezado**. Mira [El encabezado del contrato](/es/contracts/header/).
+La tarjeta del encabezado termina con una línea gris que dice quién usa el contrato, si el cambio rompe un workflow y, a la derecha, sus sugerencias: *Lo usa 1 workflow: «Mi workflow» · sin problemas nuevos* **Ver**, y **3 sugerencias** · **Ver**. Mira [Cuando un cambio afecta a un workflow](#cuando-un-cambio-afecta-a-un-workflow) y [Sugerencias para mejorar un contrato](/es/contracts/suggestions/).
 
-Cada operación de un contrato armado desde tus requests dice de qué request sale, como *Del request pedidos / Crear pedido*, con **Abrir el request**.
-
-### La línea de estado
-
-La primera línea de la vista dice quién usa el contrato y qué sugiere:
-
-- *Lo usa 1 workflow: «Mi workflow» · sin problemas nuevos*, con **Ver**. Mira [Cuando un cambio afecta a un workflow](#cuando-un-cambio-afecta-a-un-workflow).
-- *Ningún workflow lo usa todavía*, cuando ningún workflow lo usa.
-- A la derecha, **3 sugerencias · Ver** abre la lista de sugerencias. Mira [Sugerencias para mejorar un contrato](/es/contracts/suggestions/).
-
-### Servidor y autorización
-
-Bajo el encabezado de un contrato OpenAPI, una tarjeta dice adónde manda sus llamadas **Probar** y qué autorización pide el contrato:
-
-| Parte | Qué muestra |
-|---|---|
-| **Servidor** | Una lista con la URL base del ambiente activo primero, como *Ambiente «local»*, y después los servidores del contrato, marcados *Del contrato*. **Probar** manda sus llamadas al que elijas. |
-| **Autorización que pide** | Un chip por cada esquema de seguridad que piden las operaciones, como **API Key** `header X-Api-Key`. Sin ninguno, dice *No pide autorización*. |
-| **Autorizar** | Abre **Autorización para probar**. Mira [Probar una operación](/es/contracts/try-it-out/#autorización). |
-
-La nota de abajo dice *Para «Probar» aquí se usa el valor del ambiente «local».* Esta tarjeta solo vale para **Probar** en esta vista: los workflows usan la autorización de cada request. Mira [Servidores y credenciales](/es/contracts/servers-and-credentials/).
+Bajo el encabezado de un contrato OpenAPI o Swagger 2.0, **Probar con** elige el servidor y la autorización que usa **Probar**. Solo vale para **Probar** en esta vista: los workflows usan la autorización de cada request. Mira [Probar una operación](/es/contracts/try-it-out/#probar-con-el-servidor-y-la-autorización) y [Servidores y credenciales](/es/contracts/servers-and-credentials/).
 
 ## Cuando un cambio afecta a un workflow
 

@@ -16,7 +16,7 @@ Una prueba de rendimiento de workflows repite cadenas completas de llamadas bajo
 <Steps>
 1. Abre el menú **⋯** de `shop.arazzo.yaml` y elige **Ejecutar workflows (runner)**.
 2. En **Tipo de ejecución**, elige **Rendimiento**. En **Contra**, está elegido **API real** y **Simulado** no se puede pulsar.
-3. La fila de **Place order** dice **Carga: Camino feliz**. Haz clic en ella: el camino feliz tiene la etiqueta **Se repite en la carga**.
+3. La fila de **Place order** dice **Carga: Recorrido completo**. Haz clic en ella: **Recorrido completo**, el caso del camino feliz, tiene la etiqueta **Se repite en la carga**.
 4. Pon 10 **Usuarios virtuales** durante 30 **seg**. La frase dice *10 usuarios virtuales durante 30 s, cada uno ejecutando el camino feliz de los workflows elegidos.*
 5. Lee el recuadro sobre el botón: **Place order** crea pedidos, así que agrega *1 de lo elegido crea, cambia o borra datos: se va a repetir muchas veces.* Márcalo.
 6. Pulsa **Iniciar prueba de rendimiento**.
@@ -31,7 +31,7 @@ La tabla muestra `Place order · getProduct`, `Place order · createOrder` y `Pl
 | Parte | Con **Rendimiento** |
 |---|---|
 | **Contra** | Siempre **API real**. **Simulado** no se puede elegir. Su tooltip, y la pista de abajo, dicen *En Rendimiento se mide la API real del ambiente «…»: en simulación no hay nada que medir. Para probar sin la API, apunta el ambiente a un mock server.* |
-| La fila de cada workflow | Dice qué caso se repite, por ejemplo **Carga: Camino feliz**, en lugar de cuántos casos se ejecutan. |
+| La fila de cada workflow | Dice qué caso se repite, por ejemplo **Carga: Recorrido completo**, en lugar de cuántos casos se ejecutan. |
 | Los casos de un workflow | Muestran a dónde irían contra la API real. El que se repite tiene la etiqueta **Se repite en la carga**. |
 | **Vueltas** y **Ajustes** | No aparecen. |
 | **Listas en las respuestas** | Aparece, con su propia pista: *En la prueba de carga nadie elige: cada usuario, en cada vuelta, sigue con este elemento de la lista que le devuelve el paso. Para cambiarlo, ejecuta el workflow y guarda una regla desde la pausa.* Mira [Listas en el runner](/es/runner/workflows-lists/#la-sección-listas-en-las-respuestas). |
@@ -43,13 +43,13 @@ Cuando abres los casos de un workflow, una pista dice: *La prueba de rendimiento
 
 Cada workflow repite un caso. Luvin toma los casos marcados que se pueden ejecutar contra la API real y no van simulados, y elige:
 
-1. El **Camino feliz**, si es uno de ellos.
+1. **Recorrido completo**, el caso del camino feliz, si es uno de ellos.
 2. Si no, el primero de ellos, en el orden que tienen en la lista bajo el workflow.
 
 | Casos marcados de **Place order** | Caso que se repite | La fila dice |
 |---|---|---|
-| Todos | **Camino feliz** | **Carga: Camino feliz** |
-| Todos salvo el camino feliz | El primer caso de validación de datos, por ejemplo **Sin el input obligatorio "quantity"** | **Carga: Sin el input obligatorio "quantity"** |
+| Todos | **Recorrido completo** | **Carga: Recorrido completo** |
+| Todos salvo el camino feliz | El primer caso de validación de datos, por ejemplo **Sin «quantity»** | **Carga: Sin «quantity»** |
 | Solo los dos casos por respuesta | Ninguno | **ningún caso marcado contra la API real** |
 
 Un workflow sin un caso que repetir queda en gris y fuera de la prueba. Para cambiar el caso que se repite, marca o desmarca casos en la lista o en la pestaña **Casos**.
@@ -95,7 +95,7 @@ Cada workflow tiene además una fila para la ejecución completa: `Place order �
 
 | Qué ves | Por qué | Qué hacer |
 |---|---|---|
-| La fila dice **ningún caso marcado contra la API real**. | Solo hay casos simulados marcados, o ninguno. | Marca el **Camino feliz**, u otro caso que vaya a la API real. |
+| La fila dice **ningún caso marcado contra la API real**. | Solo hay casos simulados marcados, o ninguno. | Marca **Recorrido completo**, u otro caso que vaya a la API real. |
 | **Iniciar prueba de rendimiento** sigue apagado. | Ningún workflow tiene un caso que repetir, o falta la confirmación. | Mira [Confirma antes de mandar carga](/es/runner/safety/#cuando-el-botón-para-empezar-sigue-apagado). |
 | Un error arriba, después del nombre de un workflow. | Falló su inicio de sesión con OAuth 2.0. | Arregla el inicio de sesión y empieza otra vez. Mira [OAuth 2.0](/es/authorization/oauth2/). |
 | Todos los pasos fallan con `401`. | Faltan credenciales en el ambiente. | Pulsa **Completar** en el aviso y complétalas. |

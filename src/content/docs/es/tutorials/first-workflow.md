@@ -1,6 +1,6 @@
 ---
 title: Arma tu primer workflow desde el contrato
-description: Crea un workflow en el ejemplo de la Pokédex agregando operaciones al lienzo, ejecútalo en Simulación y contra la API real, y lee el archivo Arazzo que escribió Luvin.
+description: Importa el ejemplo de la Pokédex, crea un workflow en él agregando operaciones al lienzo, ejecútalo en Simulación y contra la API real, y lee el archivo Arazzo que escribió Luvin.
 sidebar:
   order: 1
 ---
@@ -9,12 +9,15 @@ Vas a armar un workflow que busca un Pokémon y luego su especie, lo ejecutarás
 
 <video controls muted playsinline preload="metadata" poster="/media/es/design-workflow.webp" src="/media/es/design-workflow.mp4"></video>
 
-## 1. Abre el ejemplo
+## 1. Importa el ejemplo de la Pokédex
 
-1. Abre Luvin y haz clic en **Probar con el ejemplo** en la pantalla de bienvenida. Si ya abriste un workspace antes, haz clic en **Ver los ejemplos** y después en **Probar la Pokédex**.
-2. Luvin abre la colección **Pokédex** y su primer workflow, **Pokemon card**. Lo dejarás como está y crearás un workflow nuevo al lado.
+La Pokédex es una colección de ejemplo en un solo archivo: el contrato de la PokéAPI y cuatro workflows. Necesitas un workspace abierto: si no tienes uno, créalo como en el [Inicio rápido](/es/get-started/quick-start/#2-crea-un-workspace-y-una-colección).
 
-Si todavía no ejecutaste el ejemplo, el [Inicio rápido](/es/get-started/quick-start/) lo muestra paso a paso.
+1. Descarga [pokedex.luvin.json](/examples/es/pokedex.luvin.json).
+2. En **Inicio**, en **Acciones rápidas**, haz clic en **Importar colección (Luvin, Postman o Bruno)**, después en **Elegir .luvin.json**, y elige el archivo.
+3. El diálogo muestra lo que trae el archivo. Haz clic en **Importar**.
+
+Luvin agrega la colección **Pokédex** a tu workspace y abre su primer workflow, **Pokemon card**, en la pestaña **Diseño**. Lo dejarás como está y crearás un workflow nuevo al lado. Mira [Exportar e importar una colección](/es/workspaces/export-import/).
 
 ## 2. Crea un workflow nuevo
 
@@ -129,7 +132,7 @@ Este es el archivo que Luvin fue escribiendo mientras agregabas los pasos. Es [A
 Tu archivo tiene más líneas, por el tercer paso. Puedes editarlo aquí y la pestaña **Diseño** lo sigue. Mira [La pestaña YAML](/es/design/arazzo-editor/).
 
 :::note
-La Pokédex es un ejemplo guardado dentro de Luvin. Para tener tus propios workflows en archivos que puedas subir a git, crea un workspace en una carpeta. Mira [Comparte un workspace con git](/es/tutorials/team-git/).
+La Pokédex es ahora una carpeta de tu workspace, con `pokemon.arazzo.yaml` en `workflows/`. Puedes subirla a git con el resto del workspace. Mira [Comparte un workspace con git](/es/tutorials/team-git/).
 :::
 
 ## Qué aprendiste

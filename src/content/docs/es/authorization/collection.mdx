@@ -9,7 +9,7 @@ import { Steps, Aside } from '@astrojs/starlight/components';
 
 La autorización de la colección es la que usan todos los requests con **Heredar de la colección**. La configuras una vez y la cambias en un solo lugar.
 
-![La pestaña Autorización de la colección con Bearer Token elegido](/media/es/collection-auth.webp)
+![La pestaña Autorización de la colección Shop: Tipo Bearer Token, Token con la variable accessToken y Prefijo del header Bearer](/media/es/auth-collection.webp)
 
 ## Ejemplo
 
@@ -19,12 +19,12 @@ La API de tu tienda pide un bearer token en cada llamada.
 
 1. Haz clic en el nombre de la colección en la barra lateral. Se abre el resumen de la colección.
 2. Haz clic en la pestaña **Autorización**, abre **Tipo** y elige **Bearer Token**.
-3. En **Token**, escribe `{{token}}`. Deja **Prefijo del header** en `Bearer`.
+3. En **Token**, escribe `{{accessToken}}`. Deja **Prefijo del header** en `Bearer`.
 4. Abre un request que esté en **Heredar de la colección**, pulsa **Enviar** y abre **Request enviado**. El header `Authorization` está ahí, acortado.
 
 </Steps>
 
-La pestaña dice: *Para los requests sueltos: la usan los que tengan «Heredar de la colección». Los workflows eligen la suya por API, en su pestaña Autorización.*
+La pestaña **Autorización** del ambiente muestra entonces esta autorización y si `accessToken` tiene valor ahí. Mira [La pestaña Autorización](/es/environments/credentials/).
 
 ## Tipos
 
@@ -37,7 +37,7 @@ Una colección nueva empieza en **Sin autorización**, así que los requests que
 - Todos los requests HTTP y GraphQL cuyo **Tipo** es **Heredar de la colección**. Es el valor por defecto de los requests nuevos de esos tipos.
 - Un request lo indica: *Usa la autorización de la colección: Bearer Token.*
 - En **Headers**, la fila `Authorization` dice *Heredada de la colección · Bearer Token*.
-- Los workflows no la usan, salvo que una API esté en **Heredar de la colección** en la pestaña del workflow.
+- En un workflow, la usa cada paso cuyo request está en **Heredar de la colección**, salvo que el workflow elija una autorización para esa API. La pestaña **Autorización** del workflow dice *Colección* en **De dónde sale** para esos pasos. Mira [Autorización de un workflow](/es/authorization/workflow/).
 
 ## Hacer que un request no la use
 
@@ -56,16 +56,17 @@ Con **OAuth 2.0**, la pestaña tiene **Obtener token nuevo** y **Borrar token**.
 
 En `auth.yaml`, en la carpeta de la colección, bajo `collection`. Los secretos escritos tal cual no van al archivo:
 
-```yaml title="auth.yaml" {3-6}
+```yaml title="auth.yaml" {4-7}
+# Luvin: the authorization of the collection and of each API (no secrets: those are stored encrypted on each computer).
 kind: auth
 version: 13
 collection:
   type: bearer
-  token: "{{token}}"
+  token: "{{accessToken}}"
   prefix: Bearer
 ```
 
-Con **Sin autorización**, la clave `collection` no se escribe. Un secreto escrito tal cual, por ejemplo `abc123` en **Token**, se guarda cifrado en tu equipo y el archivo conserva solo `type: bearer`. Tu equipo no lo recibe. Usa `{{token}}` y completa el valor en cada ambiente. Mira [Secretos](/es/authorization/secrets/).
+Con **Sin autorización**, la clave `collection` no se escribe. Un secreto escrito tal cual, por ejemplo `abc123` en **Token**, se guarda cifrado en tu equipo y el archivo conserva solo `type: bearer`. Tu equipo no lo recibe. Usa `{{accessToken}}` y completa el valor en cada ambiente. Mira [Secretos](/es/authorization/secrets/).
 
 <Aside type="note">
 Configura la autorización en la app. No la edites a mano en `auth.yaml`.

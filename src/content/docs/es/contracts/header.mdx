@@ -17,11 +17,11 @@ El encabezado es lo primero que ve quien recibe tu contrato: qué hace la API, p
 
 ## Ejemplo: un contrato nuevo
 
-Cuando Luvin acaba de armar un contrato, su encabezado solo tiene el nombre de la carpeta y la versión `1.0.0`. La vista dice *Todavía sin descripción ni contacto.* y *Es lo primero que ve quien recibe este contrato: qué hace esta API, para quién es y a quién preguntar.*, con un cuadro **Sin imagen** y **Editar encabezado** como botón principal.
+Cuando Luvin acaba de armar un contrato, su encabezado solo tiene el nombre de la carpeta y la versión, **v1.0.0**, junto al estándar, como **OpenAPI 3.2.1**. Debajo dice *Todavía sin descripción ni contacto: es lo primero que lee quien recibe el contrato.* **Editar encabezado** está en la esquina de arriba a la derecha de la tarjeta.
 
 Después de completarlo, la vista muestra:
 
-![El contrato pedidos en el modo Visual: su encabezado con título, versión, OAS 3.0, dos párrafos y el contacto, la tarjeta Servidor y Autorización, y las operaciones de la carpeta pedidos](/media/es/contract-visual.webp)
+![El contrato pedidos en el modo Visual: su encabezado con título, v1.0.0, OpenAPI 3.2.1, dos párrafos y el contacto, después la tarjeta Probar con y las operaciones de la carpeta pedidos](/media/es/contract-visual.webp)
 
 Y el YAML dice:
 
@@ -48,7 +48,7 @@ info:
 
 <Steps>
 
-1. Abre el contrato y haz clic en **Editar encabezado**, bajo su encabezado. También puedes elegir **Editar encabezado** en el menú **⋯** del contrato en la barra lateral.
+1. Abre el contrato y haz clic en **Editar encabezado**, en la esquina de arriba a la derecha de su encabezado. También puedes elegir **Editar encabezado** en el menú **⋯** del contrato en la barra lateral.
 2. Cambia el **Título** y la **Versión**. El título empieza con el nombre del contrato.
 3. Escribe la **Descripción**. Deja una línea en blanco entre párrafos.
 4. Haz clic en **Insertar imagen o logo** para elegir una imagen, o arrastra una al cuadro. Con una imagen, **Cambiar** la reemplaza y **Quitar** la saca.
@@ -91,7 +91,7 @@ Si escribes la descripción en el YAML con un formato que el encabezado no puede
 
 ## El encabezado de un contrato que agregaste
 
-Un contrato que importaste o escribiste muestra su encabezado con el mismo diseño, de solo lectura, con su licencia si la tiene. La nota dice *Es tu contrato: Luvin no lo cambia.*, y **Editar en el código** te lleva a su `info` en el YAML.
+Un contrato que importaste o escribiste muestra su encabezado con el mismo diseño, de solo lectura, con **Licencia:** y **Documentación:** cuando los tiene. La línea gris al pie de la tarjeta dice *Es tu contrato: Luvin no lo cambia.*, y **Editar en el código**, en la esquina de arriba a la derecha, pasa al modo **Dividido** con su `info` a la vista. Mira [Leer un contrato](/es/contracts/view/#el-encabezado).
 
 ## Relacionado
 

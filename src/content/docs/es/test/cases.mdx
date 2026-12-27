@@ -1,13 +1,13 @@
 ---
 title: Casos
-description: Qué es un caso, los casos que Luvin genera para un workflow, cuáles se simulan y cómo elegir los que se ejecutan.
+description: Qué es un caso, los casos que Luvin genera para un workflow, cómo la pestaña Casos los muestra en una línea cada uno con su último resultado, y cómo elegir los que se ejecutan.
 sidebar:
   order: 2
 ---
 
 import { Steps, Tabs, TabItem, Aside, Badge, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Un **caso** es una ejecución de un workflow con unos inputs dados y un resultado esperado. Luvin genera los casos a partir de los contratos y del diseño, así que partes con un plan de pruebas sin escribir nada. Abre la pestaña **Casos** para verlos, elegir cuáles se ejecutan y agregar los tuyos.
+Un **caso** es una ejecución de un workflow con unos inputs dados y un resultado esperado. Luvin genera los casos a partir de los contratos y del diseño, así que partes con un plan de pruebas sin escribir nada. Abre la pestaña **Casos** para verlos, elegir cuáles se ejecutan, leer su último resultado y agregar los tuyos.
 
 ## Ejemplo: los casos de Pokemon card
 
@@ -16,12 +16,12 @@ Un **caso** es una ejecución de un workflow con unos inputs dados y un resultad
 <Tabs>
   <TabItem label="En la app">
 
-  | Grupo | Caso | Espera |
-  |---|---|---|
-  | **Camino feliz** | **Camino feliz** | **Se espera éxito** |
-  | **Casos por respuesta** | `getPokemon responde 404 → pokemonNotFound` | La acción `pokemonNotFound`, **Simulado** |
+  | Grupo | Caso | Paso | Status |
+  |---|---|---|---|
+  | **Camino feliz** | **Recorrido completo** | | **Los criterios de cada paso** |
+  | **Casos por respuesta** | **Responde 404** | → **1** Consulta el Pokémon por nombre o número. · **activa** `pokemonNotFound` | **Simulado** \| **API real** |
 
-  ![La pestaña Casos con los casos generados en sus grupos](/media/es/cases.webp)
+  ![La pestaña Casos de Pokemon card: el grupo Camino feliz con Recorrido completo, y Casos por respuesta con Responde 404 en el paso 1, que activa pokemonNotFound](/media/es/test-cases-pokemon.webp)
 
   </TabItem>
   <TabItem label="De dónde sale el caso 404">
@@ -39,7 +39,7 @@ onFailure:
   </TabItem>
 </Tabs>
 
-**Type explorer**, cuyo input `type` solo admite una lista de valores, recibe además `"type" con un valor fuera del enum`.
+**Type explorer**, cuyo input `type` solo admite una lista de valores, recibe además **«type» con un valor fuera del enum**.
 
 ## Todos los tipos de caso en un workflow
 
@@ -49,97 +49,169 @@ Un workflow con más inputs y un paso protegido recibe todos los grupos. **Place
 
 | Grupo | Casos de **Place order** |
 |---|---|
-| **Camino feliz** | **Camino feliz** |
-| **Validación de datos** | **Sin el input obligatorio "quantity"**, **Sin el input obligatorio "email"**, **"sku" con un valor que no cumple el patrón ^SKU-[0-9]+$**, **"quantity" con un texto en lugar de un número**, **"delivery" con un valor fuera del enum** |
+| **Camino feliz** | **Recorrido completo** |
+| **Validación de datos** | **Sin «quantity»**, **Sin «email»**, **«sku» con un valor que no cumple el patrón ^SKU-[0-9]+$**, **«quantity» con un texto en lugar de un número**, **«delivery» con un valor fuera del enum** |
 | **Seguridad** | **Sin credenciales** |
-| **Casos por respuesta** | `getProduct responde 404 → productNotFound`, `createOrder responde 422 → outOfStock` |
+| **Casos por respuesta** | **Responde 404** (paso 1, activa `productNotFound`), **Responde 422** (paso 2, activa `outOfStock`) |
 
 No hay caso de "falta" para `sku`, porque va en la ruta. No hay caso de valor incorrecto para `email`: un formato como email no genera uno; solo lo generan las opciones, el número, el sí/no y el patrón.
 
-![La pestaña Casos de Place order: 9 de 9 casos seleccionados, 7 contra la API real y 2 simulados, con el grupo Validación de datos abierto](/media/es/test-case-groups.webp)
+![La pestaña Casos de Place order: 9 de 9 casos seleccionados, 7 contra la API real y 2 simulados, con el grupo Validación de datos abierto, una línea por caso con su paso y su status](/media/es/test-case-groups.webp)
 
 ## La pestaña Casos
 
-La línea de arriba dice qué hará el botón **Ejecutar**: cuántos casos están seleccionados, cuántos van **contra la API real**, cuántos son **simulados** y cuántos **no se ejecutarán**.
+La línea de arriba dice qué hará el botón **Ejecutar**: cuántos casos están seleccionados, cuántos van **contra la API real**, cuántos son **simulados** y cuántos **no se ejecutarán**. Después de ejecutar, pasa a ser el [filtro por último resultado](#filtrar-por-último-resultado). A la derecha, **Todos** y **Ninguno** marcan o desmarcan todos los casos, y **⋯** tiene **Importar casos**, **Exportar casos** y **Restaurar casos eliminados (N)**.
 
-Debajo, los casos están en grupos. Haz clic en un grupo para abrirlo o cerrarlo.
+Debajo, los casos van en grupos. Haz clic en un grupo para abrirlo o cerrarlo. **Camino feliz** y **Casos personalizados** empiezan abiertos; los demás, cerrados.
 
 | Grupo | Qué contiene | Dónde se ejecuta |
 |---|---|---|
-| **Camino feliz** | El workflow normal, de principio a fin. | API real o simulación, según elijas en la barra de ejecución |
-| **Casos con datos propios** | Los casos que agregas con tus propios inputs. Mira [Casos con datos propios](/es/test/custom-cases/). | <Badge text="Solo API real" variant="caution" /> |
-| **Validación de datos** | Qué pasa cuando un input falta o viene mal. | <Badge text="Solo API real" variant="caution" /> |
+| **Camino feliz** | El workflow normal, de punta a punta. | API real o simulación, según elijas en la barra de ejecución |
+| **Casos personalizados** | Los casos que agregas tú. Ver [Casos personalizados](/es/test/custom-cases/). | <Badge text="API real" variant="caution" />, o simulados cuando cambian lo que envía un paso |
+| **Validación de datos** | Qué pasa cuando falta un input o viene mal. | <Badge text="Solo API real" variant="caution" /> |
 | **Seguridad** | Qué pasa sin credenciales. | <Badge text="Solo API real" variant="caution" /> |
-| **Casos por respuesta** | Qué hace el workflow cuando un paso responde una respuesta dada o recibe un mensaje dado. | Simulados, o la API real si les das datos |
+| **Casos por respuesta** | Qué hace el workflow cuando un paso recibe una respuesta o un mensaje dados. | Simulados, o contra la API real si les das inputs |
 
-Cada caso muestra:
+### El encabezado del grupo
 
-- su nombre y, en el camino feliz y en los casos de rechazo, lo que espera (**Se espera éxito** o **Se espera rechazo**),
-- si será **Simulado** o irá a la **API real**,
-- una frase con el resultado esperado,
-- los inputs con los que corre (`valores por defecto`, o lo que cambia).
+Cada encabezado dice una vez lo que comparten todos sus casos, para que las filas no lo repitan:
 
-## Los casos que Luvin genera
+- la casilla, que marca o desmarca todo el grupo;
+- el nombre. Pasa el puntero por encima para leer para qué sirve el grupo;
+- cuántos casos están listos: **5 listos para ejecutar**, **1 listo** o **0 de 5 listos para ejecutar**, y cuántos necesitan algo, como **1 necesita inputs** o **5 necesitan la API real**;
+- qué esperan sus casos: **Espera éxito en cada paso**, **Esperan rechazo** o **Esperan activar su acción**;
+- contra qué corren, cuando es igual para todos: **contra la API real** o **simulados**;
+- a la derecha, **▶ Ejecutar N**, que ejecuta solo los casos marcados de ese grupo.
+
+Con el clic derecho sobre el encabezado: **Ejecutar N** y **Elegir todos**.
+
+### Una línea por caso
+
+Cada caso es una línea, en columnas alineadas en toda la pestaña:
+
+| Columna | Qué muestra |
+|---|---|
+| Caso | La casilla y el nombre, en negrita. Un nombre largo se corta con «…»; pasa el puntero por encima para leerlo entero, con lo que cambia el caso. |
+| Paso | El paso que revisa el caso, con su número y su título: **→ 2 Create an order**. Un caso por respuesta suma la acción que debe activar: **· activa** `outOfStock`. |
+| Status | El status que debe responder el paso. Ver [Elegir el status de un caso](/es/test/adjust-cases/#elige-el-status-que-debe-devolver-un-caso-de-rechazo). El camino feliz dice **Los criterios de cada paso**; un caso por respuesta tiene su selector **Simulado** \| **API real**. |
+| Resultado | El último resultado del caso, cuando ya se ejecutó. Ver [Los resultados en la lista](#los-resultados-en-la-lista). |
+| Acciones | **Inputs** (o **Editar** en un caso personalizado), **▶** para ejecutar solo ese caso y la papelera para eliminarlo. El camino feliz no tiene papelera. |
+
+Una segunda línea aparece debajo de un caso solo cuando tiene algo propio que decir: por qué falló o dio advertencia, por qué no se ejecutará y cómo arreglarlo, o sus inputs o su editor, abiertos debajo.
+
+Con el clic derecho sobre un caso: **Ejecutar solo este caso**, **Inputs** (o **Editar**) y **Eliminar el caso**.
+
+## Los casos que genera Luvin
 
 | Caso | Qué hace | Para qué |
 |---|---|---|
-| **Camino feliz** | Ejecuta todos los pasos con los inputs por defecto. Cada paso debe cumplir sus criterios de éxito. | Comprueba que la cadena funciona de principio a fin. |
-| **Sin el input obligatorio "…"** | Omite un input obligatorio. El primer paso que lo usa debe rechazar el request. | Comprueba que la API valida lo que dice que es obligatorio. |
-| **"…" con …** | Envía un valor incorrecto en un input: un valor fuera de las opciones permitidas, un texto en lugar de un número, un texto en lugar de sí/no, o un valor que no cumple el patrón. | Comprueba que la API rechaza datos malos. |
-| **Sin credenciales** | Se ejecuta sin enviar credenciales. El primer paso protegido debe responder 401 o 403. | Comprueba que las operaciones protegidas están protegidas. |
-| **… responde 404 → …** | Un caso por respuesta: uno por cada acción de éxito o de falla que tiene criterios. El paso responde la respuesta que activa la acción. | Comprueba que se activa la acción correcta: terminar, reintentar o ir a otro paso. |
-| **…: llega un mensaje … → …** y **…: no llega ningún mensaje → …** | Casos de mensaje, para un paso que recibe un mensaje: un mensaje por cada acción, y ningún mensaje antes del timeout. | Comprueba qué hace el workflow con cada mensaje, y sin ninguno. |
+| **Recorrido completo** | Ejecuta todos los pasos con los inputs por defecto. Cada paso debe cumplir sus criterios de éxito. | Prueba que la cadena funciona de principio a fin. |
+| **Sin «…»** | Deja fuera un input obligatorio. El primer paso que lo usa debe rechazar la petición. | Comprueba que la API valida lo que dice que es obligatorio. |
+| **«…» con …** | Envía un valor incorrecto en un input: un valor fuera de las opciones permitidas, un texto en lugar de un número, un texto en lugar de un booleano o un valor que no cumple el patrón. | Comprueba que la API rechaza los datos malos. |
+| **Sin credenciales** | Ejecuta sin enviar credenciales. El primer paso protegido debe responder 401 o 403. | Comprueba que las operaciones protegidas lo están. |
+| **Responde 404** | Un caso por respuesta: uno por cada acción de éxito o de falla que tiene criterios. El paso responde lo que activa la acción. | Comprueba que se activa la acción correcta: terminar, reintentar o ir a otro paso. |
+| **Llega un mensaje …** y **No llega ningún mensaje** | Casos de mensajes, para un paso que recibe un mensaje: un mensaje por cada acción, y ninguno antes del timeout. | Comprueba qué hace el workflow con cada mensaje, y sin ninguno. |
 
-Algunos casos se omiten a propósito:
+Los nombres no llevan el paso: va en su propia columna.
 
-- Un input que va en la ruta no tiene caso "sin el input". Sin él la URL apunta a otro recurso (`/pokemon/` en lugar de `/pokemon/pikachu`), que normalmente existe.
-- El caso de valor inválido existe solo para inputs con opciones permitidas, de tipo número o sí/no, o con un patrón.
-- **Sin credenciales** existe cuando al menos un paso envía credenciales: porque su contrato lo protege, o porque su API tiene una autorización puesta en Luvin. Eso incluye un paso armado desde un request, con la autorización del request o la que hereda de la colección, y una API con autorización propia en la pestaña **Autorización** del workflow. El caso no envía credenciales y espera el rechazo del primero de esos pasos que no es un paso de inicio de sesión (un login es público) y que no está en **Ninguna** en su autorización. Un paso de login del mismo workflow igual se ejecuta, pero el token que da no se envía. Mira [Pasa el token del login a los pasos siguientes](/es/authorization/token-from-login/).
+Algunos casos quedan fuera a propósito:
 
-## Elige qué casos se ejecutan
+- Un input que va en la ruta no recibe caso de "falta". Sin él, la URL apunta a otro recurso (`/pokemon/` en vez de `/pokemon/pikachu`), que suele existir.
+- Un caso de valor inválido existe solo para inputs con opciones permitidas, tipo número o booleano, o un patrón.
+- **Sin credenciales** existe cuando al menos un paso envía credenciales: porque su contrato lo protege, o porque su API tiene una autorización puesta en Luvin. Eso incluye un paso armado desde un request, con la autorización del request o la que hereda de la colección, y una API con autorización propia en la pestaña **Autorización** del workflow. El caso no envía credenciales y espera el rechazo del primero de esos pasos que no sea de inicio de sesión (un login es público) y que no tenga **Ninguna** en su autorización. Un paso de login del mismo workflow se ejecuta igual, pero el token que entrega no se envía. Ver [Pasa el token del login a los pasos siguientes](/es/authorization/token-from-login/).
+
+## Elegir qué casos se ejecutan
 
 - Marca o desmarca la casilla de un caso.
 - La casilla del encabezado de un grupo marca o desmarca todo el grupo.
 - **Todos** y **Ninguno**, arriba a la derecha, marcan o desmarcan todos los casos.
 
-## Elimina un caso
+Un caso desmarcado sigue desmarcado: Luvin lo guarda en el `.luvin.yaml` junto al archivo del workflow, con `enabled: false`, así que sigue desmarcado al volver a abrir el workflow y tu equipo lo recibe igual.
 
-Desmarcar deja el caso en la lista. Para sacarlo, pulsa **Eliminar** en su fila.
+## Eliminar un caso
 
-| Caso | Qué hace **Eliminar** |
+Desmarcar deja el caso en la lista. Para quitarlo, pulsa la papelera de su fila.
+
+| Caso | Qué hace la papelera |
 |---|---|
-| Un caso tuyo (**Casos con datos propios**) | Lo borra. |
-| Un caso generado | Lo saca de la lista, del runner y de los conteos, y Luvin no lo vuelve a generar. El camino feliz no se puede eliminar. |
+| Un caso tuyo (**Casos personalizados**) | Lo borra. |
+| Un caso generado | Lo quita de la lista, del runner y de los conteos, y Luvin no lo vuelve a generar. El camino feliz no se puede eliminar. |
 
-Los casos generados eliminados se guardan en el `.luvin.yaml` que está junto al archivo de workflows, en `removed`, así tu equipo tampoco los recibe. Para recuperarlos, abre el menú **⋯** arriba a la derecha de la pestaña **Casos** y elige **Restaurar casos eliminados (N)**.
+Los casos generados eliminados se guardan en el `.luvin.yaml` junto al archivo del workflow, en `removed`, así que tu equipo tampoco los recibe. Para recuperarlos, abre el menú **⋯** arriba a la derecha de la pestaña **Casos** y elige **Restaurar casos eliminados (N)**.
 
 ```yaml title="workflows/pokemon.luvin.yaml"
 removed:
   - pokemonCard::scenario-getPokemon-onFailure-pokemonNotFound
 ```
 
-El número en la pestaña **Casos** es cuántos casos están listos para ejecutar. El botón **Ejecutar** muestra el mismo número. Para ejecutar un caso solo, pulsa ▶ en su fila. Mira [Ejecutar](/es/test/run/).
+El número de la pestaña **Casos** es cuántos casos están listos para ejecutar. El botón **Ejecutar** muestra el mismo número. Para ejecutar un caso solo, pulsa ▶ en su fila. Ver [Ejecutar](/es/test/run/).
 
-## Listos para ejecutar
+## Casos que no se ejecutarán
 
-Cada grupo dice cuántos de sus casos están **listos para ejecutar**. Un caso seleccionado que no puede ejecutarse muestra **No se ejecutará** y el motivo:
+Un caso marcado que no puede ejecutarse con los ajustes de ahora dice por qué en su segunda línea, en ámbar, y ofrece el arreglo ahí mismo. Su ▶ queda deshabilitado, con el motivo en su tooltip, y su grupo lo cuenta: **1 necesita inputs** o **5 necesitan la API real**. Sigue marcado, para que no se olvide.
 
-| Motivo | Qué hacer |
+| Motivo | Qué ofrece la línea |
 |---|---|
-| *Necesita la API real: la simulación no valida los datos enviados.* | Es un caso de **Validación de datos** o de **Seguridad**. Cambia la barra de ejecución a **API real**. |
-| *Los casos con datos propios solo tienen sentido contra la API real.* | Cambia la barra de ejecución a **API real**. |
-| *Para probarlo contra la API real, cambia en los inputs del caso los valores que provocan esta respuesta.* | Es un caso por respuesta puesto en **API real** sin ningún input cambiado. Cambia sus inputs o vuelve a ponerlo en **Simulado**. Mira [Ajusta un caso](/es/test/adjust-cases/). |
+| *Necesita la API real: la simulación no valida los datos enviados.* (un caso de **Validación de datos** o **Seguridad** con la barra en **Simulación**) | **Usar la API real**, que cambia la barra de ejecución. |
+| *Los casos con datos propios solo tienen sentido contra la API real.* (un caso personalizado que no cambia ningún paso, con la barra en **Simulación**) | **Usar la API real**. |
+| *Contra la API real necesita inputs propios que hagan responder 404 a este paso.* (un caso por respuesta en **API real** sin ningún input cambiado) | **Usar «…»**, **Elegir inputs…** y **Pasar a Simulado**. |
 
-Los casos que no pueden ejecutarse se omiten. Los demás se ejecutan.
+**Usar «…»** copia los inputs de un caso de **Validación de datos** que apunta al mismo paso, para que el paso rechace la petición de verdad. Luvin ofrece primero el que ya pasó, y si no, cualquiera. **Elegir inputs…** abre los inputs del caso. Ver [Ejecutar un caso por respuesta contra la API real](/es/test/adjust-cases/#ejecuta-un-caso-por-respuesta-contra-la-api-real).
 
-![Place order con la barra de ejecución en Simulación: 3 simulados y 6 que no se ejecutarán, y cada caso bloqueado dice por qué](/media/es/test-wont-run.webp)
+![Place order con la barra en Simulación: 3 simulados y 6 no se ejecutarán; cada caso de Validación de datos dice No se ejecutará, con Usar la API real](/media/es/test-wont-run.webp)
+
+![El caso por respuesta Responde 404 en API real sin inputs cambiados: No se ejecutará, con Usar «sku con un valor que no cumple el patrón», Elegir inputs… y Pasar a Simulado](/media/es/test-blocked-fix.webp)
+
+Los casos que no pueden ejecutarse se saltan. Los demás se ejecutan. Después de ejecutar, un caso marcado que no se pudo ejecutar dice **Sin ejecutar** en su columna de resultado.
+
+## Los resultados en la lista
+
+Después de ejecutar, cada caso muestra su último resultado en su fila, con los mismos nombres y colores del panel **Resultado**: **✓ Pasó**, **✕ No pasó**, **! Advertencia** y **? No concluyente**. Haz clic en él para abrir ese caso en el panel **Resultado**. Pasa el puntero por encima para leer el porqué en una frase.
+
+- **Cada caso guarda su propio último resultado.** Ejecutar un caso o un grupo reemplaza solo los resultados de los casos que se ejecutaron; los demás conservan el suyo. El panel **Resultado** muestra lo mismo: el último resultado de cada caso.
+- **Un resultado se borra cuando cambia lo que el caso ejecuta:** sus inputs, lo que cambia en un paso, su status, si se simula o el Arazzo de su workflow. Nunca lees un resultado viejo como si fuera actual.
+- **Los resultados viven mientras la app está abierta.** No se guardan en disco; el [historial de ejecuciones](/es/workspaces/history-runs/) guarda las ejecuciones pasadas.
+
+![Place order después de ejecutar sus 11 casos: Camino feliz en verde, Casos personalizados en rojo con Producto que no existe que no pasó y su causa en una segunda línea, Validación de datos en ámbar con cinco advertencias](/media/es/test-case-results.webp)
+
+### El grupo, con el color de su peor resultado
+
+Cuando sus casos ya se ejecutaron, cada grupo toma el color de su peor resultado, en su borde, en una línea a su izquierda y en su encabezado:
+
+| Color | Cuándo |
+|---|---|
+| Rojo | Algún caso no pasó, aunque los demás pasen. |
+| Ámbar | Ninguno falló, pero hay advertencias, casos no concluyentes o casos que no se pudieron ejecutar. |
+| Verde | Todos los casos con resultado pasaron, y ninguno quedó sin poder ejecutarse. |
+| Sin color | Ningún caso del grupo tiene resultado. |
+
+El color nunca va solo: al lado del nombre, los conteos con su ícono reemplazan a **N listos**, por ejemplo **✓ 4 ! 1 ? 2**. Pasa el puntero por encima para leerlos en palabras: **4 pasaron, 1 con advertencia, 2 no concluyentes**.
+
+### Por qué falló un caso
+
+Un caso que no pasó o dio advertencia dice por qué en su segunda línea, con **Ver en el resultado**:
+
+- *Falló en el paso 2, «Create an order»: respondió 400 y esperaba 201.* Nombra el paso por su número y su título.
+- *Respondió 201 y esperaba 401, 403.*
+
+Cuando Luvin ve una causa probable, la suma en la misma línea. Hoy ve una: un paso respondió 4xx, su request marca un campo como obligatorio, ese campo está desactivado en el request y el paso no lo envía por su cuenta. La línea dice entonces *Su request marca `quantity` como obligatorio, pero lo tiene desactivado.*, con **Abrir el request**, que abre ese request. La misma causa aparece en el panel **Resultado**, en el detalle del paso que falló.
+
+Los casos que no se pudieron comprobar porque el workflow se detuvo antes no repiten la causa. Su resultado es **? No concluyente** y su tooltip dice dónde se detuvo: *No se pudo comprobar: el workflow se detuvo antes, en el paso 2 («Create an order» respondió 400).* Si el camino feliz se detuvo en ese mismo paso, suma *El camino feliz se detiene ahí: su grupo dice por qué.*
+
+### Filtrar por último resultado
+
+Después de ejecutar, la línea de arriba pasa a ser un filtro: **Todos N**, **✕ No pasaron**, **! Advertencias**, **? No concluyentes**, **✓ Pasaron** y **Sin ejecutar**, cada uno con su número. Solo aparecen las opciones que tienen casos.
+
+Elige una para dejar en cada grupo solo los casos con ese resultado. Un grupo sin ninguno se oculta. Un grupo con casos ocultos lo dice al final: *1 caso de este grupo no se ve con este filtro.*
+
+![El filtro en No pasaron 2: solo Casos personalizados con Producto que no existe y Seguridad con Sin credenciales, y el aviso 1 caso de este grupo no se ve con este filtro](/media/es/test-case-filter.webp)
 
 ## Siguiente
 
 <CardGrid>
-  <LinkCard title="Ajusta un caso" description="Cambia sus inputs, elige el status que debe devolver un rechazo, importa y exporta casos." href="/es/test/adjust-cases/" />
-  <LinkCard title="Casos con datos propios" description="Agrega los tuyos." href="/es/test/custom-cases/" />
+  <LinkCard title="Ajustar un caso" description="Cambia sus inputs, elige el status que debe devolver un rechazo, importa y exporta casos." href="/es/test/adjust-cases/" />
+  <LinkCard title="Casos personalizados" description="Agrega los tuyos." href="/es/test/custom-cases/" />
   <LinkCard title="Ejecutar" description="Ejecuta los casos que elegiste." href="/es/test/run/" />
-  <LinkCard title="Demostrar que la API rechaza datos inválidos" href="/es/recipes/expected-error/" />
-  <LinkCard title="Casuísticas de prueba" description="Qué caso demuestra qué." href="/es/test/what-to-test/" />
+  <LinkCard title="Prueba que la API rechaza datos malos" href="/es/recipes/expected-error/" />
+  <LinkCard title="Qué probar, caso por caso" description="Qué caso prueba qué." href="/es/test/what-to-test/" />
 </CardGrid>

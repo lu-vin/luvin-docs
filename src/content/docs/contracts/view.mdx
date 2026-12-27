@@ -1,0 +1,198 @@
+---
+title: Read a contract
+description: The view of a contract, the same for OpenAPI, Swagger 2.0 and AsyncAPI. The header, the list of operations, an open operation, the field table with its sections, the examples and the data schemas.
+sidebar:
+  order: 5
+---
+
+import { Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+The view shows a contract as a page that anyone can read without knowing YAML: what the API does, its operations, what each one receives and answers, and the data they share. It is the right half of the **Split** mode and the whole **Visual** mode. See [The three modes](/contracts/edit/#the-three-modes).
+
+The view is Luvin's own and it is the same for OpenAPI 3.x, Swagger 2.0 and AsyncAPI. It only reads the file: nothing you open or close here changes it. All its texts and types are in the language of the app.
+
+## Example: the orders contract
+
+A team contract `orders` with four operations in two tags, `auth` and `orders`:
+
+![The orders contract in the Visual mode: its header with title, v1.4.0 and OpenAPI 3.0.3, the line with the workflow that uses it, the Try with card and the start of the Operations list](/media/en/contract-view.webp)
+
+From top to bottom the view has:
+
+1. the header of the contract;
+2. **Try with**, where you choose the server and the authorization for **Try** (OpenAPI and Swagger 2.0 only). See [Try one operation](/contracts/try-it-out/);
+3. the list of operations, grouped by tag;
+4. **Data schemas**, at the end.
+
+## The header
+
+The header is a compact card:
+
+- on top, the title, the version (`1.4.0` reads **v1.4.0**) and the standard with its version, such as **OpenAPI 3.0.3**, **Swagger 2.0** or **AsyncAPI 3.0.0**;
+- below, the description and the contact; with a license, **License:** and its name; with `externalDocs`, **Docs:** and its link;
+- the image or logo of the description, on the right;
+- in the top right corner, **Edit header** in a contract built from your requests, or **Edit in the code** in a contract you added. **Edit in the code** switches to the **Split** mode with the `info` of the YAML in view.
+
+A contract without description or contact says *No description or contact yet: it is the first thing whoever receives the contract reads.*
+
+The grey line at the bottom of the card says, in this order:
+
+| Part | Example |
+|---|---|
+| Who uses it | *Used by 1 workflow: “Place order”*, or *No workflow uses it yet*. **View** lists the workflows. See [When a change breaks a workflow](/contracts/impact/). |
+| Problems | *no new problems*, *no problems* or *the change breaks 1 workflow*. A Swagger 2.0 contract says *not validated: it is Swagger 2.0*. |
+| Whose it is | *It’s your contract: Luvin doesn’t change it.*, in a contract you added. |
+| Suggestions | On the right, **3 suggestions** · **View**, or *No suggestions* in a contract built from your requests. See [Suggestions to improve a contract](/contracts/suggestions/). |
+
+How to edit the header of a contract built from your requests is in [The contract header](/contracts/header/).
+
+## The list of operations
+
+Each operation is a row with:
+
+- the method, with its color, such as **POST** (in AsyncAPI, **SEND** or **RECEIVE**);
+- the name (the `summary`, or the `operationId` when there is no summary) and, next to it, the path in code font: **Create order** `/orders`;
+- the description, in grey, in one line;
+- on the right, the authorization the operation asks for, such as **🔒 Basic**, and **Deprecated** when the operation has `deprecated: true`;
+- the arrow to open it, always in the last column.
+
+An operation without description says *No description*. In a contract built from your requests it adds **Describe**, which opens the **Docs** tab of its request. Its tooltip says *The description is the request’s Docs tab*.
+
+Each tag is a card with its name, its description and how many operations it has, such as *1 operation*. Operations without a tag go to **Other**. When no operation has a tag, the list has no group title: the operations come right away.
+
+### Find and open operations
+
+The bar above the list has:
+
+| Element | What it does |
+|---|---|
+| **Operations** and the number | How many there are. While you search, *2 of 4*. |
+| **Data schemas · 9 ↓** | Scrolls down to the data schemas. |
+| The search box | *Search by name, path or id* (in AsyncAPI, *by name, channel or id*). It filters while you type and ignores uppercase and accents. A tag without results is hidden. |
+| **Open all** / **Close all** | Opens or closes every operation shown. The text says which one it will do. |
+
+When nothing matches, the list says *No operation has «xyz» in its name, path or id.*
+
+![The orders contract with order typed in the search box: Operations 3 of 4, and only the orders tag](/media/en/contract-view-search.webp)
+
+Right-click an operation for its actions: **Try**, **Open the request** and **Describe**, when the operation has them. Right-click a data schema for **Open all** or **Close all**.
+
+## Open an operation
+
+Click a row to open it. At the top, always in the same place:
+
+- where it comes from: in a contract built from your requests, **From the request** and its name, then **operation id** and the `operationId`;
+- **Try**, small and green, the first button. See [Try one operation](/contracts/try-it-out/);
+- **Open the request**, when the operation comes from one of your requests.
+
+Then come the parts of the operation, each with its count:
+
+| Part | What it shows |
+|---|---|
+| **Parameters** | One row per parameter, and one per authorization the operation asks for, such as `Authorization` *Set by the Token authorization in “Try with”*. |
+| **Body** | The body, with *required* when it is required and its content type, such as `application/json`. |
+| **Contract responses** | One row per documented status, with its description. The first `2xx` starts open. |
+
+![The Create order operation open: operation id createOrder, Try, the Authorization parameter, and the Body with its two named examples One product and With a note](/media/en/contract-view-operation.webp)
+
+### Example | Schema
+
+The body, each response and each AsyncAPI payload have two views. The switch is on the right of their title line:
+
+- **Example** shows the JSON. When there are two or more named examples, a strip on top chooses one by its name, such as **One product** | **With a note**. An example without a name is called *Example 2*, *Example 3*…
+- **Schema** shows the field table.
+
+An example longer than 14 lines shows the first 14 and **See all N lines**, which opens it whole in the page. **See less** shortens it again. The view never has a scroll bar of its own.
+
+A response without a body says *no body* on the right, has no arrow and does not open.
+
+In a contract built from your requests, each response says where it comes from, such as *from your saved example “201 - Order created”* or *answered when run*.
+
+### When the contract has no example
+
+When a body, a response or a message has no example in the contract, Luvin builds one from its schema and says so under the JSON: *The contract has no example: **Luvin built it from the schema**.*
+
+![The Log in operation open: the body built from the schema with ana.rojas and Secreta-123, and under it the line The contract has no example: Luvin built it from the schema](/media/en/contract-view-built-example.webp)
+
+Luvin first uses what the contract says for each field (its `example`, its `default` or the first value of its `enum`). Only when there is nothing, it fills a text by the name of the field. The same values start the form of **Try** and are what a simulation and a mock answer. See [Examples, simulation and mocks](/contracts/examples/#when-there-is-no-example).
+
+## The field table
+
+Parameters, bodies, responses, message headers, payloads and data schemas all use the same table:
+
+| Column | What it says |
+|---|---|
+| **Field** (**Name** for parameters) | The name of the field. |
+| **Where** | Only for parameters: **Query**, **Header**, **Path** or **Cookie**. |
+| **Type** | The type in words. See below. |
+| **Required** | **Yes**, or empty. |
+| **Description** | The description of the contract. Under it, *E.g.:* and the example, or the possible values as tags. Without a description, *—*. |
+
+Above each table, a summary counts the fields: *NewOrder · 3 fields · 2 required*, or *none required*.
+
+In a contract built from your requests, a line at the foot of a table says how many have no description, such as *2 parameters without a description.*, with **Describe them in the request**.
+
+### Types in words
+
+| In the contract | In the table |
+|---|---|
+| `string`, `integer`, `number`, `boolean` | *text*, *integer*, *number*, *boolean* |
+| `format: date-time`, `date`, `time`, `binary`, `byte` | *date and time*, *date*, *time*, *file*, *base64 text* |
+| Another `format`, such as `email` | *text · email* |
+| `minimum`, `maximum`, `minLength`, `maxLength` | *integer · from 1*, *text · up to 80* |
+| `enum` | *text · one of 2*, with the values as tags in the description |
+| `$ref` to a schema | Its name: *Customer* |
+| `array` | *list of Line* |
+| `nullable: true`, or a `type` list with `null` | *text or empty* |
+| `collectionFormat` of Swagger 2.0 | *comma-separated*, *space-separated*, *pipe-separated*, *tab-separated* or *one parameter per value* |
+
+A `$ref` is always resolved: the type is never empty.
+
+### Open an object
+
+A field that is an object, or a list of objects, has an arrow. Click it and:
+
+- the row stays where it is, and its type gains an arrow: *Customer ↓*;
+- its fields appear **after the rows of the table**, as a section with a title: **customer** *Customer · 4 fields · 2 required*;
+- an object open inside another adds its path to the title: *customer ›* **contacts[]** *list of Contact · 2 fields · 2 required*;
+- the columns never move: there is no indentation.
+
+Close the row, or click the title of the section, to close it and every section under it.
+
+![The schema of the Create order body: the customer row open, its section Customer · 4 fields · 2 required, and inside it the section customer › contacts[]](/media/en/contract-view-sections.webp)
+
+Other cases:
+
+| In the schema | In the table |
+|---|---|
+| `allOf` with a `$ref` | A row *Everything in NewOrder* that opens as a section. The rest of the `allOf` are normal rows. |
+| `oneOf` or `anyOf` | The type says *one of 2: Person, Company*, and each option opens as its own section. |
+| A schema that contains itself | The type ends with *↻*. Its tooltip says *It repeats itself: open it to see one more level*. |
+
+A type that names a schema and does not open, such as *Status*, is a link: click it to go to that schema in **Data schemas**.
+
+## Data schemas
+
+The last card lists the schemas of the contract: **Data schemas** *What the operations send and answer*, with how many there are.
+
+Each row has the name of the schema, its type in words (*object · 4 fields*, *text · one of 4*) and, on the right, **Used by:** with the operations and schemas that use it, or *No operation uses it*. Click a row to open it with the same table and sections.
+
+![The Data schemas card of the orders contract with Customer open: its four fields, and on the right Used by NewOrder](/media/en/contract-view-schemas.webp)
+
+## Swagger 2.0 and AsyncAPI
+
+- **Swagger 2.0** shows the same view as OpenAPI 3.x, with **Swagger 2.0** next to the title. Luvin reads its `host`, `basePath` and `schemes`, its `definitions` and its `securityDefinitions`, its `in: body` parameter as the body and its `formData` parameters as a form, without changing the file. A form says *Form: each field goes separately*, and a file field has the type *file*.
+- **AsyncAPI** shows the same pieces, with a **Servers** card instead of **Try with**, and **Review a message** instead of **Try**. See [AsyncAPI contracts](/contracts/asyncapi/#the-view).
+
+<Aside type="note" title="While you type">
+In the **Split** mode the view follows the YAML about a third of a second after you stop typing. While the YAML cannot be read, it keeps the last version that could. See [Edit a contract](/contracts/edit/#the-editor).
+</Aside>
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Try one operation" href="/contracts/try-it-out/" />
+  <LinkCard title="Edit a contract" href="/contracts/edit/" />
+  <LinkCard title="The contract header" href="/contracts/header/" />
+  <LinkCard title="Examples, simulation and mocks" href="/contracts/examples/" />
+</CardGrid>

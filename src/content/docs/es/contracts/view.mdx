@@ -1,0 +1,198 @@
+---
+title: Leer un contrato
+description: La vista de un contrato, la misma para OpenAPI, Swagger 2.0 y AsyncAPI. El encabezado, la lista de operaciones, una operación abierta, la tabla de campos con sus secciones, los ejemplos y los esquemas de datos.
+sidebar:
+  order: 5
+---
+
+import { Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+La vista muestra un contrato como una página que cualquiera puede leer sin saber YAML: qué hace la API, sus operaciones, qué recibe y qué responde cada una, y los datos que comparten. Es la mitad derecha del modo **Dividido** y todo el modo **Visual**. Mira [Los tres modos](/es/contracts/edit/#los-tres-modos).
+
+La vista es propia de Luvin y es la misma para OpenAPI 3.x, Swagger 2.0 y AsyncAPI. Solo lee el archivo: nada de lo que abras o cierres aquí lo cambia. Todos sus textos y tipos están en el idioma de la app.
+
+## Ejemplo: el contrato de pedidos
+
+Un contrato de equipo `orders` con cuatro operaciones en dos tags, `auth` y `orders`:
+
+![El contrato orders en el modo Visual: su encabezado con título, v1.4.0 y OpenAPI 3.0.3, la línea con el workflow que lo usa, la tarjeta Probar con y el comienzo de la lista Operaciones](/media/es/contract-view.webp)
+
+De arriba abajo, la vista tiene:
+
+1. el encabezado del contrato;
+2. **Probar con**, donde eliges el servidor y la autorización para **Probar** (solo OpenAPI y Swagger 2.0). Mira [Probar una operación](/es/contracts/try-it-out/);
+3. la lista de operaciones, agrupadas por tag;
+4. **Esquemas de datos**, al final.
+
+## El encabezado
+
+El encabezado es una tarjeta compacta:
+
+- arriba, el título, la versión (`1.4.0` se lee **v1.4.0**) y el estándar con su versión, como **OpenAPI 3.0.3**, **Swagger 2.0** o **AsyncAPI 3.0.0**;
+- debajo, la descripción y el contacto; con una licencia, **Licencia:** y su nombre; con `externalDocs`, **Documentación:** y su enlace;
+- la imagen o el logo de la descripción, a la derecha;
+- en la esquina de arriba a la derecha, **Editar encabezado** en un contrato armado desde tus requests, o **Editar en el código** en un contrato que agregaste. **Editar en el código** pasa al modo **Dividido** con el `info` del YAML a la vista.
+
+Un contrato sin descripción ni contacto dice *Todavía sin descripción ni contacto: es lo primero que lee quien recibe el contrato.*
+
+La línea gris al pie de la tarjeta dice, en este orden:
+
+| Parte | Ejemplo |
+|---|---|
+| Quién lo usa | *Lo usa 1 workflow: «Place order»*, o *Ningún workflow lo usa todavía*. **Ver** lista los workflows. Mira [Cuando un cambio rompe un workflow](/es/contracts/impact/). |
+| Problemas | *sin problemas nuevos*, *sin problemas* o *el cambio rompe 1 workflow*. Un contrato Swagger 2.0 dice *sin validar: es Swagger 2.0*. |
+| De quién es | *Es tu contrato: Luvin no lo cambia.*, en un contrato que agregaste. |
+| Sugerencias | A la derecha, **3 sugerencias** · **Ver**, o *Sin sugerencias* en un contrato armado desde tus requests. Mira [Sugerencias para mejorar un contrato](/es/contracts/suggestions/). |
+
+Cómo editar el encabezado de un contrato armado desde tus requests está en [El encabezado del contrato](/es/contracts/header/).
+
+## La lista de operaciones
+
+Cada operación es una fila con:
+
+- el método, con su color, como **POST** (en AsyncAPI, **SEND** o **RECEIVE**);
+- el nombre (el `summary`, o el `operationId` cuando no hay summary) y, al lado, la ruta en letra de código: **Crear pedido** `/orders`;
+- la descripción, en gris, en una línea;
+- a la derecha, la autorización que pide la operación, como **🔒 Basic**, y **Obsoleta** cuando la operación tiene `deprecated: true`;
+- la flecha para abrirla, siempre en la última columna.
+
+Una operación sin descripción dice *Sin descripción*. En un contrato armado desde tus requests suma **Describir**, que abre la pestaña **Docs** de su request. Su tooltip dice *La descripción es la pestaña Docs del request*.
+
+Cada tag es una tarjeta con su nombre, su descripción y cuántas operaciones tiene, como *1 operación*. Las operaciones sin tag van a **Otras**. Cuando ninguna operación tiene tag, la lista no tiene título de grupo: las operaciones vienen directamente.
+
+### Buscar y abrir operaciones
+
+La barra sobre la lista tiene:
+
+| Elemento | Qué hace |
+|---|---|
+| **Operaciones** y el número | Cuántas hay. Mientras buscas, *3 de 4*. |
+| **Esquemas de datos · 9 ↓** | Baja hasta los esquemas de datos. |
+| La caja de búsqueda | *Buscar por nombre, ruta o id* (en AsyncAPI, *por nombre, canal o id*). Filtra mientras escribes y no distingue mayúsculas ni tildes. Un tag sin resultados se oculta. |
+| **Abrir todas** / **Cerrar todas** | Abre o cierra todas las operaciones que se ven. El texto dice cuál de las dos hará. |
+
+Cuando nada coincide, la lista dice *Ninguna operación tiene «xyz» en el nombre, la ruta o el id.*
+
+![El contrato orders con pedido escrito en la búsqueda: Operaciones 3 de 4, y solo el tag orders](/media/es/contract-view-search.webp)
+
+Haz clic derecho en una operación para ver sus acciones: **Probar**, **Abrir el request** y **Describir**, cuando la operación las tiene. Haz clic derecho en un esquema de datos para **Abrir todas** o **Cerrar todas**.
+
+## Abrir una operación
+
+Haz clic en una fila para abrirla. Arriba, siempre en el mismo lugar:
+
+- de dónde viene: en un contrato armado desde tus requests, **Del request** y su nombre; después, **id de la operación** y el `operationId`;
+- **Probar**, pequeño y verde, el primer botón. Mira [Probar una operación](/es/contracts/try-it-out/);
+- **Abrir el request**, cuando la operación viene de uno de tus requests.
+
+Después vienen las partes de la operación, cada una con su número:
+
+| Parte | Qué muestra |
+|---|---|
+| **Parámetros** | Una fila por parámetro, y una por cada autorización que pide la operación, como `Authorization` *Lo pone la autorización Token de «Probar con»*. |
+| **Body** | El body, con *obligatorio* cuando lo es y su tipo de contenido, como `application/json`. |
+| **Respuestas del contrato** | Una fila por cada status documentado, con su descripción. La primera `2xx` empieza abierta. |
+
+![La operación Crear pedido abierta: id de la operación createOrder, Probar, el parámetro Authorization, y el Body con sus dos ejemplos con nombre Un producto y Con una nota](/media/es/contract-view-operation.webp)
+
+### Ejemplo | Esquema
+
+El body, cada respuesta y cada payload de AsyncAPI tienen dos vistas. El selector está a la derecha de su línea de título:
+
+- **Ejemplo** muestra el JSON. Cuando hay dos o más ejemplos con nombre, una franja arriba elige uno por su nombre, como **Un producto** | **Con una nota**. Un ejemplo sin nombre se llama *Ejemplo 2*, *Ejemplo 3*…
+- **Esquema** muestra la tabla de campos.
+
+Un ejemplo de más de 14 líneas muestra las primeras 14 y **Ver las N líneas**, que lo abre entero en la página. **Ver menos** lo vuelve a acortar. La vista nunca tiene una barra de desplazamiento propia.
+
+Una respuesta sin body dice *sin cuerpo* a la derecha, no tiene flecha y no se abre.
+
+En un contrato armado desde tus requests, cada respuesta dice de dónde viene, como *de tu ejemplo guardado «201 - Order created»* o *respondido al ejecutar*.
+
+### Cuando el contrato no trae un ejemplo
+
+Cuando un body, una respuesta o un mensaje no tiene ejemplo en el contrato, Luvin arma uno a partir de su esquema y lo dice bajo el JSON: *El contrato no trae un ejemplo: **Luvin lo armó a partir del esquema**.*
+
+![La operación Entrar abierta: el body armado a partir del esquema con ana.rojas y Secreta-123, y bajo él la línea El contrato no trae un ejemplo: Luvin lo armó a partir del esquema](/media/es/contract-view-built-example.webp)
+
+Luvin usa primero lo que dice el contrato de cada campo (su `example`, su `default` o el primer valor de su `enum`). Solo cuando no hay nada, completa un texto según el nombre del campo. Los mismos valores son el punto de partida del formulario de **Probar** y lo que responden una simulación y un mock. Mira [Ejemplos, simulación y mocks](/es/contracts/examples/#cuando-no-hay-ejemplo).
+
+## La tabla de campos
+
+Los parámetros, los bodies, las respuestas, los headers de un mensaje, los payloads y los esquemas de datos usan la misma tabla:
+
+| Columna | Qué dice |
+|---|---|
+| **Campo** (**Nombre** en los parámetros) | El nombre del campo. |
+| **Dónde** | Solo en los parámetros: **Query**, **Header**, **Ruta** o **Cookie**. |
+| **Tipo** | El tipo en palabras. Mira abajo. |
+| **Obligatorio** | **Sí**, o vacío. |
+| **Descripción** | La descripción del contrato. Debajo, *Ej.:* y el ejemplo, o los valores posibles como etiquetas. Sin descripción, *—*. |
+
+Sobre cada tabla, un resumen cuenta los campos: *NewOrder · 3 campos · 2 obligatorios*, o *ninguno obligatorio*.
+
+En un contrato armado desde tus requests, una línea al pie de una tabla dice cuántos no tienen descripción, como *2 parámetros sin descripción.*, con **Describirlos en el request**.
+
+### Tipos en palabras
+
+| En el contrato | En la tabla |
+|---|---|
+| `string`, `integer`, `number`, `boolean` | *texto*, *entero*, *número*, *booleano* |
+| `format: date-time`, `date`, `time`, `binary`, `byte` | *fecha y hora*, *fecha*, *hora*, *archivo*, *texto en base64* |
+| Otro `format`, como `email` | *texto · email* |
+| `minimum`, `maximum`, `minLength`, `maxLength` | *entero · desde 1*, *texto · hasta 80* |
+| `enum` | *texto · uno de 2*, con los valores como etiquetas en la descripción |
+| `$ref` a un esquema | Su nombre: *Customer* |
+| `array` | *lista de Line* |
+| `nullable: true`, o una lista de `type` con `null` | *texto o vacío* |
+| `collectionFormat` de Swagger 2.0 | *separada por comas*, *separada por espacios*, *separada por barras*, *separada por tabulaciones* o *un parámetro por valor* |
+
+Un `$ref` siempre se resuelve: el tipo nunca queda vacío.
+
+### Abrir un objeto
+
+Un campo que es un objeto, o una lista de objetos, tiene una flecha. Haz clic en ella y:
+
+- la fila se queda donde está, y su tipo suma una flecha: *Customer ↓*;
+- sus campos aparecen **después de las filas de la tabla**, como una sección con título: **customer** *Customer · 4 campos · 2 obligatorios*;
+- un objeto abierto dentro de otro suma su ruta al título: *customer ›* **contacts[]** *lista de Contact · 2 campos · 2 obligatorios*;
+- las columnas nunca se mueven: no hay sangría.
+
+Cierra la fila, o haz clic en el título de la sección, para cerrarla junto con todas las secciones que tiene debajo.
+
+![El esquema del body de Crear pedido: la fila customer abierta, su sección Customer · 4 campos · 2 obligatorios, y dentro la sección customer › contacts[]](/media/es/contract-view-sections.webp)
+
+Otros casos:
+
+| En el esquema | En la tabla |
+|---|---|
+| `allOf` con un `$ref` | Una fila *Todo lo de NewOrder* que se abre como sección. El resto del `allOf` son filas normales. |
+| `oneOf` o `anyOf` | El tipo dice *uno de 2: Person, Company*, y cada opción se abre como su propia sección. |
+| Un esquema que se contiene a sí mismo | El tipo termina en *↻*. Su tooltip dice *Se repite a sí mismo: ábrelo para ver un nivel más*. |
+
+Un tipo que nombra un esquema y no se abre, como *Status*, es un enlace: haz clic para ir a ese esquema en **Esquemas de datos**.
+
+## Esquemas de datos
+
+La última tarjeta lista los esquemas del contrato: **Esquemas de datos** *Lo que envían y responden las operaciones*, con cuántos hay.
+
+Cada fila tiene el nombre del esquema, su tipo en palabras (*objeto · 4 campos*, *texto · uno de 4*) y, a la derecha, **Lo usan:** con las operaciones y los esquemas que lo usan, o *Ninguna operación lo usa*. Haz clic en una fila para abrirla con la misma tabla y las mismas secciones.
+
+![La tarjeta Esquemas de datos del contrato orders con Customer abierto: sus cuatro campos, y a la derecha Lo usan NewOrder](/media/es/contract-view-schemas.webp)
+
+## Swagger 2.0 y AsyncAPI
+
+- **Swagger 2.0** muestra la misma vista que OpenAPI 3.x, con **Swagger 2.0** junto al título. Luvin lee su `host`, `basePath` y `schemes`, sus `definitions` y sus `securityDefinitions`, su parámetro `in: body` como el body y sus parámetros `formData` como un formulario, sin cambiar el archivo. Un formulario dice *Formulario: cada campo va por separado*, y un campo de archivo tiene el tipo *archivo*.
+- **AsyncAPI** muestra las mismas piezas, con una tarjeta **Servidores** en lugar de **Probar con**, y **Revisar un mensaje** en lugar de **Probar**. Mira [Contratos AsyncAPI](/es/contracts/asyncapi/#la-vista).
+
+<Aside type="note" title="Mientras escribes">
+En el modo **Dividido** la vista sigue al YAML como un tercio de segundo después de que dejas de escribir. Mientras el YAML no se puede leer, mantiene la última versión que sí se pudo. Mira [Editar un contrato](/es/contracts/edit/#el-editor).
+</Aside>
+
+## Relacionado
+
+<CardGrid>
+  <LinkCard title="Probar una operación" href="/es/contracts/try-it-out/" />
+  <LinkCard title="Editar un contrato" href="/es/contracts/edit/" />
+  <LinkCard title="El encabezado del contrato" href="/es/contracts/header/" />
+  <LinkCard title="Ejemplos, simulación y mocks" href="/es/contracts/examples/" />
+</CardGrid>

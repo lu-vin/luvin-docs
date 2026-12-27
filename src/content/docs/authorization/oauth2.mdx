@@ -9,25 +9,26 @@ import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
 With OAuth 2.0 the API does not take a fixed key. You first ask an authorization server for a short-lived **access token**, then send it. Luvin asks for the token, reuses it while it is valid and renews it when it expires.
 
-![A request's Authorization tab with OAuth 2.0 and Client Credentials](/media/en/auth-oauth2.webp)
+![The Authorization tab of the request List payments: OAuth 2.0 with Client Credentials, Access token URL, Client ID and Client Secret with variables, Scope payments.read, and the line No token with Get new token](/media/en/auth-request-oauth2.webp)
 
-## Example: PayPal sandbox
+## Example: a payments API with Client Credentials
 
-The bundled PayPal example uses Client Credentials. This is a request that uses it:
+The request **List payments** of the collection **Shop** asks a payments API for its list. The API wants a token from its authorization server, obtained with a client ID and secret:
 
-```yaml title="requests/orders.request.yaml" {7-15}
+```yaml title="requests/shop/list-payments.request.yaml" {7-16}
 kind: request
-version: 13
-name: List orders
+version: 14
+name: List payments
 protocol: http
 method: GET
-url: "{{baseUrl}}/v2/checkout/orders/{{orderId}}"
+url: https://payments.example.test/v1/payments
 auth:
   type: oauth2
   grantType: client_credentials
-  accessTokenUrl: https://api-m.sandbox.paypal.com/v1/oauth2/token
+  accessTokenUrl: https://auth.example.test/oauth/token
   clientId: "{{clientId}}"
   clientSecret: "{{clientSecret}}"
+  scope: payments.read
   credentialsIn: header
   tokenIn: header
   headerPrefix: Bearer
@@ -37,12 +38,12 @@ When you press **Send**, Luvin makes two calls:
 
 <Steps>
 
-1. The token request: `POST https://api-m.sandbox.paypal.com/v1/oauth2/token` with `Authorization: Basic <clientId:clientSecret in base64>`, `Content-Type: application/x-www-form-urlencoded`, `Accept: application/json` and the body `grant_type=client_credentials`.
+1. The token request: `POST https://auth.example.test/oauth/token` with `Authorization: Basic <clientId:clientSecret in base64>`, `Content-Type: application/x-www-form-urlencoded`, `Accept: application/json` and the body `grant_type=client_credentials&scope=payments.read`.
 2. Your request, with `Authorization: Bearer <access_token>`.
 
 </Steps>
 
-The next sends reuse the token until it expires. In a workflow, the same setup is the `auth.yaml` of the PayPal example: see [Authorization of a workflow](/authorization/workflow/).
+The next sends reuse the token until it expires. Drag the request into a workflow and its step shares the same token: see [Who shares a token](#who-shares-a-token).
 
 ## Choose the grant type
 
@@ -84,7 +85,7 @@ Type in **Callback URL** the one registered with the provider. Luvin intercepts 
 
 ## The token: get, reuse, refresh, clear
 
-Under the fields, a line shows the state of the token and its first six characters.
+Under the fields, a line shows the state of the token and its first six characters. The eye (**Show the token** / **Hide the token**) shows it whole, and **Copy token** copies it, with the warning *This is your real credential: do not share it*.
 
 | You see | It means |
 |---|---|
@@ -108,10 +109,12 @@ Under the fields, a line shows the state of the token and its first six characte
 | The collection | All requests that inherit it. |
 | A workflow, **All workflows** | All workflows that call that API. |
 | A workflow, **This workflow only** | That workflow. |
+| A workflow step whose request has OAuth 2.0 | The step and its request: a token you got in the request is used by the step, and the other way around. |
+| A step with its own OAuth 2.0 | That step only. |
 
 ## In a workflow
 
-Set OAuth 2.0 in the **Authorization** tab of the workflow. With **Authorization Code**, a notice above the tabs says *This workflow signs in with OAuth 2.0 to:* and the API. Press **Sign in**, or press **Run** against the real API: the sign-in opens first. If you close it, the run does not start. See [Authorization of a workflow](/authorization/workflow/).
+A step built from a request with OAuth 2.0 needs nothing else: it sends the request's authorization and shares its token. For the steps of a contract you brought, set OAuth 2.0 on the card of the API in the workflow's **Authorization** tab. With **Authorization Code**, a notice above the tabs says *This workflow signs in with OAuth 2.0 to:* and the API. Press **Sign in**, or press **Run** against the real API: the sign-in opens first. If you close it, the run does not start. See [Authorization of a workflow](/authorization/workflow/).
 
 ## When it fails
 
@@ -134,5 +137,5 @@ More in [Troubleshooting](/authorization/troubleshooting/).
 <CardGrid>
   <LinkCard title="Authorization of a workflow" href="/authorization/workflow/" description="Per API, with sign-in before a run." />
   <LinkCard title="Login and token recipe" href="/recipes/login-token/" description="Use a token from a login step instead." />
-  <LinkCard title="PayPal tutorial" href="/tutorials/oauth-payment/" description="The whole flow with the sandbox." />
+  <LinkCard title="Test a payment flow with OAuth 2.0" href="/tutorials/oauth-payment/" description="The whole flow, step by step." />
 </CardGrid>

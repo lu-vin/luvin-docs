@@ -15,7 +15,7 @@ A call to the method `SayHello` of the service `helloworld.Greeter`, with the me
 
 ```yaml title="requests/say-hello.request.yaml"
 kind: request
-version: 13
+version: 14
 name: Say hello
 protocol: grpc
 url: localhost:50051
@@ -66,14 +66,15 @@ Luvin needs the `.proto` to know the services, the methods and the shape of the 
 - Once imported, a `.proto` appears in the **.proto** selector of every gRPC request of the collection.
 - If the file cannot be read, the error appears under the selectors.
 
-## Message and metadata
+## The tabs
 
 | Tab | What it holds |
 |---|---|
 | **Message** | The request message, as JSON. Field names are the ones in the `.proto`. |
 | **Metadata** | A key and value table, sent as gRPC metadata. |
-
-A gRPC request has no **Authorization** tab. If the service needs a token, add it as metadata, for example the key `authorization` with the value `Bearer {{token}}`.
+| **Authorization** | **Basic Auth**, **Bearer Token**, **API Key** or **OAuth 2.0**, or the authorization of the collection. It goes as metadata, so an API key or a token can only go in a header, not in the query. |
+| **Save from response** and **Checks** | The same as in an HTTP request: save values from the response and check it. See [Variables and checks](/requests/variables-and-checks/). |
+| **Docs** | What the request is for. See [Document a request](/requests/contract/#graphql-grpc-and-websocket-requests). |
 
 Environment `{{variables}}` work in the address, the message and the metadata.
 
@@ -84,6 +85,7 @@ The response shows:
 - The gRPC status code and its name, for example `0 OK` or `5 NOT_FOUND`, and the time it took.
 - **Response**: each message the server returned, as JSON. If there are several, they are numbered and the header says how many.
 - **Metadata** and **Trailers**: what the server sent before and after the messages.
+- **Checks**, when the request has checks or saves values.
 
 When the status is not `0`, the details the server gave appear under the status. **Copy** copies the messages.
 

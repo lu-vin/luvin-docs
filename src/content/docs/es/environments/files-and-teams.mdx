@@ -7,7 +7,7 @@ sidebar:
 
 import { Steps, Aside, FileTree, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-En un workspace, cada ambiente es un archivo YAML pequeño dentro de su colección. El archivo guarda lo que el equipo puede compartir: URLs base, variables, el color y los nombres de los secretos. Los valores de los secretos y de las credenciales quedan cifrados en cada equipo. Así puedes subir los ambientes a git y las claves de nadie terminan en el repositorio.
+En un workspace, cada ambiente es un archivo YAML pequeño dentro de su colección. El archivo guarda lo que el equipo puede compartir: las URLs de las APIs de los contratos, las variables, el color y los nombres de los secretos. Los valores de los secretos y de las credenciales de los contratos quedan cifrados en cada equipo. Así puedes subir los ambientes a git y las claves de nadie terminan en el repositorio.
 
 ## Ejemplo: la tienda en el repositorio del equipo
 
@@ -35,12 +35,13 @@ Y `staging.yaml`, después de que Ana lo completó:
 ```yaml title="my-workspace/shop/environments/staging.yaml"
 # Luvin environment. Secret and credential values are not stored here: they live encrypted on each computer.
 kind: environment
-version: 13
+version: 14
 name: staging
 color: yellow
 servers:
   shop: https://staging.api.shop.test
 variables:
+  baseUrl: https://staging.api.shop.test
   clientId: shop-staging-client
   testCustomer: "42"
 secrets:
@@ -48,7 +49,7 @@ secrets:
 id: 2b7d4e1f-9c3a-4f58-8e06-1a5c7b9d3e24
 ```
 
-Ana lo sube a git. Bruno hace pull, abre el workspace, hace clic en `staging` y escribe su propio `clientSecret` y sus credenciales. Nunca ve los de Ana.
+Ana lo sube a git. Bruno hace pull, abre el workspace, hace clic en `staging` y escribe su propio `clientSecret` y los valores de las tarjetas de contrato de la pestaña **Autorización**. Nunca ve los de Ana.
 
 ## Dónde viven los ambientes
 
@@ -74,16 +75,17 @@ Los ambientes globales viven en la carpeta `environments/` de la raíz del works
 | `kind` y `version` | El tipo de archivo (`environment`) y la versión de su formato. |
 | `name` | El nombre visible. |
 | `color` | `gray`, `green`, `blue`, `purple`, `yellow`, `orange` o `red`. Si falta, el ambiente no tiene color. Cualquier otro valor se ignora. |
-| `servers` | Las URLs base, por nombre: las de los contratos y las tuyas. Las vacías no se escriben. |
+| `servers` | La URL de la API de cada contrato, con el nombre de su fuente. Las vacías no se escriben: se usa la URL del contrato. Tus propias URLs base van en `variables`. |
 | `variables` | Cada variable con su valor, como texto. |
-| `secrets` | Una lista con los nombres de los secretos. Nunca sus valores. |
+| `secrets` | Una lista con los nombres de los secretos. Nunca sus valores. Un secreto que se trae de un gestor de secretos se escribe con `name` y `from`, su referencia. |
+| `secretManager` | Solo cuando el ambiente trae secretos de un gestor de secretos: su `type` y dónde buscar, como `account` o `address`. Nunca credenciales. Mira [Gestores de secretos](/es/environments/secret-managers/). |
 | `id` | Una identidad fija. Los valores guardados en cada equipo dependen de ella. |
 
-Las credenciales no aparecen en absoluto: ni nombres ni valores. Luvin las lista a partir de los contratos.
+Las credenciales de los contratos no aparecen en absoluto: ni nombres ni valores. Luvin las lista a partir de los contratos.
 
 ## Para qué sirve el id
 
-Cada equipo guarda los valores de los secretos y las credenciales de un ambiente con su `id`, no con su nombre. Por eso sobreviven a un renombre, también a uno que llega por git.
+Cada equipo guarda los valores de los secretos y las credenciales de los contratos de un ambiente con su `id`, no con su nombre. Por eso sobreviven a un renombre, también a uno que llega por git.
 
 - No edites el `id`. Los secretos de cada equipo dejarían de encontrarse, y todos tendrían que volver a escribirlos.
 - Si copias un archivo a mano para crear un ambiente nuevo, borra su línea `id`. Luvin le da uno nuevo cuando abre la colección. Dos archivos con el mismo `id` mezclarían sus secretos.
@@ -95,21 +97,22 @@ Cada equipo guarda los valores de los secretos y las credenciales de un ambiente
 | `environments/*.yaml` | Sí. No guardan valores de secretos. |
 | Un valor en `variables` | Solo si cualquiera con acceso al repositorio puede leerlo. Si no, conviértelo en secreto. |
 | Los valores de **Inputs** y de los casos (`workflows/*.luvin.yaml`) | Se escriben tal como los tecleaste. Ahí usa `{{clientSecret}}`, nunca el valor. |
-| Los valores de secretos y credenciales | Nunca están en la carpeta, así que no hay nada que subir. |
+| Los valores de secretos y credenciales de los contratos | Nunca están en la carpeta, así que no hay nada que subir. |
+| Los archivos `.env` | Luvin agrega a `.gitignore` los que crea. Mira [Archivos .env](/es/environments/dotenv-files/). |
 | El ambiente activo | Se recuerda en cada equipo, no en los archivos. |
 
 ## Comparte los ambientes con tu equipo
 
 <Steps>
 
-1. Crea los ambientes en la app y completa las URLs base y las variables.
+1. Crea los ambientes en la app y completa sus URLs de las APIs y sus variables.
 2. Agrega en **Secretos** cada secreto que necesita el equipo, aunque dejes el valor vacío. El nombre va al archivo y les dice a los demás qué completar.
 3. Sube la carpeta `environments/` a git con el resto del workspace.
-4. Cada persona del equipo hace pull, abre el workspace, hace clic en cada ambiente del panel **Ambientes** y escribe el valor de cada secreto y cada credencial.
+4. Cada persona del equipo hace pull, abre el workspace, hace clic en cada ambiente del panel **Ambientes** y escribe el valor de cada secreto, y de cada tarjeta de contrato de la pestaña **Autorización**. Si el equipo usa un gestor de secretos, cada persona abre su propia sesión en su lugar.
 
 </Steps>
 
-Si alguien ejecuta contra la API real con una credencial vacía, un aviso sobre el workflow dice *Faltan credenciales en «staging»: las llamadas que las necesitan responderán 401.* y **Completar** abre el ambiente. Un secreto vacío se pinta de ámbar en cada lugar donde se usa `{{clientSecret}}`.
+Si alguien ejecuta contra la API real con una credencial vacía, un aviso sobre el workflow dice *Faltan credenciales en «staging»: las llamadas que las necesitan responderán 401.* y **Completar** abre el ambiente. Un secreto vacío se pinta de ámbar en cada lugar donde se usa `{{clientSecret}}`, y la pestaña **Secretos** lo cuenta: **1 sin valor**.
 
 <Aside type="tip" title="Dile a la próxima persona dónde conseguirlos">
 En el README del workspace o de la colección, lista los secretos que necesita cada ambiente y quién puede dártelos. Mira [Llevar un workspace en git](/es/workspaces/git/).

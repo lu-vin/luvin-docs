@@ -50,7 +50,7 @@ Los demás pasos responden como en [simulación](/es/test/simulation/).
 Lo que hace una prueba y lo que no:
 
 - Siempre corre en simulación, aunque la barra de ejecución diga **API real**.
-- Ejecuta el **Camino feliz**, con sus inputs, más la respuesta simulada.
+- Ejecuta el caso **Recorrido completo** del camino feliz, con sus inputs, más la respuesta simulada.
 - No pregunta qué elemento de una lista usar: sigue con el elemento que indica el diseño, como el Runner. Mira [Elige un elemento de una lista](/es/test/lists/).
 - No se detiene en las pausas. Mira [Depurar un workflow](/es/test/debug/).
 - No va al historial y no cambia con qué compara **⇄ Comparar**. Los resultados de los demás casos se quedan.
@@ -68,7 +68,7 @@ Cuando no se toma la ruta, la barra dice por qué, por ejemplo **No se tomó «p
 | La condición no es un status ni «valor == …», por ejemplo `!= null` o `> 3` | *Luvin no puede simular esta condición (solo un status o «valor == …»). Pruébala con un caso con datos.* |
 | El paso envía un mensaje | El mismo motivo: no hay respuesta que simular. |
 
-Para una condición que Luvin no puede simular, agrega un [caso con datos propios](/es/test/custom-cases/) que la provoque contra la API real.
+Para una condición que Luvin no puede simular, agrega un [caso personalizado](/es/test/custom-cases/) que la provoque contra la API real.
 
 ## Cobertura de rutas
 
@@ -88,7 +88,7 @@ Haz clic en el chip. El menú se titula **Cobertura de rutas · 2 de 5 probadas*
 | Sección | Qué lista |
 |---|---|
 | **Sin probar · 3** | Cada ruta que ningún caso ni prueba tomó, con su paso, **▷ Probar** y **＋ Crear caso**, o el caso que ya la prueba (**caso: …**). Cuando no falta ninguna: **✓ Todas las rutas de los pasos se probaron.** |
-| **Probadas · 2** | Cada ruta tomada, con el caso o la prueba que la tomó primero: **por «Camino feliz»**. |
+| **Probadas · 2** | Cada ruta tomada, con el caso o la prueba que la tomó primero: **por «Recorrido completo»**. |
 | **Lo que hizo cada caso · 3** | Cada caso o prueba de la barra, con las rutas que tomó, o **siguió el camino normal: no tomó ninguna ruta**. |
 | **Errores sin ruta · 3** | Cada status que documenta el contrato y que ninguna ruta maneja: **404 ✕ falla**, con su paso y **Elegir qué hacer**. |
 

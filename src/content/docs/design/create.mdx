@@ -35,7 +35,7 @@ sourceDescriptions:
     type: openapi
 workflows:
   - workflowId: pokemonCard
-    summary: Pokemon card
+    summary: Pokémon card
     steps:
       - stepId: getPokemon
         # ...
@@ -55,7 +55,7 @@ workflows:
 
 You do not need to read or write this file. The **Design** tab edits it for you, and the [YAML tab](/design/arazzo-editor/) shows it when you want to look.
 
-One file can hold several workflows. The Pokédex example has one file with four: **Pokemon card**, **Type explorer**, **Battle matchup** and **Register sighting**.
+One file can hold several workflows. The [Pokédex file](/recipes/pokedex/) has four: **Pokemon card**, **Type explorer**, **Battle matchup** and **Register sighting**.
 
 <Aside type="tip" title="One file or several?">
 Put workflows in the same file when one of them uses another: the canvas offers them first. A workflow can also call or depend on a workflow of another Arazzo file of the same collection. See [Workflows that use other workflows](/design/dependencies/).

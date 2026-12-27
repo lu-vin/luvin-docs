@@ -9,7 +9,7 @@ import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components'
 
 Documentation is standard Markdown, but you do not have to write it: the formatted editor shows the text as it will read and saves it as Markdown. It is the same everywhere: the Arazzo file, the workflow, the request, the folder and the READMEs.
 
-![The formatted editor open on the documentation of the «Pokemon card» workflow, with the toolbar at the top and the unsaved-changes note at the bottom](/media/en/docs-editor.webp)
+![The formatted editor open on the documentation of the Arazzo file pokemon.arazzo.yaml, with the toolbar at the top and the unsaved-changes note at the bottom](/media/en/docs-editor.webp)
 
 ## The toolbar
 
@@ -53,7 +53,9 @@ You can edit it like that, or click **Use the formatted editor anyway**. Then th
 
 ## Saving
 
-- **On the Arazzo file, the workflow, the request and the folder**, what you write saves by itself while you edit; the bottom line says where. **Done** closes the editor.
+- **On the Arazzo file and the folder**, what you write saves by itself while you edit; the bottom line says where. **Done** closes the editor.
+- **On a request**, what you write saves by itself too; **Read** shows it as others read it. See [Document a request](/requests/contract/).
+- **On a workflow**, each field of **Edit** saves by itself; **Saved** says so and **Read** shows it as others read it. See [Document a workflow](/document/workflow-reference/).
 - **On the READMEs**, **Save** writes the file and **Cancel** leaves without saving. See [The workspace and collection README](/workspaces/documentation/).
 
 An extra empty line leaves nothing in the file: the Markdown stays clean for any other viewer.

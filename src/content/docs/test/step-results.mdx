@@ -50,7 +50,7 @@ Under the header, notes say why the step failed, which action fired (for example
 | Tab | What it shows |
 |---|---|
 | **Criteria** | Each success criterion in plain words, with the technical expression below, whether it was **Met** or **Not met**, and the detail. |
-| **Request** | The method, URL, headers and body that were sent, under **Line and headers** and **Body**. **Copy as cURL** copies the request for your terminal. |
+| **Request** | The method, URL, headers and body that were sent, under **Line and headers** and **Body**, with the headers Luvin added and the cookies. **Copy as cURL** copies the request for your terminal. See [What a step sends](/test/what-a-step-sends/). |
 | **Response** | The body, with a search box, and **Status and headers**. For a messaging step the tab is **Message**. |
 | **Contract** | **The response matches the contract**, or the list of differences. |
 | **Outputs** | The values the step exposes to the next steps. **Not in the response** marks one that was not found. |
@@ -92,7 +92,7 @@ A difference does not fail the step. It ends as **Succeeded with warnings**, wit
 
 ## A step that answers the expected error
 
-Some cases expect an error: a rejection case, a response case, or a custom data case that expects a 404. The step that answers that error is what the case tests, so it is shown as passed:
+Some cases expect an error: a rejection case, a response case, or a custom case that expects a 404. The step that answers that error is what the case tests, so it is shown as passed:
 
 - A badge, **Responded 404 (expected)**.
 - A note, **This is what the case tests**, with what the case did on purpose and, after **The API said:**, the message of the API.

@@ -95,7 +95,7 @@ Three ways to run part of the workflow:
 | Action | What it runs | Needs a previous run |
 |---|---|---|
 | **▷ Run only this step** | Only this step, with what the earlier steps gave in the last run. | Yes |
-| **▷ Run up to here** | From the start, and stops after this step without following its route. | No: without one it uses the **Happy path** |
+| **▷ Run up to here** | From the start, and stops after this step without following its route. | No: without one it uses **Whole workflow**, the case of the happy path |
 | **Run from this step** | This step and the ones after it, with what the earlier steps gave in the last run. | Yes |
 
 Where to find them:
@@ -117,7 +117,7 @@ Without a previous run, **Run only this step** and **Run from this step** are of
 
 ### The result
 
-The partial run is one more chip in the result bar, for example **▷ Only step 2 · Happy path**, **▷ Up to step 3 · Happy path** or **▷ From step 2 · Happy path**. It passes when the steps that run pass.
+The partial run is one more chip in the result bar, for example **▷ Only step 2 · Whole workflow**, **▷ Up to step 3 · Whole workflow** or **▷ From step 2 · Whole workflow**. It passes when the steps that run pass.
 
 The steps outside the range say **did not run**, and in the full results: *Not run: it is outside what was asked to run.*
 

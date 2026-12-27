@@ -1,6 +1,6 @@
 ---
 title: The sidebar
-description: Switch the sidebar between collections, environments, history and mock servers, read its tree, search in it, open a workflow or one of its steps, and manage contracts and environments.
+description: Switch the sidebar between collections, environments, history and mock servers, read its tree and the colors of the methods, rename in place, use the menus, search, open a step, and manage contracts and environments.
 sidebar:
   order: 8
 ---
@@ -11,14 +11,15 @@ The sidebar is the map of the open collection: its Arazzo files, workflows, step
 
 ## Switch panels
 
-At the top of the sidebar there are four icons. Each one shows a panel that uses the whole height of the sidebar. Point at an icon to read its name.
+At the top of the sidebar there are four icons, and in a workspace a fifth one, **Git**. Each one shows a panel that uses the whole height of the sidebar. Point at an icon to read its name.
 
 | Icon | The panel shows |
 |---|---|
-| **Collections** | The tree of your collections: Arazzo files, workflows, steps, requests, **+ New workflow**, **+ New request** and **Add files to the collection**. Below it, the **Contracts** section. |
+| **Collections** | The tree of your collections: Arazzo files, workflows, steps, folders, requests, **+ New workflow**, **+ New Arazzo file**, **+ New request** and **+ Add files to the collection**. Below it, the **Contracts** section. |
 | **Environments** | The global environments of the workspace and the environments of the open collection. See [The Environments panel](#the-environments-panel). |
 | **History** | The latest 50 entries of the collection's history. **See all** opens the **History** tab. See [History](/workspaces/history/). |
 | **Mock servers** | The mock servers of the collection, each with its state and port. **+** creates one. See [Mock servers](/mocks/overview/). |
+| **Git** | The Commit window, with the changes of the collection's repository. The number on the icon is how many uncommitted changes it has. See [Where git is in Luvin](/git/overview/#where-git-is-in-luvin). |
 
 - Luvin remembers the panel you chose on this computer.
 - A green dot on the **Mock servers** icon means a mock is running, even when another panel is open.
@@ -29,17 +30,46 @@ The active environments are also always visible at the top right of the window. 
 
 ## Read the tree
 
-In the **Collections** panel, inside a collection, from top to bottom:
+In the **Collections** panel, the open collection has two sections, **WORKFLOWS** and **REQUESTS**, each with its count. Click a section title to fold it.
 
-| Row | What it is | A click does |
+![The tree of the collection Shop: WORKFLOWS with the Arazzo file Shop (shop.arazzo.yaml) and its workflow View product, and REQUESTS with the folders Customers, Orders and Products, whose requests show PATCH, POST, DEL, GET and PUT in their colors; the request Update product is open in a tab with PUT on a soft yellow background](/media/en/tree-requests.webp)
+
+The tree is drawn on one grid, so you can see what is inside what without reading:
+
+- Each level goes in by the same step, and the names of one level start in the same column.
+- A thin line runs down each open level.
+- The arrow always has its place at the start of the row. On a row that does not fold, such as a request without saved examples or a step, the place stays empty.
+- Everything that is not the name goes in a gray column on the right: the documentation mark (**Has documentation**), the dot for differences with the team contract, a **!** for errors and the count. Point at a count to read what it counts, such as **9 requests**, **3 saved examples** or **2 workflows**.
+
+| Row | What it shows | A click does |
 |---|---|---|
-| The Arazzo file | The file that holds workflows. With several files, it shows the title of the file and, below it, the file name. | Opens the [file view](/design/arazzo-file/) and unfolds the file. |
-| A workflow | One workflow of the file, with a colored dot. | Opens the workflow. |
-| A step | One call of the workflow, with its method (`GET`, `POST`…). | Opens a tab with that step. |
-| **Requests** | The saved requests of the collection and their folders. | Opens the request. See [Requests](/requests/overview/). |
-| **Contracts** | The OpenAPI and AsyncAPI files, in a section below the collections. | Opens the contract. See [Contracts](/contracts/overview/). |
+| A collection | The cube icon and its name. The open one is green. | Opens the [collection overview](/workspaces/collection-overview/) and unfolds it. |
+| An Arazzo file | A document icon with the Arazzo mark. On top, the title of the file (its `info.title`, or the file name when it has none); below, in gray, the file name, such as `shop.arazzo.yaml`. On the right, how many workflows it has. | Opens the [file view](/design/arazzo-file/) and unfolds the file. Its arrow only folds or unfolds it. |
+| A workflow | The flow icon and its name. On the right, a dot with the result of its last run. | Opens the workflow. Its arrow, **Show or hide the steps**, folds or unfolds the steps without opening it. |
+| A step | Its number on a line, as on the canvas, its name and, on the right, its method. | Opens the step. See [Open a step](#open-a-step). |
+| A folder of requests | The folder icon, its name and how many requests it has. | Folds or unfolds it. |
+| A request | Its method, in its color, its name and, on the right, how many saved examples it has. The arrow shows or hides them. | Opens the request. See [Requests](/requests/overview/). |
+| A saved example | The **e.g.** badge and its name. | Opens the example. |
 
-The arrow before a workflow name has the tooltip **Show or hide the steps**. Click it to fold or unfold the steps without opening the workflow.
+The title you see on the Arazzo file is the same one the file view and the collection show. When you change it, it changes everywhere. A file that cannot be read keeps its own row, with its file name and a warning.
+
+**+ New workflow**, **+ New Arazzo file**, **+ New request** and **+ Add files to the collection** are in gray, and turn green when you point at them. The **Contracts** section is below the collections: see [Contracts in the sidebar](#contracts-in-the-sidebar).
+
+### The colors of the methods
+
+Each method has its own color, the same in the whole app:
+
+| Method | Color |
+|---|---|
+| `GET` | Blue |
+| `POST` | Green |
+| `PUT` | Yellow |
+| `PATCH` | Teal |
+| `DELETE` | Red. The tree shows it as `DEL`. |
+| `HEAD` | Violet |
+| `OPTIONS` | Pink |
+
+In the tree, in the method list and in the URL bar of a request, the method is the word in its color. In the tabs, the runner, the history, the canvas, the mock servers and the contract views it also has a soft background of the same color.
 
 ### The dot of a workflow
 
@@ -54,7 +84,60 @@ The dot shows how the last run of that workflow went. Point at it to read the st
 | Red | **Failed** | At least one case failed. |
 | Red, before any run | **1 error(s)** | The workflow has an error to fix before it can run. The number is how many. |
 
-A step in red has an error. A **!** next to a file name means the file has errors. Open the **Overview** tab of the workflow to see them.
+The dot goes on the right of the workflow name. A step whose name is in red has an error. A **!** on the right of an Arazzo file means the file has errors. Open the **Overview** tab of the workflow to see them.
+
+## Rename in place
+
+Everything with a name in the tree is renamed in its own row: the collection, the Arazzo file (its title), the workflow, the folder, the request and the saved example.
+
+<Steps>
+
+1. Double-click the name, or click the row and press **F2**. **Rename** in the row's **⋯** does the same.
+2. The name becomes a field in the same row. Type the new name.
+3. Press Enter, or click **Rename**, to save it. Escape, or **Cancel**, keeps the old name.
+
+</Steps>
+
+![The title of the Arazzo file Shop open for editing in its own row, with Rename and Cancel](/media/en/tree-rename-title.webp)
+
+- A single click still opens the row. A double-click also keeps its preview tab open.
+- Steps are not renamed from the tree: change a step's name on the canvas.
+- Global environments keep their own way: double-click the row in the **Environments** panel.
+
+### The title and the file name of an Arazzo file
+
+The row of an Arazzo file has two names, and its **⋯** has one action for each:
+
+| Action | What it changes |
+|---|---|
+| **Change title** | The title, the first line of the row (`info.title` in the file). It is what a double-click edits. The title cannot be empty: the field says **The title can’t be empty** and stays open. |
+| **Rename file** | The file name, the second line. If you leave out the extension, the file keeps its own (`.arazzo.yaml`). The other Arazzo files that use this one as a source point to the new name. |
+
+### Rename a workflow
+
+Rename a workflow from its row, or from **Rename** in its **⋯**. It is the same as changing its name above the canvas: its `workflowId` changes, and so do the places that point to it (`$workflows.…`, `workflowId` and `dependsOn`), its cases, its runs and the selection. An empty name says *Type a name with at least one letter or number.* A name another workflow of the file already has says *There is already a workflow «…» in this file.*
+
+## Menus in the tree
+
+The **⋯** of a row and a right-click on it open the same menu, with the same items in the same order. You can also press **⇧F10** (Shift+F10) with the row focused. See [Menus and right-click](/get-started/interface/#menus-and-right-click).
+
+![The right-click menu of the request Product detail: Rename, Duplicate, Copy as cURL, Cut, Copy, Move out of the folder, Move to “Customers”, Move to “Orders” and Delete](/media/en/tree-context-menu.webp)
+
+| Row | Its menu |
+|---|---|
+| A collection | See [The ⋯ menu of a collection](/workspaces/collections/#the--menu-of-a-collection). |
+| **WORKFLOWS** | **New workflow** and **New Arazzo file**. |
+| An Arazzo file | **Run workflows (runner)**; **Change title**, **Rename file** and **Show in Finder**; **Copy to another collection** and **Move to another collection** when the workspace has more collections; the change of version of the standard, when there is one; **Delete file…**. |
+| A workflow | **Open**, **Run only this workflow**, **Rename** and **Delete workflow…**. |
+| A step | The menu of the step, the same as on the canvas and in the **⋯** of its panel. A right-click opens the workflow, selects the step and shows the menu. See [Organize a workflow](/design/organize/). |
+| **REQUESTS** | **Paste … here** while you have something cut or copied; **New request**, **Import from cURL** and **New folder**; **Run requests (runner)**. |
+| A folder | **Paste … here** while you have something cut or copied; **New request**, **Import from cURL** and **New folder**; **Create contract** (or **Open contract**); **Run folder (runner)**, **Scripts…** and **Docs**; **Rename**, **Cut** and **Copy**; **Move to ›** and the moves to another collection; **Delete**. |
+| A request | **Show examples (3)** or **Hide examples**, when it has saved examples; **Rename**, **Duplicate** and **Copy as cURL**; **Cut** and **Copy**; **Move out of the folder** and **Move to “…”** for each folder; the moves to another collection; **Delete**. |
+| A saved example | **Rename**, **Use in the request** and **Delete**. |
+
+With two or more rows selected, a right-click on one of them opens the menu of the selection. See [Select several requests and folders](/workspaces/organize-requests/).
+
+The **+ New…** rows have no menu: a right-click there does nothing.
 
 ## Search in the sidebar
 

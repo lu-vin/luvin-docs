@@ -20,8 +20,21 @@ Start by looking at what was really sent: open **Sent request** in the response 
 | A variable is empty or missing | Check the value in the active environment. A `{{name}}` in red does not exist. |
 | You wrote an `Authorization` header | Yours wins over Basic, Bearer and OAuth 2.0. Delete the row in **Headers**. |
 | Wrong environment | Credentials are per environment. Check which one is active. |
-| In a workflow | Open the **Authorization** tab: **In use** tells where it comes from. With **From the contract**, check **Credentials** in the environment. |
-| A step of a workflow, but the request alone works | In **Design**, click the step and open its **Authorization** tab: it says what the step uses. A card marked **🔑 no authorization** has none. If the API has a login, give its token to the next steps. See [Pass the login token to the next steps](/authorization/token-from-login/). |
+| In a workflow | Open the workflow's **Authorization** tab: each row says what the step uses, where it comes from and where it goes. See [Authorization of a workflow](/authorization/workflow/). |
+| A step of a workflow, but the request alone works | See [A step doesn't send what its request sends](#a-step-doesnt-send-what-its-request-sends). |
+
+## A step doesn't send what its request sends
+
+A step built from a request sends its request's authorization, with no setup. If the request works alone and the step gets `401`:
+
+| Check | What to do |
+|---|---|
+| The row of the step is amber | The step has a choice of its own, such as **None**. The row says why. Press **Use the request’s** in the notice, or in the step's **Authorization** tab. |
+| The step says a value is missing | *… is missing in the «local» environment: without it, this step goes out without its authorization.* Press **Fill it in** and give the variable a value in the active environment. |
+| The token of an earlier step goes in the wrong place | Open the step's **Authorization** tab and change **Where it goes**, **Name** or **Prefix**. See [Authorization of a step](/authorization/step/#where-it-goes). |
+| The login fails | If it goes without authorization because it gives the token, but the API asks for credentials to give it, choose its type again in its **Authorization** tab. See [What the login sends](/authorization/token-from-login/#what-the-login-sends). |
+| The card shows **no authorization** | Its API asks for authorization and the step sends none. If the API has a login, give its token to the next steps. See [Pass the login token to the next steps](/authorization/token-from-login/). |
+| The step comes from a contract you brought | It uses the card of its API or the contract's credentials. Check the environment's **Authorization** tab. See [Credentials of the contract](/authorization/contract-credentials/). |
 
 ## The API answers 403
 

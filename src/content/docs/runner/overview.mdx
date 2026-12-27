@@ -12,7 +12,7 @@ The **Runner** runs many things in one go: the saved requests of a folder or of 
 ## Example: run the Pokédex workflows
 
 <Steps>
-1. Open the Pokédex example and press ⌘K (Ctrl+K on Windows).
+1. Import [the Pokédex files](/recipes/pokedex/) into a collection and press ⌘K (Ctrl+K on Windows).
 2. Type `runner` and choose **Run workflows**. The **Runner** tab opens with **Workflows** selected.
 3. Under **Run order**, the four workflows of the Pokédex are ticked.
 4. Under **Run type**, leave **Functional**. Under **Against**, choose **Simulated**.
@@ -66,7 +66,7 @@ See [Performance tests](/runner/performance/).
 
 - It never stops to ask. A run of the Runner needs nobody watching: a list in a response is chosen by its rule, and a run that fails goes on unless you ask it to stop.
 - It does not send WebSocket requests. They are left out of the list.
-- It does not edit your requests or your workflows. Only three things reach outside the Runner: the variables and cookies a run of requests keeps when its settings say so, the tick of a case (it is the same tick as in the **Cases** tab), and **Remove** on a list rule, which deletes the rule from the Arazzo file.
+- It does not edit your requests or your workflows. Only four things reach outside the Runner: the variables and cookies a run of requests keeps when its settings say so, the cookies that the steps of a functional run of workflows receive (they are saved in the collection, as when a step runs from its tab; see [What a step sends](/test/what-a-step-sends/#cookies)), the tick of a case (it is the same tick as in the **Cases** tab), and **Remove** on a list rule, which deletes the rule from the Arazzo file.
 
 ## In this section
 

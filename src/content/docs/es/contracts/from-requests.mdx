@@ -9,7 +9,7 @@ import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components'
 
 Cuando agregas requests guardados a un workflow, el archivo del workflow necesita un contrato al que apuntar. Si tu colección no tiene un OpenAPI para esas llamadas, Luvin arma uno por ti, desde tus requests. Arma **un contrato por cada carpeta de requests**, con el nombre de la carpeta, así que el contrato sigue el orden que ya les diste a tus requests.
 
-El contrato es un archivo OpenAPI 3.0 de verdad, que puedes compartir con otro equipo u otra herramienta: es válido según el esquema oficial de OpenAPI 3.0, declara la autorización que mandan tus requests y nunca guarda un secreto.
+El contrato es un archivo OpenAPI de verdad (3.2.1 en un workspace nuevo), que puedes compartir con otro equipo u otra herramienta: es válido según el esquema oficial de su versión, declara la autorización que mandan tus requests y nunca guarda un secreto.
 
 ## Ejemplo: una tienda con dos carpetas
 
@@ -35,15 +35,13 @@ Armas un workflow con los tres requests. Luvin escribe dos contratos en la colec
 El archivo `contracts/generated/pedidos.openapi.yaml` empieza así:
 
 ```yaml title="contracts/generated/pedidos.openapi.yaml"
-openapi: 3.0.3
+openapi: 3.2.1
 info:
   title: pedidos
   version: 1.0.0
 servers:
-  - url: "{api_url}"
-    variables:
-      api_url:
-        default: https://example.invalid
+  - url: http://127.0.0.1:8080
+    description: local
 tags:
   - name: pedidos
     description: "Los pedidos de la tienda: crearlos y consultarlos."
@@ -80,15 +78,26 @@ La pestaña **Autorización** del workflow muestra una tarjeta por URL base, no 
 
 ## El servidor
 
-El servidor de un contrato generado es una plantilla válida de OpenAPI. Una URL de request como `{{api_url}}/orders` pasa a ser el servidor `{api_url}`, con un valor `default`:
+Los servidores de un contrato generado salen de tus ambientes. Para una URL de request como `{{api_url}}/orders`, el contrato lista un servidor por cada ambiente que tiene valor para `api_url`, con los nombres de los ambientes como descripción:
 
-| El ambiente activo tiene | `default` del servidor |
+```yaml
+servers:
+  - url: http://127.0.0.1:8080
+    description: local, dev
+  - url: https://api.example.com
+    description: prod
+```
+
+| Los ambientes tienen | En `servers` |
 |---|---|
-| Una URL pública en `api_url`, como `https://api.example.com` | Esa URL. |
-| Una URL local: `localhost`, `127.x`, una red privada o un nombre `.local` | `https://example.invalid`, para que tu dirección local no se publique. |
-| Un valor secreto | `https://example.invalid`. |
+| Una URL que empieza con `http://` o `https://` | Un servidor con esa URL. Dos ambientes con la misma URL lo comparten: `local, dev`. |
+| Un secreto, un valor de un archivo `.env`, o un valor que no es una URL | Nada para ese ambiente. |
+| Ningún valor en ningún ambiente | Ningún `servers`. |
+| Una URL escrita en el request, como `https://api.example.com/orders` | Esa URL como único servidor. |
 
-Esto solo cambia lo que el contrato dice a otros. Cuando ejecutas un workflow, Luvin sigue usando el valor de `{{api_url}}` del ambiente activo.
+Una URL de token de OAuth 2.0 que cambia entre ambientes se escribe relativa, como `/oauth/token`.
+
+Esto solo cambia lo que el contrato dice a otros. Cuando ejecutas un workflow, o pruebas una operación con **Probar**, Luvin usa el valor de `{{api_url}}` del ambiente. Mira [Probar una operación](/es/contracts/try-it-out/#servidor).
 
 ## La autorización se declara
 
@@ -98,7 +107,7 @@ La autorización de cada request pasa a ser un esquema de seguridad del contrato
 |---|---|
 | Basic Auth | `http` con `scheme: basic` |
 | Un token Bearer | `http` con `scheme: bearer` |
-| Una API Key | `apiKey`, en su header o su query, con su nombre, por ejemplo `X-Api-Key` |
+| Una API Key | `apiKey`, en su header, su query o su cookie, con su nombre, por ejemplo `X-Api-Key` |
 | OAuth 2.0 de la colección | `oauth2`, con su flujo y su URL de token |
 
 Un request que hereda la autorización de la colección también la declara. Esto no cambia cómo manda un paso su autorización: cada paso sigue mandando la de su request. Ver [Dónde se aplica la autorización](/es/authorization/where-it-applies/).

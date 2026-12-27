@@ -44,6 +44,12 @@ Si la tienda vende la última camiseta y `stock` llega en `0`, el chip junto al 
 
 El número de la pestaña **Comprobaciones** cuenta las filas activas que tienen expresión.
 
+### Las expresiones a mano
+
+Sobre las filas, **Expresiones** lista las expresiones que puedes usar: `$statusCode`, `$response.header.`, `$response.body#/`, `$request.header.`, `$request.query.`, `$request.body#/`, `$url` y `$method`. Apunta a una para leer qué lee. Haz clic en una y va al campo donde estás escribiendo, o a una fila nueva. Son las mismas expresiones de un workflow.
+
+Apunta a la **ⓘ** junto a **Lo que debe cumplir la respuesta** para leer para qué sirve la pestaña. El valor esperado admite `{{variables}}`.
+
 ![La pestaña Comprobaciones de GET products con cuatro comprobaciones activas: $statusCode es igual a 200, $response.body#/items tiene N elementos 10, Tiempo de respuesta (ms) es menor que 1000, las tres con ✓, y el stock del primer item es mayor que 50, con ✕; el menú de esa fila está abierto con es mayor que resaltado, y debajo están las chips Rápidas](/media/es/request-checks.webp)
 
 ## La fila, campo por campo

@@ -440,7 +440,8 @@ paths:
                 properties:
                   id: { type: string }
                   status: { type: string, enum: [pending, done] }
-                  url: { type: string }
+                  # «download», no «url»: al importar, Luvin reescribe cualquier clave url como si fuera una ruta (luvin layout.ts, movedSourceUrls).
+                  download: { type: string }
 components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer }

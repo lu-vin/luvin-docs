@@ -40,7 +40,7 @@ El tiempo, en milisegundos, que Luvin espera a que termine un request. `0` es si
 
 - Cubre todo el request: conectar, enviar, esperar al servidor, descargar y cada redirección que sigue Luvin.
 - Cuando se agota, el request falla con *La API no respondió en 30 s, el tiempo máximo de Preferencias → General. Súbelo (o déjalo en 0, sin límite) si esta API tarda más.* (con tu límite en segundos).
-- Vale para los requests HTTP y GraphQL en todas partes: un envío suelto, el runner, las ejecuciones de workflows y **Try it out**. Los requests gRPC tienen su propio plazo.
+- Vale para los requests HTTP y GraphQL en todas partes: un envío suelto, el runner, las ejecuciones de workflows y **Probar** en un contrato. Los requests gRPC tienen su propio plazo.
 - Por un proxy, abrir el túnel de un request HTTPS tiene su propio límite de 30 segundos, incluso sin tiempo máximo.
 
 **Ejemplo.** Un endpoint de reportes de la tienda tarda un minuto en responder. Con un tiempo máximo de `30000`, falla a los 30 s. Pon `90000`, o `0`, y vuelve a enviar.

@@ -9,7 +9,7 @@ import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components'
 
 Each section is one situation you may want to test. It says what the test proves, how to do it in Luvin, what you should see and which page explains it in detail. Most situations need no setup: Luvin generates the case and you only run it.
 
-The examples use the Pokédex and PayPal examples that come with Luvin, and a small shop workflow, **Place order**, that checks a product with `getProduct` and creates an order with `createOrder`. The screenshots of the shop are real runs against a test shop API on the same computer, which accepts any order.
+The examples use the [Pokédex and PayPal workflows](/recipes/pokedex/), and a small shop workflow, **Place order**, that checks a product with `getProduct` and creates an order with `createOrder`. The screenshots of the shop are real runs against a test shop API on the same computer, which accepts any order.
 
 | Situation | Luvin generates it | Needs the real API |
 |---|---|---|
@@ -19,7 +19,7 @@ The examples use the Pokédex and PayPal examples that come with Luvin, and a sm
 | [A call without credentials](#a-call-without-credentials) | Yes | Yes |
 | [Each documented error response](#each-documented-error-response) | Yes | No |
 | [A rejection must return a given status](#a-rejection-must-return-a-given-status) | Yes, you choose the status | Yes |
-| [A situation of your own](#a-situation-of-your-own-custom-data-case) | No, you add it | Yes |
+| [A situation of your own](#a-situation-of-your-own-custom-case) | No, you add it | Yes |
 | [An error response, against the real API](#an-error-response-against-the-real-api) | Yes, you give the data | Yes |
 | [Every route, without the API failing](#every-route-without-the-api-failing) | No, you press **▷ Probe** | No |
 | [Another value in one step, without changing the inputs](#another-value-in-one-step-without-changing-the-inputs) | No, you pause the step | Depends on the case |
@@ -37,7 +37,7 @@ The examples use the Pokédex and PayPal examples that come with Luvin, and a sm
 
 <Steps>
 
-1. Open the workflow and click the **Cases** tab. The **Happy path** case is in the first group, ticked.
+1. Open the workflow and click the **Cases** tab. The **Whole workflow** case is in the first group, **Happy path**, ticked.
 2. In the run bar, choose **Simulation** to check the design, or **Real API** to check the API.
 3. Press **Run**.
 
@@ -56,12 +56,12 @@ If it fails, the summary names the step where it stops: *The happy path doesn't 
 <Steps>
 
 1. In the **Cases** tab, open the **Data validation** group.
-2. Find **Without the required input "…"**. There is one per required input.
+2. Find **Without «…»**, named after the input. There is one per required input.
 3. Make sure the run bar says **Real API** and press **Run**, or ▶ on the case to run it alone.
 
 </Steps>
 
-**What you should see:** **Passed** if the step answered one of the statuses under the case, for example 400 or 422. The step shows **Responded 400 (expected)** and the note **This is what the case tests**.
+**What you should see:** **Passed** if the step answered one of the statuses in the **Status** column of the case, for example 400 or 422. The step shows **Responded 400 (expected)** and the note **This is what the case tests**.
 
 If the API accepts the request anyway, the case ends as a **Warning**. See [What each verdict means](#what-each-verdict-means).
 
@@ -74,7 +74,7 @@ An input that goes in the path of the URL gets no "missing" case: without it the
 <Steps>
 
 1. In the **Cases** tab, open **Data validation**.
-2. Find the case named after the input, for example **"type" with a value outside the enum** in **Type explorer**.
+2. Find the case named after the input, for example **«type» with a value outside the enum** in **Type explorer**.
 3. Run it against the **Real API**.
 
 </Steps>
@@ -98,7 +98,7 @@ Luvin only generates this case for inputs that have allowed options, a number or
 
 **What you should see:** **Passed** if the step answered 401 or 403. If it answered anything else, the case **fails**, because a protected operation let the request in.
 
-![The cases of PayPal's Create order: Without the required input "amount", Without credentials, and a case by response](/media/en/test-paypal-cases.webp)
+![The cases of PayPal's Create order: Without «amount», Without credentials, and a case by response](/media/en/test-paypal-cases.webp)
 
 ## Each documented error response
 
@@ -106,7 +106,7 @@ Luvin only generates this case for inputs that have allowed options, a number or
 
 <Steps>
 
-1. In the **Cases** tab, open **Cases by response**. Each case is named after the step, the status and the action: `getPokemon responds 404 → pokemonNotFound`.
+1. In the **Cases** tab, open **Cases by response**. Each case is named after the status it simulates, for example **Responds 404**. Its **Step** column says which step answers it and which action fires: **→ ① Gets the Pokémon by name or number.** **· fires `pokemonNotFound`**.
 2. Press **Run**. These cases are simulated, so they work with the run bar on either option.
 
 </Steps>
@@ -127,43 +127,41 @@ Which responses have no action yet? Open the **Overview** tab and its **Response
 
 <Steps>
 
-1. In **Data validation** or **Security**, find the case. Under it, **Status «…» must respond:** shows the statuses it accepts.
-2. Click a status to add or remove it. A dot marks the statuses documented in the contract.
-3. For a status that is not in the list, type it in **Other (Enter)** and press Enter.
+1. In **Data validation** or **Security**, find the case. Its **Status** column shows the statuses it accepts, for example **400, 422 ▾** with a dotted border: Luvin suggested them.
+2. Click the control. The panel lists the statuses the contract documents for that step, with their description, and **Others**.
+3. Click the status you want. The first one replaces the suggestion; click more to add them. For a status that is not in the list, type it in **Other status…** and press Enter.
+4. Click outside the panel to close it.
 
 </Steps>
 
-**What you should see:** the case now says **If it responds otherwise: error**. A different answer from the API is a **Failure**, not a warning, because the status is what you state about your API. **Back to the suggestion** undoes your choice.
+**What you should see:** the control has a solid border, for example **400 ▾**. A different answer from the API is now a **Failure**, not a warning, because the status is what you state about your API. **Back to the suggestion**, in the panel, undoes your choice.
 
-![A data validation case where only 422 is accepted: If it responds otherwise: error, and Back to the suggestion](/media/en/test-status-chosen.webp)
+![The same case after choosing 400: the control shows 400 with a solid border](/media/en/test-status-chosen.webp)
 
 See [Adjust a case](/test/adjust-cases/#choose-the-status-a-rejection-case-must-return).
 
-## A situation of your own (custom data case)
+## A situation of your own (custom case)
 
-**What it proves:** a business situation Luvin cannot work out from the contract: a customer that already exists, an account without balance, a Pokémon that does not exist. You choose the inputs and what one step must answer.
+**What it proves:** a business situation Luvin cannot work out from the contract: a customer that already exists, an account without balance, a Pokémon that does not exist. You choose the step, what it sends and what it must answer.
 
 <video controls muted playsinline preload="metadata" poster="/media/en/test-data-case.webp" src="/media/en/test-data-case.mp4"></video>
 
 <Steps>
 
-1. In the **Cases** tab, in **Custom data cases**, press **+ New data case**.
-2. In **Case name**, type what it tests: `Unknown Pokémon`.
-3. In **Step to check**, choose `getPokemon`.
-4. Fill in what must happen. Any of the three is enough:
-   - **Expected status**: `404`. Several are separated with commas: `200, 201`.
-   - **Expected code in the body (optional)**: the `code` field of the response, for example `ACCOUNT_ALREADY_EXISTS`.
-   - **Expected action (optional)**: `pokemonNotFound (end)`.
-5. Under **Case inputs**, change the data that causes the situation: `pokemon` = `missingno`.
+1. In the **Cases** tab, in **Custom cases**, press **+ New case**.
+2. Under **1 · THE STEP YOU WANT TO TEST**, click step **1**, **Gets the Pokémon by name or number.**
+3. Under **2 · THE DATA «…» SENDS**, in the row `idOrName`, choose **Other value** and type `missingno`.
+4. Under **3 · WHAT YOU EXPECT IT TO RESPOND**, choose **404**.
+5. In **Case name**, type what it tests: `Unknown Pokémon`.
 6. Press **Add case** and run it against the **Real API**.
 
 </Steps>
 
-![The form of a new data case filled in: name, step, action, expected status 404 and the input pokemon changed to missingno](/media/en/test-new-data-case.webp)
+![The New custom case editor filled in: step 1, idOrName with the other value missingno, expected status 404 and the name Unknown Pokémon](/media/en/test-new-data-case.webp)
 
-**What you should see:** **Passed**, with the result *"getPokemon" responded 404 and triggered "pokemonNotFound", as expected.* If something differs, the case **fails** and says what, for example *"getProduct" responded 200 and 404 was expected; did not trigger "productNotFound".* If the workflow stops before the step, the case is **Inconclusive**.
+**What you should see:** **Passed**, with the result *"getPokemon" responded 404, as expected.* If something differs, the case **fails** and says what, for example **Did not respond what the case expects:** *this case changes the data and expects 404, but «getProduct» responded 200.* If the workflow stops before the step, the case is **Inconclusive**.
 
-See [Custom data cases](/test/custom-cases/).
+See [Custom cases](/test/custom-cases/).
 
 ## An error response, against the real API
 
@@ -173,7 +171,7 @@ See [Custom data cases](/test/custom-cases/).
 
 <Steps>
 
-1. In **Cases by response**, switch the case from **Simulated** to **Real API**. Its inputs open, and the case says it **Will not run** until you change one.
+1. In **Cases by response**, on **Responds 404**, switch **Simulated** to **Real API** in its **Status** column. Its inputs open, and the case says **Won't run:** until you change one.
 2. Change the input that causes the error: `pokemon` = `missingno`.
 3. Press ▶ on the case.
 
@@ -181,7 +179,7 @@ See [Custom data cases](/test/custom-cases/).
 
 **What you should see:** the step answered 404 for real, the case **Passed** and the note shows what the API said: *The API said: Not Found*.
 
-![The response case switched to Real API with the input pokemon changed to missingno](/media/en/test-response-real.webp)
+![The response case on Real API with no input changed: Won't run, with Use «…», Choose inputs… and Switch to Simulated](/media/en/test-blocked-fix.webp)
 
 A case by response set to **Real API** calls the API even when the run bar is on **Simulation**. See [Adjust a case](/test/adjust-cases/#run-a-response-case-against-the-real-api).
 
@@ -231,7 +229,7 @@ A case by response set to **Real API** calls the API even when the run bar is on
 
 ![Inputs of the happy path: quantity changed to 5, delivery omitted, the others with their default](/media/en/test-case-inputs.webp)
 
-**What you should see:** the case shows how many inputs it changes, for example **2 input(s) changed**, and its **Inputs** line reads `defaults + quantity = 5, without delivery`. The change applies to that case only. See [Adjust a case](/test/adjust-cases/).
+**What you should see:** the change applies to that case only. Press **Inputs** again to close them, then rest the pointer on the case name to read what it changes: `defaults + quantity = 5, without delivery`. See [Adjust a case](/test/adjust-cases/).
 
 ## Fixed data or new data on every run
 
@@ -258,14 +256,14 @@ A case by response set to **Real API** calls the API even when the run bar is on
 <Steps>
 
 1. In the run bar, click **Simulation** or **Real API**.
-2. Read the line at the top of the **Cases** tab. It says how many cases go **against the real API**, how many are **simulated** and how many **will not run**.
+2. Read the line at the top of the **Cases** tab. It says how many cases go **against the real API**, how many are **simulated** and how many **will not run**. Each group says it too, for example **1 needs inputs** or **2 need the real API**.
 3. Press **Run**.
 
 </Steps>
 
-**What you should see:** in **Simulation**, the **Data validation**, **Security** and **Custom data cases** show **Will not run**, with the reason. They need an API that can reject data.
+**What you should see:** in **Simulation**, the **Data validation** and **Security** cases, and the custom cases that change nothing in a step, say **Won't run:** with the reason and a button to fix it. They need an API that can reject data.
 
-![The Cases tab in Simulation: 3 simulated, 6 will not run, and each blocked case says why](/media/en/test-wont-run.webp)
+![The Cases tab in Simulation: the cases that need the real API say Won't run, with Use the real API](/media/en/test-wont-run.webp)
 
 See [Simulation](/test/simulation/).
 
@@ -329,7 +327,7 @@ See [Run](/test/run/#when-a-workflow-depends-on-another) and the recipe [Reuse a
 
 | Your API uses | How Luvin logs in |
 |---|---|
-| OAuth 2.0 with client credentials, as the PayPal example | Set it in the **Authorization** tab of the workflow. Luvin requests the token before the calls and renews it on its own. |
+| OAuth 2.0 with client credentials, as the PayPal workflows | Set it in the **Authorization** tab of the workflow. Luvin requests the token before the calls and renews it on its own. |
 | OAuth 2.0 where a person signs in | The run bar says *This workflow signs in with OAuth 2.0 to: …*. Press **Sign in**, or press **Run** and the sign-in opens first. If you cancel it, nothing runs. |
 | A login call of its own | Add the login as the first step and pass its token to the next steps. See [Pass the login token to the next steps](/authorization/token-from-login/). To share one login between several workflows, put it in a workflow of its own and make the others depend on it: it runs first, under **Preparation**. |
 
@@ -347,7 +345,7 @@ Every case ends with one of four verdicts and a reason. These four come from the
 
 The case did what it expected. For a rejection case, it means the API rejected the request.
 
-*Example:* `getProduct responds 404 → productNotFound` simulates a 404 and the action `productNotFound` ends the workflow, as the case expects (see the screenshot in [Each documented error response](#each-documented-error-response)).
+*Example:* **Responds 404** of `getProduct` simulates a 404 and the action `productNotFound` ends the workflow, as the case expects (see the screenshot in [Each documented error response](#each-documented-error-response)).
 
 ### Failed
 

@@ -23,7 +23,7 @@ La Pokédex no tiene credenciales y sus inputs van en la ruta de la URL, así qu
 
 ## 2. Abre un workflow con un caso de rechazo
 
-1. Abre el ejemplo de la Pokédex. Mira el [Inicio rápido](/es/get-started/quick-start/).
+1. Abre el ejemplo de la Pokédex. Si todavía no lo tienes, impórtalo: mira [Los archivos de la Pokédex y PayPal](/es/recipes/pokedex/).
 2. Haz clic en **Type explorer** en la barra lateral y abre la pestaña **Casos**.
 
 Su input `type` solo permite 18 nombres de tipo. Luvin generó el caso **"type" con un valor fuera del enum** en el grupo **Validación de datos**. Junto a él ves **Se espera rechazo** y **API real**.

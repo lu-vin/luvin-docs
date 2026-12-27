@@ -104,7 +104,7 @@ The marks disappear.
 
 | Message | Level | What it means | Fix |
 |---|---|---|---|
-| *This is Swagger 2.0: Luvin works with OpenAPI 3.x; consider migrating it.* | Warning | The file starts with `swagger: '2.0'`. Luvin opens it, but bodies, schemas and servers are written differently in 2.0, so parts of it may not work. | Convert it to OpenAPI 3. Many editors and command-line tools do this. |
+| *This is Swagger 2.0: Luvin works with OpenAPI 3.x; consider migrating it.* | Warning | The file starts with `swagger: '2.0'`. Luvin opens it, shows it, tries it and generates requests from it as if it were 3.0, without changing the file. It is not validated, and the steps of a workflow read it as written, where bodies, schemas and servers differ from 3.x, so parts of a workflow may not work. | Convert it to OpenAPI 3. Many editors and command-line tools do this. |
 | *OpenAPI version “x”: 3.x is expected.* | Warning | `openapi:` has a value that is not 3.something. | Write `openapi: 3.0.3` or the 3.x version your contract follows. |
 | *AsyncAPI version “x”: 2.x or 3.x is expected.* | Warning | `asyncapi:` has another version. | Write `asyncapi: 3.0.0` or a 2.x version. |
 | *The info section is missing (contract title and version).* | Warning | There is no `info`. | Add `info` with `title` and `version`. |

@@ -7,7 +7,7 @@ sidebar:
 
 import { Steps, Tabs, TabItem, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-The **Variables** tab of a request saves values from its response, such as a token or the id of what you just created. Each value becomes a `{{name}}` you can use in the next requests, in the runner and in workflow runs. Use it whenever one call needs something the previous call returned.
+The **Save from response** tab of a request saves values from its response, such as a token or the id of what you just created. Each value becomes a `{{name}}` you can use in the next requests, in the runner and in workflow runs. Use it whenever one call needs something the previous call returned.
 
 ## Example: save the login token only when it responds 200
 
@@ -24,7 +24,7 @@ You want `{{token}}` for the next requests, but only from a successful login: a 
 <Steps>
 
 1. Open the request **Log in** and press **Send** (⌘/Ctrl + Enter) once, so Luvin knows its response.
-2. Click the **Variables** tab. Below **Variable**, **From the last response:** offers the fields of the body.
+2. Click the **Save from response** tab. Below **Variable**, **From the last response:** offers the fields of the body.
 3. Click `access_token`. A row appears: `access_token` ← `$response.body#/access_token`, with the lock on, because the name is a credential.
 4. Change the name to `token`.
 5. Click **Always**, in the **When** column, and choose **If it responds 200**.
@@ -36,7 +36,7 @@ You want `{{token}}` for the next requests, but only from a successful login: a 
 
 If the login answers `401`, `{{token}}` keeps the value it had, and **Saved variables** says *token: not saved (it responded 401)*.
 
-![The Variables tab of Log in: the row token ← $response.body#/accessToken, with If it responds 200 in the When column and the lock on, and the note The login token needs no script](/media/en/request-vars-token.webp)
+![The Save from response tab of Log in: the row token ← $response.body#/accessToken, with If it responds 200 in the When column and the lock on, and the note The login token needs no script](/media/en/request-vars-token.webp)
 
 <Aside type="tip" title="From the response itself">
 Right-click a value in the response body, a header or a cookie and choose **Save as variable…**: with **Every time it is sent**, Luvin adds the row for you and offers the requests that send that value by hand. See [Turn a value into a variable](/environments/convert-to-variable/#from-a-response).
@@ -44,7 +44,7 @@ Right-click a value in the response body, a header or a cookie and choose **Save
 
 ## The row, field by field
 
-Each row of the **Variables** tab reads, from left to right:
+Each row of the **Save from response** tab reads, from left to right:
 
 | Part | What it is |
 |---|---|
@@ -57,9 +57,15 @@ Each row of the **Variables** tab reads, from left to right:
 | Lock (**Secret**) | Masks the value outside the response. Its tooltip says **Mark as secret (a token, for example)**, or **Secret: its value is not shown (masked in what was sent and in the history)** when it is on. A new row whose name is a credential, such as `token` or `password`, starts with the lock on. |
 | Trash (**Delete**) | Removes the row. |
 
-The number on the **Variables** tab counts the rows that are active and have a name.
+The number on the **Save from response** tab counts the rows that are active and have a name.
 
-![The Variables tab of GET products with two active rows: firstSku ← $response.body#/items/0/sku, previewing SKU-100, and total ← $response.body#/total, previewing 10, both with When on Always; each has its lock and trash icons, and the + Variable button is below](/media/en/request-vars.webp)
+### Expressions at hand
+
+Above the rows, **Expressions** lists the expressions you can use: `$statusCode`, `$response.header.`, `$response.body#/`, `$request.header.`, `$request.query.`, `$request.body#/`, `$url` and `$method`. Point at one to read what it reads. Click one and it goes into the field you are writing in, or into a new row. They are the same expressions as in a workflow.
+
+Point at the **ⓘ** next to **Saved values** to read what the tab is for.
+
+![The Save from response tab of GET products with two active rows: firstSku ← $response.body#/items/0/sku, previewing SKU-100, and total ← $response.body#/total, previewing 10, both with When on Always; each has its lock and trash icons, and the + Variable button is below](/media/en/request-vars.webp)
 
 ### Name rules
 
@@ -113,7 +119,7 @@ With another response, the variable keeps its value: the menu says *With another
 
 The condition is an Arazzo condition, the same as the success criteria of a workflow step. A condition written by hand in the file that the menu does not offer, such as `$statusCode == 200 && $response.header.x-env == "qa"`, shows as **If it holds: …** and works the same. See [Criteria](/reference/criteria/).
 
-![The When menu of a row of the Variables tab, open, with Always, If it responds 2xx, If it responds 200 and If it responds…, and the hint With another response (a 401), the variable keeps its value](/media/en/request-vars-when.webp)
+![The When menu of a row of the Save from response tab, open, with Always, If it responds 2xx, If it responds 200 and If it responds…, and the hint With another response (a 401), the variable keeps its value](/media/en/request-vars-when.webp)
 
 ## What value is saved
 
@@ -134,9 +140,9 @@ Mark a row as secret for tokens, keys and any value you do not want on screen or
 
 | Where | Masked |
 |---|---|
-| The preview of the **Variables** tab | Yes |
+| The preview of the **Save from response** tab | Yes |
 | **Saved variables**, in the **Checks** tab of the response | Yes |
-| **Saved now**, in the **Variables** tab | Yes, and its tooltip does not show it |
+| **Saved now**, in the **Save from response** tab | Yes, and its tooltip does not show it |
 | The **Sent request** of the next requests that use it | Yes |
 | The history: the request, its response and the runner runs | Yes, also inside the body and the headers |
 | **Network**, in Dev Tools | Yes |
@@ -160,9 +166,9 @@ Saved values are kept **in memory** while the collection is open.
 
 A [script](/requests/scripts/) that saves with `lu.set` works differently: it keeps a current value on this computer, which survives closing the app. See [Variables a script saves](/requests/scripts/#variables-a-script-saves).
 
-The **Variables** tab of any request lists them under **Saved now**, with the note **from every request in the collection**. Each line shows `{{name}}` and its value (point at it to read it whole, except for secrets). Click **Clear all** to forget every value. The list appears only when there is at least one saved value.
+The **Save from response** tab of any request lists them under **Saved now**, with the note **from every request in the collection**. Each line shows `{{name}}` and its value (point at it to read it whole, except for secrets). Click **Clear all** to forget every value. The list appears only when there is at least one saved value.
 
-![The Variables tab after a send: the Saved now box, from every request in the collection, lists firstSku with SKU-100 and total with 10, with Clear all](/media/en/request-vars-runtime.webp)
+![The Save from response tab after a send: the Saved now box, from every request in the collection, lists firstSku with SKU-100 and total with 10, with Clear all](/media/en/request-vars-runtime.webp)
 
 ## Use them
 
@@ -184,7 +190,7 @@ A saved value always wins over an environment variable with the same name. To go
 
 A workflow run sees the saved values on top of the environment's variables: in the base URLs, the credentials, the inputs and the data of each case. A secret saved value is masked in the results. Workflows have their own way of passing data between steps: see [Connect data between steps](/design/wire-data/).
 
-The same applies to **Try it out** in a contract. See [Try one operation](/contracts/try-it-out/).
+The same applies to **Try** in a contract. See [Try one operation](/contracts/try-it-out/).
 
 ### In the runner
 

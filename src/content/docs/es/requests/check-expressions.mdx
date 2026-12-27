@@ -7,7 +7,7 @@ sidebar:
 
 import { Steps, Tabs, TabItem, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Una expresión dice qué parte de la respuesta leer: el status, un header, un campo del body. Las mismas expresiones sirven en la pestaña **Variables** (qué guardar) y en la pestaña **Comprobaciones** (qué comprobar). Son caminos cortos, no código.
+Una expresión dice qué parte de la respuesta leer: el status, un header, un campo del body. Las mismas expresiones sirven en la pestaña **Guardar de la respuesta** (qué guardar) y en la pestaña **Comprobaciones** (qué comprobar). Son caminos cortos, no código.
 
 Son **expresiones de Arazzo**, del estándar abierto Arazzo: las mismas que usa un paso de un workflow en sus outputs y en sus criterios de éxito, y las mismas que lee un script con [`lu.response.get`](/es/requests/scripts-api/#expresiones-de-arazzo). Una expresión que escribes para un request funciona igual en un workflow.
 
@@ -128,7 +128,7 @@ Qué pasa entonces:
 
 | En | Resultado |
 |---|---|
-| **Variables** | El valor no se guarda y la variable conserva su valor anterior. La respuesta dice **no estaba en la respuesta** y el chip junto al status se pone rojo. La vista previa de la fila dice **no está en la última respuesta**. |
+| **Guardar de la respuesta** | El valor no se guarda y la variable conserva su valor anterior. La respuesta dice **no estaba en la respuesta** y el chip junto al status se pone rojo. La vista previa de la fila dice **no está en la última respuesta**. |
 | **Comprobaciones** | La fila que falló dice **Llegó: (no está)**. **existe**, **es null**, las de tipo, **es igual a**, **contiene**, **empieza con**, **termina con** y **tiene N elementos** fallan. **no existe**, **está vacío**, **no es igual a** y **no contiene** pasan. **es mayor que** y similares fallan con **No son números**. **coincide con (regex)** lee un texto vacío, así que un patrón como `.*` igual pasa. |
 
 Un camino que lee `null` sí está: `$response.body#/discount` **existe** y **es null**.
@@ -142,7 +142,7 @@ Un camino que lee `null` sí está: `$response.body#/discount` **existe** y **es
 | `$response.headers.content-type` | `$response.header.content-type` |
 | `$response.body#/tags/{{i}}` | Un índice por comprobación, como `$response.body#/tags/0` |
 
-En **Variables**, la vista previa de la fila dice **expresión no válida**; apunta para leer el mensaje. En **Comprobaciones**, la fila falla con el mensaje.
+En **Guardar de la respuesta**, la vista previa de la fila dice **expresión no válida**; apunta para leer el mensaje. En **Comprobaciones**, la fila falla con el mensaje.
 
 Las expresiones no admiten `{{variables}}`. Solo el valor esperado de una comprobación las admite.
 

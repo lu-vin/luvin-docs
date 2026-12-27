@@ -1,6 +1,6 @@
 ---
 title: Step-by-step conflicts
-description: When your changes and the incoming ones touch the same step, Luvin combines what does not clash and asks only about that step, in three columns.
+description: When you and someone else changed the same thing, Luvin combines what does not clash and asks only about what does, per step, or shows the whole file in three columns.
 sidebar:
   order: 5
 ---
@@ -15,7 +15,9 @@ You added a language header with `$inputs.lang` and a new step to «Pokemon card
 
 Luvin opens the **Conflict · Pokemon card** tab:
 
-![The Conflict tab of Pokemon card: what happened (you and Ana changed step 1's header, the rest was combined automatically) and the buttons Resolve step by step, Keep mine, Keep Ana's and Open the file; at the top, the Merge in progress banner](/media/en/git-conflict.webp)
+![The Conflict tab of Pokemon card: what happened (you and Ana changed step 1's header, the rest was combined automatically) and the buttons Resolve step by step, Keep mine, Keep Ana Rojas's and Open the file; at the top, the Merge in progress banner, and on the left the Commit window with the conflict](/media/en/git-conflict.webp)
+
+**What happened** says, in words, what you did, what the other side did and how much was combined automatically.
 
 ## Resolve step by step
 
@@ -24,28 +26,47 @@ Luvin opens the **Conflict · Pokemon card** tab:
 1. In the conflict tab, click **Resolve step by step…**.
 2. On each row, choose **Use this** on the side you want: **yours** on the left or **the incoming one** on the right. The result is in the middle, and below it what Luvin already combined.
 3. Click **Mark as resolved**. Luvin writes the result over your version, without touching its comments or its formatting.
-4. When no conflicts are left, click **Finish the merge** in the **Commit** panel. You can change the merge message first.
+4. When no conflicts are left, click **Finish the merge** in the **Commit** window. You can change the merge message first.
 
 </Steps>
 
-![The Resolve step by step dialog with three columns: yours (feature/battle-tests), the result and Ana's (main), with step 1 chosen from your side and step 5 combined automatically](/media/en/git-conflict-resolve.webp)
+![The Resolve step by step dialog with three columns: yours (feature/battle-tests on this computer), the result and Ana Rojas's (main), with step 1 from your side and step 5 combined automatically](/media/en/git-conflict-resolve.webp)
+
+Each column says whose it is. In a merge or a pull: **Yours** with your branch «on this computer», and the incoming side with its author and branch. In a rebase: **Yours** with your commit, and **Incoming** with the branch you rebase onto. In a cherry-pick or a revert: the commit and its author.
 
 In Luvin's other files (requests, environments, cases and authorization), the conflict is **per field**: a header, a variable, a case.
 
+## The whole file in three columns
+
+**Open the file** shows the whole file in three columns: yours on the left, the result in the middle (what gets saved) and the incoming side on the right.
+
+![The conflict of pokemon.arazzo.yaml in three columns: Yours, Result and Ana Rojas's, with 1 conflict, Previous and Next, Use all of mine and Use all of Ana's](/media/en/git-conflict-file.webp)
+
+<Steps>
+
+1. The bar says how many conflicts there are: what does not clash is already in the result. Go from one to another with **Previous** and **Next**.
+2. In each conflict, the arrows move a side into the result and **×** discards it. You can use both sides: one goes below the other. You can also type in the result.
+3. **Use all of mine** or **Use all of Ana's** decides every conflict at once.
+4. When nothing is left to decide, click **Save and mark resolved**. Until then, it says how many conflicts are left.
+
+</Steps>
+
+This is also the way for a file Luvin does not understand.
+
 ## Other ways to resolve
 
-- **Keep mine** or **Keep …'s**: for the whole file.
-- **Open the file**: the text with git's markers, to merge it by hand. Saving it without markers resolves it. This is the way for a file Luvin does not understand.
+- **Keep mine** or **Keep Ana Rojas's**: for the whole file.
+- **Resolve…** next to each file in the **Commit** window opens its conflict tab.
 
 A conflict inside `.luvin/` never reaches you: Luvin joins both sides by id and calculates again what changed on both. See [What Luvin derives](/workspaces/files/#what-luvin-derives-luvin).
 
 ## While the conflict lasts
 
-- **A banner at the top** says what is in progress and where: «Merge in progress: 1 conflict in «Pokemon card». Luvin does not run that workflow until it is resolved».
-- **The Commit panel** changes: it lists the **Conflicts** («both changed step 1 · Resolve…») and what was **Combined by git**, and its buttons become **Cancel the merge** and **Finish the merge**. Finish turns on when nothing is left to resolve.
-- **Cancel** returns your files and your branch to how they were before it started.
+- **A banner at the top** says what is in progress and where: «Merge in progress: 1 conflict in «Pokemon card». Luvin does not run that workflow until it is resolved.», with **Resolve…**. When none are left, it says so with **Go to the panel**.
+- **The Commit window** changes its title to **Merge in progress**. It lists the **Conflicts** («both changed step 1», with **Resolve…**) and what was **Combined by git**, shows the merge message, and its buttons become **Cancel the merge** and **Finish the merge**. **Finish the merge** turns on when nothing is left to resolve.
+- **Cancel the merge** returns your files and your branch to how they were before it started. What you already resolved is lost.
 
-The same happens when you **pull**, or with a **cherry-pick** or a **revert**. With a cherry-pick or a revert the buttons are **Cancel** and **Continue**. If you keep yours and nothing is left to apply, Luvin skips that commit.
+The same happens when you **pull**, or with a **cherry-pick** or a **revert**: then the buttons are **Cancel the cherry-pick** (or **Cancel the revert**) and **Continue**. In a rebase, see [A rebase that stopped](/git/rebase/#a-rebase-that-stopped).
 
 <Aside type="tip" title="A conflict with a teammate">
 If you both work on the same branch, the conflict shows up when you **pull**: Luvin combines what does not clash, asks you about the step and, after you finish, you push the merge so your teammate can pull it.
@@ -54,6 +75,6 @@ If you both work on the same branch, the conflict shows up when you **pull**: Lu
 ## Next
 
 <CardGrid>
-  <LinkCard title="Rebase and interactive rebase" href="/git/rebase/" />
+  <LinkCard title="Rebase and rewrite history" href="/git/rebase/" />
   <LinkCard title="See changes in words" href="/git/changes/" />
 </CardGrid>

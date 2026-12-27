@@ -10,10 +10,10 @@ import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components'
 Un contrato que agregas a la colección, como el `partners.openapi.yaml` que mantiene el equipo de la API, es **el contrato del equipo**. Cuando generas requests desde él, cada request recuerda de qué operación salió. Desde ese momento:
 
 - Un workflow que usa esos requests llama a las operaciones del contrato del equipo, no a una copia.
-- La pestaña **Contrato** del request muestra la operación y avisa cuando el request y el contrato ya no dicen lo mismo.
+- La pestaña **Docs** del request, en **Editar**, muestra la operación y avisa cuando el request y el contrato ya no dicen lo mismo.
 - **Luvin nunca escribe el contrato del equipo.** Lo lee para comparar y para armar el workflow. Si lo que está mal es el contrato, se cambia en su repositorio.
 
-![La pestaña Contrato de un request que salió del contrato del equipo](/media/es/team-request-contract.webp)
+![La pestaña Docs de un request que salió del contrato del equipo, en Editar, con Operación en el contrato a la derecha](/media/es/team-request-contract.webp)
 
 ## Generar requests que recuerdan su operación
 
@@ -87,9 +87,9 @@ Pulsa **Deshacer** en el aviso para dejar el workflow y el contrato armado como 
 
 Cuando desvinculas un request, el paso que lo usa vuelve al contrato que arma Luvin con los requests de su carpeta, y el aviso lo dice también.
 
-## La pestaña Contrato del request
+## En la pestaña Docs del request
 
-Abre el request y elige la pestaña **Contrato**. Para un request vinculado muestra:
+Abre el request, elige la pestaña **Docs** y luego **Editar**. Para un request vinculado, la columna de la derecha muestra:
 
 | Parte | Qué muestra |
 |---|---|
@@ -104,8 +104,8 @@ Desde aquí también puedes **Vincular con otra operación…** o **Desvincular*
 El equipo actualiza su contrato y tú lo recibes con un `git pull`, o editas el request. Luvin compara de nuevo el request con su operación y marca las diferencias:
 
 - Un punto junto al request en el árbol, con un tooltip que dice cuántas diferencias tiene.
-- Un punto en la pestaña **Contrato** del request.
-- Arriba de la pestaña, la tarjeta **Diferencias con el contrato**, con la versión que cambió: *El contrato cambió en partners.openapi.yaml (versión 2.3.0 → 2.4.0).*
+- Una marca en la pestaña **Docs** del request.
+- Arriba de la columna de la derecha, la tarjeta **Diferencias con el contrato**, con la versión que cambió: *El contrato cambió en partners.openapi.yaml (versión 2.3.0 → 2.4.0).*
 
 ![Las diferencias de un request con su contrato, con Usar lo del contrato y Es a propósito](/media/es/team-differences.webp)
 
@@ -138,13 +138,13 @@ Si el contrato ya no tiene la operación del request, la pestaña lo dice: *El c
 
 ## Vincular o desvincular a mano
 
-Un request que Luvin no vinculó solo, por ejemplo uno escrito a mano con otra variable como `{{partnersQa}}`, se ve igual que antes. Su pestaña **Contrato** ofrece **Vincular con una operación de un contrato del equipo…**.
+Un request que Luvin no vinculó solo, por ejemplo uno escrito a mano con otra variable como `{{partnersQa}}`, se ve igual que antes. Su pestaña **Docs**, en **Editar**, ofrece **Vincular con una operación de un contrato del equipo…**.
 
 ![Un request sin vínculo, con el botón para vincularlo con una operación](/media/es/team-unlinked.webp)
 
 <Steps>
 
-1. Abre el request y elige la pestaña **Contrato**.
+1. Abre el request, elige la pestaña **Docs** y luego **Editar**.
 2. Pulsa **Vincular con una operación de un contrato del equipo…** (o **Vincular con otra operación…** si ya está vinculado).
 3. Elige el **Contrato**. La operación que coincide en método y ruta aparece primero, con *Coincide en método y ruta*. Usa **Buscar por ruta o nombre** para encontrar otra.
 4. Pulsa **Vincular**.
@@ -165,7 +165,7 @@ Ninguna acción de Luvin escribe un contrato OpenAPI o AsyncAPI que no haya arma
 
 <CardGrid>
   <LinkCard title="Generar requests desde un contrato" href="/es/requests/generate-from-contract/" />
-  <LinkCard title="La pestaña Contrato del request" href="/es/requests/contract/" />
+  <LinkCard title="Documentar un request: la pestaña Docs" href="/es/requests/contract/" />
   <LinkCard title="Contratos desde tus requests" href="/es/contracts/from-requests/" />
   <LinkCard title="Operaciones y pasos" href="/es/contracts/operations-and-steps/" />
   <LinkCard title="Cuando cambia el request o el contrato" href="/es/design/step-follows/" />

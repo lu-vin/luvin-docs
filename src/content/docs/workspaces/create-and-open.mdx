@@ -1,15 +1,17 @@
 ---
 title: Create and open a workspace
-description: Create a workspace in a folder, open an existing one, come back to the last one, and rename, switch or close it.
+description: Create a workspace in a folder, open an existing one, come back to any workspace you opened on this computer, and switch, rename or close it.
 sidebar:
   order: 2
 ---
 
 import { Steps, Tabs, TabItem, Aside, Badge, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Every session starts on the welcome screen: you create a workspace, open one, or try an example. This page covers the workspace itself. To add collections to it, see [Collections](/workspaces/collections/).
+Every session starts on the welcome screen: you go back to a workspace you already have, create one, clone your team's repository or open a folder. This page covers the workspace itself. To add collections to it, see [Collections](/workspaces/collections/).
 
-![The welcome screen with the options to try the example, create a workspace and take the guided tour](/media/en/welcome.webp)
+![The welcome screen the first time: Welcome to Luvin, the line You don’t have any workspaces on this computer yet, and the cards Create a workspace (highlighted), Clone a repository and Open a workspace](/media/en/welcome.webp)
+
+To clone a repository, see [Clone a repository](/git/clone/). **Open files without a workspace**, at the bottom, opens loose files: see [Without a workspace](/workspaces/without-workspace/).
 
 ## Where a workspace lives
 
@@ -45,7 +47,7 @@ collections: []
 
 <Steps>
 
-1. On the welcome screen, click **Open a workspace**.
+1. On the welcome screen, click **Open a workspace** (**Open another workspace** once you have opened one on this computer).
 2. A folder dialog opens. Pick the workspace folder, the one that has a `luvin.yaml`.
 
 </Steps>
@@ -68,30 +70,59 @@ When Luvin asks, you can also click **Create a workspace in «tests»** (with th
 
 The notice closes with its **×** button.
 
-## Open the last workspace
+## Come back to a workspace
 
-Luvin remembers the last workspace you opened. The welcome screen shows it first, as **Open “Shop tests”**, with its place below. One click opens it.
+Luvin remembers the workspaces you open, create, clone or rename on this computer, up to 20. The welcome screen lists them, so you go back to any of them with one click.
 
-<Aside type="note">
-Luvin remembers only the last one. To go back to an older workspace, use **Open a workspace**.
-</Aside>
+![The welcome screen with Open “Shop tests” as the last workspace, Other workspaces on this computer with Payments QA, Old demo marked Not found at ~/Desktop/old-demo with Find… and Remove from list, and Partners portal, and the cards Create a workspace, Clone a repository and Open another workspace](/media/en/welcome-recent.webp)
+
+- **The last one comes first**, as **Open “Shop tests”**, with **Your last workspace**, its folder and when you opened it. It has the focus: press Enter to open it.
+- **Other workspaces**, with **on this computer** next to it, lists the three you opened most recently after that one. Each row has the name, the folder and when you opened it. Click a row to open that workspace.
+- **See all 4** (with the number) shows the whole list, with the box **Search by name or folder**. The search ignores accents and capitals: `clinica` finds **Clínica**. **See less** goes back to three. When nothing matches, it says *No workspace matches “…”*.
+- A folder inside your home folder starts with `~`, such as `~/Documents/Luvin/shop-tests`. A long folder is cut on the left, so you always see its last part. Point at it to read the full path.
+- In the last 7 days, the time reads like **2 hours ago** or **yesterday**. Before that, it shows the day, such as **Dec 18**, with the year only when it is not this year. Point at it for the exact date.
+
+The **⋯** of a row, or a right-click on it, offers **Show in Finder** (**Show in file explorer** on Windows) and **Remove from list**.
+
+The list stays on this computer. It never goes into the workspace, a collection, git or anything you publish. A workspace you never opened here is not in the list: open it once with **Open another workspace**, or clone it.
+
+### A workspace that is not there any more
+
+If a folder was moved or deleted, its row turns amber and says, for example, *Not found at ~/Desktop/old-demo: was it moved or deleted?* A click does not open it. Instead it has two buttons:
+
+| Button | What it does |
+|---|---|
+| **Find…** | Opens the folder dialog. If you pick the same workspace in its new place, it opens and its row moves to the new folder. If you pick another workspace, that one opens and the row that is not there stays in the list. |
+| **Remove from list** | Takes the row out of the list. Luvin stops reading that folder. Nothing is deleted from the disk. |
+
+When the last workspace is the one that is not there, the highlighted card at the top says the same and has the same two buttons. The list shows right away and Luvin checks the folders while you look at it: if you click a row before that, and its folder is gone, the row is marked and the welcome screen says *The workspace wasn’t found at …: was it moved or deleted? Use “Find…” on its row to choose its new folder.*
+
+### The first time
+
+With no workspaces on this computer yet, there is no list. The welcome screen says *You don’t have any workspaces on this computer yet. Create one, clone your team’s or open a folder you already have.* **Create a workspace** is highlighted and has the focus, so Enter starts it. The third card reads **Open a workspace**; once the list has a workspace, it reads **Open another workspace**.
 
 ## Switch, rename and close
 
-The name of the workspace is at the top left of the window. Click it to open the menu **Workspace options**. Below the name you see where it is.
+The name of the workspace is at the top left of the window. Click it to open the menu **Workspace options**. At the top of the menu you see the name and where it is, starting with `~` when it is inside your home folder.
+
+![The Workspace options menu of Shop tests: Rename workspace, Show in Finder, Switch to with Payments QA, Old demo and Partners portal, See all workspaces (5)…, Close and switch workspace and Delete workspace…](/media/en/workspace-switch-menu.webp)
 
 | Menu item | What it does |
 |---|---|
 | **Rename workspace** | The name becomes a text box. Type the new name and press Enter. Escape cancels. The folder on disk is renamed too. See [Rename a workspace](#rename-a-workspace). |
 | **Show in Finder** (**Show in file explorer** on Windows) | Opens the folder in your file manager. |
+| **Switch to** | The three workspaces you opened most recently, other than the open one, each with its folder and when you opened it. Choosing one saves, closes this workspace and opens that one, without going through the welcome screen. A folder that is not there shows *Not found at …* in amber and cannot be chosen: find it or remove it on the welcome screen. With no other workspace on this computer, this section is not there. |
+| **See all workspaces (5)…** | The number counts every workspace of the list, the open one too. Closes the workspace and opens the welcome screen with the whole list and its search. |
 | **Close and switch workspace** | Saves, closes the workspace and goes back to the welcome screen. Open or create another there. |
 | **Delete workspace…** | Deletes the whole workspace. Asks you to confirm. |
+
+To go to another workspace:
 
 <Steps>
 
 1. Click the workspace name at the top left.
-2. Choose **Close and switch workspace**. Everything is already saved in its files.
-3. On the welcome screen, open or create the other workspace.
+2. Under **Switch to**, click the workspace. Everything is already saved in its files.
+3. If it is not among the three, choose **See all workspaces (5)…** and pick it on the welcome screen, or use **Open another workspace** there.
 
 </Steps>
 
@@ -105,11 +136,10 @@ Renaming a workspace changes its name in `luvin.yaml` and renames its folder, in
 - The secrets and the history kept on this computer move with it, and the open collection opens again from the new folder.
 - If a folder with that name already exists next to the workspace, nothing changes: the save state at the top reads **Save failed**, and pointing at it shows *The workspace couldn’t be renamed:* with the reason. Luvin never writes over another folder.
 - A workspace whose folder still has its old name, because it was renamed with an older version, is fixed by confirming the same name again: open **Rename workspace** and press Enter.
-- The workspaces that come with the app, such as the examples and the tour, keep their folder.
 
 ### What Delete workspace does
 
-The folder goes to the Trash (**Move to Trash**) with all its collections. You can restore it from there. Its secrets on this computer are deleted.
+The folder goes to the Trash (**Move to Trash**) with all its collections. You can restore it from there. Its secrets on this computer are deleted, and it leaves the list of workspaces on the welcome screen.
 
 ## Related
 

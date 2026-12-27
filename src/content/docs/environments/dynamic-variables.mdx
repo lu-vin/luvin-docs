@@ -57,14 +57,14 @@ Both are replaced in the same places and the same way. The difference is the nam
 - In the **Inputs** tab and in the data of each case, in the **Cases** tab.
 - In the value of a parameter or of a body field of a step, and in the Arazzo YAML, in quotes.
 - In single requests: URL, params, headers, body and authorization.
-- In the base URLs and credentials of the environment.
+- In the values of the **Variables** tab of the environment, and in the **Value** of the contract cards in its **Authorization** tab.
 - Inside the value of an environment variable: a variable `orderRef` with the value `ORD-{{$randomInt}}` gives a new reference every time.
 
-A real fragment from the PayPal example, which sends a new idempotency key on every run:
+This parameter of a step sends a new idempotency key on every run:
 
-```yaml title="paypal.arazzo.yaml"
+```yaml title="shop.arazzo.yaml"
 requestId:
-  name: PayPal-Request-Id
+  name: Idempotency-Key
   in: header
   value: '{{$randomUUID}}'
 ```
@@ -79,7 +79,7 @@ Each occurrence is new, so two steps that write `{{$guid}}` send two different v
 | An input of the workflow | Once per case, before the first step | Every step that reads `$inputs.name` |
 | The value of an environment variable | Every time the variable is used | Nobody: each use is new |
 
-The Pokédex example uses an input: the `correlationId` input of **Register sighting** is `{{$guid}}`, and both the step that publishes and the step that waits use `$inputs.correlationId`.
+For example, set the `correlationId` input of a workflow to `{{$guid}}`. The step that publishes an event and the step that waits for it both use `$inputs.correlationId`, so they see the same value.
 
 To reuse a value an API returned, such as the id of the customer it created, use the step's outputs instead. See [Connect data between steps](/design/wire-data/).
 

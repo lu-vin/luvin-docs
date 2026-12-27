@@ -1,10 +1,11 @@
+// (Sobre la colección «Shop» de la API local: los ejemplos incluidos ya no vienen con la app.)
 // El menú de métodos del request: cada uno con su color y, al final, «Escribe otro método» (QUERY…).
 export default (ctx) => {
-  const { ES, T, freshPage, shot, settle, openPokedex } = ctx
+  const { ES, T, freshPage, shot, settle, openShop } = ctx
   return {
     async 'request-methods'() {
       const page = await freshPage()
-      await openPokedex(page)
+      await openShop(page)
       await page.locator('.tree-add', { hasText: T.newRequest }).click()
       await page.locator('.nr-card[data-kind="http"]').click()
       await page.locator('.rq-url').fill('https://pokeapi.co/api/v2/pokemon/pikachu')

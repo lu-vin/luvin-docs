@@ -1,21 +1,22 @@
 ---
 title: Copiar o mover a otra colección
-description: Copia o mueve un request, una carpeta de requests o un archivo Arazzo a otra colección del workspace. Llega con lo que necesita, y un diálogo dice qué va y qué revisar antes.
+description: Copia o mueve requests, carpetas de requests o un archivo Arazzo a otra colección del workspace, uno o varios a la vez. Llegan con lo que necesitan, y un diálogo dice qué va y qué revisar antes.
 sidebar:
   order: 3.5
 ---
 
 import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Puedes copiar o mover un request, una carpeta de requests o un archivo Arazzo a otra colección del mismo workspace. Llega con lo que necesita: un request conserva sus variables y sus secretos, y un workflow conserva sus casos, su autorización y sus contratos. Antes de escribir nada, un diálogo dice qué va, qué se queda y qué revisar.
+Puedes copiar o mover un request, una carpeta de requests o un archivo Arazzo a otra colección del mismo workspace, y varios requests y carpetas a la vez. Llega con lo que necesita: un request conserva sus variables y sus secretos, y un workflow conserva sus casos, su autorización y sus contratos. Antes de escribir nada, un diálogo dice qué va, qué se queda y qué revisar.
 
 ![El menú ⋯ de un archivo Arazzo con Copiar a otra colección abierto y las colecciones del workspace](/media/es/transfer-menu.webp)
 
 | Puedes copiar o mover | Desde |
 |---|---|
-| Un request | Su menú **⋯**, o arrastrándolo |
-| Una carpeta de requests, con todo lo que tiene | Su menú **⋯**, o arrastrándola |
-| Un archivo Arazzo, con todos sus workflows | Su menú **⋯**, o arrastrándolo |
+| Un request | Su menú **⋯** o el clic derecho, arrastrándolo, o cortándolo o copiándolo y pegándolo en la otra colección |
+| Una carpeta de requests, con todo lo que tiene | Su menú **⋯** o el clic derecho, arrastrándola, o cortándola o copiándola y pegándola en la otra colección |
+| Varios requests y carpetas | El menú de la selección, arrastrando la selección, o cortándola o copiándola y pegándola en la otra colección. Consulta [Elegir varios requests y carpetas](/es/workspaces/organize-requests/). |
+| Un archivo Arazzo, con todos sus workflows | Su menú **⋯** o el clic derecho, o arrastrándolo |
 
 Para llevar una colección a otro workspace o a otro equipo, usa [Exportar e importar una colección](/es/workspaces/export-import/).
 
@@ -23,7 +24,7 @@ Para llevar una colección a otro workspace o a otro equipo, usa [Exportar e imp
 
 <Steps>
 
-1. En la barra lateral, abre el menú **⋯** del request, de la carpeta o del archivo Arazzo.
+1. En la barra lateral, abre el menú **⋯** del request, de la carpeta o del archivo Arazzo, o haz clic derecho en él. Para varios, elígelos y haz clic derecho en uno de ellos.
 2. Elige **Copiar a otra colección** o **Mover a otra colección**. Se abre la lista de las otras colecciones del workspace, bajo **Colecciones de «Demo»**.
 3. Haz clic en la colección. Se abre el diálogo.
 4. Léelo y haz clic en **Copiar a Partners** (o **Mover a Partners**).
@@ -35,18 +36,30 @@ Las opciones solo aparecen cuando el workspace tiene más de una colección.
 
 ## Arrastrando
 
-Arrastra el request, la carpeta o el archivo Arazzo sobre el nombre de otra colección en la barra lateral. La fila se marca mientras estás encima.
+Arrastra el request, la carpeta, la selección o el archivo Arazzo sobre el nombre de otra colección en la barra lateral. La fila se marca mientras estás encima.
 
 - Al soltar, se **mueve**, como entre carpetas.
 - Mantén **⌥** (**Alt** en Windows) al soltar para **copiarlo**.
 
 Antes de cambiar nada se abre el mismo diálogo.
 
+## Cortando o copiando
+
+<Steps>
+
+1. Elige los requests y carpetas, y elige **Cortar** o **Copiar** en su menú, o pulsa **⌘X** o **⌘C** con el foco en el árbol.
+2. Abre la otra colección.
+3. Haz clic derecho en una carpeta (o en la sección **REQUESTS**) y elige **Pegar 3 requests aquí**, o pulsa **⌘V** en una de sus filas.
+
+</Steps>
+
+Cortar mueve y copiar copia. Antes de cambiar nada se abre el mismo diálogo, y lo que pegas queda en lo alto de **REQUESTS**, como con el menú. Consulta [Cortar, copiar y pegar](/es/workspaces/organize-requests/#cortar-copiar-y-pegar).
+
 ## El diálogo
 
 ![El diálogo Copiar «shop.arazzo.yaml» a «Partners» con Va, Se queda en «Shop» y Revisa](/media/es/transfer-dialog.webp)
 
-Tiene tres partes:
+Con varios requests y carpetas, un solo diálogo muestra qué va, qué se queda y qué revisar para todos. Tiene tres partes:
 
 - **Va**: lo que se copia o se mueve.
 - **Se queda en «Shop»**: lo que no viaja. Al copiar, el original se queda. Los resultados y el historial se quedan siempre.

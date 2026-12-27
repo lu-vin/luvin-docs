@@ -62,6 +62,8 @@ The next step, `getSpecies`, reads `id` and calls `/pokemon-species/25`, which a
 | Response cases, such as `getPokemon responds 404 → pokemonNotFound` | The example of the `404`, so the action sees a realistic error body. |
 | Messaging steps (AsyncAPI) | The examples of the message. See [AsyncAPI contracts](/contracts/asyncapi/). |
 | Mock servers created from a contract | One route per documented status of each operation, each with its example. See [Create a mock server](/mocks/create/). |
+| The view of the contract | The **Example** of each body, response and message. Without one, the one Luvin builds, with the line *The contract has no example: **Luvin built it from the schema**.* See [Read a contract](/contracts/view/#when-the-contract-has-no-example). |
+| **Try** in the contract | The examples of the parameters and the body, as starting values. **Back to the example** puts the body back. See [Try one operation](/contracts/try-it-out/). |
 | **Try alone**, in **Simulated** | The same answer as in simulation. |
 | The form of **Try alone** | The examples of the parameters and the request body, as starting values. **Contract example** puts the body back. |
 | **Generate requests** | The examples of the parameters and the body, written into each request. |
@@ -104,6 +106,8 @@ examples:
 
 The step `awaitConfirmation` expects `status == 'CONFIRMED'`, so the happy path receives `confirmed`. The case built for its `REJECTED` action receives `rejected`. With only one example, the values are written on top of it.
 
+<a id="when-there-is-no-example"></a>
+
 ### Data built from a schema
 
 Without any example, Luvin builds one from the schema, field by field:
@@ -117,10 +121,27 @@ Without any example, Luvin builds one from the schema, field by field:
 | `integer` or `number` | The `minimum`, or `1`. |
 | `boolean` | `true` |
 | `string` with `format: date-time` / `date` | `2026-01-01T00:00:00Z` / `2026-01-01` |
-| `string` with `format: email` / `uri` / `uuid` | `demo@example.com` / `https://example.com/` / `00000000-0000-4000-8000-000000000000` |
-| Any other `string` | A placeholder text, `ejemplo`. |
+| `string` with `format: email` / `uri` or `url` / `uuid` | `ana.rojas@example.com` / `https://example.com/` / `00000000-0000-4000-8000-000000000000` |
+| Any other `string` | A text chosen by the name of the field. See the table below. |
 
-It works, but the data is flat: every id is `1` and every name is the same text. Two steps that should pass an id between them will both see `1`.
+The name of the field is compared in lowercase, without accents and without `_`, `-` or spaces, so `first_Name` counts as `firstname`:
+
+| Field name | Value |
+|---|---|
+| `email`, `correo`, `mail` | `ana.rojas@example.com` |
+| `name`, `nombre`, `fullname`, `nombrecompleto` | `Ana Rojas` |
+| `firstname`, `givenname`, `nombres` | `Ana` |
+| `lastname`, `surname`, `familyname`, `apellido`, `apellidos` | `Rojas` |
+| `username`, `usuario`, `user`, `login` | `ana.rojas` |
+| `password`, `contrasena`, `clave` | `Secreta-123` |
+| `phone`, `telefono`, `celular`, `mobile` | `+1 202 555 0143` |
+| `url`, `website`, `web`, `link` | `https://example.com/` |
+| `id` | `id-001` |
+| `uuid`, `guid` | `00000000-0000-4000-8000-000000000000` |
+| Ending in `Id`, `_id` or `-id`, such as `productId` | The first part and `-001`: `product-001` |
+| Any other name | `ejemplo`, the same in every language of the app |
+
+It works, but the data is the same in every call. Two steps that should pass an id between them both see `order-001`, whatever the first one created.
 
 ## Write examples that help
 

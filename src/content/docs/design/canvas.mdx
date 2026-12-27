@@ -11,7 +11,7 @@ The canvas is the **Design** tab of a workflow. It draws the workflow from top t
 
 ## Example: Pokemon card
 
-Open **Pokemon card** in the Pokédex example and click **Design**.
+Open **Pokemon card**, from [the Pokédex files](/recipes/pokedex/), and click **Design**.
 
 - At the top, the green **▶ Start · 1 input**. The input is `pokemon`.
 - Then four cards, numbered **1** to **4**. Card **2**, «Get the species», has the parameter `idOrName` with the chip **← id · from 1**: the value is the `id` that step 1 gives.
@@ -95,8 +95,8 @@ Every card shows the full step by default.
 | **Parameters** | Each parameter and body field with its value. A value that comes from somewhere else is a chip that names its source, such as **← id · from 1** or **← pokemon · Start**. A required value with nothing says **no source**. |
 | **Success criteria** | Each criterion with its type: **simple**, **jsonpath**, **regex** or **xpath**. A ⚠ marks a criterion that can never be met. |
 | **Outputs** | What the step gives to the next ones. |
-| **If it passes and matches** | Green. The routes taken when the step passes and a condition holds. |
-| **On failure** | Red. The routes taken when the step fails, and each status the contract declares that nothing handles. |
+| **If it passes and matches** | Its title is green. The routes taken when the step passes and a condition holds. |
+| **On failure** | Its title is red. The routes taken when the step fails, and each status the contract declares that nothing handles. |
 
 Each route is one row, in the order of the Arazzo, with its arrow on the left. [Routes: what happens after each step](/design/branches/) explains the rows and the colors.
 

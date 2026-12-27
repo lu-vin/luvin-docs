@@ -1,0 +1,158 @@
+---
+title: Select several requests and folders
+description: Select several requests and folders in the tree, then move, cut, copy and paste, duplicate, delete, run them or send them to another collection at once, put folders inside folders and undo the last change.
+sidebar:
+  order: 4
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+In the **REQUESTS** section of the sidebar you can select several requests and folders, as in a file manager, and act on all of them at once: move them to a folder, cut or copy and paste them, duplicate, delete, run them in the runner or send them to another collection. Folders go inside other folders too. Use it to tidy up a collection you imported, or to run a handful of requests together.
+
+## Select several
+
+You can select the requests and the folders of requests of the open collection. Workflows, Arazzo files, contracts, environments and saved examples are not selected.
+
+| With the mouse | What it does |
+|---|---|
+| **⌘-click** (**Ctrl-click** on Windows and Linux) | Adds a row to the selection, or takes it out. The row can be in another folder. |
+| **⇧-click** (**Shift-click**) | Selects every row from the last one you selected to this one, in the order you see them. The rows inside a closed folder are not added one by one: the folder goes. |
+| A click alone | Opens the request, or folds and unfolds the folder, as always, and clears the selection. |
+
+When nothing is selected yet, **⌘-click** and **⇧-click** start from the open request. So you click a request and **⇧-click** four rows below it, and the five are selected.
+
+With the focus on a row of the tree (a click on a row gives it):
+
+| Key | What it does |
+|---|---|
+| **⌘A** (**Ctrl+A**) | Selects everything in the folder of the focused row. Press it again for the whole **REQUESTS** section. |
+| **⇧↑** and **⇧↓** (**Shift+↑**, **Shift+↓**) | Add the row above or below to the selection and move the focus there. |
+| **Esc** | Clears the selection. |
+
+A selected row has the same background as the open one.
+
+- **A folder carries what is inside it.** If you select a folder and one of its requests, the request goes with the folder and is not counted twice.
+- **The selection clears by itself** when you open another collection, when what you selected is not there any more (it was deleted or moved), and after you do something with it, except cut.
+- Folding a folder does not clear what is selected inside it.
+
+## The selection bar and its menu
+
+With two or more rows selected, a bar appears below the tree. A right-click on a selected row, its **⋯** or **⇧F10** opens the menu of the selection.
+
+![The REQUESTS section with Find customer, Create product, Delete product, List products and Product detail selected, the bar 5 selected with Move to and Delete, and the menu of the selection: 5 requests, Run in the runner, Cut, Copy, Duplicate, Move to and Delete 5 requests](/media/en/tree-selection.webp)
+
+The bar says how many there are, such as **5 selected**, and has:
+
+- **Move to ▾**, the same list as **Move to ›** in the menu.
+- **Delete**, which asks first.
+- **✕** (**Clear the selection**), the same as Esc.
+
+The menu says at the top what goes: **5 requests**, **2 folders** or **2 folders and 3 requests**. Then:
+
+| Item | What it does |
+|---|---|
+| **Run in the runner** | Opens the runner with the selected requests, in the order of the tree, titled with how many there are, such as **5 requests**. A folder adds its requests. See [The runner](/runner/overview/). |
+| **Cut** (**⌘X**), **Copy** (**⌘C**) | Keep the selection to paste it in a folder. See [Cut, copy and paste](#cut-copy-and-paste). |
+| **Duplicate** (**⌘D**) | A copy of each one, in its own folder. |
+| **Move to ›** | **No folder** (with **Requests** next to it, the top of the section), every folder of the collection and **New folder…**, which creates a folder, moves them into it and opens its name to type. It does not list the selected folders nor the folders inside them. |
+| **Copy to another collection ›**, **Move to another collection ›** | Send all of them to another collection of the workspace, with the dialog that says what goes and what stays. They only show when the workspace has more than one collection. See [Copy or move to another collection](/workspaces/move-between-collections/). |
+| **Delete 5 requests** (**⌫**) | Asks *Delete 5 requests?* in the bar, and then deletes them. You can undo it. |
+
+A right-click on a row that is not selected clears the selection and opens the usual menu of that row.
+
+## Cut, copy and paste
+
+Cut and copy keep what you selected inside Luvin, to paste it into a folder. The clipboard of your text does not change.
+
+<Steps>
+
+1. Select the requests and folders. A single row works too: its own menu has **Cut** and **Copy**.
+2. Choose **Cut** or **Copy** in the menu, or press **⌘X** or **⌘C** with the focus in the tree. What you cut looks faded until you paste it.
+3. Right-click the folder where it goes. Its menu starts with **Paste 5 requests here** (with what you cut or copied). Or click a row of that folder and press **⌘V**.
+
+</Steps>
+
+![The requests that were cut look faded, and the menu of the folder Orders starts with Paste 5 requests here](/media/en/tree-paste.webp)
+
+Where it lands:
+
+| You paste on | It goes |
+|---|---|
+| A folder | Inside that folder. |
+| A request | In the folder of that request. |
+| The **REQUESTS** section | At the top of the section, outside any folder. |
+
+- **What you cut is moved.** It keeps its name. If a file with the same name is already in that folder, the new one gets a number, as when you create one.
+- **What you copied is copied.** If the folder already has one with that name, the copy is called **… (copy)**, as with **Duplicate**.
+- After you paste what you cut, there is nothing left to paste. What you copied can be pasted again.
+- Esc cancels a cut, and a new cut or copy replaces the previous one.
+- **Paste … here** only shows while you have something cut or copied, and not on a folder where it cannot go.
+
+### Paste into another collection
+
+Cut or copy in one collection, open another one and paste there. Luvin opens the same dialog as **Copy to another collection** or **Move to another collection** (a cut moves, a copy copies), because some things do not travel between collections and the dialog warns you first. See [Copy or move to another collection](/workspaces/move-between-collections/).
+
+## Folders inside folders
+
+A folder moves or is copied into another folder of its collection, with everything it has:
+
+- **Drag it** onto the other folder. Dropping moves it; hold **⌥** (**Alt** on Windows) to copy it.
+- **Cut it and paste it** in the other folder.
+- **Move to ›** in its menu.
+
+A folder never goes inside itself or inside one of its own folders: those folders are not in **Move to ›**, they do not take the drop and they do not offer **Paste … here**.
+
+Dragging a selected row takes the whole selection with it. Dropping it on the **REQUESTS** section, outside any folder, leaves what you drag at the top of the section.
+
+When a request moves, its results, its tokens and the images of its documentation go with it, and its open tab follows it.
+
+## Undo the last change
+
+After you delete, move (with **Move to ›**, cut and paste, or dragging), paste a copy or duplicate in the tree, a notice at the top of the window says what happened, with **Undo ⌘Z** and **✕**:
+
+- *Deleted 3 requests from “Products”.*
+- *Moved 5 requests to “Orders”.*
+- *Pasted 2 requests into “Orders”.*
+
+![The notice Moved 5 requests to “Orders”. with Undo ⌘Z, and the five requests now inside Orders](/media/en/tree-undo.webp)
+
+<Steps>
+
+1. Click **Undo ⌘Z**, or press **⌘Z** (**Ctrl+Z**) with the focus in the tree.
+2. The files come back as they were. After a move, the open tabs follow their requests back.
+
+</Steps>
+
+- Only the last change is undone, and there is no redo. The notice goes away with **✕**, with the next change in the tree (which brings its own notice) or when you open another collection.
+- Deleting still asks you to confirm first. Undo does not replace that.
+- Undoing a delete brings back the operations it had taken out of the contracts built from your requests. Tabs closed by the delete do not open again.
+
+## Shortcuts of the tree
+
+They work with the focus on a row of the tree. In a text field of the tree, such as renaming or the search, the keys belong to the text. They do not reach the workflow canvas: with a workflow open, **⌘C** on a request copies the request, not steps.
+
+| Shortcut | What it does |
+|---|---|
+| **⌘A** (**Ctrl+A**) | Select all in the folder; again, the whole section |
+| **⌘-click** (**Ctrl-click**) | Add or remove a row |
+| **⇧-click** (**Shift-click**) | Select a range |
+| **⇧↑ ⇧↓** (**Shift+↑ Shift+↓**) | Extend the selection |
+| **⌘X** (**Ctrl+X**) | Cut |
+| **⌘C** (**Ctrl+C**) | Copy |
+| **⌘V** (**Ctrl+V**) | Paste into the focused folder |
+| **⌘D** (**Ctrl+D**) | Duplicate |
+| **⌫** (**Delete**) | Delete, with confirmation |
+| **⌘Z** (**Ctrl+Z**) | Undo the last change |
+| **⇧F10** (**Shift+F10**) | The selection menu |
+| **Esc** | Clear the selection or cancel the cut |
+| **F2** | Rename the focused row |
+
+With nothing selected, they act on the focused row, like its **⋯**. **Preferences**, in **Shortcuts**, lists them in the **Tree** group.
+
+## Related
+
+<CardGrid>
+  <LinkCard title="The sidebar" href="/get-started/sidebar/" />
+  <LinkCard title="Copy or move to another collection" href="/workspaces/move-between-collections/" />
+  <LinkCard title="The runner" href="/runner/overview/" />
+</CardGrid>

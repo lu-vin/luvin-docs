@@ -1,7 +1,9 @@
+import { openExample } from './open-example.mjs'
 // Escenas del «⋯» del lienzo (luvin-architecture: app 0008, ADRs 0011 y 0012): el menú abierto, con
 // Disposición y Exportar, y Pokemon card en la disposición horizontal.
 export default (ctx) => {
-  const { ES, freshPage, shot, settle, tab, openPokedex } = ctx
+  const { ES, freshPage, shot, settle, tab } = ctx
+  const openPokedex = (page) => openExample(ctx, page, 'pokemon')
   const L = ES ? { horizontal: 'Horizontal' } : { horizontal: 'Horizontal' }
 
   async function pokemonCard(page) {

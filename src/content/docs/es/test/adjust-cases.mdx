@@ -1,6 +1,6 @@
 ---
 title: Ajusta un caso
-description: Cambia los inputs de un caso, elige el status que debe devolver un rechazo, ejecuta un caso por respuesta contra la API real e importa o exporta casos.
+description: Cambia los inputs de un caso, elige con el control de status el que debe devolver un rechazo, ejecuta un caso por respuesta contra la API real e importa o exporta casos.
 sidebar:
   order: 3
 ---
@@ -11,7 +11,7 @@ Los casos generados funcionan tal como están. Ajusta uno cuando necesita otros 
 
 ## Ejemplo: un Pokémon que no existe
 
-El caso `getPokemon responde 404 → pokemonNotFound` es simulado. Para probarlo contra tu API, cámbialo a **API real** y cambia un input.
+El caso **Responde 404**, en el paso 1 de **Pokemon card**, es simulado. Para probarlo contra tu API, cámbialo a **API real** y cambia un input.
 
 | Input | Estado | Valor |
 |---|---|---|
@@ -30,10 +30,10 @@ El caso ahora envía `missingno`, y `getPokemon` debe responder 404 para que se 
 2. Escribe un valor nuevo. La fila pasa de **Por defecto** a **Cambiado** y muestra el valor por defecto debajo.
 3. Para dejar un input fuera, pulsa **Omitir**. La fila dice **No se envía en este caso**.
 4. Para volver atrás, pulsa **Restablecer** en la fila, o **Restablecer todo** arriba.
-5. Pulsa **Cerrar inputs**.
+5. Pulsa **Inputs** otra vez para cerrarlos.
 </Steps>
 
-El cambio se aplica solo a este caso. El caso muestra entonces cuántos inputs cambia, por ejemplo **2 input(s) cambiado(s)**, y su línea **Inputs** dice cuáles: `por defecto + quantity = 5, sin delivery`.
+El cambio se aplica solo a este caso. Los inputs se abren debajo del caso, unidos a él por una línea a la izquierda. Ya cerrados, pasa el puntero por el nombre del caso para leer lo que cambia: `por defecto + quantity = 5, sin delivery`.
 
 ![Inputs de este caso: quantity Cambiado a 5 con su valor por defecto debajo, delivery Omitido, los demás Por defecto](/media/es/test-case-inputs.webp)
 
@@ -44,38 +44,63 @@ El cambio se aplica solo a este caso. El caso muestra entonces cuántos inputs c
 | **Omitido** | El caso no envía este input. |
 | **Lo define el caso** | El valor es lo que prueba el caso, por ejemplo el valor inválido. No se puede editar. |
 
-Los inputs de tipo grupo o lista muestran un resumen; **Editar campos** los abre. Los valores aceptan variables y generadores, como `{{uuid}}`. Mira [Casos con datos propios](/es/test/custom-cases/).
+Los inputs de tipo grupo o lista muestran un resumen; **Editar campos** los abre. Los valores aceptan variables y generadores, como `{{uuid}}`. Mira [Casos personalizados](/es/test/custom-cases/#datos-nuevos-con-generadores).
 
 Si el workflow todavía no tiene inputs, el editor ofrece **Elegir datos para variar**. Mira [Inputs](/es/test/inputs/).
 
 ## Elige el status que debe devolver un caso de rechazo
 
-Los casos de **Validación de datos** y de **Seguridad** esperan que un paso rechace el request. Bajo el caso, **Status que debe responder «…»:** muestra los status aceptados.
+Los casos de **Validación de datos** y de **Seguridad** esperan que un paso rechace la petición. Su columna **Status** muestra los status que cuentan como ese rechazo, en un control compacto como **400, 422 ▾**.
 
-Luvin sugiere 400 o 422 cuando el contrato los documenta para ese paso, o si no, los otros status 4xx que documenta. Para **Sin credenciales** sugiere 401 y 403. Si no eliges ningún status, vale cualquier 4xx.
+Luvin sugiere 400 o 422 cuando el contrato los documenta para ese paso, o si no, los otros status 4xx que documenta. Para **Sin credenciales** sugiere 401 y 403. Sin nada documentado, sugiere **cualquier 4xx**.
 
-![Un caso de Validación de datos con los status que sugiere Luvin, 400 y 422, y Si responde otra cosa: advertencia](/media/es/test-status-suggested.webp)
+El control dice quién eligió el status:
+
+| Cómo se ve | Quién lo eligió | Si la API responde otra cosa |
+|---|---|---|
+| Borde punteado, en gris: **400, 422 ▾** | Lo sugiere Luvin | En un caso de **Validación de datos**, una **advertencia**: las APIs suelen ser más permisivas que su contrato, y el workflow igual funciona. En **Sin credenciales**, el caso falla. |
+| Borde sólido: **400 ▾** | Tú | El caso **falla**: es lo que afirmas de tu API. |
+
+Pasa el puntero por el control para leerlo en palabras.
+
+![Un caso de Validación de datos con los status que sugiere Luvin, 400, 422, en un control punteado](/media/es/test-status-suggested.webp)
 
 <video controls muted playsinline preload="metadata" poster="/media/es/test-choose-status.webp" src="/media/es/test-choose-status.mp4"></video>
 
 <Steps>
-1. Haz clic en un status para agregarlo o quitarlo. Un punto marca los status documentados en el contrato.
-2. Para un status que no está en la lista, escríbelo en **Otro (Enter)** y pulsa Enter.
-3. Para deshacer tu elección, pulsa **Volver a lo sugerido**.
+1. Haz clic en el control. Se abre un panel con la pregunta: **¿Con qué status debe rechazarlo «Create an order»?**
+2. En **Los que documenta el contrato para este paso**, cada status lleva su descripción del contrato, por ejemplo **400** *Invalid data*. Si el contrato no documenta ningún status de error para ese paso, lo dice: *Ninguno de error: solo documenta 201.*
+3. En **Otros** aparecen 400, 401, 403, 404 y 422, sin los que ya están arriba. Para cualquier otro status, escríbelo en **Otro status…** y pulsa Enter. Puedes escribir varios, separados por espacio o coma.
+4. Haz clic en un status. El primero que pulsas reemplaza lo sugerido; los siguientes se suman, o se quitan si ya estaban elegidos. Puedes elegir más de uno.
+5. Haz clic fuera del panel para cerrarlo. El control queda con borde sólido.
 </Steps>
 
-Lo que pasa cuando la API responde otra cosa depende de quién eligió el status. El caso lo dice: **Si responde otra cosa: advertencia** o **Si responde otra cosa: error**.
+El panel también explica la regla. Con lo sugerido: **Ahora: 400, 422, lo sugiere Luvin.** *Si responde otra cosa, es una advertencia: la API puede ser más permisiva que el contrato.* Y siempre: *Lo que eliges es lo que afirmas de tu API: si responde otra cosa, el caso falla. Puedes elegir más de uno.*
 
-| Status | Si la API responde otra cosa |
-|---|---|
-| Sugerido por Luvin, en un caso de **Validación de datos** | **Advertencia**. Las APIs suelen ser más permisivas que su contrato, y el workflow igual funciona. |
-| Elegido por ti | **No pasó**. Es lo que afirmas de tu API. |
-| **Sin credenciales** | **No pasó**. |
+![El panel de status abierto en «quantity» con un texto en lugar de un número: los status documentados 400, 401 y 422 con su descripción, Otros y la regla](/media/es/test-status-select.webp)
 
-![El mismo caso después de quitar 400: solo vale 422, Si responde otra cosa: error, y Volver a lo sugerido (400, 422)](/media/es/test-status-chosen.webp)
+Elegir un status siempre cuenta como tuyo, aunque sea el mismo que sugiere Luvin: elegir **400** cuando Luvin sugiere 400 lo deja sólido, y el caso falla si la API responde otra cosa.
+
+Para volver atrás, abre el control y pulsa **Volver a lo sugerido**, o quita el último status que elegiste. Sin nada elegido, el caso vuelve a lo sugerido.
+
+![El mismo caso después de elegir 400: el control muestra 400 con borde sólido](/media/es/test-status-chosen.webp)
+
+El panel también se abre y se cierra con el teclado: Enter o espacio lo abre, las flechas recorren las opciones y Escape lo cierra.
+
+Lo que eliges se guarda en el `.luvin.yaml` junto al archivo del workflow, en `expect.status` de ese caso, así que tu equipo también lo recibe. **Volver a lo sugerido** lo borra.
+
+```yaml title="workflows/orders.luvin.yaml"
+cases:
+  - workflow: placeOrder
+    case: placeOrder::invalid-quantity
+    name: «quantity» con un texto en lugar de un número
+    inputs: {}
+    expect:
+      status: [400]
+```
 
 <Aside type="tip">
-Si tu API acepta un request que el contrato dice que debería rechazar, y eso está bien, agrega `200` y quita los demás. El caso muestra **Se espera 200** y pasa cuando la API responde 200.
+Si tu API acepta una petición que el contrato dice que debería rechazar, y eso está bien, elige `200` en **Otro status…** y quita los demás. El caso pasa cuando la API responde 200.
 </Aside>
 
 ## Ejecuta un caso por respuesta contra la API real
@@ -85,14 +110,20 @@ Los casos por respuesta son simulados: Luvin hace que el paso responda la respue
 <video controls muted playsinline preload="metadata" poster="/media/es/test-response-real-run.webp" src="/media/es/test-response-real-run.mp4"></video>
 
 <Steps>
-1. En el caso, cambia **Simulado** a **API real**. Se abren sus inputs.
-2. Cambia los inputs. Para `getPokemon responde 404 → pokemonNotFound`, pon en `pokemon` un nombre que no exista.
-3. Ejecuta el caso.
+1. En el caso, cambia **Simulado** a **API real** en su columna **Status**. Se abren sus inputs.
+2. Cambia los inputs. Para **Responde 404** en **Pokemon card**, pon en `pokemon` un nombre que no exista.
+3. Ejecuta el caso con ▶.
 </Steps>
 
-Mientras no cambies al menos un input, el caso muestra **No se ejecutará**: *Para probarlo contra la API real, cambia en los inputs del caso los valores que provocan esta respuesta.* Los casos de mensaje no tienen este interruptor: siempre se simulan.
+Mientras no cambies al menos un input, el caso dice **No se ejecutará:** *Contra la API real necesita inputs propios que hagan responder 404 a este paso.* La misma línea ofrece el arreglo:
 
-![El caso por respuesta en API real sin ningún input cambiado: No se ejecutará, y sus inputs abiertos](/media/es/test-response-needs-data.webp)
+- **Usar «…»** copia los inputs de un caso de **Validación de datos** que apunta al mismo paso, uno que ya pasó si lo hay. Ese caso hace que el paso rechace la petición de verdad.
+- **Elegir inputs…** abre los inputs del caso.
+- **Pasar a Simulado** lo devuelve a la simulación.
+
+Un caso **Responde 401** no necesita inputs: contra la API real, ese paso va sin credenciales. Los casos de mensaje no tienen este selector: siempre se simulan.
+
+![El caso por respuesta en API real sin ningún input cambiado: No se ejecutará, con Usar «…», Elegir inputs… y Pasar a Simulado](/media/es/test-blocked-fix.webp)
 
 Con `missingno`, la PokéAPI responde 404 de verdad, se activa la acción y el caso pasa. El paso dice *La API dijo: Not Found*.
 
@@ -108,8 +139,8 @@ Un caso por respuesta puesto en **API real** llama a la API incluso cuando la ba
 
 Arriba a la derecha de la pestaña **Casos**, el menú **⋯** tiene dos acciones:
 
-- **Exportar casos** descarga un archivo YAML con el nombre del archivo Arazzo, terminado en `.escenarios.yaml`: `orders.arazzo.yaml` da `orders.arazzo.escenarios.yaml`. Contiene los inputs por defecto de cada workflow de ese archivo, tus casos con datos propios, los inputs que cambiaste en los casos generados y los casos generados que eliminaste.
-- **Importar casos** lee un archivo `.yaml`, `.yml` o `.json` con ese formato. Reemplaza los casos con datos propios de este archivo Arazzo y los inputs por defecto de los workflows que nombra el archivo. Luego un mensaje dice cuántos se agregaron y actualizaron, y lista lo que no se pudo aplicar.
+- **Exportar casos** descarga un archivo YAML con el nombre del archivo Arazzo, terminado en `.escenarios.yaml`: `orders.arazzo.yaml` da `orders.arazzo.escenarios.yaml`. Contiene los inputs por defecto de cada workflow de ese archivo, tus casos personalizados y los casos generados que tienen algo propio: inputs cambiados, un status que elegiste, **API real** en un caso por respuesta, o desmarcados. También lista los casos generados que eliminaste.
+- **Importar casos** lee un archivo `.yaml`, `.yml` o `.json` con ese formato. Reemplaza los casos personalizados de este archivo Arazzo y los inputs por defecto de los workflows que nombra el archivo. Luego un mensaje dice cuántos se agregaron y actualizaron, y lista lo que no se pudo aplicar.
 
 ```yaml
 inputs:
@@ -126,7 +157,7 @@ cases:
       action: pokemonNotFound
 ```
 
-Un archivo exportado empieza con unas líneas de comentario que explican sus claves. Este se exportó desde **Place order**, con dos casos con datos propios:
+Un archivo exportado empieza con unas líneas de comentario que explican sus claves. Este se exportó desde **Place order**, con dos casos personalizados:
 
 ```yaml title="orders.arazzo.escenarios.yaml"
 # Luvin cases
@@ -134,6 +165,7 @@ Un archivo exportado empieza con unas líneas de comentario que explican sus cla
 # removed: generated cases deleted on purpose; they are not generated again.
 # simulate: what a step responds in simulation (status, body) to test a route; expect.action: the route it takes.
 # send: what one step sends differently in this case (omit or values), named with Arazzo request expressions.
+# expect.status on a generated case: the status you chose instead of the suggested one. enabled: false: the case is not selected.
 # Supports generators: {{email}} {{cpf}} {{rut}} {{uuid}} {{number:8}} {{date}} {{timestamp}}
 inputs:
   placeOrder:
@@ -159,7 +191,9 @@ cases:
 | `name` | El nombre del caso. |
 | `inputs` | Los inputs que cambia el caso. |
 | `omit` | Los inputs que el caso no envía, como lista. |
-| `expect` | En un caso con datos propios: `step`, y `status`, `code` o `action`. |
+| `expect` | En un caso personalizado: `step`, y `status`, `code` o `action`. En un caso generado: `status`, el status que elegiste. |
+| `send` | En un caso personalizado: lo que cambia en un paso, `omit` o `values`. |
+| `enabled` | `false` cuando el caso está desmarcado. |
 | `case` | En un caso generado: su id. Luvin lo usa para encontrar el caso y aplicarle sus `inputs` y `omit`. |
 | `mode` | En un caso por respuesta: `real` o `simulated`. |
 
@@ -171,7 +205,7 @@ En un workspace no necesitas exportar para conservar tus casos: Luvin guarda est
 
 <CardGrid>
   <LinkCard title="Casos" href="/es/test/cases/" />
-  <LinkCard title="Casos con datos propios" href="/es/test/custom-cases/" />
+  <LinkCard title="Casos personalizados" href="/es/test/custom-cases/" />
   <LinkCard title="Lee los resultados" href="/es/test/results/" />
   <LinkCard title="Guarda los casos en git" href="/es/test/what-to-test/#guarda-los-casos-en-git" />
 </CardGrid>

@@ -1,117 +1,115 @@
 ---
 title: URLs base
-description: La URL base de cada contrato y tus propias URLs base para los requests sueltos, cómo usarlas como variables, poner variables dentro de ellas y cuándo un paso no las usa.
+description: La URL de la API de cada contrato, una fila fija de la pestaña Variables, y tus propias URLs base, que son variables comunes. Cómo usarlas, poner variables dentro y cuándo un paso no las usa.
 sidebar:
   order: 3
 ---
 
 import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Una URL base es la dirección con la que empieza cada llamada a una API. Es lo que más cambia entre ambientes: `http://localhost:8080` en tu equipo, `https://api.shop.test` en producción. Los workflows la toman del ambiente, y los requests sueltos la usan como `{{nombre}}`.
+Una URL base es la dirección con la que empieza cada llamada a una API. Es lo que más cambia entre ambientes: `http://localhost:8080` en tu máquina, `https://api.shop.test` en producción. En Luvin una URL base es una variable más del ambiente, en su pestaña **Variables**. La dirección de cada API de tus contratos ya está ahí, como una fila fija.
 
-## Ejemplo: la Pokédex contra otro servidor
+## Ejemplo: la tienda contra otro servidor
 
-Abre el ejemplo de la Pokédex y haz clic en `local` en el panel **Ambientes**. En **URLs base** hay un campo:
+La colección de la tienda tiene un contrato que el archivo del workflow llama `shop`, y requests sueltos que llaman a `{{baseUrl}}/products`. Abre el ambiente `local` y su pestaña **Variables**:
 
-| Campo | Etiqueta | Valor |
+| Nombre | Valor en «local» | A la derecha |
 |---|---|---|
-| `pokeapi` | **Del contrato** | `https://pokeapi.co/api/v2` |
+| `shop`, con **URL de la API shop** debajo | `http://localhost:8080` | **del contrato** |
+| `baseUrl` | `http://localhost:8080` | El ícono de basura |
 
-Todos los pasos de **Pokemon card** llaman a `pokeapi`, así que `getPokemon` va a `https://pokeapi.co/api/v2/pokemon/pikachu`. Cambia el campo a `http://localhost:3000/api/v2` y ejecuta otra vez: cada paso llama ahora a tu copia local. No tocaste el workflow.
+Cada paso del workflow que llama al contrato va a la fila `shop`. Cada request que escribe `{{baseUrl}}` va a la fila `baseUrl`. Cambia las dos a `https://staging.api.shop.test` en otro ambiente y el mismo workflow y los mismos requests van ahí. No los tocaste.
 
-El mismo valor sirve en un request suelto. Escribe `{{pokeapi}}/pokemon/pikachu` en su URL y va al mismo servidor que el workflow.
+![La pestaña Variables de local: la fila fija shop con URL de la API shop y del contrato, luego baseUrl, clientId, partnerCode y ordersUrl, con el valor resuelto debajo de los campos que usan otros valores](/media/es/env-variables.webp)
 
-## Dos tipos de URL base
+El ⓘ de la columna **Nombre** lo resume: *Una URL base es una variable más: `{{baseUrl}}/usuarios`. Las URLs de las APIs de tus contratos ya vienen en la lista; si quedan vacías, se usa la del contrato.*
 
-| Tipo | De dónde sale | Quién la usa |
+## Dos tipos de fila
+
+| Tipo | De dónde sale | La usan |
 |---|---|---|
-| **Del contrato** | Una por cada contrato OpenAPI de la colección, con el nombre de la fuente en el archivo Arazzo (`pokeapi`, `paypal`). | Los pasos de todos los workflows que llaman a ese contrato, **Try it out** y la documentación del contrato. También los requests sueltos, como `{{pokeapi}}`. |
-| Las tuyas | Las agregas con **+ Agregar URL base**. | Los requests sueltos, como `{{baseUrl}}`. También cualquier campo que acepte variables. |
+| **La URL de la API de un contrato** | Una por cada contrato OpenAPI de la colección, con el nombre de la fuente en el archivo Arazzo (`shop`, `payments`). Una fila fija, primera en la tabla. | Los pasos de cada workflow que llaman a ese contrato, **Probar** y la documentación del contrato. También los requests sueltos, como `{{shop}}`. |
+| **Tu propia URL base** | Una variable que agregas con **+ Agregar variable**, como `baseUrl`. | Cualquier campo que acepta variables, como la URL de un request: `{{baseUrl}}/customers`. |
 
-El título de la sección dice cuántas hay. Los contratos AsyncAPI no tienen URL base aquí, porque los pasos de mensajería se [simulan](/es/test/simulation/).
+Los contratos AsyncAPI no tienen fila, porque los pasos de mensajería se [simulan](/es/test/simulation/). Los contratos que Luvin genera desde tus requests tampoco: su servidor es la variable que ya usan sus requests, como `{{baseUrl}}`. Mira [Contratos desde tus requests](/es/contracts/from-requests/).
 
-## URLs base del contrato
+## La URL de la API de un contrato
 
-Luvin completa cada una la primera vez que ve el contrato, con el primer servidor que declara. Si ese servidor tiene variables, como `https://{region}.api.shop.test`, cada una toma su valor por defecto. Un servidor relativo, como `/v1`, se une a la dirección de un contrato abierto desde una URL. En un contrato que es un archivo, el campo muestra `/v1` tal cual: complétalo con el host.
+La fila muestra el nombre de la fuente como texto, no como un campo: no se renombra ni se borra. Debajo del nombre dice **URL de la API shop**, y a la derecha **del contrato**. Su texto de ayuda: *Viene del contrato: no se renombra ni se borra. Vacía, se usa la URL del contrato.*
+
+Luvin la completa la primera vez que ve el contrato, con el primer servidor que declara. Si ese servidor tiene variables, como `https://{region}.api.shop.test`, cada una toma su valor por defecto. Un servidor relativo, como `/v1`, se une a la dirección de un contrato abierto desde una URL.
 
 <Steps>
 
-1. Abre el ambiente.
-2. En **URLs base**, busca el campo con el nombre de la fuente y la etiqueta **Del contrato**.
+1. Abre el ambiente y su pestaña **Variables**.
+2. Busca la fila con el nombre de la fuente y **del contrato**.
 3. Escribe la dirección para este ambiente. Cada ambiente guarda la suya.
 
 </Steps>
 
-Debajo del campo, una ayuda muestra cómo llamarla desde un request, por ejemplo *En un request: `{{pokeapi}}/…`*. Solo aparece cuando el nombre es un nombre de variable válido.
-
 | Bueno saber | Detalle |
 |---|---|
+| La dejas vacía | Se usa la dirección del contrato. El campo lo dice: *Vacía: usa la del contrato, https://api.shop.test*. No se guarda nada para ella, y Luvin la vuelve a completar la próxima vez que se abre la colección. |
 | El contrato cambia después | Un ambiente que ya tiene un valor lo conserva. Escribe tú la dirección nueva. |
-| Dejas el campo vacío | No se guarda nada para él. La próxima vez que se abra la colección, Luvin lo vuelve a completar desde el contrato. |
-| Dos archivos Arazzo usan el mismo nombre de fuente | Comparten una URL base en cada ambiente. |
-| Un contrato sin servers | El campo empieza vacío. Complétalo, o **Try it out** dice *El ambiente no tiene URL para «nombre» ni el contrato define servers: complétala en el ambiente o usa la simulación.* |
+| Dos archivos Arazzo usan el mismo nombre de fuente | Comparten una URL de la API en cada ambiente. |
+| Una variable tiene el mismo nombre | Gana la variable: `{{shop}}` toma su valor. |
+| Un contrato sin servers | El campo empieza vacío. Complétalo, o **Probar sola** en un paso dice *El ambiente no tiene URL para «nombre» ni el contrato define servers: complétala en el ambiente o usa la simulación.* |
 
 ## Tus propias URLs base
 
-Usa tu propia URL base para los requests sueltos que no pertenecen a un contrato.
+Usa tu propia URL base para los requests sueltos, o para todo lo que no es un contrato.
 
 <Steps>
 
-1. En **URLs base**, haz clic en **+ Agregar URL base**.
-2. Aparece una fila nueva llamada `baseUrl` (o `baseUrl2` si ya existe). Escribe otro nombre si quieres y pulsa **Enter**.
+1. En la pestaña **Variables**, haz clic en **+ Agregar variable**.
+2. Aparece una fila vacía al final, con fondo verde suave. Debajo del nombre dice *Ponle nombre: se usa como `{{nombre}}`*. Escribe `baseUrl`.
 3. Escribe su valor, por ejemplo `https://api.shop.test`.
 4. En un request, escribe `{{baseUrl}}/customers`.
 
 </Steps>
 
-Tus propias URLs base son de todos los ambientes de la colección:
+Es una variable como cualquier otra: es de este ambiente. Un ambiente nuevo la copia con su valor; en los ambientes que ya existen, agrégala tú con el valor de cada uno. Para renombrarla o borrarla, usa su campo de nombre y su ícono de basura. Mira [Variables y secretos](/es/environments/variables-and-secrets/).
 
-| Acción | Efecto |
-|---|---|
-| Agregar una | Se agrega a todos los ambientes. Los demás empiezan con el valor vacío. |
-| Renombrarla | Se renombra en todos los ambientes, así `{{nombre}}` sigue funcionando en todas partes. |
-| Quitarla (ícono de papelera, **Quitar URL base**) | Se quita de todos los ambientes. |
-
-El nombre sigue las reglas de las variables: letras, números, `_`, `.` o `-`, y empieza con una letra o `_`. Un nombre que no las cumple, o que ya tiene otra URL base o variable, muestra un error y vuelve al nombre anterior al salir del campo.
+<Aside type="tip" title="Convierte en URL base una URL que ya escribiste">
+En un request con la dirección escrita completa, selecciónala, haz clic derecho y elige **Convertir en variable…**. Luvin crea la variable y cambia los requests que empiezan igual. Mira [Convertir un dato en una variable](/es/environments/convert-to-variable/).
+</Aside>
 
 ## Variables dentro de una URL base
 
-Una URL base es un campo como cualquier otro: acepta `{{nombre}}`, con sugerencias y colores.
+Los dos tipos de fila aceptan `{{nombre}}`, con sugerencias y colores. Debajo del campo, Luvin muestra en qué se resuelve y de dónde sale, por ejemplo *= https://eu.api.shop.test · variable*.
 
 | Escribes | Con la variable | Luvin llama a |
 |---|---|---|
 | `https://{{region}}.api.shop.test` | `region` = `eu` | `https://eu.api.shop.test` |
 | `{{host}}/v1` | `host` = `https://api.shop.test` | `https://api.shop.test/v1` |
+| `{{process.env.SHOP_URL}}` | `SHOP_URL` en un archivo `.env` | El valor del archivo. Mira [Archivos .env](/es/environments/dotenv-files/). |
 
-Sirve cuando solo cambia una parte de la dirección, o cuando varias URLs base comparten el host. Un secreto también funciona, y queda tapado en los resultados.
+Sirve cuando solo cambia una parte de la dirección, o cuando varias URLs base comparten un host. Un secreto también funciona, y queda oculto en los resultados.
 
-Si una variable y una URL base tienen el mismo nombre, `{{nombre}}` toma la variable.
+## Cuando un paso no usa el ambiente
 
-## Cuándo un paso no usa el ambiente
-
-Un contrato puede declarar `servers` en una operación o en un path, no solo arriba. Esos mandan, como dice OpenAPI:
+Un contrato puede declarar `servers` en una operación o en un path, no solo arriba. Esos ganan, como dice OpenAPI:
 
 | La operación declara | El paso llama a |
 |---|---|
-| Nada | La URL base del ambiente. |
+| Nada | La URL de la API del ambiente. |
 | Una dirección completa, como `https://uploads.shop.test` | Esa dirección, diga lo que diga el ambiente. |
-| Una ruta relativa, como `/v2` | La URL base del ambiente más `/v2`. |
+| Un path relativo, como `/v2` | La URL de la API del ambiente más `/v2`. |
 
 Si un paso sigue yendo al mismo servidor en todos los ambientes, busca `servers` en su operación. Edítalo en el [contrato](/es/contracts/edit/).
 
-
 ## Dónde ves la URL base que se usó
 
-- En los resultados de un paso, la URL completa a la que se llamó.
-- En un reporte exportado, en **URL base**, junto al nombre del ambiente.
-- En **Try it out**, la URL antes de enviar.
+- En los resultados de un paso, la URL completa que se llamó.
+- En un reporte exportado, bajo **URL base**, con el nombre del ambiente.
+- En **Probar**, la URL antes de enviar.
 - En la barra lateral, un paso muestra su método y la URL completa armada con el ambiente activo.
 
 ## Relacionado
 
 <CardGrid>
   <LinkCard title="Variables y secretos" href="/es/environments/variables-and-secrets/" />
+  <LinkCard title="Servidores y credenciales" href="/es/contracts/servers-and-credentials/" />
   <LinkCard title="Ambientes de mock" href="/es/environments/mock-environments/" />
   <LinkCard title="Probar una operación" href="/es/contracts/try-it-out/" />
-  <LinkCard title="Contratos" href="/es/contracts/overview/" />
 </CardGrid>

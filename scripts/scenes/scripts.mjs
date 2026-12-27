@@ -4,7 +4,7 @@
 // runner-requests-tests, import-scripts-summary e import-duplicate. Los scripts de la colección están
 // escritos con `lu` (app 0014); la escena scripts-compat importa otra con la API de compatibilidad (pm) y
 // muestra los consejos: scripts-compat-bar, scripts-compat-tip y scripts-to-lu-done. scripts-lu: los
-// fragmentos para empezar, el autocompletado y la pestaña Variables con «Cuándo» (request-vars-when y
+// fragmentos para empezar, el autocompletado y la pestaña «Guardar de la respuesta» con «Cuándo» (request-vars-when y
 // request-vars-token).
 // Todo va contra una tienda local propia (127.0.0.1, puerto libre) que levanta cada escena.
 import { createServer as createHttp } from 'node:http'
@@ -21,7 +21,7 @@ export default (ctx) => {
     console: L('Consola', 'Console'),
     trust: L('Confiar', 'Trust'),
     before: L('Antes del request', 'Before request'),
-    vars: 'Variables',
+    vars: L('Guardar de la respuesta', 'Save from response'),
     when200: L('Si responde 200', 'If it responds 200'),
     folderScripts: /^Scripts/,
     runRequests: L('Ejecutar requests', 'Run requests'),
@@ -476,7 +476,7 @@ export default (ctx) => {
       for (let i = 0; i < 'lu.response.'.length + 1; i++) await page.keyboard.press('Backspace')
       await settle(page, 400)
 
-      // La pestaña Variables: el token del login solo si responde 200, sin código.
+      // La pestaña «Guardar de la respuesta»: el token del login solo si responde 200, sin código.
       await reqTab(page, U.vars).click()
       await settle(page, 400)
       await page.locator('.checks-add .chip', { hasText: 'accessToken' }).first().click()

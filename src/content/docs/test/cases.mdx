@@ -1,13 +1,13 @@
 ---
 title: Cases
-description: What a case is, the cases Luvin generates for a workflow, which ones are simulated and how to choose the ones that run.
+description: What a case is, the cases Luvin generates for a workflow, how the Cases tab shows them on one line each with their last result, and how to choose the ones that run.
 sidebar:
   order: 2
 ---
 
 import { Steps, Tabs, TabItem, Aside, Badge, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-A **case** is one run of a workflow with given inputs and an expected result. Luvin generates the cases from the contracts and the design, so you start with a test plan without writing anything. Open the **Cases** tab to see them, choose which ones run and add your own.
+A **case** is one run of a workflow with given inputs and an expected result. Luvin generates the cases from the contracts and the design, so you start with a test plan without writing anything. Open the **Cases** tab to see them, choose which ones run, read their last result and add your own.
 
 ## Example: the cases of Pokemon card
 
@@ -16,12 +16,12 @@ A **case** is one run of a workflow with given inputs and an expected result. Lu
 <Tabs>
   <TabItem label="In the app">
 
-  | Group | Case | Expects |
-  |---|---|---|
-  | **Happy path** | **Happy path** | **Success expected** |
-  | **Cases by response** | `getPokemon responds 404 → pokemonNotFound` | The action `pokemonNotFound`, **Simulated** |
+  | Group | Case | Step | Status |
+  |---|---|---|---|
+  | **Happy path** | **Whole workflow** | | **Each step's criteria** |
+  | **Cases by response** | **Responds 404** | → **1** Gets the Pokémon by name or number. · **fires** `pokemonNotFound` | **Simulated** \| **Real API** |
 
-  ![The Cases tab with the generated cases in their groups](/media/en/cases.webp)
+  ![The Cases tab of Pokemon card: the Happy path group with Whole workflow, and Cases by response with Responds 404 on step 1, which fires pokemonNotFound](/media/en/test-cases-pokemon.webp)
 
   </TabItem>
   <TabItem label="Where the 404 case comes from">
@@ -39,7 +39,7 @@ onFailure:
   </TabItem>
 </Tabs>
 
-**Type explorer**, whose input `type` only allows a list of values, also gets `"type" with a value outside the enum`.
+**Type explorer**, whose input `type` only allows a list of values, also gets **«type» with a value outside the enum**.
 
 ## Every kind of case in one workflow
 
@@ -49,51 +49,75 @@ A workflow with more inputs and a protected step gets every group. **Place order
 
 | Group | Cases of **Place order** |
 |---|---|
-| **Happy path** | **Happy path** |
-| **Data validation** | **Without the required input "quantity"**, **Without the required input "email"**, **"sku" with a value that does not match the pattern ^SKU-[0-9]+$**, **"quantity" with text instead of a number**, **"delivery" with a value outside the enum** |
+| **Happy path** | **Whole workflow** |
+| **Data validation** | **Without «quantity»**, **Without «email»**, **«sku» with a value that does not match the pattern ^SKU-[0-9]+$**, **«quantity» with text instead of a number**, **«delivery» with a value outside the enum** |
 | **Security** | **Without credentials** |
-| **Cases by response** | `getProduct responds 404 → productNotFound`, `createOrder responds 422 → outOfStock` |
+| **Cases by response** | **Responds 404** (step 1, fires `productNotFound`), **Responds 422** (step 2, fires `outOfStock`) |
 
 There is no "missing" case for `sku`, because it goes in the path. There is no wrong-value case for `email`: a format such as email does not produce one, only options, number, yes/no and pattern do.
 
-![The Cases tab of Place order: 9 of 9 cases selected, 7 against the real API and 2 simulated, with the Data validation group open](/media/en/test-case-groups.webp)
+![The Cases tab of Place order: 9 of 9 cases selected, 7 against the real API and 2 simulated, with the Data validation group open, one line per case with its step and its status](/media/en/test-case-groups.webp)
 
 ## The Cases tab
 
-The line at the top says what the **Run** button will do: how many cases are selected, how many go **against the real API**, how many are **simulated** and how many **will not run**.
+The line at the top says what the **Run** button will do: how many cases are selected, how many go **against the real API**, how many are **simulated** and how many **will not run**. After a run it becomes the [filter by last result](#filter-by-last-result). On the right, **All** and **None** tick or untick every case, and **⋯** has **Import cases**, **Export cases** and **Restore deleted cases (N)**.
 
-Below it, the cases are in groups. Click a group to open or close it.
+Below it, the cases are in groups. Click a group to open or close it. **Happy path** and **Custom cases** start open; the others start closed.
 
 | Group | What it holds | Where it runs |
 |---|---|---|
 | **Happy path** | The normal workflow, end to end. | Real API or simulation, as you choose in the run bar |
-| **Custom data cases** | The cases you add with your own inputs. See [Custom data cases](/test/custom-cases/). | <Badge text="Real API only" variant="caution" /> |
+| **Custom cases** | The cases you add. See [Custom cases](/test/custom-cases/). | <Badge text="Real API" variant="caution" />, or simulated when they change what a step sends |
 | **Data validation** | What happens when an input is missing or wrong. | <Badge text="Real API only" variant="caution" /> |
 | **Security** | What happens without credentials. | <Badge text="Real API only" variant="caution" /> |
-| **Cases by response** | What the workflow does when a step answers a given response or receives a given message. | Simulated, or the real API if you give them data |
+| **Cases by response** | What the workflow does when a step answers a given response or receives a given message. | Simulated, or the real API if you give them inputs |
 
-Each case shows:
+### The group header
 
-- its name and, for the happy path and the rejection cases, what it expects (**Success expected** or **Rejection expected**),
-- whether it will be **Simulated** or go to the **Real API**,
-- a sentence with the expected result,
-- the inputs it runs with (`default values`, or what it changes).
+Each header says once what all its cases share, so the rows don't repeat it:
+
+- the checkbox, which ticks or unticks the whole group;
+- the name. Rest the pointer on it to read what the group is for;
+- how many cases are ready: **5 ready to run**, **1 ready** or **0 of 5 ready to run**, and how many need something, such as **1 needs inputs** or **5 need the real API**;
+- what its cases expect: **Expects success on every step**, **Expect a rejection** or **Expect their action to fire**;
+- what they run against, when it is the same for all: **against the real API** or **simulated**;
+- on the right, **▶ Run N**, which runs only the ticked cases of that group.
+
+Right-click the header for **Run N** and **Select all**.
+
+### One line per case
+
+Every case is one line, in columns that line up across the tab:
+
+| Column | What it shows |
+|---|---|
+| Case | The checkbox and the name, in bold. A long name is cut with «…»; rest the pointer on it to read it whole, with what the case changes. |
+| Step | The step the case checks, with its number and title: **→ 2 Create an order**. A response case adds the action it must fire: **· fires** `outOfStock`. |
+| Status | The status the step must answer. See [Choose the status of a case](/test/adjust-cases/#choose-the-status-a-rejection-case-must-return). The happy path says **Each step's criteria**; a response case has its **Simulated** \| **Real API** switch. |
+| Result | The last result of the case, once it ran. See [Results in the list](#results-in-the-list). |
+| Actions | **Inputs** (or **Edit** for a custom case), **▶** to run only this case, and the bin to delete it. The happy path has no bin. |
+
+A second line appears under a case only when it has something of its own to say: why it failed or got a warning, why it won't run and how to fix it, or its inputs or editor, open below it.
+
+Right-click a case for **Run only this case**, **Inputs** (or **Edit**) and **Delete the case**.
 
 ## The cases Luvin generates
 
 | Case | What it does | Why |
 |---|---|---|
-| **Happy path** | Runs every step with the default inputs. Every step must meet its success criteria. | Proves the chain works from start to end. |
-| **Without the required input "…"** | Leaves out one required input. The first step that uses it must reject the request. | Checks that the API validates what it says is required. |
-| **"…" with …** | Sends a wrong value in one input: a value outside the allowed options, text instead of a number, text instead of yes/no, or a value that breaks the pattern. | Checks that the API rejects bad data. |
+| **Whole workflow** | Runs every step with the default inputs. Every step must meet its success criteria. | Proves the chain works from start to end. |
+| **Without «…»** | Leaves out one required input. The first step that uses it must reject the request. | Checks that the API validates what it says is required. |
+| **«…» with …** | Sends a wrong value in one input: a value outside the allowed options, text instead of a number, text instead of a boolean, or a value that does not match the pattern. | Checks that the API rejects bad data. |
 | **Without credentials** | Runs without sending credentials. The first protected step must answer 401 or 403. | Checks that protected operations are protected. |
-| **… responds 404 → …** | A response case: one for each success or failure action that has criteria. The step answers the response that triggers the action. | Checks that the right action fires: end, retry or go to another step. |
-| **…: a message arrives … → …** and **…: no message arrives → …** | Message cases, for a step that receives a message: one message for each action, and no message before the timeout. | Checks what the workflow does with each message, and without one. |
+| **Responds 404** | A response case: one for each success or failure action that has criteria. The step answers the response that triggers the action. | Checks that the right action fires: end, retry or go to another step. |
+| **A message arrives …** and **No message arrives** | Message cases, for a step that receives a message: one message for each action, and no message before the timeout. | Checks what the workflow does with each message, and without one. |
+
+The names leave out the step: it is in its own column.
 
 Some cases are left out on purpose:
 
 - An input that goes in the path gets no "missing" case. Without it the URL points to another resource (`/pokemon/` instead of `/pokemon/pikachu`), which usually exists.
-- An invalid-value case exists only for inputs with allowed options, a number or yes/no type, or a pattern.
+- An invalid-value case exists only for inputs with allowed options, a number or boolean type, or a pattern.
 - **Without credentials** exists when at least one step sends credentials: because its contract protects it, or because its API has an authorization set in Luvin. That includes a step built from a request, with the request's authorization or the one it inherits from the collection, and an API with its own authorization in the workflow's **Authorization** tab. The case sends no credentials and expects the rejection from the first of those steps that is not a sign-in step (a login is public) and is not set to **None** in its authorization. A login step in the same workflow still runs, but the token it gives is not sent. See [Pass the login token to the next steps](/authorization/token-from-login/).
 
 ## Choose which cases run
@@ -102,13 +126,15 @@ Some cases are left out on purpose:
 - The checkbox in a group header ticks or unticks the whole group.
 - **All** and **None**, at the top right, tick or untick every case.
 
+An unticked case stays unticked: Luvin saves it in the `.luvin.yaml` next to the workflow file, with `enabled: false`, so it is still unticked when you open the workflow again and your team gets it the same way.
+
 ## Delete a case
 
-Unticking keeps a case in the list. To take it out, press **Delete** on its row.
+Unticking keeps a case in the list. To take it out, press the bin on its row.
 
-| Case | What **Delete** does |
+| Case | What the bin does |
 |---|---|
-| A case of yours (**Custom data cases**) | Removes it. |
+| A case of yours (**Custom cases**) | Removes it. |
 | A generated case | Removes it from the list, from the runner and from the counts, and Luvin doesn't generate it again. The happy path can't be deleted. |
 
 Deleted generated cases are saved in the `.luvin.yaml` next to the workflow file, under `removed`, so your team doesn't get them either. To bring them back, open the **⋯** menu at the top right of the **Cases** tab and choose **Restore deleted cases (N)**.
@@ -120,25 +146,71 @@ removed:
 
 The number on the **Cases** tab is how many cases are ready to run. The **Run** button shows the same number. To run one case on its own, press ▶ on its row. See [Run](/test/run/).
 
-## Ready to run
+## Cases that won't run
 
-Each group says how many of its cases are **ready to run**. A selected case that cannot run shows **Will not run** and the reason:
+A ticked case that cannot run with the current settings says why on its second line, in amber, and offers the fix right there. Its ▶ is disabled, with the reason in its tooltip, and its group counts it: **1 needs inputs** or **5 need the real API**. It stays ticked, so it is not forgotten.
 
-| Reason | What to do |
+| Reason | What the line offers |
 |---|---|
-| *Needs the real API: the simulation does not validate the data sent.* | It is a **Data validation** or **Security** case. Switch the run bar to **Real API**. |
-| *Custom data cases only make sense against the real API.* | Switch the run bar to **Real API**. |
-| *To test it against the real API, change in the case inputs the values that cause this response.* | It is a response case set to **Real API** with no input changed. Change its inputs or set it back to **Simulated**. See [Adjust a case](/test/adjust-cases/). |
+| *Needs the real API: the simulation does not validate the data sent.* (a **Data validation** or **Security** case with the run bar on **Simulation**) | **Use the real API**, which switches the run bar. |
+| *Custom data cases only make sense against the real API.* (a custom case that changes no step, with the run bar on **Simulation**) | **Use the real API**. |
+| *Against the real API it needs its own inputs that make this step respond 404.* (a response case set to **Real API** with no input changed) | **Use «…»**, **Choose inputs…** and **Switch to Simulated**. |
 
-Cases that cannot run are skipped. The others run.
+**Use «…»** copies the inputs of a **Data validation** case that targets the same step, so the step rejects the request for real. Luvin offers the one that already passed first, or else any of them. **Choose inputs…** opens the case's inputs. See [Run a response case against the real API](/test/adjust-cases/#run-a-response-case-against-the-real-api).
 
-![Place order with the run bar on Simulation: 3 simulated and 6 will not run, and each blocked case says why](/media/en/test-wont-run.webp)
+![Place order with the run bar on Simulation: 3 simulated and 6 will not run; each Data validation case says Won't run, with Use the real API](/media/en/test-wont-run.webp)
+
+![The response case Responds 404 set to Real API with no input changed: Won't run, with Use «sku with a value that does not match the pattern», Choose inputs… and Switch to Simulated](/media/en/test-blocked-fix.webp)
+
+Cases that cannot run are skipped. The others run. After a run, a ticked case that could not run says **Not run** in its result column.
+
+## Results in the list
+
+After a run, every case shows its last result in its row, with the same names and colors as the **Result** panel: **✓ Passed**, **✕ Failed**, **! Warning** and **? Inconclusive**. Click it to open that case in the **Result** panel. Rest the pointer on it to read why in one sentence.
+
+- **Each case keeps its own last result.** Running one case or one group replaces only the results of the cases that ran; the others keep theirs. The **Result** panel shows the same: the last result of each case.
+- **A result is cleared when what the case runs changes:** its inputs, what it changes in a step, its status, whether it is simulated, or the Arazzo of its workflow. You never read an old result as if it were current.
+- **Results live while the app is open.** They are not saved to disk; the [history of runs](/workspaces/history-runs/) keeps past runs.
+
+![Place order after running its 11 cases: Happy path in green, Custom cases in red with Unknown product failed and its cause on a second line, Data validation in amber with five warnings](/media/en/test-case-results.webp)
+
+### The group, in the color of its worst result
+
+Once its cases ran, each group takes the color of its worst result, on its border, a line on its left and its header:
+
+| Color | When |
+|---|---|
+| Red | A case failed, even if the others passed. |
+| Amber | None failed, but there are warnings, inconclusive cases or cases that could not run. |
+| Green | Every case with a result passed, and none was left unable to run. |
+| No color | No case of the group has a result. |
+
+The color never goes alone: next to the name, the counts with their icons replace **N ready**, for example **✓ 4 ! 1 ? 2**. Rest the pointer on them to read them in words: **4 passed, 1 with a warning, 2 inconclusive**.
+
+### Why a case failed
+
+A case that failed or got a warning says why on its second line, with **See in the result**:
+
+- *Failed at step 2, «Create an order»: responded 400 and expected 201.* It names the step by its number and title.
+- *Responded 201 and expected 401, 403.*
+
+When Luvin sees a probable cause, it adds it to the same line. Today it sees one: a step answered 4xx, its request marks a field as required, that field is turned off in the request, and the step does not send it on its own. The line then says *Its request marks `quantity` as required, but has it turned off.*, with **Open the request**, which opens that request. The same cause shows in the **Result** panel, in the detail of the step that failed.
+
+Cases that could not be checked because the workflow stopped earlier don't repeat the cause. Their result is **? Inconclusive** and its tooltip says where it stopped: *Could not be checked: the workflow stopped earlier, at step 2 («Create an order» responded 400).* If the happy path stopped at that same step, it adds *The happy path stops there: its group says why.*
+
+### Filter by last result
+
+After a run, the line at the top becomes a filter: **All N**, **✕ Failed**, **! Warnings**, **? Inconclusive**, **✓ Passed** and **Not run**, each with its number. Only the options that have cases appear.
+
+Choose one to leave in each group only the cases with that result. A group with none of them is hidden. A group with hidden cases says so at the end: *1 case in this group is hidden by this filter.*
+
+![The filter on Failed 2: only Custom cases with Unknown product and Security with Without credentials, and the note 1 case in this group is hidden by this filter](/media/en/test-case-filter.webp)
 
 ## Next
 
 <CardGrid>
   <LinkCard title="Adjust a case" description="Change its inputs, choose the status a rejection must return, import and export cases." href="/test/adjust-cases/" />
-  <LinkCard title="Custom data cases" description="Add your own." href="/test/custom-cases/" />
+  <LinkCard title="Custom cases" description="Add your own." href="/test/custom-cases/" />
   <LinkCard title="Run" description="Run the cases you chose." href="/test/run/" />
   <LinkCard title="Prove the API rejects bad data" href="/recipes/expected-error/" />
   <LinkCard title="What to test, case by case" description="Which case proves what." href="/test/what-to-test/" />

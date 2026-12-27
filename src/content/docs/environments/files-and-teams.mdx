@@ -7,7 +7,7 @@ sidebar:
 
 import { Steps, Aside, FileTree, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-In a workspace, each environment is a small YAML file inside its collection. The file holds what the team can share: base URLs, variables, the color and the names of the secrets. The values of secrets and credentials stay encrypted on each computer. So you can commit environments to git and nobody's keys end up in the repository.
+In a workspace, each environment is a small YAML file inside its collection. The file holds what the team can share: the API URLs of the contracts, the variables, the color and the names of the secrets. The values of secrets and of contract credentials stay encrypted on each computer. So you can commit environments to git and nobody's keys end up in the repository.
 
 ## Example: the shop in a team repository
 
@@ -35,12 +35,13 @@ And `staging.yaml`, after Ana filled it in:
 ```yaml title="my-workspace/shop/environments/staging.yaml"
 # Luvin environment. Secret and credential values are not stored here: they live encrypted on each computer.
 kind: environment
-version: 13
+version: 14
 name: staging
 color: yellow
 servers:
   shop: https://staging.api.shop.test
 variables:
+  baseUrl: https://staging.api.shop.test
   clientId: shop-staging-client
   testCustomer: "42"
 secrets:
@@ -48,7 +49,7 @@ secrets:
 id: 2b7d4e1f-9c3a-4f58-8e06-1a5c7b9d3e24
 ```
 
-Ana commits it. Bruno pulls, opens the workspace, clicks `staging`, and types his own `clientSecret` and credentials. He never sees Ana's.
+Ana commits it. Bruno pulls, opens the workspace, clicks `staging`, and types his own `clientSecret` and the values of the contract cards in the **Authorization** tab. He never sees Ana's.
 
 ## Where environments live
 
@@ -74,16 +75,17 @@ Global environments live in the `environments/` folder at the root of the worksp
 | `kind` and `version` | The type of file (`environment`) and the version of its format. |
 | `name` | The visible name. |
 | `color` | `gray`, `green`, `blue`, `purple`, `yellow`, `orange` or `red`. Missing means no color. Any other value is ignored. |
-| `servers` | The base URLs, by name: those of the contracts and your own. Empty ones are not written. |
+| `servers` | The API URL of each contract, by the name of its source. Empty ones are not written: the contract's URL is used. Your own base URLs are under `variables`. |
 | `variables` | Each variable with its value, as text. |
-| `secrets` | A list with the names of the secrets. Never their values. |
+| `secrets` | A list with the names of the secrets. Never their values. A secret fetched from a secret manager is written as `name` and `from`, its reference. |
+| `secretManager` | Only when the environment fetches secrets from a secret manager: its `type` and where to look, such as `account` or `address`. Never credentials. See [Secret managers](/environments/secret-managers/). |
 | `id` | A fixed identity. The values stored on each computer are tied to it. |
 
-Credentials do not appear at all: neither names nor values. Luvin lists them from the contracts.
+Contract credentials do not appear at all: neither names nor values. Luvin lists them from the contracts.
 
 ## What the id is for
 
-Each computer stores the secret values and credentials of an environment under its `id`, not under its name. That is why they survive a rename, also a rename that arrives through git.
+Each computer stores the secret values and contract credentials of an environment under its `id`, not under its name. That is why they survive a rename, also a rename that arrives through git.
 
 - Do not edit the `id`. The secrets on each computer would no longer be found, and everyone would have to type them again.
 - If you copy a file by hand to make a new environment, delete its `id` line. Luvin gives it a new one when it opens the collection. Two files with the same `id` would mix their secrets.
@@ -95,21 +97,22 @@ Each computer stores the secret values and credentials of an environment under i
 | `environments/*.yaml` | Yes. They hold no secret values. |
 | A value under `variables` | Only if anyone in the repository may read it. Otherwise make it a secret. |
 | Values in **Inputs** and cases (`workflows/*.luvin.yaml`) | They are written as typed. Use `{{clientSecret}}` there, never the value. |
-| Secret values and credentials | They are never in the folder, so there is nothing to commit. |
+| Secret values and contract credentials | They are never in the folder, so there is nothing to commit. |
+| `.env` files | Luvin adds the ones it creates to `.gitignore`. See [.env files](/environments/dotenv-files/). |
 | The active environment | It is remembered per computer, not in the files. |
 
 ## Share environments with your team
 
 <Steps>
 
-1. Create the environments in the app and fill in base URLs and variables.
+1. Create the environments in the app and fill in their API URLs and variables.
 2. Add every secret the team needs under **Secrets**, even if you leave the value empty. The name goes to the file and tells others what to fill.
 3. Commit the `environments/` folder with the rest of the workspace.
-4. Each teammate pulls, opens the workspace, clicks each environment in the **Environments** panel, and types the value of each secret and credential.
+4. Each teammate pulls, opens the workspace, clicks each environment in the **Environments** panel, and types the value of each secret, and of each contract card in the **Authorization** tab. If the team uses a secret manager, each one opens their own session instead.
 
 </Steps>
 
-If someone runs against the real API with a credential missing, a notice above the workflow says *Credentials are missing in “staging”: calls that need them will answer 401.* and **Fill in** opens the environment. An empty secret shows in amber wherever `{{clientSecret}}` is used.
+If someone runs against the real API with a credential missing, a notice above the workflow says *Credentials are missing in “staging”: calls that need them will answer 401.* and **Fill in** opens the environment. An empty secret shows in amber wherever `{{clientSecret}}` is used, and the **Secrets** tab counts it: **1 without a value**.
 
 <Aside type="tip" title="Tell the next person where to get them">
 In the README of the workspace or the collection, list the secrets each environment needs and who can give them. See [Keep a workspace in git](/workspaces/git/).

@@ -50,7 +50,7 @@ The other steps answer as in [simulation](/test/simulation/).
 What a probe does and does not do:
 
 - It always runs in simulation, also when the run bar says **Real API**.
-- It runs the **Happy path**, with its inputs, plus the simulated response.
+- It runs the **Whole workflow** case of the happy path, with its inputs, plus the simulated response.
 - It does not ask which item of a list to use: it continues with the item the design points to, like the Runner. See [Choose an item from a list](/test/lists/).
 - It does not stop at pauses. See [Debug a workflow](/test/debug/).
 - It does not go to the history, and it does not change what **⇄ Compare** compares with. The results of the other cases stay.
@@ -68,7 +68,7 @@ When the route is not taken, the bar says why, for example **«pokemonNotFound»
 | The condition is not a status or «value == …», for example `!= null` or `> 3` | *Luvin cannot simulate this condition (only a status or «value == …»). Test it with a data case.* |
 | The step sends a message | The same reason: there is no response to simulate. |
 
-For a condition Luvin cannot simulate, add a [custom data case](/test/custom-cases/) that causes it against the real API.
+For a condition Luvin cannot simulate, add a [custom case](/test/custom-cases/) that causes it against the real API.
 
 ## Route coverage
 
@@ -88,7 +88,7 @@ Click the chip. The menu is titled **Route coverage · 2 of 5 tested**, and it h
 | Section | What it lists |
 |---|---|
 | **Not tested · 3** | Each route no case or probe has taken, with its step, **▷ Probe** and **＋ Create case**, or the case that already tests it (**case: …**). When none is missing: **✓ Every step route has been tested.** |
-| **Tested · 2** | Each route taken, with the case or probe that took it first: **by «Happy path»**. |
+| **Tested · 2** | Each route taken, with the case or probe that took it first: **by «Whole workflow»**. |
 | **What each case did · 3** | Each case or probe of the bar, with the routes it took, or **followed the normal path: took no route**. |
 | **Errors without a route · 3** | Each status the contract documents that no route handles: **404 ✕ fails**, with its step and **Choose what to do**. |
 

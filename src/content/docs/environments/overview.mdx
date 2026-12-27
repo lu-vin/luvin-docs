@@ -1,13 +1,13 @@
 ---
 title: Environments
-description: What an environment is and holds, where you see the active one, how to switch it, and what changes in requests, workflows and the Runner when you do.
+description: What an environment is and holds, the three tabs of its page, where you see the active one, how to switch it, and what changes in requests, workflows and the Runner when you do.
 sidebar:
   order: 1
 ---
 
 import { Steps, Tabs, TabItem, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-An environment holds what changes between the places where your API runs, such as local and production: the base URLs, the credentials, the variables and the secrets. You need one as soon as you run a workflow or send a request against a real API.
+An environment holds what changes between the places where your API runs, such as local and production: the addresses, the variables, the secrets and what each authorization needs. You need one as soon as you run a workflow or send a request against a real API.
 
 ## Example: the same request in two environments
 
@@ -18,10 +18,10 @@ The shop collection has two environments. The same request, `{{baseUrl}}/custome
 
 ```yaml title="environments/local.yaml"
 kind: environment
-version: 13
+version: 14
 name: local
 color: green
-servers:
+variables:
   baseUrl: http://localhost:8080
 ```
 
@@ -32,10 +32,10 @@ servers:
 
 ```yaml title="environments/production.yaml"
 kind: environment
-version: 13
+version: 14
 name: production
 color: red
-servers:
+variables:
   baseUrl: https://api.shop.test
 ```
 
@@ -46,19 +46,36 @@ servers:
 
 You do not change the request. You change the active environment at the top right of the window, and the next send goes to the other server.
 
-<video controls muted playsinline preload="metadata" poster="/media/en/environments.webp" src="/media/en/environments.mp4"></video>
+<video controls muted playsinline preload="metadata" poster="/media/en/env-tabs.webp" src="/media/en/env-tabs.mp4"></video>
 
-## What an environment holds
+## The environment page
 
-| Part | What it is | More |
+Open an environment and its page shows, from top to bottom:
+
+- The title, **Environment “local”**, with an ⓘ that says *Each environment (local, intg, prod…) keeps its own values. A new one copies its variables; from the secrets, only the name.* On the right, the save state: changes are saved by themselves.
+- A row with every environment of the collection and **+ New**. On the right, **Color**, **Rename** and **Delete**.
+- Three tabs, each with a count.
+
+| Tab | What it holds | More |
 |---|---|---|
-| **Base URLs** | The address of each API in this environment, for example `https://pokeapi.co/api/v2`. One per contract, plus your own. | [Base URLs](/environments/base-urls/) |
-| **Credentials** | The values the contracts ask for: a token, a user and password, an API key. | [Credentials](/environments/credentials/) |
-| **Variables** | Values you reuse as `{{name}}`, such as a client ID. | [Variables and secrets](/environments/variables-and-secrets/) |
-| **Secrets** | Variables for keys and tokens. Their values never go into the workspace files. | [Variables and secrets](/environments/variables-and-secrets/) |
-| **Label color** | A color to tell environments apart at a glance. | [Create, rename, color and delete](/environments/manage/) |
+| **Variables** | What changes from one environment to another: your base URLs, a client ID, a partner code. Used as `{{name}}`. The address of each API of your contracts comes first, as a fixed row. | [Base URLs](/environments/base-urls/), [Variables and secrets](/environments/variables-and-secrets/) |
+| **Secrets** | Tokens and passwords: encrypted on this computer, never in the workspace files. The secret manager of the environment goes on top. | [Variables and secrets](/environments/variables-and-secrets/), [Secret managers](/environments/secret-managers/) |
+| **Authorization** | What each authorization of the collection needs in this environment, and the value of each credential a contract asks for. | [The Authorization tab](/environments/credentials/) |
 
-![The Environments panel of the sidebar and an environment open, with its base URLs, credentials, variables and secrets](/media/en/environment.webp)
+The count of each tab tells you, without opening it, whether something is wrong:
+
+| The count | Color | Means |
+|---|---|---|
+| A number, such as **5** | Gray | Nothing to do. It counts the rows or the cards. |
+| **3 without a value** | Amber | Secrets with no value in this environment. |
+| **1 to complete** | Amber | Authorizations that need a value this environment does not have. |
+| **1 to fix** | Red | A name that does not work, in **Variables** or **Secrets**. Red wins over amber. |
+
+The page opens on the tab you used last in that collection, while Luvin stays open. When Luvin starts, it opens on **Variables**.
+
+![The page of the environment local: the row of environments with + New, Color, Rename and Delete, and the tabs Variables 5, Secrets 4 without a value and Authorization 4 to complete](/media/en/env-variables.webp)
+
+The color tells environments apart at a glance. See [Create, rename, color and delete](/environments/manage/).
 
 ## One active environment per collection
 
@@ -66,11 +83,9 @@ Environments belong to the open [collection](/reference/glossary/). Each collect
 
 | Situation | The environment you get |
 |---|---|
-| You create a collection in a workspace | One environment called `local`, with the base URLs of the contracts you add. |
-| You open the Pokédex example | `local`, pointing at `https://pokeapi.co/api/v2`. |
-| You open the PayPal example | `Sandbox`, pointing at `https://api-m.sandbox.paypal.com`, with the variable `clientId` and the secret `clientSecret` still empty. |
+| You create a collection in a workspace | One environment called `local`. The API URL of each contract you add is filled in for you. |
 | A collection folder has no environment files | One called **My environment**. |
-| You delete the only environment | A new, empty **My environment**, with the base URLs of the contracts. |
+| You delete the only environment | A new, empty **My environment**, with the API URLs of the contracts. |
 
 Luvin remembers the active environment of each collection on this computer. It is not written to the files, so each teammate can have a different one active.
 
@@ -83,15 +98,15 @@ A workspace can also have global environments, which every collection of the wor
 | Place | What you find |
 |---|---|
 | Top bar | The active environments, at the top right of the window, in one pill with two halves. On the left, the collection environment, with a database icon, in its color or in Luvin green without one. On the right, the global environment, with a globe, or a gray **No global** when there is none. When the workspace has no global environments (its folder is the collection), the pill has only the collection environment half. It is always visible while a collection is open. |
-| Sidebar | The **Environments** panel: click the **Environments** icon at the top of the sidebar. **Global environments** come first, then the environments of the open collection, under a title with its name. The active one has its dot filled in. A row with variables shows how many, such as **3 vars**. |
-| The environment tab | Titled **Environment “name”**. It shows the active environment: its base URLs, credentials, variables and secrets, with a row of every environment at the top. |
+| Sidebar | The **Environments** panel: click the **Environments** icon at the top of the sidebar. **Global environments** come first, then the environments of the open collection, under a title with its name, then **Collection variables** and **.env files**. The active one has its dot filled in. A row with variables shows how many, such as **8 vars**. |
+| The environment tab | Titled with the name of the environment. It shows the active environment, with a row of every environment at the top and the three tabs. |
 | Runner | The **Environment** list, at the top left while you set up a run. |
 | Search | Press ⌘K (Ctrl+K) and type a name. The group **Environments** lists them, and the one in use says **active**. |
-| Try it out | The pill next to **Send** names the environment the call uses. Click it to configure that environment. |
+| **Try**, in a contract | The pill next to **Send** names the environment the call uses. Click it to configure that environment. |
 
 ## Choose the active environment
 
-The active environment is the one Luvin uses for every run, every request and **Try it out** in a contract. Choose it in any of these places. They all change the same thing.
+The active environment is the one Luvin uses for every run, every request and **Try** in a contract. Choose it in any of these places. They all change the same thing.
 
 <Tabs>
 <TabItem label="Top right">
@@ -107,8 +122,6 @@ Its last option, **Configure environment…**, opens the active environment in i
 
 The right half opens the list of global environments, with **None** to use none, and **See all variables…**, which opens the Variables panel. With no global environment yet, it offers **Create global environment “local”**, named like the active collection environment.
 
-![The two-half environment pill, with the menu of the global environment open: local, None and See all variables](/media/en/env-pill-split.webp)
-
 </TabItem>
 <TabItem label="Sidebar">
 
@@ -116,7 +129,7 @@ The right half opens the list of global environments, with **None** to use none,
 
 1. At the top of the sidebar, click the **Environments** icon.
 2. Click an environment. Its tooltip says **Use and open this environment**.
-3. It becomes active and opens in a tab titled **Environment “name”**.
+3. It becomes active and opens in its tab.
 
 </Steps>
 
@@ -147,13 +160,11 @@ The environment tab always shows the active environment. Clicking another name i
 
 | Where | What uses the new environment |
 |---|---|
-| Single requests | Every `{{name}}` in the URL, params, headers, body and authorization: base URLs, variables and secrets. |
-| Workflows | The base URL of each contract, the credentials, and every `{{name}}` in inputs, cases and steps. |
-| Try it out and the contract documentation | The server and the credentials of the contract. |
+| Single requests | Every `{{name}}` in the URL, params, headers, body and authorization: variables, secrets and API URLs. |
+| Workflows | The API URL of each contract, the contract credentials, and every `{{name}}` in inputs, cases and steps. |
+| **Try** and the contract documentation | The server and the credentials of the contract. |
 | Runner | The same active environment. Its name shows in the results. |
 | Run confirmation | When a workflow has steps that create, change or delete data, Luvin shows *These steps modify data in the “name” environment:* before a real run. After you switch, it asks again. |
-
-![Before running PayPal's Create order: the notice that a POST modifies data in the Sandbox environment](/media/en/test-run-confirm.webp)
 
 Luvin also clears what the previous environment obtained, so it never reaches the new one:
 
@@ -178,7 +189,7 @@ The pill at the top right is the only place outside the sidebar that names the a
 
 <CardGrid>
   <LinkCard title="Create, rename, color and delete" href="/environments/manage/" />
-  <LinkCard title="Base URLs" href="/environments/base-urls/" />
   <LinkCard title="Variables and secrets" href="/environments/variables-and-secrets/" />
+  <LinkCard title="The Authorization tab" href="/environments/credentials/" />
   <LinkCard title="Use variables" href="/environments/use-variables/" />
 </CardGrid>

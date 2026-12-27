@@ -69,8 +69,8 @@ Cada tarjeta muestra sus rutas en dos secciones, en el orden del Arazzo:
 
 | Sección | Qué muestra |
 |---|---|
-| **Si pasa y se cumple** (verde) | Desvíos para cuando el paso pasa y además se cumple una condición de su respuesta (`onSuccess`). Si ninguna se cumple, sigue al paso siguiente. |
-| **Si falla** (roja) | Qué hace el workflow cuando el paso no cumple sus criterios de éxito (`onFailure`). |
+| **Si pasa y se cumple** (título en verde) | Desvíos para cuando el paso pasa y además se cumple una condición de su respuesta (`onSuccess`). Si ninguna se cumple, sigue al paso siguiente. |
+| **Si falla** (título en rojo) | Qué hace el workflow cuando el paso no cumple sus criterios de éxito (`onFailure`). |
 
 Cada fila es una ruta: el status o la condición, una flecha y lo que hace, en palabras. Por ejemplo:
 
@@ -156,7 +156,7 @@ En los resultados, cada ruta que se activó deja una línea debajo de su paso:
 
 Los pasos que no se ejecutaron dicen por qué: **No se ejecutó porque el paso "getPokemon" falló.**, o **No se ejecutó: el workflow terminó antes por una acción end/goto.** en una ejecución que salió bien.
 
-Cada ruta también te da una prueba: la pestaña **Casos** tiene un caso generado para ella, como **getSpecies responde 404 → on404**, que simula esa respuesta y comprueba que la ruta se active. Ver [Casos](/es/test/cases/).
+Cada ruta también te da una prueba: la pestaña **Casos** tiene un caso generado para ella, como **Responde 404** de `getSpecies`, que simula esa respuesta y comprueba que se active la ruta `on404`. Ver [Casos](/es/test/cases/).
 
 ## Relacionado
 

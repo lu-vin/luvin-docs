@@ -3,9 +3,11 @@
 // va SOLO contra una tienda local propia (127.0.0.1, puerto libre) que levanta cada escena: un listado
 // rápido, un detalle lento (el cuello de botella) y pedidos que a veces fallan (la pestaña Errores).
 import { createServer as createHttp } from 'node:http'
+import { openExample } from './open-example.mjs'
 
 export default (ctx) => {
-  const { ES, T, tmp, V, path, writeFileSync, freshPage, moveTo, go, say, saveClip, shot, settle, openPokedex } = ctx
+  const { ES, T, tmp, V, path, writeFileSync, freshPage, moveTo, go, say, saveClip, shot, settle } = ctx
+  const openPokedex = (page) => openExample(ctx, page, 'pokemon')
   const L = (es, en) => (ES ? es : en)
 
   // Textos de la interfaz (src/i18n/locales/{en,es}/ui.ts).

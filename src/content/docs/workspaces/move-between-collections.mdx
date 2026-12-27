@@ -1,21 +1,22 @@
 ---
 title: Copy or move to another collection
-description: Copy or move a request, a folder of requests or an Arazzo file to another collection of the workspace. It arrives with what it needs, and a dialog says what goes and what to check first.
+description: Copy or move requests, folders of requests or an Arazzo file to another collection of the workspace, one or several at once. They arrive with what they need, and a dialog says what goes and what to check first.
 sidebar:
   order: 3.5
 ---
 
 import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-You can copy or move a request, a folder of requests or an Arazzo file to another collection of the same workspace. It arrives with what it needs: a request keeps its variables and its secrets, and a workflow keeps its cases, its authorization and its contracts. Before anything is written, a dialog says what goes, what stays and what to check.
+You can copy or move a request, a folder of requests or an Arazzo file to another collection of the same workspace, and several requests and folders at once. It arrives with what it needs: a request keeps its variables and its secrets, and a workflow keeps its cases, its authorization and its contracts. Before anything is written, a dialog says what goes, what stays and what to check.
 
 ![The ⋯ menu of an Arazzo file with Copy to another collection open and the collections of the workspace](/media/en/transfer-menu.webp)
 
 | You can copy or move | From |
 |---|---|
-| A request | Its **⋯** menu, or drag it |
-| A folder of requests, with everything inside | Its **⋯** menu, or drag it |
-| An Arazzo file, with all its workflows | Its **⋯** menu, or drag it |
+| A request | Its **⋯** menu or right-click, drag it, or cut or copy it and paste it in the other collection |
+| A folder of requests, with everything inside | Its **⋯** menu or right-click, drag it, or cut or copy it and paste it in the other collection |
+| Several requests and folders | The menu of the selection, drag the selection, or cut or copy it and paste it in the other collection. See [Select several requests and folders](/workspaces/organize-requests/). |
+| An Arazzo file, with all its workflows | Its **⋯** menu or right-click, or drag it |
 
 To take a collection to another workspace or another computer, use [Export and import a collection](/workspaces/export-import/).
 
@@ -23,7 +24,7 @@ To take a collection to another workspace or another computer, use [Export and i
 
 <Steps>
 
-1. In the sidebar, open the **⋯** menu of the request, the folder or the Arazzo file.
+1. In the sidebar, open the **⋯** menu of the request, the folder or the Arazzo file, or right-click it. For several, select them and right-click one of them.
 2. Choose **Copy to another collection** or **Move to another collection**. The list of the other collections of the workspace opens, under **Collections in «Demo»**.
 3. Click the collection. The dialog opens.
 4. Read it and click **Copy to Partners** (or **Move to Partners**).
@@ -35,18 +36,30 @@ The options only show when the workspace has more than one collection.
 
 ## By dragging
 
-Drag the request, the folder or the Arazzo file onto the name of another collection in the sidebar. The row is highlighted while you are over it.
+Drag the request, the folder, the selection or the Arazzo file onto the name of another collection in the sidebar. The row is highlighted while you are over it.
 
 - Dropping **moves** it, as it does between folders.
 - Hold **⌥** (**Alt** on Windows) while you drop to **copy** it.
 
 The same dialog opens before anything changes.
 
+## By cutting or copying
+
+<Steps>
+
+1. Select the requests and folders, and choose **Cut** or **Copy** in their menu, or press **⌘X** or **⌘C** with the focus in the tree.
+2. Open the other collection.
+3. Right-click a folder (or the **REQUESTS** section) and choose **Paste 5 requests here**, or press **⌘V** on one of its rows.
+
+</Steps>
+
+A cut moves and a copy copies. The same dialog opens before anything changes, and what you paste lands at the top of **REQUESTS**, as with the menu. See [Cut, copy and paste](/workspaces/organize-requests/#cut-copy-and-paste).
+
 ## The dialog
 
 ![The dialog Copy «shop.arazzo.yaml» to «Partners» with Goes, Stays in «Shop» and Check](/media/en/transfer-dialog.webp)
 
-It has three parts:
+With several requests and folders, one dialog shows what goes, what stays and what to check for all of them. It has three parts:
 
 - **Goes**: what is copied or moved.
 - **Stays in «Shop»**: what does not travel. When you copy, the original stays. Results and history always stay.

@@ -1,0 +1,87 @@
+---
+title: Archivos .env
+description: Usa los valores de tus archivos .env en requests, workflows y scripts con process.env, qué archivos lee Luvin, cuál gana, cómo editarlos y cómo quedan fuera de git.
+sidebar:
+  order: 5
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Un archivo `.env` guarda valores que solo están en tu equipo, como un código local o un puerto, en la carpeta de tu proyecto. Luvin los lee, así que puedes usar esos valores en requests, workflows y scripts sin copiarlos a un ambiente. Valen igual en todos los ambientes.
+
+## Ejemplo: un código de socio
+
+La colección de la tienda tiene un archivo `.env.local` en su carpeta:
+
+```bash title=".env.local"
+PARTNER_CODE=AND-01
+```
+
+En los ambientes `local` y `staging`, la variable `partnerCode` vale `{{process.env.PARTNER_CODE}}`. Debajo de su valor, la pestaña Variables muestra `= AND-01 · de .env.local`. El request `{{baseUrl}}/partners/{{partnerCode}}/orders` va a `/partners/AND-01/orders`.
+
+También puedes escribir `{{process.env.PARTNER_CODE}}` directo en cualquier campo.
+
+## Qué archivos lee Luvin
+
+| Regla | Detalle |
+|---|---|
+| Nombres | `.env` y `.env.*`, como `.env.local` o `.env.development`. `.env.example` y `.env.sample` son plantillas y no se leen. |
+| Carpetas | La carpeta de la colección y la del workspace. No las subcarpetas. |
+| Entre carpetas | Los archivos de la colección ganan a los del workspace. |
+| En una carpeta | Primero `.env`, después los demás por nombre, y `.env.local` al final. Un nombre en un archivo posterior gana. |
+
+Los archivos se vuelven a leer cuando vuelves a la ventana de Luvin, así que un cambio hecho en otro editor aparece.
+
+## Encuéntralos y edítalos
+
+El panel **Ambientes** de la barra lateral tiene una sección **Archivos .env**. Lista los archivos de la colección, y los del workspace con la etiqueta **workspace**. Debajo de la lista: *Valen igual en todos los ambientes. Sus valores no son secretos.*
+
+![El archivo .env.local abierto: en la carpeta de la colección, No está en .gitignore con Agregar, la vista Tabla con PARTNER_CODE = AND-01 que la usan partnerCode en «local», partnerCode en «staging», y las notas sobre secretos y uso](/media/es/env-dotenv.webp)
+
+<Steps>
+
+1. En **Archivos .env**, haz clic en el archivo. Se abre en una pestaña.
+2. Elige **Tabla** para editar una fila por nombre, o **Texto** para editar el archivo tal cual. En **Texto**, los comentarios, las comillas y el orden quedan como los dejas.
+3. Cambia un valor, o haz clic en **+ Agregar variable**. El encabezado dice **Sin guardar**.
+4. Haz clic en **Guardar**, o pulsa ⌘S. **Deshacer** trae el archivo como estaba.
+
+</Steps>
+
+| En la tabla | Qué significa |
+|---|---|
+| *la usan partnerCode en «local», partnerCode en «staging»* | Las variables de los ambientes que usan este nombre. |
+| *también en .env.local, que gana* | El mismo nombre está en un archivo que gana a este. |
+| Un nombre en rojo | No sirve en un `.env`: *Estos nombres no sirven en un .env (letras, números y _; sin empezar con número): …*. **Guardar** queda apagado hasta que lo corrijas. |
+
+## Crea uno
+
+<Steps>
+
+1. En **Archivos .env**, haz clic en **+** (**Nuevo archivo .env**).
+2. Luvin crea `.env` en la carpeta de la colección, o `.env.local` si `.env` ya existe, y lo abre.
+
+</Steps>
+
+Un archivo creado desde Luvin se agrega al `.gitignore` de la colección. Un archivo que no está cubierto muestra **No está en .gitignore** con **Agregar**: haz clic para agregarlo. Un archivo cubierto muestra **En .gitignore**.
+
+## Usa los valores
+
+| Dónde | Escribes |
+|---|---|
+| Un campo de un request, de un workflow o de un ambiente | `{{process.env.PARTNER_CODE}}` |
+| Un script | `process.env.PARTNER_CODE` (solo lectura) |
+
+Cuando un ambiente usa valores de `.env`, la pestaña Variables dice cuántos debajo de la tabla, con **Abrir .env.local**. Mira [Variables y secretos](/es/environments/variables-and-secrets/#valores-de-env).
+
+<Aside type="caution" title="Sus valores no son secretos">
+Un valor de `.env` queda en el archivo, en texto, y se ve como cualquier variable. Para un token o una contraseña, usa un secreto del ambiente. Mira [Variables y secretos](/es/environments/variables-and-secrets/).
+</Aside>
+
+## Relacionado
+
+<CardGrid>
+  <LinkCard title="Variables y secretos" href="/es/environments/variables-and-secrets/" />
+  <LinkCard title="Gestores de secretos" href="/es/environments/secret-managers/" />
+  <LinkCard title="Dónde vive una variable" href="/es/environments/variable-levels/" />
+  <LinkCard title="Scripts" href="/es/requests/scripts/" />
+</CardGrid>

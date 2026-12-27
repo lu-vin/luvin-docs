@@ -1,91 +1,90 @@
 ---
 title: Base URLs
-description: The base URL of each contract and your own base URLs for single requests, how to use them as variables, put variables inside them, and when a step ignores them.
+description: The API URL of each contract, a fixed row of the Variables tab, and your own base URLs, which are ordinary variables. How to use them, put variables inside them, and when a step ignores them.
 sidebar:
   order: 3
 ---
 
 import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-A base URL is the address every call to one API starts with. It is the part that changes most between environments: `http://localhost:8080` on your machine, `https://api.shop.test` in production. Workflows take it from the environment, and single requests use it as `{{name}}`.
+A base URL is the address every call to one API starts with. It is the part that changes most between environments: `http://localhost:8080` on your machine, `https://api.shop.test` in production. In Luvin a base URL is just another variable of the environment, in its **Variables** tab. The address of each API of your contracts is already there, as a fixed row.
 
-## Example: the Pokédex against another server
+## Example: the shop against another server
 
-Open the Pokédex example and click `local` in the **Environments** panel. Under **Base URLs** there is one field:
+The shop collection has a contract that the workflow file names `shop`, and single requests that call `{{baseUrl}}/products`. Open the environment `local` and its **Variables** tab:
 
-| Field | Badge | Value |
+| Name | Value in «local» | On the right |
 |---|---|---|
-| `pokeapi` | **From the contract** | `https://pokeapi.co/api/v2` |
+| `shop`, with **shop API URL** below | `http://localhost:8080` | **from the contract** |
+| `baseUrl` | `http://localhost:8080` | The trash icon |
 
-Every step of **Pokemon card** calls `pokeapi`, so `getPokemon` goes to `https://pokeapi.co/api/v2/pokemon/pikachu`. Change the field to `http://localhost:3000/api/v2` and run again: every step now calls your local copy. You did not touch the workflow.
+Every step of the workflow that calls the contract goes to the `shop` row. Every request that writes `{{baseUrl}}` goes to the `baseUrl` row. Change both to `https://staging.api.shop.test` in another environment and the same workflow and requests go there. You did not touch them.
 
-The same value works in a single request. Write `{{pokeapi}}/pokemon/pikachu` in its URL and it goes to the same server as the workflow.
+![The Variables tab of local: the fixed row shop with shop API URL and from the contract, then baseUrl, clientId, partnerCode and ordersUrl, with the resolved value under the fields that use other values](/media/en/env-variables.webp)
 
-## Two kinds of base URL
+The ⓘ of the **Name** column sums it up: *A base URL is just another variable: `{{baseUrl}}/users`. Your contracts' API URLs are already in the list; left empty, the contract's URL is used.*
+
+## Two kinds of row
 
 | Kind | Where it comes from | Used by |
 |---|---|---|
-| **From the contract** | One per OpenAPI contract of the collection, named like the source in the Arazzo file (`pokeapi`, `paypal`). | The steps of every workflow that call that contract, **Try it out** and the contract documentation. Also single requests, as `{{pokeapi}}`. |
-| Your own | You add it with **+ Add base URL**. | Single requests, as `{{baseUrl}}`. Also any field that accepts variables. |
+| **The API URL of a contract** | One per OpenAPI contract of the collection, named like the source in the Arazzo file (`shop`, `payments`). A fixed row, first in the table. | The steps of every workflow that call that contract, **Try** and the contract documentation. Also single requests, as `{{shop}}`. |
+| **Your own base URL** | A variable you add with **+ Add variable**, such as `baseUrl`. | Any field that accepts variables, such as the URL of a request: `{{baseUrl}}/customers`. |
 
-The section title shows how many there are. AsyncAPI contracts have no base URL here, because messaging steps are [simulated](/test/simulation/).
+AsyncAPI contracts have no row, because messaging steps are [simulated](/test/simulation/). The contracts Luvin generates from your requests have no row either: their server is the variable their requests already use, such as `{{baseUrl}}`. See [Contracts from your requests](/contracts/from-requests/).
 
-## Base URLs from the contract
+## The API URL of a contract
 
-Luvin fills each one the first time it sees the contract, with the first server the contract declares. If that server has variables, such as `https://{region}.api.shop.test`, each one takes its default value. A relative server, such as `/v1`, is joined to the address of a contract opened from a URL. For a contract file, the field shows `/v1` as it is: complete it with the host.
+The row shows the name of the source as text, not as a field: it cannot be renamed or deleted. Below the name it says **shop API URL**, and on the right **from the contract**. Its tooltip: *Comes from the contract: it can't be renamed or deleted. Left empty, the contract's URL is used.*
+
+Luvin fills it the first time it sees the contract, with the first server the contract declares. If that server has variables, such as `https://{region}.api.shop.test`, each one takes its default value. A relative server, such as `/v1`, is joined to the address of a contract opened from a URL.
 
 <Steps>
 
-1. Open the environment.
-2. In **Base URLs**, find the field with the name of the source and the badge **From the contract**.
+1. Open the environment and its **Variables** tab.
+2. Find the row with the name of the source and **from the contract**.
 3. Type the address for this environment. Each environment keeps its own.
 
 </Steps>
 
-Below the field, a hint shows how to call it from a request, for example *In a request: `{{pokeapi}}/…`*. It only shows when the name is a valid variable name.
-
 | Good to know | Detail |
 |---|---|
+| You leave it empty | The contract's address is used. The field says so: *Empty: uses the contract's, https://api.shop.test*. Nothing is saved for it, and Luvin fills it again the next time the collection opens. |
 | The contract changes later | An environment that already has a value keeps it. Type the new address yourself. |
-| You leave the field empty | Nothing is saved for it. The next time the collection opens, Luvin fills it again from the contract. |
-| Two Arazzo files use the same source name | They share one base URL in each environment. |
-| A contract without servers | The field starts empty. Fill it in, or **Try it out** says *The environment has no URL for “name” and the contract defines no servers: set it in the environment or use simulation.* |
+| Two Arazzo files use the same source name | They share one API URL in each environment. |
+| A variable has the same name | The variable wins: `{{shop}}` takes its value. |
+| A contract without servers | The field starts empty. Fill it in, or **Try alone** on a step says *The environment has no URL for “name” and the contract defines no servers: set it in the environment or use simulation.* |
 
 ## Your own base URLs
 
-Use your own base URL for single requests that do not belong to a contract.
+Use your own base URL for single requests, or for anything that is not a contract.
 
 <Steps>
 
-1. In **Base URLs**, click **+ Add base URL**.
-2. A new row appears, named `baseUrl` (or `baseUrl2` if that is taken). Type another name if you want, and press **Enter**.
+1. In the **Variables** tab, click **+ Add variable**.
+2. A new empty row appears at the end, with a soft green background. Below the name a hint says *Give it a name*, followed by how you will write it. Type `baseUrl`.
 3. Type its value, for example `https://api.shop.test`.
 4. In a request, write `{{baseUrl}}/customers`.
 
 </Steps>
 
-Your own base URLs belong to every environment of the collection:
+It is a variable like any other: it belongs to this environment. A new environment copies it with its value; in the environments that already exist, add it yourself with the value of each one. To rename it or delete it, use its name field and its trash icon. See [Variables and secrets](/environments/variables-and-secrets/).
 
-| Action | Effect |
-|---|---|
-| Add one | It is added to every environment. The others start with an empty value. |
-| Rename it | It is renamed in every environment, so `{{name}}` keeps working everywhere. |
-| Remove it (trash icon, **Remove base URL**) | It is removed from every environment. |
-
-A name follows the rules of variables: letters, digits, `_`, `.` or `-`, starting with a letter or `_`. A name that breaks them, or that another base URL or variable already has, shows an error and goes back to the old name when you leave the field.
+<Aside type="tip" title="Turn a URL you already wrote into a base URL">
+In a request with the address written in full, select it, right-click and choose **Convert to variable…**. Luvin creates the variable and changes the requests that start the same way. See [Turn a value into a variable](/environments/convert-to-variable/).
+</Aside>
 
 ## Variables inside a base URL
 
-A base URL is a field like any other: it accepts `{{name}}`, with suggestions and colors.
+Both kinds of row accept `{{name}}`, with suggestions and colors. Below the field, Luvin shows what it resolves to and where that comes from, for example *= https://eu.api.shop.test · variable*.
 
 | You write | With the variable | Luvin calls |
 |---|---|---|
 | `https://{{region}}.api.shop.test` | `region` = `eu` | `https://eu.api.shop.test` |
 | `{{host}}/v1` | `host` = `https://api.shop.test` | `https://api.shop.test/v1` |
+| `{{process.env.SHOP_URL}}` | `SHOP_URL` in a `.env` file | The value of the file. See [.env files](/environments/dotenv-files/). |
 
 This is useful when only part of the address changes, or when several base URLs share a host. A secret also works, and stays masked in results.
-
-If a variable and a base URL have the same name, `{{name}}` takes the variable.
 
 ## When a step does not use the environment
 
@@ -93,25 +92,24 @@ A contract can declare `servers` on one operation or one path, not only at the t
 
 | The operation declares | The step calls |
 |---|---|
-| Nothing | The base URL of the environment. |
+| Nothing | The API URL of the environment. |
 | A full address, such as `https://uploads.shop.test` | That address, whatever the environment says. |
-| A relative path, such as `/v2` | The base URL of the environment plus `/v2`. |
+| A relative path, such as `/v2` | The API URL of the environment plus `/v2`. |
 
 If one step keeps going to the same server in every environment, look for `servers` in its operation. Edit it in the [contract](/contracts/edit/).
-
 
 ## Where you see the base URL that was used
 
 - In the results of a step, the full URL that was called.
 - In an exported report, under **Base URL**, with the environment name.
-- In **Try it out**, the URL before you send.
+- In **Try**, the URL before you send.
 - In the sidebar, a step shows its method and the full URL built with the active environment.
 
 ## Related
 
 <CardGrid>
   <LinkCard title="Variables and secrets" href="/environments/variables-and-secrets/" />
+  <LinkCard title="Servers and credentials of a contract" href="/contracts/servers-and-credentials/" />
   <LinkCard title="Mock environments" href="/environments/mock-environments/" />
   <LinkCard title="Try one operation" href="/contracts/try-it-out/" />
-  <LinkCard title="Contracts" href="/contracts/overview/" />
 </CardGrid>

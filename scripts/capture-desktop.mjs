@@ -118,7 +118,8 @@ workflows:
 
 // --- Todo lo de esta corrida vive en una carpeta temporal nueva ---
 const tmpRoot = mkdtempSync(path.join(os.tmpdir(), 'luvin-docs-desktop-'))
-const userData = path.join(tmpRoot, 'user-data')
+// Con LUVIN_E2E_HOME=tmpRoot la app usa <tmpRoot>/userData y su ventana no se ve (electron/main.mjs).
+const userData = path.join(tmpRoot, 'userData')
 const wsParent = path.join(tmpRoot, 'workspaces')
 const files = path.join(tmpRoot, 'files')
 for (const d of [userData, wsParent, files]) mkdirSync(d, { recursive: true })
@@ -141,7 +142,9 @@ async function freePort(from) {
 }
 
 const env = { ...process.env }
-for (const k of Object.keys(env)) if (k === 'ELECTRON_RUN_AS_NODE' || k === 'LUVIN_DEV_URL' || /^(https?|all|no)_proxy$/i.test(k)) delete env[k]
+for (const k of Object.keys(env)) if (k === 'ELECTRON_RUN_AS_NODE' || k === 'LUVIN_DEV_URL' || k === 'LUVIN_E2E_SHOW' || /^(https?|all|no)_proxy$/i.test(k)) delete env[k]
+// Como el e2e: la ventana existe pero no se ve ni recibe clics, para no tapar la pantalla de quien usa el equipo.
+env.LUVIN_E2E_HOME = tmpRoot
 const electronApp = await _electron.launch({
   executablePath: electronBin,
   // --use-mock-keychain: los secretos no tocan el llavero del sistema.
@@ -185,6 +188,12 @@ await page.evaluate(
 )
 await page.reload()
 await page.waitForLoadState('domcontentloaded')
+// El tamaño y la densidad van por CDP, como en luvin/e2e/desktop.mjs: --force-device-scale-factor no gana a la escala de
+// la pantalla de macOS (salía 1471×919 a 1,74x, con un margen gris). Y la captura se pide a Chromium, en píxeles reales.
+const cdp = await page.context().newCDPSession(page)
+await cdp.send('Emulation.setDeviceMetricsOverride', { width: VIEW.width, height: VIEW.height, deviceScaleFactor: 2, mobile: false })
+await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true })
+const screenshot = async (file) => writeFileSync(file, Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'png' })).data, 'base64'))
 const size = await page.evaluate(() => [innerWidth, innerHeight, devicePixelRatio])
 console.log(`  ventana ${size[0]}×${size[1]} @${size[2]}x`)
 
@@ -196,7 +205,7 @@ const settle = (ms = 600) => page.waitForTimeout(ms)
 async function shot(name, target) {
   if (target) await target.first().scrollIntoViewIfNeeded().catch(() => {})
   await settle()
-  await page.screenshot({ path: path.join(OUT, `${name}.png`) })
+  await screenshot(path.join(OUT, `${name}.png`))
   console.log(`  ✓ ${name}`)
 }
 
@@ -310,7 +319,7 @@ const scenes = {
     await settle(800)
     await sidebarPanel('envs')
     await page.locator('.tree-list li.active .link.small').first().click()
-    await page.locator('.ws-view .field-grid').first().waitFor()
+    await page.locator('.envp-api').first().waitFor()
     await page.mouse.move(5, 5)
     await shot('mocks-env')
   },
@@ -356,7 +365,7 @@ try {
       await scene()
     } catch (e) {
       console.log(`  ✕ escena ${name}: ${String(e.message ?? e).split('\n')[0]}`)
-      await page.screenshot({ path: path.join(OUT, `_fail-${name}.png`) }).catch(() => {})
+      await screenshot(path.join(OUT, `_fail-${name}.png`)).catch(() => {})
     }
   }
 } finally {

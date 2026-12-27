@@ -9,16 +9,16 @@ import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components'
 
 Los campos que aceptan variables te ayudan a escribirlas. Escribe `{{` y Luvin sugiere todos los nombres que conoce. Una vez que un nombre está en el campo, su color te dice si se va a reemplazar, y una tarjeta muestra su valor.
 
-## Ejemplo: la autorización de PayPal
+## Ejemplo: la autorización de Entrar
 
-Abre el ejemplo de PayPal, después un workflow, y su pestaña **Autorización**. Los campos **Client ID** y **Client Secret** ya tienen `{{clientId}}` y `{{clientSecret}}`.
+El request Entrar de la tienda usa **Basic Auth**. En su pestaña **Autorización**, **Usuario** tiene `{{clientId}}` y **Contraseña** tiene `{{clientSecret}}`. El ambiente `staging` está activo.
 
 <Steps>
 
-1. Mira los dos campos. Mientras no los completes en el ambiente, los dos nombres están en ámbar: existen en `Sandbox` pero están vacíos.
+1. Mira los dos campos. Mientras no los completes en el ambiente, los dos nombres están en ámbar: existen en `staging` pero están vacíos.
 2. Pasa el mouse sobre `{{clientId}}`. Se abre una tarjeta con el nombre, **E Ambiente** arriba a la derecha (vive en el ambiente) y un campo de valor vacío.
-3. Pega tu client ID en el campo de la tarjeta. El nombre se pone verde, y el valor queda guardado en `Sandbox`, como si lo hubieras escrito en el ambiente.
-4. Borra **Client ID** y escribe `{{cl`. La lista muestra `clientId` con su valor, y `clientSecret` marcado como **secreto**, con su valor oculto como `••••••`.
+3. Pega tu client ID en el campo de la tarjeta. El nombre se pone verde, y el valor queda guardado en `staging`, como si lo hubieras escrito en el ambiente.
+4. Borra **Usuario** y escribe `{{cl`. La lista muestra `clientId` con su valor, y `clientSecret` marcado como **secreto**, con su valor oculto como `••••••`.
 5. Pulsa **Enter**. `{{clientId}}` vuelve a estar en el campo.
 
 </Steps>
@@ -43,7 +43,8 @@ Cada fila tiene un tipo, el nombre y un detalle:
 |---|---|---|
 | **variable** | Una variable de este request, del ambiente activo, de la colección o del ambiente global, o un valor guardado por un request | Su valor, cortado a 40 caracteres, o *(vacía)* |
 | **secreto** | Un secreto del ambiente activo o del ambiente global, o un valor guardado marcado como secreto | `••••••`, o *(vacía)* |
-| **URL base** | Una URL base del ambiente activo, del contrato o tuya | La dirección |
+| **URL de la API** | La URL de la API de un contrato en el ambiente activo | La dirección |
+| **.env** | Un valor de tus archivos `.env`, que se inserta como `{{process.env.NOMBRE}}` | Su valor y el archivo de donde sale |
 | **dinámica** | Una variable dinámica compatible con Postman, como `$randomEmail` | Qué produce, y un ejemplo: *Email · ej. Valentina.Gutierrez42@yahoo.com* |
 | **generador** | Uno de los generadores propios de Luvin, como `email` o `numero:8` | Qué produce |
 
@@ -60,7 +61,7 @@ Cada `{{nombre}}` de un campo tiene un color:
 | Verde | La variable existe y tiene valor. | Se reemplaza por el valor. |
 | Ámbar | La variable existe pero está vacía. | Se reemplaza por nada. |
 | Morado | Un generador o una variable dinámica. | Se reemplaza por un valor nuevo. |
-| Rojo, con borde punteado | Ninguna variable, URL base ni generador se llama así: ni en el request, ni en el ambiente activo, ni en la colección, ni en el ambiente global. | Sale tal como está escrito, con `{{nombre}}` incluido. |
+| Rojo, con borde punteado | Ninguna variable, URL de la API ni generador se llama así: ni en el request, ni en el ambiente activo, ni en la colección, ni en el ambiente global. | Sale tal como está escrito, con `{{nombre}}` incluido. |
 
 El color sigue al ambiente activo. Un nombre que está verde en `staging` puede estar rojo en `local` si `local` no lo tiene. Cambia de ambiente y los colores cambian al instante.
 
@@ -76,7 +77,7 @@ Arriba a la derecha, la tarjeta dice dónde vive la variable, con una letra como
 
 | El nombre es | La tarjeta muestra |
 |---|---|
-| Una variable o una URL base | Su valor, en un campo que puedes editar. Abajo, un enlace a donde vive: **Abrir ambiente** o **Abrir la colección**. |
+| Una variable o una URL de la API | Su valor, en un campo que puedes editar. Abajo, un enlace a donde vive: **Abrir ambiente** o **Abrir la colección**. |
 | Un secreto | Lo mismo, con el valor oculto. |
 | Un valor guardado de una respuesta | Su valor, que la tarjeta no edita. Si ninguna respuesta lo llenó todavía: *Se llena al enviar «Iniciar sesión».*, con **Abrir «Iniciar sesión»**. |
 | Un generador o una variable dinámica | *⚡ se genera al ejecutar*. |
@@ -98,7 +99,7 @@ La tarjeta de un nombre desconocido tiene un campo de valor vacío:
 - **En otros lugares**, por ejemplo en un workflow, el campo dice **Valor en «staging» (Enter para crearla)**. Pulsa **Enter** para crearla en el ambiente activo. Un nombre que parece una credencial, como `clientSecret`, se crea como secreto.
 - **Agregar a** la crea, con el valor que escribiste, en el nivel que elijas: el ambiente de la colección, como variable o como secreto, la colección o el ambiente global. Si ahí ya hay una variable con ese nombre, cambia su valor. En un workspace cuya carpeta es la colección, que no tiene ambientes globales, el nivel global no se ofrece.
 
-![La tarjeta de {{loginEmail}}, un nombre que todavía no existe, en el body de un request: el campo Valor (queda en este request) y Agregar a](/media/es/var-card-missing.webp)
+![La tarjeta de loginEmail, un nombre que todavía no existe, en el body de un request: el campo Valor (queda en este request) y Agregar a](/media/es/var-card-missing.webp)
 
 Dónde poner cada valor está en [Dónde vive una variable](/es/environments/variable-levels/).
 
@@ -111,8 +112,8 @@ Las sugerencias, los colores y la tarjeta funcionan en:
 - Todos los campos de la pestaña **Autorización**, de un request, de la colección o de un workflow.
 - Los **Inputs** y los datos de cada caso.
 - El valor de un parámetro de un paso, en la pestaña **Diseño**.
-- Los campos de **Try it out**.
-- Las URLs base y las credenciales del ambiente.
+- Los campos de **Probar**, en un contrato.
+- Los valores de la pestaña **Variables** del ambiente, y el **Valor** de las tarjetas de contrato de su pestaña **Autorización**.
 
 El editor YAML de un archivo Arazzo y el mensaje de un request gRPC no sugieren ni pintan nombres. Un `{{nombre}}` que escribas en el YAML igual se reemplaza al salir. El mensaje gRPC se envía tal como está escrito.
 

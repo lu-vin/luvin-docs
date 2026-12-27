@@ -11,14 +11,14 @@ Most environment problems come down to two questions: which environment is activ
 
 ## Example: a 401 after switching to staging
 
-The shop workflow `placeOrder` passed against `local`. You switch to `staging`, run again, and every protected step answers `401`.
+The shop workflow **View products** passed against `local`. You switch to `staging`, run again, and every protected step answers `401`.
 
 <Steps>
 
 1. Look above the workflow. A notice says *Credentials are missing in “staging”: calls that need them will answer 401.*
 2. Click **Fill in**. The environment `staging` opens.
-3. Under **Credentials**, the badge says **0/1 filled**. Credentials are not copied to a new environment.
-4. Paste the token of staging, or write the secret that holds it, such as `{{shopToken}}`.
+3. Click **Authorization**. The tab says **1 to complete**, and the card **shop · shopKey** says *No value: the workflow steps that need it go without it.* Contract credentials are not copied to a new environment.
+4. Paste the key of staging in **Value**, or click **Use `{{shopKey}}`** if you keep it in a secret.
 5. Run again.
 
 </Steps>
@@ -30,7 +30,8 @@ If there is no notice and you still get `401`, open the failed step and read wha
 | Check | Where |
 |---|---|
 | Which environment is active | The pill at the top right of the window. |
-| What a `{{name}}` is worth there | Point at it in the field: the card shows its value, or says it does not exist. |
+| What a `{{name}}` is worth there | Point at it in the field: the card shows its value, or says it does not exist. In the **Variables** tab of the environment, the line under a value shows what it becomes. |
+| What each authorization is missing | The **Authorization** tab of the environment, and its count, such as **2 to complete**. |
 | What went out | **Sent request** for a request; the step in the results for a workflow; **Network** in Dev Tools. |
 | Which environment a past run used | The results, the history entry and the exported report all name it. |
 
@@ -39,36 +40,36 @@ If there is no notice and you still get `401`, open the failed step and read wha
 | Symptom | Cause | Fix |
 |---|---|---|
 | Calls go to production, or to your machine, when you meant the other | Another environment is active. | Choose the right one in the pill at the top right. |
-| Steps still call the old server after you changed the contract's `servers` | The environment keeps the base URL it already had. | Type the new address in **Base URLs**. |
+| Steps still call the old server after you changed the contract's `servers` | The environment keeps the API URL it already had. | Type the new address in the contract's row of **Variables**, or empty it to use the contract's. |
 | One step calls the same server in every environment | Its operation, or its path, declares its own full `servers` in the contract. | Remove or change those `servers` in the [contract](/contracts/edit/). |
-| A request still reaches the real API with a mock environment | Its URL is written in full, without a variable. | Use `{{baseUrl}}` or the contract's base URL in the URL. |
-| *There is no server URL for source "shop". Set it on the parameters screen.* | The base URL of that contract is empty in this environment. | Fill it in **Base URLs**. |
-| **Try it out** says *The environment has no URL for “shop” and the contract defines no servers* | Same cause. | Fill it in, or use **Simulated**. |
-| *Could not connect to the API (…). Check the environment URL and that the server is reachable from this computer.* | The address is wrong, the server is down, or the mock is stopped. | Open the base URL in a browser. **Review environment** in [Connection help](/dev-tools/connection-help/) opens the environment. |
+| A request still reaches the real API with a mock environment | Its URL is written in full, without a variable. | Use `{{baseUrl}}` or the contract's API URL, such as `{{shop}}`, in the URL. |
+| *There is no server URL for source "shop". Set it on the parameters screen.* | The API URL of that contract is empty in this environment, and the contract has no `servers`. | Fill in the contract's row in **Variables**. See [Base URLs](/environments/base-urls/). |
+| **Try alone** on a step says *The environment has no URL for “shop” and the contract defines no servers: set it in the environment or use simulation.* | Same cause. | Fill it in, or use simulation. |
+| *Could not connect to the API (…). Check the environment URL and that the server is reachable from this computer.* | The address is wrong, the server is down, or the mock is stopped. | Open the address in a browser. **Review environment** in [Connection help](/dev-tools/connection-help/) opens the environment. |
 
 ## Variables
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| A `{{name}}` is red | No variable, base URL or generator has that name in the active environment. It may exist only in another one, differ in capitals, or have an invalid name. | Point at it and type its value in the card (in a request, that creates a request variable; elsewhere, press **Enter**), or fix the spelling. Check the name in the environment for a red error. |
-| A `{{name}}` is amber | It exists but is empty. Typical for secrets after a clone or in a new environment. | Type its value in the card or in the environment. |
+| A `{{name}}` is red | No variable, API URL or generator has that name in the active environment. It may exist only in another one, differ in capitals, or have an invalid name. | Point at it and type its value in the card (in a request, that creates a request variable; elsewhere, press **Enter**), or fix the spelling. Check the name in the environment: a row in red, with **1 to fix** on the tab, is not used. |
+| A `{{name}}` is amber | It exists but is empty. Typical for secrets after a clone or in a new environment. | Type its value in the card or in the environment. The **Secrets** tab counts them: **2 without a value**. |
 | The request sends `{{name}}` literally | The name was red when it went out. The yellow strip under the URL bar said so: *… doesn’t exist in the “name” environment: it will be sent as written.* | As above, or click **Create in “local”** in the strip and fill in the values. |
 | The environment value is ignored | A value saved by a request with the same name wins while that environment stays active. In a request, a request variable with the same name wins too, and in the Runner, a column of the data file. Open the **Variables** panel (`{ }` in the tab bar): a row hidden by another level is crossed out and says which one hides it. | Click **Clear all** under **Saved now** in the **Variables** tab of a request, or rename one of them. See [Save values from a response](/requests/save-variables/). |
 | `{{email}}` always sends the same value | A variable called `email` hides the generator. The environment shows *Shadows the `{{email}}` generator*. | Rename the variable. |
 | Two steps get two different `{{$guid}}` | Every occurrence is a new value. | Put the generator in an input and read `$inputs.name` in both steps. See [Dynamic variables](/environments/dynamic-variables/). |
 | The Arazzo file can't be read after you wrote `{{name}}` in it | In YAML, an unquoted `{` starts a mapping. | Put the value in quotes: `value: '{{$randomUUID}}'`. |
 | A Postman `{{$name}}` stays red | Luvin has 47 of the `$` names, not all of Postman's. | Use one from the [list](/environments/postman-variables/) or a [Luvin generator](/environments/generators/). |
+| A `{{process.env.NAME}}` is red | No `.env` file of the collection or the workspace has that name, or it is in a subfolder, or in `.env.example`. | Add it to a `.env` file. See [.env files](/environments/dotenv-files/). |
 
-## Credentials and secrets
+## Authorization and secrets
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| *Credentials are missing in “name”: calls that need them will answer 401.* | A step needs a scheme with no value in this environment. | Click **Fill in**. See [Credentials](/environments/credentials/). |
-| `401` after switching environments, without a notice | The credential points to a secret that is empty here, or the token came from a login request: switching cleared the values saved by requests. | Fill in the secret, or send the login request again in this environment. |
-| The badge of **Credentials** stays amber in the PayPal example | The workflows get their token from their **Authorization** tab, not from the contract's credential. | Nothing to do. Fill `clientId` and `clientSecret` instead. |
+| *Credentials are missing in “name”: calls that need them will answer 401.* | A step needs a contract credential with no value in this environment. | Click **Fill in**, then the **Authorization** tab. See [The Authorization tab](/environments/credentials/). |
+| `401` after switching environments, without a notice | The authorization uses a secret that is empty here, or the token came from a login request: switching cleared the values saved by requests. | Open the **Authorization** tab of the environment: the line with **!** says what is missing. Paste it, or send the login request again in this environment. |
 | Secrets are empty on another computer | Values are stored per computer, never in the files. | Type them in **Secrets**. See [Environment files and teams](/environments/files-and-teams/). |
-| Secrets are empty every time you reopen | The keychain of the operating system is not available, so Luvin cannot store them. | Make the keychain available, or type them each time. |
-| Secrets are empty every time | No workspace is open: an example or loose files keep only the names. | Open or create a workspace. |
+| Secrets are empty every time you reopen | The keychain of the operating system is not available, so Luvin keeps them in memory only. | Make the keychain available, or type them each time. |
+| A secret from a secret manager is not fetched | No session, no tool, or a wrong reference. The step is not sent and says why. | Read the message in the row of the secret, in **Secrets**. See [Secret managers](/environments/secret-managers/). |
 | A secret shows in clear in results | It has fewer than four characters, or the value was typed in a body or input instead of as `{{name}}`. | Use a longer secret, and write `{{name}}` where it goes. See [Variables and secrets](/environments/variables-and-secrets/). |
 
 ## The environments themselves
@@ -77,7 +78,7 @@ If there is no notice and you still get `401`, open the failed step and read wha
 |---|---|---|
 | An environment is missing after a git pull, with *The environment … couldn’t be read (an unresolved git conflict?)* | Its file is not valid YAML, often because of conflict markers. | Fix the file, then close and open the workspace. Luvin did not change it. |
 | You edited a file by hand and nothing changed | Luvin reads files when it opens a collection. | Close the workspace and open it again. |
-| Luvin asks again *These steps modify data in the “name” environment:* | You switched environments or changed a base URL. The confirmation is per environment. | Check the environment and press **Run anyway**, or **Use simulation**. |
+| Luvin asks again *These steps modify data in the “name” environment:* | You switched environments or changed an API URL. The confirmation is per environment. | Check the environment and press **Run anyway**, or **Use simulation**. |
 | A rename gave `staging 2` | Another environment already has that name. | Rename or delete the other one first. |
 | The environment you deleted is back as **My environment** | It was the only one. A collection always keeps one. | Fill in the new one, or create the one you need and delete it. |
 
@@ -90,6 +91,6 @@ Copy the request as cURL (secrets show as `<secret>`, so fill them in) and run i
 <CardGrid>
   <LinkCard title="Authorization troubleshooting" href="/authorization/troubleshooting/" />
   <LinkCard title="Connection help" href="/dev-tools/connection-help/" />
-  <LinkCard title="Credentials" href="/environments/credentials/" />
+  <LinkCard title="The Authorization tab" href="/environments/credentials/" />
   <LinkCard title="Suggestions and colors" href="/environments/suggestions/" />
 </CardGrid>

@@ -13,7 +13,7 @@ Los pasos de mensajería siempre son **simulados**. Luvin arma cada mensaje a pa
 
 ## Ejemplo: Register sighting
 
-El archivo incluido `pokedex-events.asyncapi.yaml` describe dos eventos ficticios de una Pokédex. El workflow **Register sighting** llama a la PokéAPI real, después publica un avistamiento y espera su confirmación.
+Un contrato `pokedex-events.asyncapi.yaml` describe dos eventos ficticios de una Pokédex. Un workflow **Register sighting** llama a una API HTTP, después publica un avistamiento y espera su confirmación.
 
 <Tabs>
 <TabItem label="Contrato">
@@ -139,29 +139,43 @@ Cada acción de un paso receive cuyos criterios revisan el mensaje se vuelve un 
 
 Los pasos HTTP del mismo workflow llaman a la API real, y los pasos de mensajería siguen simulados. Antes de ejecutar, la app dice *Luvin todavía no se conecta a brokers: estos N paso(s) de mensajería se simularán con los ejemplos del AsyncAPI, aunque el resto corra contra la API real.* Después, cada paso de mensajería termina con la advertencia *Simulado: Luvin todavía no se conecta a brokers, así que este paso usa los ejemplos del AsyncAPI.* En **Simulación** terminan como exitosos.
 
-## La vista previa
+## La vista
 
-La vista previa de un contrato AsyncAPI es propia de Luvin. No es Swagger UI, que solo existe para OpenAPI. Sigue al YAML mientras escribes.
+La vista de un contrato AsyncAPI es la misma que la de OpenAPI, con las piezas de un contrato de mensajería. Sigue al YAML mientras escribes. Mira [Leer un contrato](/es/contracts/view/).
+
+![El contrato order-events en el modo Visual: su encabezado con AsyncAPI 3.0.0, la tarjeta Servidores con el servidor kafka local, y la operación SEND Avisar pedido creado abierta con Revisar un mensaje](/media/es/contract-asyncapi.webp)
+
+- **El encabezado**: el título, **v1.0.0**, la versión de AsyncAPI, como **AsyncAPI 3.0.0**, y la descripción, con la línea gris de quién lo usa.
+- **Servidores**, en lugar de **Probar con**. Dice *Luvin no se conecta al broker: en los workflows estos mensajes se simulan, y aquí se revisan contra el contrato.* Su tabla tiene **Nombre**, **Protocolo**, **Dirección** y **Seguridad**, como *Usuario y contraseña (SASL)*.
+- **Operaciones**: cada fila empieza con **SEND** o **RECEIVE**, luego el nombre y la dirección del canal, como **Avisar pedido creado** `orders.created`. La caja de búsqueda dice *Buscar por nombre, canal o id*.
+- **Una operación abierta**: su **id de la operación**, **Revisar un mensaje**, **Parámetros del canal** cuando la dirección los tiene, y el **Mensaje** con su nombre, su tipo de contenido y sus bindings, como *application/json · Kafka · clave: orderId*. Después sus **Headers** y su **Payload**, cada uno con **Ejemplo** | **Esquema**. Una operación cuyo mensaje el contrato no describe dice *El contrato no describe el mensaje de esta operación.*
+- **Esquemas de datos**, al final, como en cualquier contrato.
+
+### Revisar un mensaje
+
+Luvin no envía mensajes a un broker, pero puede revisar que un mensaje calce con el contrato:
 
 <Steps>
 
-1. Arriba ves el título, la versión del contrato y la versión de AsyncAPI, como *AsyncAPI 3.0.0*, y la descripción.
-2. **Servidores** lista cada servidor como `nombre: host (protocolo)`.
-3. **Operaciones** lista las operaciones. Cada fila empieza con **SEND** o **RECEIVE**, luego el canal y el resumen.
-4. Haz clic en una fila para abrirla. Ves el id de la operación, su descripción y, por cada **Mensaje**, su payload como un árbol de schema y sus ejemplos.
-5. Haz clic en **Ver en el YAML** para saltar a esa operación en el editor.
+1. Abre una operación y haz clic en **Revisar un mensaje**.
+2. Edita el payload. Parte del ejemplo del mensaje, *Ejemplo «created»*. **Volver al ejemplo** lo vuelve a poner.
+3. Haz clic en **Revisar**, o pulsa ⌘/Ctrl + Enter.
 
 </Steps>
 
-Los errores y advertencias aparecen sobre la vista previa, como en cualquier contrato. Mira [Editar un contrato](/es/contracts/edit/).
+La tarjeta **Revisión** dice **Calza con el contrato**, o **No calza con el contrato** con una línea por problema, y el número de línea cuando lo hay. Al lado: *Revisado contra «OrderCreated» · no se envió al broker*. **Dejar de revisar** la cierra.
+
+![La revisión de un mensaje OrderCreated: No calza con el contrato, falta createdAt, y total debe ser entero, línea 4](/media/es/contract-asyncapi-review.webp)
+
+Los errores y advertencias del YAML aparecen en el editor, como en cualquier contrato. Mira [Editar un contrato](/es/contracts/edit/).
 
 ## Lo que AsyncAPI no ofrece
 
 | Función | Por qué |
 |---|---|
-| **Try it out**, **Probar sola** | Luvin no se conecta a un broker. |
+| **Probar**, **Probar sola** | Luvin no se conecta a un broker. **Revisar un mensaje** revisa un mensaje sin enviarlo. |
 | **Generar requests** y mock servers | Son para operaciones HTTP. |
-| URLs base desde `servers` | Los servidores AsyncAPI son brokers. Solo se muestran en la vista previa. |
+| Una URL de la API desde `servers` | Los servidores AsyncAPI son brokers. Solo se muestran en la tarjeta **Servidores**. |
 
 ## Relacionado
 
@@ -169,5 +183,4 @@ Los errores y advertencias aparecen sobre la vista previa, como en cualquier con
   <LinkCard title="Pasos de mensajería" href="/es/design/messaging/" />
   <LinkCard title="Ejemplos, simulación y mocks" href="/es/contracts/examples/" />
   <LinkCard title="Simulación" href="/es/test/simulation/" />
-  <LinkCard title="Los ejemplos incluidos" href="/es/reference/examples/" />
 </CardGrid>

@@ -11,7 +11,7 @@ A workflow can use another workflow, of the same file or of another Arazzo file 
 
 ## The example: Battle matchup
 
-In the Pokédex example, **Type explorer** takes a type such as `fire`, finds the first Pokémon of that type and returns `pokemon`, `strongAgainst` and `isLegendary`. **Battle matchup** depends on it: it uses the type that **Type explorer** is strong against to look for a rival.
+In the [Pokédex files](/recipes/pokedex/), **Type explorer** takes a type such as `fire`, finds the first Pokémon of that type and returns `pokemon`, `strongAgainst` and `isLegendary`. **Battle matchup** depends on it: it uses the type that **Type explorer** is strong against to look for a rival.
 
 In the file, this is one line, `dependsOn`, and a value that reads an output:
 

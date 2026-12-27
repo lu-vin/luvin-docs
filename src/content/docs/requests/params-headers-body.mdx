@@ -20,21 +20,9 @@ URL `https://jsonplaceholder.typicode.com/posts` with two rows in **Params**:
 
 Luvin sends `https://jsonplaceholder.typicode.com/posts?userId=1&_limit=2` and the API answers `200` with a list of two posts, the ones with `"id": 1` and `"id": 2`. For a POST with a JSON body, see [HTTP requests](/requests/http/).
 
-## Query params
-
-The **Params** tab is a table. Each row has a checkbox, a **Key**, a **Value** and an optional **Description**. An empty row always waits at the end for the next param.
-
-The table and the URL stay in sync:
-
-- Type `?page=2&size=10` at the end of the URL and two rows appear in the table.
-- Add a row in the table and it appears in the URL.
-- Untick a row to stop sending it without deleting it. It leaves the URL and stays in the table.
-
-For example, with the URL `{{baseUrl}}/pokemon` and the rows `limit = 20` and `offset = 40`, Luvin sends `{{baseUrl}}/pokemon?limit=20&offset=40`.
-
 ## Path variables
 
-Write `:name` in the path of the URL, and the **Params** tab shows it under **Path variables**, with its **Value** and an optional **Description**:
+Write `:name` in the path of the URL, and the **Params** tab shows it first, under **Path variables**, with its **Value** and an optional **Description**. The **ⓘ** next to the title explains it:
 
 ```text
 {{baseUrl}}/customers/:customerId/cards
@@ -48,9 +36,23 @@ The value can be fixed or come from the environment with `{{variable}}`. A path 
 
 When a part of the path looks like data, such as an id written by hand, Luvin offers to turn it into a path variable, so you can connect it in a workflow and try other values. **Turn into :name** changes it; **It’s a fixed part of the path** leaves it as it is.
 
+![The Params tab of Get product: Path variables with sku and its description, then Query params, and the tooltip of the ⓘ next to Path variables](/media/en/request-params.webp)
+
+## Query params
+
+Under **Query params**, the **Params** tab has a table. Each row has a checkbox, a **Key**, a **Value** and an optional **Description**. An empty row always waits at the end for the next param. The **ⓘ** next to the title reminds you that params are appended to the URL and accept `{{variable}}`.
+
+The table and the URL stay in sync:
+
+- Type `?page=2&size=10` at the end of the URL and two rows appear in the table.
+- Add a row in the table and it appears in the URL.
+- Untick a row to stop sending it without deleting it. It leaves the URL and stays in the table.
+
+For example, with the URL `{{baseUrl}}/pokemon` and the rows `limit = 20` and `offset = 40`, Luvin sends `{{baseUrl}}/pokemon?limit=20&offset=40`.
+
 ## Descriptions go to the contract
 
-The **Description** column of **Path variables**, **Query params**, **Headers** and form fields is not only a note for you. When a workflow uses the request, Luvin builds a contract from it, and each description becomes the `description` of that parameter or field. For a JSON body, **Describe fields** shows the body as a tree where you describe each field. See [Describe a request for its contract](/requests/contract/).
+The **Description** column of **Path variables**, **Query params**, **Headers** and form fields is not only a note for you. It is part of the documentation of the request, in its **Docs** tab, and when Luvin builds a contract from your requests, each description becomes the `description` of that parameter or field. For a JSON body, **Describe fields** shows the body as a tree where you describe each field. You write each description once: the **Docs** tab shows the same text. See [Document a request](/requests/contract/).
 
 ## Headers
 
@@ -83,7 +85,7 @@ Open the **Body** tab and choose the type from the menu at the top.
 |---|---|---|---|
 | **Form** | **Multipart Form** | A table of fields. Each field is **Text** or **File**. | `multipart/form-data` |
 | **Form** | **Form URL Encoded** | A table of fields. | `application/x-www-form-urlencoded` |
-| **Raw** | **JSON** | An editor that accepts comments. **Beautify** indents the JSON. | `application/json` |
+| **Raw** | **JSON** | An editor that accepts comments. **Beautify** indents the JSON. **Edit** and **Describe fields** switch between the text and a tree where you describe each field. | `application/json` |
 | **Raw** | **XML** | An editor. | `application/xml` |
 | **Raw** | **Text** | An editor. | `text/plain` |
 | **Raw** | **SPARQL** | An editor. | `application/sparql-query` |
@@ -103,6 +105,10 @@ About files:
 To upload a file, see [Send a file](/requests/send-files/).
 
 GraphQL is not a body type. It is its own kind of request: see [GraphQL](/requests/graphql/).
+
+### Tab in the editors
+
+In the body editor, Tab indents the line two spaces and ⇧ + Tab takes them away; when a suggestion is open, Tab accepts it. To leave the editor with the keyboard, press Esc and then Tab. While the editor has the focus, a line at its bottom reminds you: *Tab: indent · Esc then Tab: leave the editor*. The editors of scripts, contracts, Arazzo files, mocks, examples and documentation work the same way. In the editors you can only read, and in the tables, Tab moves to the next field as always.
 
 ### Comments in a JSON body
 
@@ -154,7 +160,7 @@ Example: the body of **Log in** has `"email": "{{loginEmail}}"`, and `loginEmail
 
 </Steps>
 
-![The JSON body of POST login with {{loginEmail}} in red with a dashed border, and its card with the field Value (kept in this request) and Add to](/media/en/var-card-missing.webp)
+![The JSON body of POST login with the variable loginEmail in red with a dashed border, and its card with the field Value (kept in this request) and Add to](/media/en/var-card-missing.webp)
 
 Values that should change per environment, such as a password, belong in an environment. See [Where a variable lives](/environments/variable-levels/#create-a-variable-from-its-card).
 
@@ -162,9 +168,9 @@ Values that should change per environment, such as a password, belong in an envi
 
 If the request uses a `{{name}}` that exists nowhere, a yellow strip under the URL bar says, for example, *`{{apiKey}}` doesn’t exist in the “local” environment: it will be sent as written.* **Create in “local”** creates every missing variable at once, empty, in the active environment, and opens the environment on the first one. Names that look like credentials, such as `password`, `token` or `apiKey`, are created as secrets.
 
-### Variables in request
+### Request variables
 
-On the right of the request tabs, **Variables in request** shows how many variables the request uses. The number turns red when one is missing. Click it to open the [Variables panel](/environments/variable-levels/#the-variables-panel), with the request's own variables on top. The link of the same name at the bottom of a card opens the panel on that variable.
+In the title row of the request, **Request variables** shows how many variables the request uses. The number turns red when one is missing. Click it to open the [Variables panel](/environments/variable-levels/#the-variables-panel), with the request's own variables on top. The link of the same name at the bottom of a card opens the panel on that variable.
 
 ### Generators
 
@@ -184,7 +190,10 @@ See [Variables and secrets](/environments/variables-and-secrets/) and [Dynamic v
 
 A request generated from a contract knows which fields the contract requires. Required params and headers come ticked; optional ones stay in the table, unticked, so you can turn them on when you need them. See [Generate requests from a contract](/requests/generate-from-contract/).
 
-This information matters when the request becomes a workflow step: Luvin uses it to decide which data the workflow needs and which negative cases to generate. For a request that did not come from a contract, you mark the required fields yourself in the step panel, with **Mark required fields**. See [Workflows from requests](/design/from-requests/).
+This information matters when the request becomes a workflow step: Luvin uses it to decide which data the workflow needs and which negative cases to generate. For a request that did not come from a contract, you mark the required fields yourself, in either of two places that keep the same list:
+
+- in the **Docs** tab, **Edit**, the **Required** column of **Data** (see [Document a request](/requests/contract/#data-types-and-required-fields));
+- in the step panel of a workflow, with **Mark required fields** (see [Workflows from requests](/design/from-requests/)).
 
 ## Related
 

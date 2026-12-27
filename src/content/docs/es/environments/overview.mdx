@@ -1,13 +1,13 @@
 ---
 title: Ambientes
-description: Qué es un ambiente y qué guarda, dónde ves el activo, cómo cambiarlo y qué cambia en los requests, los workflows y el runner cuando lo haces.
+description: Qué es un ambiente y qué guarda, las tres pestañas de su página, dónde ves el activo, cómo cambiarlo y qué cambia en los requests, los workflows y el Runner cuando lo haces.
 sidebar:
   order: 1
 ---
 
 import { Steps, Tabs, TabItem, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Un ambiente guarda lo que cambia entre los lugares donde corre tu API, como local y producción: las URLs base, las credenciales, las variables y los secretos. Lo necesitas en cuanto ejecutas un workflow o envías un request contra una API real.
+Un ambiente guarda lo que cambia entre los lugares donde corre tu API, como local y producción: las direcciones, las variables, los secretos y lo que necesita cada autorización. Lo necesitas en cuanto ejecutas un workflow o envías un request contra una API real.
 
 ## Ejemplo: el mismo request en dos ambientes
 
@@ -18,24 +18,24 @@ La colección de la tienda tiene dos ambientes. El mismo request, `{{baseUrl}}/c
 
 ```yaml title="environments/local.yaml"
 kind: environment
-version: 13
+version: 14
 name: local
 color: green
-servers:
+variables:
   baseUrl: http://localhost:8080
 ```
 
 `{{baseUrl}}/customers` se convierte en `http://localhost:8080/customers`.
 
 </TabItem>
-<TabItem label="producción">
+<TabItem label="production">
 
 ```yaml title="environments/production.yaml"
 kind: environment
-version: 13
+version: 14
 name: production
 color: red
-servers:
+variables:
   baseUrl: https://api.shop.test
 ```
 
@@ -46,19 +46,36 @@ servers:
 
 No cambias el request. Cambias el ambiente activo arriba a la derecha de la ventana, y el próximo envío va al otro servidor.
 
-<video controls muted playsinline preload="metadata" poster="/media/es/environments.webp" src="/media/es/environments.mp4"></video>
+<video controls muted playsinline preload="metadata" poster="/media/es/env-tabs.webp" src="/media/es/env-tabs.mp4"></video>
 
-## Qué guarda un ambiente
+## La página del ambiente
 
-| Parte | Qué es | Más |
+Abre un ambiente y su página muestra, de arriba abajo:
+
+- El título, **Ambiente «local»**, con un ⓘ que dice *Cada ambiente (local, intg, prod…) guarda sus propios valores. Al crear uno nuevo se copian sus variables; de los secretos, solo el nombre.* A la derecha, el estado del guardado: los cambios se guardan solos.
+- Una fila con todos los ambientes de la colección y **+ Nuevo**. A la derecha, **Color**, **Renombrar** y **Eliminar**.
+- Tres pestañas, cada una con una cuenta.
+
+| Pestaña | Qué guarda | Más |
 |---|---|---|
-| **URLs base** | La dirección de cada API en este ambiente, por ejemplo `https://pokeapi.co/api/v2`. Una por contrato, más las tuyas. | [URLs base](/es/environments/base-urls/) |
-| **Credenciales** | Los valores que piden los contratos: un token, un usuario y contraseña, una API key. | [Credenciales](/es/environments/credentials/) |
-| **Variables** | Valores que reutilizas como `{{nombre}}`, por ejemplo un ID de cliente. | [Variables y secretos](/es/environments/variables-and-secrets/) |
-| **Secretos** | Variables para claves y tokens. Sus valores nunca van a los archivos del workspace. | [Variables y secretos](/es/environments/variables-and-secrets/) |
-| **Color de la etiqueta** | Un color para distinguir los ambientes de un vistazo. | [Crear, renombrar, colorear y eliminar](/es/environments/manage/) |
+| **Variables** | Lo que cambia de un ambiente a otro: tus URLs base, un ID de cliente, un código de socio. Se usan como `{{nombre}}`. La dirección de cada API de tus contratos va primero, como una fila fija. | [URLs base](/es/environments/base-urls/), [Variables y secretos](/es/environments/variables-and-secrets/) |
+| **Secretos** | Tokens y contraseñas: cifrados en este equipo, nunca en los archivos del workspace. Arriba va el gestor de secretos del ambiente. | [Variables y secretos](/es/environments/variables-and-secrets/), [Gestores de secretos](/es/environments/secret-managers/) |
+| **Autorización** | Lo que necesita cada autorización de la colección en este ambiente, y el valor de cada credencial que pide un contrato. | [La pestaña Autorización](/es/environments/credentials/) |
 
-![El panel Ambientes de la barra lateral y un ambiente abierto, con sus URLs base, credenciales, variables y secretos](/media/es/environment.webp)
+La cuenta de cada pestaña te dice, sin abrirla, si algo anda mal:
+
+| La cuenta | Color | Significa |
+|---|---|---|
+| Un número, como **5** | Gris | Nada que hacer. Cuenta las filas o las tarjetas. |
+| **3 sin valor** | Ámbar | Secretos sin valor en este ambiente. |
+| **1 por completar** | Ámbar | Autorizaciones que necesitan un valor que este ambiente no tiene. |
+| **1 por corregir** | Rojo | Un nombre que no sirve, en **Variables** o **Secretos**. El rojo gana al ámbar. |
+
+La página se abre en la pestaña que usaste por última vez en esa colección, mientras Luvin sigue abierto. Al iniciar Luvin, se abre en **Variables**.
+
+![La página del ambiente local: la fila de ambientes con + Nuevo, Color, Renombrar y Eliminar, y las pestañas Variables 5, Secretos 4 sin valor y Autorización 4 por completar](/media/es/env-variables.webp)
+
+El color distingue los ambientes de un vistazo. Mira [Crear, renombrar, colorear y eliminar](/es/environments/manage/).
 
 ## Un ambiente activo por colección
 
@@ -66,11 +83,9 @@ Los ambientes son de la [colección](/es/reference/glossary/) abierta. Cada cole
 
 | Situación | El ambiente que tienes |
 |---|---|
-| Creas una colección en un workspace | Uno llamado `local`, con las URLs base de los contratos que agregues. |
-| Abres el ejemplo de la Pokédex | `local`, que apunta a `https://pokeapi.co/api/v2`. |
-| Abres el ejemplo de PayPal | `Sandbox`, que apunta a `https://api-m.sandbox.paypal.com`, con la variable `clientId` y el secreto `clientSecret` todavía vacíos. |
+| Creas una colección en un workspace | Uno llamado `local`. La URL de la API de cada contrato que agregues se completa sola. |
 | La carpeta de una colección no tiene archivos de ambiente | Uno llamado **Mi ambiente**. |
-| Eliminas el único ambiente | Un **Mi ambiente** nuevo y vacío, con las URLs base de los contratos. |
+| Eliminas el único ambiente | Un **Mi ambiente** nuevo y vacío, con las URLs de las APIs de los contratos. |
 
 Luvin recuerda en este equipo el ambiente activo de cada colección. No se escribe en los archivos, así que cada persona del equipo puede tener uno distinto activo.
 
@@ -83,15 +98,15 @@ Un workspace también puede tener ambientes globales, que usan todas sus colecci
 | Lugar | Qué encuentras |
 |---|---|
 | Barra superior | Los ambientes activos, arriba a la derecha de la ventana, en una pastilla con dos mitades. A la izquierda, el ambiente de la colección, con un ícono de base de datos, de su color o en el verde de Luvin si no tiene. A la derecha, el ambiente global, con un globo, o un **Sin global** gris cuando no hay ninguno. Cuando el workspace no tiene ambientes globales (su carpeta es la colección), la pastilla tiene solo la mitad del ambiente de la colección. Siempre se ve mientras hay una colección abierta. |
-| Barra lateral | El panel **Ambientes**: haz clic en el ícono **Ambientes** arriba de la barra lateral. Primero van los **Ambientes globales**, después los ambientes de la colección abierta, bajo un título con su nombre. El activo tiene su punto relleno. Una fila con variables dice cuántas tiene, por ejemplo **3 var.** |
-| La pestaña del ambiente | Con el título **Ambiente «nombre»**. Muestra el ambiente activo: sus URLs base, credenciales, variables y secretos, con una fila de todos los ambientes arriba. |
+| Barra lateral | El panel **Ambientes**: haz clic en el ícono **Ambientes** arriba de la barra lateral. Primero van los **Ambientes globales**, después los ambientes de la colección abierta, bajo un título con su nombre, y luego **Variables de la colección** y **Archivos .env**. El activo tiene su punto relleno. Una fila con variables dice cuántas tiene, por ejemplo **8 var.** |
+| La pestaña del ambiente | Con el nombre del ambiente. Muestra el ambiente activo, con una fila de todos los ambientes arriba y las tres pestañas. |
 | Runner | La lista **Ambiente**, arriba a la izquierda mientras configuras una ejecución. |
 | Búsqueda | Pulsa ⌘K (Ctrl+K) y escribe un nombre. El grupo **Ambientes** los lista, y el que está en uso dice **activo**. |
-| Try it out | La pastilla junto a **Enviar** nombra el ambiente que usa la llamada. Haz clic en ella para configurar ese ambiente. |
+| **Probar**, en un contrato | La pastilla junto a **Enviar** nombra el ambiente que usa la llamada. Haz clic en ella para configurar ese ambiente. |
 
 ## Elige el ambiente activo
 
-El ambiente activo es el que Luvin usa en cada ejecución, en cada request y en **Try it out** de un contrato. Elígelo en cualquiera de estos lugares. Todos cambian lo mismo.
+El ambiente activo es el que Luvin usa en cada ejecución, en cada request y en **Probar** de un contrato. Elígelo en cualquiera de estos lugares. Todos cambian lo mismo.
 
 <Tabs>
 <TabItem label="Arriba a la derecha">
@@ -107,8 +122,6 @@ Su última opción, **Configurar ambiente…**, abre el ambiente activo en su pe
 
 La mitad derecha abre la lista de ambientes globales, con **Ninguno** para no usar ninguno, y **Ver todas las variables…**, que abre el panel Variables. Si todavía no hay ambientes globales, ofrece **Crear ambiente global «local»**, con el nombre del ambiente activo de la colección.
 
-![La pastilla de dos mitades, con el menú del ambiente global abierto: local, Ninguno y Ver todas las variables](/media/es/env-pill-split.webp)
-
 </TabItem>
 <TabItem label="Barra lateral">
 
@@ -116,7 +129,7 @@ La mitad derecha abre la lista de ambientes globales, con **Ninguno** para no us
 
 1. Arriba de la barra lateral, haz clic en el ícono **Ambientes**.
 2. Haz clic en un ambiente. Su texto de ayuda dice **Usar y abrir este ambiente**.
-3. Queda activo y se abre en una pestaña con el título **Ambiente «nombre»**.
+3. Queda activo y se abre en su pestaña.
 
 </Steps>
 
@@ -136,7 +149,7 @@ Junto al activo, **Configurar** lo vuelve a abrir.
 </TabItem>
 <TabItem label="Runner">
 
-Mientras configuras una ejecución, abre la lista **Ambiente** arriba a la izquierda y elige uno. Mira [Abre el runner y elige el ambiente](/es/runner/open-and-environment/).
+Mientras configuras una ejecución, abre la lista **Ambiente** arriba a la izquierda y elige uno. Mira [Abre el Runner y elige el ambiente](/es/runner/open-and-environment/).
 
 </TabItem>
 </Tabs>
@@ -147,13 +160,11 @@ La pestaña del ambiente siempre muestra el ambiente activo. Hacer clic en otro 
 
 | Dónde | Qué usa el ambiente nuevo |
 |---|---|
-| Requests sueltos | Cada `{{nombre}}` de la URL, los params, los headers, el body y la autorización: URLs base, variables y secretos. |
-| Workflows | La URL base de cada contrato, las credenciales, y cada `{{nombre}}` de los inputs, los casos y los pasos. |
-| Try it out y la documentación del contrato | El servidor y las credenciales del contrato. |
+| Requests sueltos | Cada `{{nombre}}` de la URL, los params, los headers, el body y la autorización: variables, secretos y URLs de las APIs. |
+| Workflows | La URL de la API de cada contrato, las credenciales de los contratos, y cada `{{nombre}}` de los inputs, los casos y los pasos. |
+| **Probar** y la documentación del contrato | El servidor y las credenciales del contrato. |
 | Runner | El mismo ambiente activo. Su nombre aparece en los resultados. |
 | Confirmación al ejecutar | Cuando un workflow tiene pasos que crean, cambian o borran datos, Luvin muestra *Estos pasos modifican datos en el ambiente «nombre»:* antes de una ejecución real. Después de cambiar de ambiente, vuelve a preguntar. |
-
-![Antes de ejecutar Create order de PayPal: el aviso de que un POST modifica datos en el ambiente Sandbox](/media/es/test-run-confirm.webp)
 
 Luvin también borra lo que obtuvo el ambiente anterior, para que nunca llegue al nuevo:
 
@@ -178,7 +189,7 @@ La pastilla de arriba a la derecha es el único lugar fuera de la barra lateral 
 
 <CardGrid>
   <LinkCard title="Crear, renombrar, colorear y eliminar" href="/es/environments/manage/" />
-  <LinkCard title="URLs base" href="/es/environments/base-urls/" />
   <LinkCard title="Variables y secretos" href="/es/environments/variables-and-secrets/" />
+  <LinkCard title="La pestaña Autorización" href="/es/environments/credentials/" />
   <LinkCard title="Usar variables" href="/es/environments/use-variables/" />
 </CardGrid>

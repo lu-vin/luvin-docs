@@ -78,7 +78,7 @@ Esta página lista qué puede hacer Luvin y cuándo llegó cada capacidad. Lo m�
 - **Variables y comprobaciones después de la respuesta**, sin scripts. Al importar de Postman o Bruno, sus tests se convierten. Mira [Variables y comprobaciones](/es/requests/variables-and-checks/).
 - **Red en la app de escritorio:** proxy, certificados de cliente y ajustes de los requests en las Preferencias. gRPC, WebSocket y el inicio de sesión OAuth usan los mismos ajustes. Mira [Ajustes de red](/es/get-started/network/).
 - **En el diseño, un + para cada rama y entre los pasos.** "Si responde 404, ir a un paso nuevo" se arma desde la tarjeta del paso, y el (+) de cada flecha inserta un paso ahí. Mira [Éxito y errores](/es/design/success-and-errors/).
-- **El tour guiado va por secciones cortas**, empezando por los workflows. Mira [El tour guiado](/es/get-started/guided-tour/).
+- **El tour guiado va por secciones cortas**, empezando por los workflows.
 - **Un error de escritura en el YAML ya no rompe la colección.** El archivo aparece como "no se puede leer", Ejecutar queda bloqueado y, al corregirlo, vuelven sus workflows con sus casos.
 - **La simulación se nota.** Cada caso dice si se ejecutó contra tu API o en simulación, y el resumen avisa cuando nada llamó a tu API, para que un caso simulado que pasa no se lea como uno real. Mira [Resultados](/es/test/results/).
 - **El ambiente siempre a la vista, y la barra lateral con paneles.** El ambiente activo se ve arriba a la derecha de la ventana, de su color (verde de Luvin por defecto), donde también lo cambias. Unos íconos arriba de la barra lateral cambian entre colecciones, ambientes, historial y mock servers. Cuando hay más pestañas de las que caben, unas flechas y una lista de todas las pestañas abiertas te llevan a ellas, y el + siempre se ve. Mira [Recorrido por la interfaz](/es/get-started/interface/) y [La barra lateral](/es/get-started/sidebar/).
@@ -162,8 +162,8 @@ Esta página lista qué puede hacer Luvin y cuándo llegó cada capacidad. Lo m�
 - **La app de escritorio.** Los instaladores no están firmados y se probaron en macOS. Mira [Instalar y abrir Luvin](/es/get-started/install/).
 - **Un workspace en disco**, con colecciones que guardan varios archivos Arazzo, **ambientes** con colores, **variables y secretos**. Mira [Workspaces y colecciones](/es/workspaces/overview/).
 - **Dev Tools** con Console, Network y Performance, y una **Terminal** integrada. Mira [Dev Tools](/es/dev-tools/overview/).
-- **Edita contratos** junto a una vista previa de Swagger UI, **prueba una operación** y mira qué workflows afecta un cambio. Mira [Contratos](/es/contracts/overview/).
-- **El ejemplo Pokédex** contra la PokéAPI pública y un **tour guiado** sobre él. Mira [El tour guiado](/es/get-started/guided-tour/).
+- **Edita contratos** junto a su vista, **prueba una operación** y mira qué workflows afecta un cambio. Mira [Contratos](/es/contracts/overview/).
+- **El ejemplo Pokédex** contra la PokéAPI pública y un **tour guiado** sobre él.
 - **Resumen de la colección** con versión, estadísticas y documentación generada.
 - **Una interfaz simple** que oculta Dev Tools y la terminal.
 - **`dependsOn` de workflows**, cookies en la app de escritorio y soporte de XPath 1.0.
@@ -193,6 +193,6 @@ Esta página lista qué puede hacer Luvin y cuándo llegó cada capacidad. Lo m�
 
 ## Relacionado
 
-- [Los ejemplos incluidos](/es/reference/examples/)
+- [Colecciones de ejemplo](/es/reference/examples/)
 - [Limitaciones conocidas](/es/reference/limitations/)
 - [Soporte de especificaciones](/es/reference/support/)

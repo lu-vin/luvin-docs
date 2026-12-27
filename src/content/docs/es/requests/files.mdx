@@ -15,7 +15,7 @@ Este es el archivo que Luvin escribe para un request llamado **Create post**: un
 
 ```yaml title="requests/create-post.request.yaml"
 kind: request
-version: 13
+version: 14
 name: Create post
 protocol: http
 method: POST
@@ -85,24 +85,28 @@ Luvin omite toda clave vacía, así que un archivo solo tiene lo que usa el requ
 
 | Clave | Qué contiene |
 |---|---|
-| `kind`, `version` | Siempre `kind: request` y `version: 13`. Un archivo sin ellos no se lee como request: Luvin avisa, como con un archivo roto. |
+| `kind`, `version` | Siempre `kind: request` y `version: 14`. Un archivo sin ellos no se lee como request: Luvin avisa, como con un archivo roto. |
 | `name`, `protocol` | El nombre y el tipo: `http`, `graphql`, `grpc` o `websocket`. |
 | `id` | El id estable del request. Los workflows y los demás archivos apuntan al request por este id, así que renombrar o mover el archivo no los rompe. No lo cambies. |
 | `seq` | El lugar del request en su carpeta, cuando lo reordenaste. |
-| `description` | El texto del request, cuando lo tiene. |
+| `description` | Para qué sirve el request: la descripción bajo su título, la misma de **Para qué sirve** en la pestaña **Docs**. |
+| `whenNotToUse`, `responseDocs` | HTTP: **Cuándo no usarlo** y el texto de cada código en **Qué significa cada respuesta**, de la pestaña **Docs**. Mira [Documentar un request](/es/requests/contract/). |
 | `method`, `url` | El método (HTTP y GraphQL) y la dirección. En gRPC la `url` es `host:puerto`; en WebSocket empieza con `ws://` o `wss://`. |
 | `params`, `headers` | Una lista de filas (mira abajo). En gRPC los headers se guardan como `metadata`. |
+| `pathParams` | HTTP: las variables de ruta, una fila por cada `:nombre` de la URL, con `key`, `value` y `description`. |
 | `auth` | La autorización. No se escribe cuando el tipo es **Sin autorización**. |
 | `body` | Solo HTTP: `mode` y luego `text`, `form` o `file` según ese modo. No se escribe con **Sin body**. |
 | `query`, `variables` | GraphQL: la consulta, y las variables cuando no son `{}`. |
 | `proto`, `service`, `rpc`, `message`, `tls` | gRPC. |
 | `messages` | WebSocket: los mensajes guardados, cada uno con `name` y `text`. |
 | `autoHeadersOff` | Los headers automáticos que desmarcaste, en minúsculas. |
-| `requiredFields` | Los campos que marcaste como obligatorios, como `query:bank` o `body:title`. |
+| `requiredFields` | Los campos que marcaste como obligatorios, como `query:bank`, `header:x-country` o `body:title`. |
+| `fieldDocs` | HTTP: las descripciones de los datos del body JSON y de las respuestas (mira abajo). |
+| `fieldTypes` | HTTP: lo que cambiaste del tipo de un dato (mira abajo). |
 | `examples` | Las respuestas guardadas como ejemplos. |
 | `requestVariables` | Las variables del propio request. Mira [Dónde vive una variable](/es/environments/variable-levels/). |
 | `contract` | HTTP: la operación del contrato del equipo de la que sale el request. Mira [Requests que salen del contrato del equipo](/es/contracts/team-contract/). |
-| `vars`, `asserts` | HTTP y GraphQL: las filas de las pestañas **Variables** y **Comprobaciones**. Mira [Variables y comprobaciones](/es/requests/variables-and-checks/#en-el-archivo-del-request). |
+| `vars`, `asserts` | HTTP y GraphQL: las filas de las pestañas **Guardar de la respuesta** y **Comprobaciones**. Mira [Variables y comprobaciones](/es/requests/variables-and-checks/#en-el-archivo-del-request). |
 | `scripts` | HTTP y GraphQL: el código de la pestaña **Scripts**, en `before` (**Antes del request**) y `after` (**Después de la respuesta**). Mira [Scripts](/es/requests/scripts/#cómo-se-guardan-los-scripts). |
 
 ### Las filas
@@ -121,6 +125,30 @@ params:
 
 `enabled: false` aparece solo en las filas desmarcadas.
 
+### Descripciones y tipos de los datos
+
+Las descripciones que escribes para los datos de un body JSON o de una respuesta, y los tipos que eliges para ellos en **Datos**, se guardan por ruta. Un elemento de una lista es `[]`, y `*` quiere decir todas las respuestas:
+
+```yaml title="requests/orders/create-order.request.yaml"
+fieldDocs:
+  body:/customer: Quien hace el pedido
+  body:/lines/[]/sku: El código del producto, como lo da el catálogo
+  response:201:/id: El id del pedido nuevo
+fieldTypes:
+  body:/lines/[]/qty:
+    type: integer
+  query:status:
+    type: string
+    enum:
+      - open
+      - paid
+  response:201:/note:
+    nullable: true
+    required: false
+```
+
+`fieldTypes` solo guarda lo que cambiaste: `type` es uno de `string`, `integer`, `number`, `boolean`, `date`, `date-time` o `uuid`; `nullable` es **Puede venir vacío (null)**; `enum` son los **Valores permitidos**; y `required`, en un dato de una respuesta, es la marca de **Siempre viene** que cambiaste. Sus claves son las rutas de arriba o una fila, como `query:status`, `path:sku`, `header:x-country` o `form:name`. Luvin nunca las cambia por su cuenta.
+
 ### Tipos de body
 
 `mode` es uno de `json`, `text`, `xml`, `sparql`, `urlencoded`, `formdata` o `file`. Los cuatro primeros escriben el texto en `text`. `urlencoded` y `formdata` escriben una lista `form`. `file` escribe un `file`.
@@ -129,7 +157,7 @@ Un campo de archivo de un **Multipart Form** guarda la ruta del archivo, no su c
 
 ```yaml title="requests/uploads/upload-avatar.request.yaml"
 kind: request
-version: 13
+version: 14
 name: Upload avatar
 protocol: http
 method: POST

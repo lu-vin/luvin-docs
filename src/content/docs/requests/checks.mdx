@@ -44,6 +44,12 @@ If the shop sells the last T-shirt and `stock` comes back as `0`, the chip next 
 
 The number on the **Checks** tab counts the rows that are active and have an expression.
 
+### Expressions at hand
+
+Above the rows, **Expressions** lists the expressions you can use: `$statusCode`, `$response.header.`, `$response.body#/`, `$request.header.`, `$request.query.`, `$request.body#/`, `$url` and `$method`. Point at one to read what it reads. Click one and it goes into the field you are writing in, or into a new row. They are the same expressions as in a workflow.
+
+Point at the **ⓘ** next to **What the response must meet** to read what the tab is for. The expected value accepts `{{variables}}`.
+
 ![The Checks tab of GET products with four active checks: $statusCode equals 200, $response.body#/items has N items 10, Response time (ms) is less than 1000, all three marked ✓, and the stock of the first item is greater than 50, marked ✕; the menu of that row is open with is greater than highlighted, and the Quick chips are below](/media/en/request-checks.webp)
 
 ## The row, field by field

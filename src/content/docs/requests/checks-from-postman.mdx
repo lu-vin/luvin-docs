@@ -7,7 +7,7 @@ sidebar:
 
 import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-When you import a collection, its tests keep working. Postman tests and Bruno scripts come over whole, to the **Scripts** tab, and run unchanged with the [compatibility API](/requests/compatibility-api/) once you trust the collection. Bruno's `vars:post-response` and `assert` blocks, which have no code, become the **Variables** and **Checks** tabs of each request.
+When you import a collection, its tests keep working. Postman tests and Bruno scripts come over whole, to the **Scripts** tab, and run unchanged with the [compatibility API](/requests/compatibility-api/) once you trust the collection. Bruno's `vars:post-response` and `assert` blocks, which have no code, become the **Save from response** and **Checks** tabs of each request.
 
 This page lists what becomes a check, and how to turn a script test into a check by hand if you prefer checks without code.
 
@@ -19,7 +19,7 @@ This page lists what becomes a check, and how to turn a script test into a check
 | Postman: the **Tests** (post-response) script of the collection, a folder or a request | The **After response** script of the same level |
 | Bruno: `script:pre-request` of `collection.bru`, `folder.bru` or a request | The **Before request** script of the same level |
 | Bruno: `script:post-response` and `tests` | The **After response** script of the same level, the first one and then the other |
-| Bruno: `vars:post-response` of a request | The **Variables** tab of the request |
+| Bruno: `vars:post-response` of a request | The **Save from response** tab of the request |
 | Bruno: `assert` of a request | The **Checks** tab of the request |
 
 This works from a folder of `.bru` files and from the `.json` Bruno exports. See [Scripts](/requests/scripts/) and [Import from Postman or Bruno](/get-started/import/#scripts-come-over-whole).
@@ -42,7 +42,7 @@ After the import, the request has:
 
 | Tab | Row |
 |---|---|
-| **Variables** | `token` ← `$response.body#/token` |
+| **Save from response** | `token` ← `$response.body#/token` |
 | **Checks** | `$statusCode` **equals** `200` |
 | **Checks** | `$response.body#/name` **is text** |
 | **Checks** | `$response.body#/types` **is not empty** |
@@ -126,9 +126,9 @@ Keep it in the script when the test:
 
 - loops over a list, such as every item of `jsonData.items`;
 - computes the expected value, such as a sum or a date;
-- saves a value that must stay after closing Luvin (`pm.environment.set`, or `lu.set` in Luvin). The **Variables** tab keeps values only while the collection is open.
+- saves a value that must stay after closing Luvin (`pm.environment.set`, or `lu.set` in Luvin). The **Save from response** tab keeps values only while the collection is open.
 
-A value saved only under a condition no longer needs a script: `if (pm.response.code === 200) pm.environment.set("token", …)` is a row of the **Variables** tab with **When** set to **If it responds 200**. See [Save only with some responses](/requests/save-variables/#save-only-with-some-responses).
+A value saved only under a condition no longer needs a script: `if (pm.response.code === 200) pm.environment.set("token", …)` is a row of the **Save from response** tab with **When** set to **If it responds 200**. See [Save only with some responses](/requests/save-variables/#save-only-with-some-responses).
 
 To keep the script but write it with `lu`, use **Move the whole script to `lu`** in the **Scripts** tab: see [The compatibility API](/requests/compatibility-api/#move-the-whole-script).
 

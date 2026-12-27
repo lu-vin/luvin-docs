@@ -1,52 +1,33 @@
 ---
 title: Authorization of a workflow
-description: Choose, per API and per workflow, how each call is authorized, sign in before a run and find where the setting is saved.
+description: The Authorization tab of a workflow - what each step sends and where it comes from, the steps that don't use their request's authorization, the cards per API, signing in before a run and where it is saved.
 sidebar:
   order: 22
 ---
 
 import { Steps, Aside } from '@astrojs/starlight/components';
 
-The **Authorization** tab of a workflow decides how each API the workflow calls is authorized: with the credentials of the contract, with OAuth 2.0, with an API key and so on. Use it when pasting a token in the environment is not enough, for example when the token expires and must be requested again.
+The **Authorization** tab of a workflow shows, in one table, what each step sends when it runs against the real API and where that comes from. Below the table, one card per API sets what the steps without a request of their own use.
 
-Arazzo has no concept of authorization. These settings belong to Luvin and do not modify the Arazzo file. The one exception is **Token from a step of this workflow**: the token of a login step is written in the steps that use it.
+Arazzo has no concept of authorization. These settings belong to Luvin and do not modify the Arazzo file. The one exception is the token of an earlier step: it is written in the steps that use it, so another Arazzo tool runs them the same way.
 
-If the API has its own login call, a login step can give its token to the other steps. See [Pass the login token to the next steps](/authorization/token-from-login/).
+![The Authorization tab of a workflow: one row per step with Uses, Comes from and Goes in, and under By API the card baseUrl collapsed](/media/en/auth-workflow-steps.webp)
 
-![The Authorization tab of a workflow, with one card per API](/media/en/workflow-auth.webp)
+## Example: a shop built from requests
 
-## Example: the PayPal setup, as saved
+The workflow has three steps, built from the requests of the collection **Shop**. Open its **Authorization** tab:
 
-A setting for every workflow is saved in `auth.yaml`, in the folder of the collection, under `apis`. This is the file of the PayPal example:
+| Step | Uses | Comes from | Goes in |
+|---|---|---|---|
+| **Log in** | Basic Auth · 🔑 signs in | Request «Log in» | Header Authorization |
+| **List products** | Token from «Log in» | This step | Header Authorization (Bearer) |
+| **Create order** | Token from «Log in» | Request «Create order» | Header X-Shop-Key |
 
-```yaml title="auth.yaml"
-kind: auth
-version: 13
-apis:
-  paypal:
-    type: oauth2
-    grantType: client_credentials
-    accessTokenUrl: https://api-m.sandbox.paypal.com/v1/oauth2/token
-    clientId: "{{clientId}}"
-    clientSecret: "{{clientSecret}}"
-    credentialsIn: header
-    tokenIn: header
-    headerPrefix: Bearer
-```
+- **Log in** sends the **Basic Auth** of its request: the API asks for it to give the token.
+- **List products** inherits the collection's **Bearer Token**. Luvin connected the login's token to it, in `Authorization` with `Bearer`.
+- **Create order** has its own **API Key** in `X-Shop-Key`. The login's token goes in that same header, where its request puts its key.
 
-A setting for one workflow goes next to its Arazzo file, in `workflows/<name>.luvin.yaml`, under `auth` and the workflow id. A step set to **None** in its own **Authorization** tab goes there too, under `noAuth`, because Arazzo cannot say it:
-
-```yaml title="workflows/shop.luvin.yaml"
-kind: workflow
-version: 13
-id: 6b1f0c52-3a7e-8d41-9c2b-5e8a1d4f7c30
-auth:
-  placeOrder:
-    noAuth:
-      - login
-```
-
-If you rename or move the Arazzo file in Luvin, its `.luvin.yaml` goes with it. `auth.yaml` is written only when you configure something.
+Under **By API**, the card `baseUrl` is folded: *No step in this workflow uses it: each step uses its request’s.* **Show** opens it.
 
 ## Open the tab
 
@@ -57,42 +38,76 @@ If you rename or move the Arazzo file in Luvin, its `.luvin.yaml` goes with it. 
 
 </Steps>
 
-You see one card per HTTP API the workflow calls. The contracts that Luvin generates from your saved requests, one per folder, count as one API per base URL: one card, named after the variable (`baseUrl`) or the host, even when the requests of that base URL are in several folders, and so in several contracts. Pointing at the card lists them, and what you choose applies to all of them. A workflow with no HTTP API shows *This workflow doesn’t call HTTP APIs.* Each card shows what is used now and where it was set, for example **In use: OAuth 2.0 · set for every workflow**. The other origins are *set in this workflow*, *inherited from the collection* and *environment credentials*.
+The tab opens with *What each step uses when it runs against the real API. By default, its request’s authorization. To change a step’s, open it.* A workflow with no HTTP API shows *This workflow doesn’t call HTTP APIs.*
 
-## Two levels: all workflows or this one
+## The table of steps
 
-Each card has a switch.
+One row per step that calls an HTTP API, in the order of the workflow.
+
+| Column | What it says |
+|---|---|
+| **Step** | The number, the title and the method. |
+| **Uses** | The type it sends, **Token from «…»** for the token of an earlier step, **None**, or **Contract credentials**. A login shows **🔑 signs in**. |
+| **Comes from** | **Request «…»** when it follows its request, **This step** when the step chose it, or **Workflow**, **API**, **Collection** or **Contract**. |
+| **Goes in** | The header, query parameter or cookie, for example **Header Authorization (Bearer)**. |
+
+**Open** at the end of a row selects the step in **Design**, with its **Authorization** tab open. See [Authorization of a step](/authorization/step/).
+
+## Steps that don't use their request's authorization
+
+A step built from a request sends what its request sends. If a step sends something else, for example because you set it to **None**, its row turns amber, says why and offers **Review**:
+
+- *It goes without authorization and its request uses API Key.*
+- *It has its own Basic Auth and its request uses API Key.*
+- *It sends the token in Header X-Api-Key and its request sends it in Header Authorization (Bearer).*
+
+Above **By API**, a notice counts them: *1 step(s) don’t use their request’s authorization.* with the names and *Each row says why.*
+
+| Button | What it does |
+|---|---|
+| **Use the request’s** | Takes the step's own choice out of every listed step. They follow their request again. |
+| **Keep it** | Keeps them as they are. The notice does not come back for those steps. |
+
+![The table with Create order in amber: None, This step, It goes without authorization and its request uses API Key, and the notice with Use the request’s and Keep it](/media/en/auth-workflow-mismatch.webp)
+
+The token of a login is not a mismatch: it goes where the request puts its authorization, and replaces it there.
+
+## By API
+
+*What steps from a contract you brought use (no request), and what steps whose request inherits fall back to.* One card per HTTP API the workflow calls.
+
+The contracts that Luvin generates from your saved requests, one per folder, count as one API per base URL: one card, named after the variable (`baseUrl`) or the host. What you choose applies to all of them. When every step of an API follows its request and none falls back to the card, the card folds into one line with **Show**.
+
+Each card shows what is used now and where it was set, for example **In use: OAuth 2.0 · set for every workflow**. The other origins are *set in this workflow*, *inherited from the collection* and *environment credentials*.
+
+### All workflows or this one
 
 | Position | What it sets |
 |---|---|
 | **All workflows** | The authorization of this API for every workflow of the collection that calls it, except those that set their own. |
 | **This workflow only** | The authorization of this API for the open workflow. |
 
-The most specific wins: **This workflow only**, then **All workflows**, then the credentials of the contract. The card opens on the level that decides today.
+The most specific wins: **This workflow only**, then **All workflows**. The card opens on the level that decides today.
 
-Above both levels is the step itself. A step that takes a token from another step, or is set to **None**, in its own **Authorization** tab in **Design**, ignores this card. See [Where a step gets its authorization](/authorization/token-from-login/#where-a-step-gets-its-authorization).
-
-## The types
+### The types
 
 Under **All workflows**, in **Type**:
 
 | Option | What happens |
 |---|---|
-| **From the contract** | The default. Uses the `securitySchemes` of the contract with the values in **Credentials** of the active environment. **Open the environment** goes there. See [Credentials of the contract](/authorization/contract-credentials/). |
-| **Inherit from collection** | Uses the authorization of the collection overview. If it has none, the calls go without authorization. |
-| **AWS Sig v4**, **Basic Auth**, **Bearer Token**, **Digest Auth**, **NTLM Auth**, **OAuth 1.0**, **OAuth 2.0**, **WSSE Auth**, **API Key**, **Akamai EdgeGrid** | Luvin applies it on every step of that API. Same fields as in a request. |
-| **No Auth** | The calls go without authorization. |
+| **From the contract** | The default. Uses the `securitySchemes` of the contract with the values in the environment's **Authorization** tab. **Open the environment** goes there. See [Credentials of the contract](/authorization/contract-credentials/). |
+| **Inherit from collection** | Uses the authorization of the collection. If it has none, the calls go without authorization. |
+| **AWS Sig v4**, **Basic Auth**, **Bearer Token**, **Digest Auth**, **NTLM Auth**, **OAuth 1.0**, **OAuth 2.0**, **WSSE Auth**, **API Key**, **Akamai EdgeGrid** | Luvin applies it on the steps that fall back to this card. Same fields as in a request. |
+| **No Auth** | Those calls go without authorization. |
 
-Under **This workflow only**, the first option is **Same as all workflows** (the default), then the same types, **No Auth** and **Token from a step of this workflow**. That last one passes the token of a login step to every step of this API: see [Set it once for the whole API](/authorization/token-from-login/#set-it-once-for-the-whole-api). **Edit for all workflows** switches the card to the other level.
+Under **This workflow only**, the first option is **Token from a step of this workflow**, then **Same as all workflows** (the default), the same types and **No Auth**. **Token from a step of this workflow** passes the token of a login step to every step of this API: see [Set it once for the whole API](/authorization/token-from-login/#set-it-once-for-the-whole-api). **Edit for all workflows** switches the card to the other level.
 
-![The card of an API on This workflow only, with the type Token from a step of this workflow and the login token chosen](/media/en/auth-token-tab.webp)
-
-## Set it up
+## Set up OAuth 2.0 for a contract you brought
 
 <Steps>
 
 1. Open a workflow that calls the API and click **Authorization**.
-2. On the card of the API, choose **All workflows**.
+2. Under **By API**, on the card of the API, choose **All workflows**.
 3. In **Type**, choose **OAuth 2.0** and fill the fields. Use variables for what changes per environment or is secret: `{{clientId}}`, `{{clientSecret}}`.
 4. Run the workflow against the **Real API**.
 
@@ -104,18 +119,62 @@ The **Authorization** tab shows a number: the APIs of this workflow with an auth
 
 With **OAuth 2.0** and **Authorization Code** nobody can sign in silently. A notice above the tabs says *This workflow signs in with OAuth 2.0 to:* and the API. Press **Sign in**, or press **Run** against the real API: the sign-in opens first. If you close it or it fails, the run does not start and the notice says why.
 
-On the card, **Get new token** does the same for one API. With **Client Credentials** and **Password Credentials** the token is requested by itself on the first step.
+On the card, **Get new token** does the same for one API. With **Client Credentials** and **Password Credentials** the token is requested by itself on the first step. A step whose request uses **OAuth 2.0** shares the request's token: if you already got one in the request, the step uses it.
+
+## Where it is saved
+
+A setting for every workflow is saved in `auth.yaml`, in the folder of the collection, under `apis`:
+
+```yaml title="auth.yaml"
+# Luvin: the authorization of the collection and of each API (no secrets: those are stored encrypted on each computer).
+kind: auth
+version: 13
+apis:
+  payments:
+    type: oauth2
+    grantType: client_credentials
+    accessTokenUrl: https://auth.example.test/oauth/token
+    clientId: "{{clientId}}"
+    clientSecret: "{{clientSecret}}"
+    credentialsIn: header
+    tokenIn: header
+    headerPrefix: Bearer
+```
+
+The rest goes next to the Arazzo file, in `workflows/<name>.luvin.yaml`, under `auth` and the workflow id:
+
+```yaml title="workflows/new.luvin.yaml"
+# Luvin: the inputs, the cases, the authorization and the request of each step of new.arazzo.yaml.
+kind: workflow
+version: 13
+id: 6b1f0c52-3a7e-8d41-9c2b-5e8a1d4f7c30
+auth:
+  myWorkflow:
+    noAuth:
+      - createOrder
+    keep:
+      - createOrder
+```
+
+| Key | What it keeps |
+|---|---|
+| `apis` | The choice of **This workflow only**, per API. |
+| `noAuth` | The steps set to **None**. Arazzo cannot say that a step goes with no authorization. |
+| `steps` | The steps with a type of their own, such as **Basic Auth**. |
+| `keep` | The steps you left as they are with **Keep it**. |
+
+If you rename or move the Arazzo file in Luvin, its `.luvin.yaml` goes with it. `auth.yaml` is written only when you configure something.
 
 ## Good to know
 
-- With any option other than **From the contract**, the steps of that API stop using the contract's credentials.
-- Cases that test a call *without credentials* still go without authorization. They expect the rejection from the first protected step that is not the login.
+- The card of an API on **From the contract** sends the contract's credentials only to the steps that fall back to it. A step that follows its request sends its request's authorization, with no environment credentials.
+- The case **Without credentials** of a step still sends that step without authorization. The earlier steps keep theirs. See [Cases](/test/cases/).
 - It applies against the real API. In [simulation](/test/simulation/) no call leaves your computer.
 - A secret typed as-is is not written to `auth.yaml` or to the workflow's `.luvin.yaml`: it is stored encrypted on your computer. Use `{{clientSecret}}` to share the setup.
 
 ## Related
 
+- [Authorization of a step](/authorization/step/)
 - [Pass the login token to the next steps](/authorization/token-from-login/)
-- [OAuth 2.0](/authorization/oauth2/)
 - [Where authorization applies](/authorization/where-it-applies/)
 - [Secrets](/authorization/secrets/)

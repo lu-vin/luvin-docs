@@ -78,7 +78,7 @@ This page lists what Luvin can do and when each capability arrived. The newest i
 - **Post-response variables and checks**, without scripts. Postman and Bruno tests are converted on import. See [Variables and checks](/requests/variables-and-checks/).
 - **Network in the desktop app:** proxy, client certificates and request settings in Preferences. gRPC, WebSocket and OAuth login use the same settings. See [Network settings](/get-started/network/).
 - **In the designer, a + for each branch and between steps.** "If it responds 404, go to a new step" is built from the step card, and the (+) on each arrow inserts a step there. See [Success and errors](/design/success-and-errors/).
-- **The guided tour comes in short sections**, starting with workflows. See [The guided tour](/get-started/guided-tour/).
+- **The guided tour comes in short sections**, starting with workflows.
 - **A YAML typo no longer breaks the collection.** The file shows as "can't be read", Run is blocked and, once fixed, its workflows come back with their cases.
 - **Simulation is labelled as such.** Each case says whether it ran against your API or in simulation, and the summary says when nothing called your API, so a simulated pass isn't read as a real one. See [Results](/test/results/).
 - **The environment is always in view, and the sidebar has panels.** The active environment shows at the top right of the window, in its color (Luvin green by default), where you also switch it. Icons at the top of the sidebar switch between collections, environments, history and mock servers. When there are more tabs than fit, arrows and a list of every open tab let you reach them, and the + stays visible. See [A tour of the interface](/get-started/interface/) and [The sidebar](/get-started/sidebar/).
@@ -162,8 +162,8 @@ This page lists what Luvin can do and when each capability arrived. The newest i
 - **The desktop app.** The installers are not signed, and have been tested on macOS. See [Install and open Luvin](/get-started/install/).
 - **A workspace on disk**, with collections that hold several Arazzo files, **environments** with colors, **variables and secrets**. See [Workspaces and collections](/workspaces/overview/).
 - **Dev Tools** with Console, Network and Performance, and an integrated **Terminal**. See [Dev Tools](/dev-tools/overview/).
-- **Edit contracts** next to a Swagger UI preview, **try an operation**, and see which workflows a change affects. See [Contracts](/contracts/overview/).
-- **The Pokédex example** against the public PokéAPI and a **guided tour** over it. See [The guided tour](/get-started/guided-tour/).
+- **Edit contracts** next to their view, **try an operation**, and see which workflows a change affects. See [Contracts](/contracts/overview/).
+- **The Pokédex example** against the public PokéAPI and a **guided tour** over it.
 - **Collection overview** with version, statistics and generated documentation.
 - **A simple interface** that hides Dev Tools and the terminal.
 - **Workflow `dependsOn`**, cookies in the desktop app and XPath 1.0 support.
@@ -193,6 +193,6 @@ This page lists what Luvin can do and when each capability arrived. The newest i
 
 ## Related
 
-- [The bundled examples](/reference/examples/)
+- [Example collections](/reference/examples/)
 - [Known limitations](/reference/limitations/)
 - [Specification support](/reference/support/)

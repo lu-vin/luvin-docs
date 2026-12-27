@@ -69,8 +69,8 @@ Each card lists its routes in two sections, in the order of the Arazzo:
 
 | Section | What it lists |
 |---|---|
-| **If it passes and matches** (green) | Detours for when the step passes and a condition on its response also holds (`onSuccess`). If none holds, the run goes on to the next step. |
-| **On failure** (red) | What the workflow does when the step misses its success criteria (`onFailure`). |
+| **If it passes and matches** (title in green) | Detours for when the step passes and a condition on its response also holds (`onSuccess`). If none holds, the run goes on to the next step. |
+| **On failure** (title in red) | What the workflow does when the step misses its success criteria (`onFailure`). |
 
 Each row is one route: the status or the condition, an arrow, and what it does in words. For example:
 
@@ -156,7 +156,7 @@ In the results, each route that fired leaves a line under its step:
 
 Steps that did not run show why: **Not run because step "getPokemon" failed.**, or **Not run: the workflow ended earlier due to an end/goto action.** in a run that went well.
 
-Each route also gives you a test: the **Cases** tab has a generated case for it, such as **getSpecies responds 404 → on404**, which simulates that response and checks that the route fires. See [Cases](/test/cases/).
+Each route also gives you a test: the **Cases** tab has a generated case for it, such as **Responds 404** of `getSpecies`, which simulates that response and checks that the route `on404` fires. See [Cases](/test/cases/).
 
 ## Related
 

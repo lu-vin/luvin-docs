@@ -1,0 +1,158 @@
+---
+title: Elegir varios requests y carpetas
+description: Elige varios requests y carpetas en el árbol y muévelos, córtalos o cópialos y pégalos, duplícalos, elimínalos, ejecútalos o envíalos a otra colección de una vez, pon carpetas dentro de carpetas y deshaz el último cambio.
+sidebar:
+  order: 4
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+En la sección **REQUESTS** de la barra lateral puedes elegir varios requests y carpetas, como en un explorador de archivos, y actuar sobre todos a la vez: moverlos a una carpeta, cortarlos o copiarlos y pegarlos, duplicarlos, eliminarlos, ejecutarlos en el runner o enviarlos a otra colección. Las carpetas también entran en otras carpetas. Úsalo para ordenar una colección que importaste, o para ejecutar juntos unos cuantos requests.
+
+## Elegir varios
+
+Puedes elegir los requests y las carpetas de requests de la colección abierta. Los workflows, los archivos Arazzo, los contratos, los ambientes y los ejemplos guardados no se eligen.
+
+| Con el mouse | Qué hace |
+|---|---|
+| **⌘-clic** (**Ctrl-clic** en Windows y Linux) | Suma una fila a la selección, o la quita. La fila puede estar en otra carpeta. |
+| **⇧-clic** (**Mayús-clic**) | Elige todas las filas desde la última que elegiste hasta esta, en el orden en que las ves. Las filas dentro de una carpeta cerrada no se suman una por una: va la carpeta. |
+| Un clic solo | Abre el request, o pliega y despliega la carpeta, como siempre, y suelta la selección. |
+
+Cuando todavía no hay nada elegido, **⌘-clic** y **⇧-clic** parten del request abierto. Así, haces clic en un request y **⇧-clic** cuatro filas más abajo, y quedan elegidos los cinco.
+
+Con el foco en una fila del árbol (un clic en una fila se lo da):
+
+| Tecla | Qué hace |
+|---|---|
+| **⌘A** (**Ctrl+A**) | Elige todo en la carpeta de la fila con el foco. Púlsala otra vez para toda la sección **REQUESTS**. |
+| **⇧↑** y **⇧↓** (**Mayús+↑**, **Mayús+↓**) | Suman a la selección la fila de arriba o de abajo y llevan el foco ahí. |
+| **Esc** | Suelta la selección. |
+
+Una fila elegida tiene el mismo fondo que la abierta.
+
+- **Una carpeta lleva lo que tiene dentro.** Si eliges una carpeta y uno de sus requests, el request va con la carpeta y no se cuenta dos veces.
+- **La selección se suelta sola** cuando abres otra colección, cuando lo que elegiste ya no está (se eliminó o se movió), y después de hacer algo con ella, salvo cortar.
+- Plegar una carpeta no suelta lo que está elegido dentro.
+
+## La barra de la selección y su menú
+
+Con dos o más filas elegidas, aparece una barra debajo del árbol. Un clic derecho en una fila elegida, su **⋯** o **⇧F10** abren el menú de la selección.
+
+![La sección REQUESTS con Buscar cliente, Crear producto y Detalle del producto elegidos, la barra 3 seleccionados con Mover a, y el menú de la selección: 3 requests, Ejecutar en el runner, Cortar, Copiar, Duplicar, Mover a y Eliminar 3 requests](/media/es/tree-selection.webp)
+
+La barra dice cuántos hay, como **3 seleccionados**, y tiene:
+
+- **Mover a ▾**, la misma lista que **Mover a ›** en el menú.
+- **Eliminar**, que pregunta primero.
+- **✕** (**Soltar la selección**), lo mismo que Esc.
+
+El menú dice arriba qué va: **3 requests**, **2 carpetas** o **2 carpetas y 3 requests**. Después:
+
+| Elemento | Qué hace |
+|---|---|
+| **Ejecutar en el runner** | Abre el runner con los requests elegidos, en el orden del árbol, con un título que dice cuántos son, como **3 requests**. Una carpeta suma sus requests. Consulta [El runner](/es/runner/overview/). |
+| **Cortar** (**⌘X**), **Copiar** (**⌘C**) | Guardan la selección para pegarla en una carpeta. Consulta [Cortar, copiar y pegar](#cortar-copiar-y-pegar). |
+| **Duplicar** (**⌘D**) | Una copia de cada uno, en su propia carpeta. |
+| **Mover a ›** | **Sin carpeta** (con **Requests** al lado, lo alto de la sección), todas las carpetas de la colección y **Nueva carpeta…**, que crea una carpeta, los mueve dentro y abre su nombre para escribirlo. No lista las carpetas elegidas ni las carpetas que tienen dentro. |
+| **Copiar a otra colección ›**, **Mover a otra colección ›** | Envían todos a otra colección del workspace, con el diálogo que dice qué va y qué se queda. Solo aparecen cuando el workspace tiene más de una colección. Consulta [Copiar o mover a otra colección](/es/workspaces/move-between-collections/). |
+| **Eliminar 3 requests** (**⌫**) | Pregunta *¿Eliminar 3 requests?* en la barra, y después los elimina. Puedes deshacerlo. |
+
+Un clic derecho en una fila que no está elegida suelta la selección y abre el menú de siempre de esa fila.
+
+## Cortar, copiar y pegar
+
+Cortar y copiar guardan lo que elegiste dentro de Luvin, para pegarlo en una carpeta. El portapapeles de tu texto no cambia.
+
+<Steps>
+
+1. Elige los requests y carpetas. También sirve una sola fila: su propio menú tiene **Cortar** y **Copiar**.
+2. Elige **Cortar** o **Copiar** en el menú, o pulsa **⌘X** o **⌘C** con el foco en el árbol. Lo que cortaste se ve tenue hasta que lo pegas.
+3. Haz clic derecho en la carpeta adonde va. Su menú empieza con **Pegar 3 requests aquí** (con lo que cortaste o copiaste). O haz clic en una fila de esa carpeta y pulsa **⌘V**.
+
+</Steps>
+
+![Los requests cortados se ven tenues, y el menú de la carpeta Pedidos empieza con Pegar 3 requests aquí](/media/es/tree-paste.webp)
+
+Dónde queda:
+
+| Pegas en | Va |
+|---|---|
+| Una carpeta | Dentro de esa carpeta. |
+| Un request | En la carpeta de ese request. |
+| La sección **REQUESTS** | En lo alto de la sección, fuera de toda carpeta. |
+
+- **Lo que cortaste se mueve.** Conserva su nombre. Si en esa carpeta ya hay un archivo con el mismo nombre, el nuevo lleva un número, como cuando creas uno.
+- **Lo que copiaste se copia.** Si la carpeta ya tiene uno con ese nombre, la copia se llama **… (copia)**, como con **Duplicar**.
+- Después de pegar lo que cortaste, no queda nada para pegar. Lo que copiaste se puede volver a pegar.
+- Esc cancela un corte, y un nuevo corte o copia reemplaza al anterior.
+- **Pegar … aquí** solo aparece mientras tienes algo cortado o copiado, y no en una carpeta donde no puede ir.
+
+### Pegar en otra colección
+
+Corta o copia en una colección, abre otra y pega ahí. Luvin abre el mismo diálogo que **Copiar a otra colección** o **Mover a otra colección** (cortar mueve, copiar copia), porque algunas cosas no viajan entre colecciones y el diálogo te avisa primero. Consulta [Copiar o mover a otra colección](/es/workspaces/move-between-collections/).
+
+## Carpetas dentro de carpetas
+
+Una carpeta se mueve o se copia dentro de otra carpeta de su colección, con todo lo que tiene:
+
+- **Arrástrala** a la otra carpeta. Soltarla la mueve; mantén **⌥** (**Alt** en Windows) para copiarla.
+- **Córtala y pégala** en la otra carpeta.
+- **Mover a ›** en su menú.
+
+Una carpeta nunca entra en sí misma ni en una de sus propias carpetas: esas carpetas no están en **Mover a ›**, no aceptan que la sueltes y no ofrecen **Pegar … aquí**.
+
+Arrastrar una fila elegida lleva toda la selección. Soltarla en la sección **REQUESTS**, fuera de toda carpeta, deja lo que arrastras en lo alto de la sección.
+
+Cuando un request se mueve, sus resultados, sus tokens y las imágenes de su documentación van con él, y su pestaña abierta lo sigue.
+
+## Deshacer el último cambio
+
+Después de eliminar, mover (con **Mover a ›**, cortar y pegar, o arrastrando), pegar una copia o duplicar en el árbol, un aviso arriba de la ventana dice qué pasó, con **Deshacer ⌘Z** y **✕**:
+
+- *Se eliminaron 3 requests de «Productos».*
+- *Se movieron 3 requests a «Pedidos».*
+- *Se pegaron 2 requests en «Pedidos».*
+
+![El aviso Se movieron 3 requests a «Pedidos». con Deshacer ⌘Z, y los tres requests ahora dentro de Pedidos](/media/es/tree-undo.webp)
+
+<Steps>
+
+1. Haz clic en **Deshacer ⌘Z**, o pulsa **⌘Z** (**Ctrl+Z**) con el foco en el árbol.
+2. Los archivos vuelven a estar como estaban. Después de mover, las pestañas abiertas siguen a sus requests de vuelta.
+
+</Steps>
+
+- Solo se deshace el último cambio, y no hay rehacer. El aviso se va con **✕**, con el siguiente cambio en el árbol (que trae su propio aviso) o cuando abres otra colección.
+- Eliminar sigue pidiendo que confirmes primero. Deshacer no reemplaza eso.
+- Deshacer una eliminación devuelve las operaciones que había sacado de los contratos armados a partir de tus requests. Las pestañas que cerró la eliminación no se vuelven a abrir.
+
+## Atajos del árbol
+
+Funcionan con el foco en una fila del árbol. En un campo de texto del árbol, como al renombrar o en la búsqueda, las teclas son del texto. No llegan al lienzo del workflow: con un workflow abierto, **⌘C** en un request copia el request, no pasos.
+
+| Atajo | Qué hace |
+|---|---|
+| **⌘A** (**Ctrl+A**) | Elegir todo en la carpeta; otra vez, toda la sección |
+| **⌘-clic** (**Ctrl-clic**) | Sumar o quitar una fila |
+| **⇧-clic** (**Mayús-clic**) | Elegir un tramo |
+| **⇧↑ ⇧↓** (**Mayús+↑ Mayús+↓**) | Ampliar la selección |
+| **⌘X** (**Ctrl+X**) | Cortar |
+| **⌘C** (**Ctrl+C**) | Copiar |
+| **⌘V** (**Ctrl+V**) | Pegar en la carpeta con el foco |
+| **⌘D** (**Ctrl+D**) | Duplicar |
+| **⌫** (**Supr**) | Eliminar, con confirmación |
+| **⌘Z** (**Ctrl+Z**) | Deshacer lo último |
+| **⇧F10** (**Mayús+F10**) | El menú de la selección |
+| **Esc** | Soltar la selección o cancelar lo cortado |
+| **F2** | Renombrar la fila con el foco |
+
+Sin nada elegido, actúan sobre la fila con el foco, como su **⋯**. Las **Preferencias**, en **Atajos**, los listan en el grupo **Árbol**.
+
+## Relacionado
+
+<CardGrid>
+  <LinkCard title="La barra lateral" href="/es/get-started/sidebar/" />
+  <LinkCard title="Copiar o mover a otra colección" href="/es/workspaces/move-between-collections/" />
+  <LinkCard title="El runner" href="/es/runner/overview/" />
+</CardGrid>

@@ -7,7 +7,7 @@ sidebar:
 
 import { Steps, Tabs, TabItem, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Cuando llega la respuesta, un request puede hacer dos cosas más. Puede **guardar valores** de la respuesta, como un token o un id, para usarlos como `{{nombre}}` en los requests siguientes. Y puede **comprobar** la respuesta, para que un `200` con datos equivocados no pase por un éxito. Las dos son pestañas del request, **Variables** y **Comprobaciones**, y ninguna necesita código.
+Cuando llega la respuesta, un request puede hacer dos cosas más. Puede **guardar valores** de la respuesta, como un token o un id, para usarlos como `{{nombre}}` en los requests siguientes. Y puede **comprobar** la respuesta, para que un `200` con datos equivocados no pase por un éxito. Las dos son pestañas del request, **Guardar de la respuesta** y **Comprobaciones**, y ninguna necesita código.
 
 Úsalas cuando un request alimenta al siguiente (inicias sesión y después llamas con el token) y cuando "respondió" no alcanza para decir "funcionó".
 
@@ -19,13 +19,13 @@ Para lo que estas pestañas no pueden hacer, como firmar un request o una prueba
 
 | Pestaña | Qué hace | Cuándo se ejecuta | Dónde ves el resultado |
 |---|---|---|---|
-| **Variables** | Lee un valor de la respuesta y lo guarda como `{{nombre}}` | Después de cada respuesta, o solo con las respuestas que elijas en **Cuándo** | **Variables guardadas**, en la pestaña **Comprobaciones** de la respuesta, y **Guardadas ahora**, en la pestaña **Variables** |
+| **Guardar de la respuesta** | Lee un valor de la respuesta y lo guarda como `{{nombre}}` | Después de cada respuesta, o solo con las respuestas que elijas en **Cuándo** | **Variables guardadas**, en la pestaña **Comprobaciones** de la respuesta, y **Guardadas ahora**, en la pestaña **Guardar de la respuesta** |
 | **Comprobaciones** | Compara un valor de la respuesta con lo que esperas | Después de cada respuesta, en el runner y en las pruebas de rendimiento | Un chip junto al status, como **✓ 4 de 4 comprobaciones**, y la pestaña **Comprobaciones** de la respuesta |
 
 Funcionan en los requests HTTP y GraphQL. Los requests gRPC y WebSocket no las tienen.
 
 <Aside type="note" title="GraphQL tiene dos pestañas Variables">
-En un request GraphQL, la pestaña **Variables** que está junto a **Query** tiene las variables GraphQL de la consulta. La que guarda valores de la respuesta es la pestaña **Variables** que está junto a **Comprobaciones**.
+En un request GraphQL, la pestaña **Variables** que está junto a **Query** tiene las variables GraphQL de la consulta. La que guarda valores de la respuesta es **Guardar de la respuesta**, junto a **Comprobaciones**.
 </Aside>
 
 ## Ejemplo: Pikachu y su especie
@@ -35,7 +35,7 @@ Dos requests contra la [PokéAPI](https://pokeapi.co). El primero lee un Pokémo
 <Steps>
 
 1. Crea un request **Get pokemon**: `GET https://pokeapi.co/api/v2/pokemon/pikachu`.
-2. En su pestaña **Variables**, haz clic dos veces en **Variable** y completa las dos filas. Deja **Cuándo** en **Siempre**:
+2. En su pestaña **Guardar de la respuesta**, haz clic dos veces en **Variable** y completa las dos filas. Deja **Cuándo** en **Siempre**:
 
    | Nombre | De la respuesta |
    |---|---|
@@ -75,13 +75,13 @@ Para enviar los dos en orden con un clic, usa el runner: mira [Lee los resultado
 
 1. Luvin envía el request con cada `{{nombre}}` reemplazado: las variables del ambiente activo y los valores guardados antes.
 2. Llega la respuesta. Si no hay respuesta (la API no respondió a tiempo, falló la conexión), no pasa nada más: no se guarda ninguna variable y no se revisa ninguna comprobación.
-3. Cada fila activa de **Variables** que tiene nombre y expresión, y cuyo **Cuándo** cumple la respuesta, lee la respuesta. Lo que encuentra se guarda. Una fila que no encuentra nada se informa como no guardada. Una fila cuyo **Cuándo** no cumple la respuesta conserva el valor que tenía.
+3. Cada fila activa de **Guardar de la respuesta** que tiene nombre y expresión, y cuyo **Cuándo** cumple la respuesta, lee la respuesta. Lo que encuentra se guarda. Una fila que no encuentra nada se informa como no guardada. Una fila cuyo **Cuándo** no cumple la respuesta conserva el valor que tenía.
 4. Cada fila activa de **Comprobaciones** lee la respuesta y compara el valor con su valor esperado. Las `{{variables}}` del valor esperado se reemplazan primero, incluidas las que esta misma respuesta acaba de guardar.
 5. La respuesta muestra el resumen junto al status y el detalle en su pestaña **Comprobaciones**. El envío pasa al historial con los valores secretos tapados.
 
 </Steps>
 
-Si el request, su carpeta o su colección tienen [scripts](/es/requests/scripts/), los scripts **Antes del request** corren antes del paso 1, y los de **Después de la respuesta** corren después del paso 4. Ven lo que la pestaña **Variables** acaba de guardar.
+Si el request, su carpeta o su colección tienen [scripts](/es/requests/scripts/), los scripts **Antes del request** corren antes del paso 1, y los de **Después de la respuesta** corren después del paso 4. Ven lo que la pestaña **Guardar de la respuesta** acaba de guardar.
 
 ## En el archivo del request
 

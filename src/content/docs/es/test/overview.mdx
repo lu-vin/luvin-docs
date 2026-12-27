@@ -9,7 +9,7 @@ import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components'
 
 Probar un workflow es ejecutar su cadena de llamadas con datos dados y comprobar que cada paso responde lo que debe. Luvin escribe el plan de prueba por ti: a partir de los contratos y del diseño genera los **casos**, los ejecuta contra la API real o en simulación y le da a cada uno un veredicto con su razón. Tú decides los datos, eliges dónde ejecutar y lees los resultados.
 
-Este video es la vuelta completa con el ejemplo de la Pokédex, que no necesita cuenta ni credenciales.
+Este video es la vuelta completa con los [workflows de la Pokédex](/es/recipes/pokedex/), que no necesitan cuenta ni credenciales.
 
 <video controls muted playsinline preload="metadata" poster="/media/es/test-loop.webp" src="/media/es/test-loop.mp4"></video>
 
@@ -21,7 +21,7 @@ Este video es la vuelta completa con el ejemplo de la Pokédex, que no necesita 
 
    ![La pestaña Inputs de un workflow de tienda: tres inputs obligatorios, uno de ellos con un generador, y un input opcional con opciones](/media/es/test-inputs-types.webp)
 
-2. **Casos.** Una ejecución del workflow con inputs dados y un resultado esperado. Luvin los genera en grupos: **Camino feliz**, **Validación de datos**, **Seguridad** y **Casos por respuesta**. Los tuyos los agregas en **Casos con datos propios**. Mira [Casos](/es/test/cases/).
+2. **Casos.** Una ejecución del workflow con inputs dados y un resultado esperado. Luvin los genera en grupos: **Camino feliz**, **Validación de datos**, **Seguridad** y **Casos por respuesta**. Los tuyos los agregas en **Casos personalizados**. Mira [Casos](/es/test/cases/).
 
    ![La pestaña Casos: la línea que dice qué hará Ejecutar y los casos en sus grupos](/media/es/test-case-groups.webp)
 
@@ -57,7 +57,7 @@ Cada veredicto, con capturas, está en [Casuísticas de prueba](/es/test/what-to
 | Envía requests | Sí, al ambiente que elijas | No |
 | Necesita credenciales y una API funcionando | Sí | No |
 | Demuestra | Que la API se comporta como espera el workflow | Que el workflow es coherente con sus contratos |
-| Ejecuta **Validación de datos**, **Seguridad** y **Casos con datos propios** | Sí | No, muestran **No se ejecutará** |
+| Ejecuta los casos de **Validación de datos** y **Seguridad**, y los casos personalizados | Sí | No, dicen **No se ejecutará:** con el motivo. Un caso personalizado que cambia lo que envía un paso se ejecuta y termina **No concluyente** |
 | Sirve para | Confiar en el workflow antes de publicarlo | Diseñar, caminos de error, demos, trabajar sin conexión |
 
 Una forma habitual de trabajar: diseña con **Simulación** hasta que la cadena esté bien, y cambia a **API real** antes de confiar en ella.
@@ -76,7 +76,7 @@ Abre primero la [pestaña Resumen](/es/test/overview-tab/). Muestra los errores 
 | Definir los valores de partida | [Inputs](/es/test/inputs/) |
 | Entender los casos generados | [Casos](/es/test/cases/) |
 | Cambiar, agregar u omitir datos en un caso | [Ajusta un caso](/es/test/adjust-cases/) |
-| Probar una situación propia | [Casos con datos propios](/es/test/custom-cases/) |
+| Probar una situación propia | [Casos personalizados](/es/test/custom-cases/) |
 | Ejecutar, ejecutar un caso, detener una ejecución | [Ejecutar](/es/test/run/) |
 | Ejecutar sin llamar a la API | [Simulación](/es/test/simulation/) |
 | Ver la ejecución en el diagrama, y compararla con la anterior | [Resultados en el lienzo](/es/test/run-on-canvas/) |

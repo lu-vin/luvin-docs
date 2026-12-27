@@ -1,22 +1,22 @@
 ---
 title: Where authorization applies
-description: Request, collection, workflow and environment credentials side by side, with the exact clicks to reach each one.
+description: Request, collection, step, workflow and environment side by side, with the exact clicks to reach each one and which one to use.
 sidebar:
   order: 2
 ---
 
 import { Tabs, TabItem, Steps, Aside } from '@astrojs/starlight/components';
 
-Luvin keeps authorization in four places. Each one answers a different question: which requests, which workflows, which APIs.
+You choose authorization in four places: a request, the collection, a step and a workflow. The environment holds the values that change per environment, and the credentials that a contract asks for.
 
 ## Side by side
 
-| | Request | Collection | Workflow | Environment credentials |
-|---|---|---|---|---|
-| Covers | One saved request | Requests set to **Inherit from collection** | The steps of a workflow, per API | Steps whose API uses **From the contract** |
-| Types | All, plus **Inherit from collection** | All except **Inherit from collection** | All, plus **From the contract** and **Inherit from collection** | One value per `securitySchemes` entry of the contract |
-| Saved in | `requests/<name>.request.yaml` | `auth.yaml`, under `collection` | `auth.yaml`, under `apis` (all workflows), and `workflows/<name>.luvin.yaml` (one workflow) | The environment (values encrypted on this computer) |
-| Sign-in for OAuth 2.0 | **Get new token** | **Get new token** | **Sign in**, or **Run** | Not applicable: you paste a token |
+| | Request | Collection | Step | Workflow | Environment |
+|---|---|---|---|---|---|
+| Covers | One saved request, alone and as a step | Requests on **Inherit from collection** | One step of a workflow | One table for all the steps, and one card per API | The values of every authorization, for that environment |
+| Types | All, plus **Inherit from collection** and **No Auth** | All, plus **No Auth** | **Token from an earlier step**, all the types, **Inherit from the workflow** (or **Same as the request**) and **None** | Per API: all the types, **From the contract**, **Inherit from collection** and **No Auth** | No types: one value per variable or contract credential |
+| Saved in | `requests/…/<name>.request.yaml` | `auth.yaml`, under `collection` | The Arazzo file for a token, `workflows/<name>.luvin.yaml` for the rest | `auth.yaml`, under `apis` (all workflows), and `workflows/<name>.luvin.yaml` (one workflow) | The environment; secrets encrypted on this computer |
+| Sign-in for OAuth 2.0 | **Get new token** | **Get new token** | Shares its request's token | **Sign in**, or **Run** | Not applicable |
 
 ## How to reach each one
 
@@ -43,38 +43,49 @@ Luvin keeps authorization in four places. Each one answers a different question:
 
     From a request that inherits, **Configure in the collection** takes you to the same tab.
   </TabItem>
+  <TabItem label="Step">
+    <Steps>
+
+    1. Open a workflow and stay in **Design**.
+    2. Click a step on the canvas.
+    3. In its panel, click the **Authorization** tab.
+
+    </Steps>
+
+    From the workflow's **Authorization** tab, **Open** on the row of a step goes to the same place.
+  </TabItem>
   <TabItem label="Workflow">
     <Steps>
 
     1. Open a workflow from the sidebar.
     2. Click the **Authorization** tab, next to **Cases**.
-    3. On the card of an API, choose **All workflows** or **This workflow only**, then a **Type**.
 
     </Steps>
+
+    The table lists every step. Under **By API**, each card has **This workflow only** and **All workflows**.
   </TabItem>
   <TabItem label="Environment">
     <Steps>
 
     1. Open the environment of the collection.
-    2. Open the **Credentials** section and fill in one field per scheme.
+    2. Click its **Authorization** tab.
 
     </Steps>
 
-    From a contract's documentation, **Authorize** opens the same place. From a workflow card on **From the contract**, **Open the environment** does too.
+    From a step, **Fill it in** opens the same place. From an API card on **From the contract**, **Open the environment** does too. See [The Authorization tab](/environments/credentials/).
   </TabItem>
 </Tabs>
 
-![The Authorization tab of a workflow, with one card per API](/media/en/workflow-auth.webp)
+![The Authorization tab of a workflow: one row per step with Uses, Comes from and Goes in, and under By API the card baseUrl](/media/en/auth-workflow-steps.webp)
 
 ## Which one should I use
 
 - **One-off call or exploring an API:** the request.
 - **All your saved requests share one login:** the collection, and leave the requests on **Inherit from collection**.
-- **A workflow needs a token that expires or is requested at run time:** the workflow tab with **OAuth 2.0**.
-- **The API has its own login call that returns a token:** a login step in the workflow that gives its token to the next steps. See [Pass the login token to the next steps](/authorization/token-from-login/).
-- **The contract already says what it needs and a pasted token is enough:** the environment credentials.
-
-The collection's authorization is for single requests. A workflow uses it only if an API is set to **Inherit from collection** in the workflow tab.
+- **You build a workflow from saved requests:** nothing. Each step sends what its request sends.
+- **The API has its own login call that returns a token:** a login step that gives its token to the next steps. Luvin usually connects it for you. See [Pass the login token to the next steps](/authorization/token-from-login/).
+- **One step must send something different from its request:** the step's own **Authorization** tab. See [Authorization of a step](/authorization/step/).
+- **The steps come from a contract you brought, with no requests:** the card of its API in the workflow's tab, or the contract's credentials in the environment.
 
 <Aside type="note">
 Variables such as `{{clientId}}` work in every field of every place. They are replaced with the values of the active environment when you send or run.
@@ -85,4 +96,5 @@ Variables such as `{{clientId}}` work in every field of every place. They are re
 - [Authorization overview](/authorization/overview/)
 - [Authorization of the collection](/authorization/collection/)
 - [Authorization of a workflow](/authorization/workflow/)
+- [Authorization of a step](/authorization/step/)
 - [Credentials of the contract](/authorization/contract-credentials/)

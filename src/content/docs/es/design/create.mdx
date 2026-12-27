@@ -35,7 +35,7 @@ sourceDescriptions:
     type: openapi
 workflows:
   - workflowId: pokemonCard
-    summary: Pokemon card
+    summary: Ficha de un Pokémon
     steps:
       - stepId: getPokemon
         # ...
@@ -55,7 +55,7 @@ workflows:
 
 No necesitas leer ni escribir este archivo. La pestaña **Diseño** lo edita por ti, y la [pestaña YAML](/es/design/arazzo-editor/) lo muestra cuando quieres mirarlo.
 
-Un archivo puede tener varios workflows. El ejemplo de la Pokédex tiene un archivo con cuatro: **Pokemon card**, **Type explorer**, **Battle matchup** y **Register sighting**.
+Un archivo puede tener varios workflows. El [archivo de la Pokédex](/es/recipes/pokedex/) tiene cuatro: **Pokemon card**, **Type explorer**, **Battle matchup** y **Register sighting**.
 
 <Aside type="tip" title="¿Un archivo o varios?">
 Pon los workflows en el mismo archivo cuando uno usa a otro: el lienzo los ofrece primero. Un workflow también puede llamar o depender de un workflow de otro archivo Arazzo de la misma colección. Consulta [Workflows que usan otros workflows](/es/design/dependencies/).

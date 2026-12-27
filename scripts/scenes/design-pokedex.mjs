@@ -2,9 +2,11 @@
 // los chips de datos, el YAML al lado, elegir varios pasos, un Arazzo nuevo, los avisos «por revisar»
 // y las rutas. Todas las capturas muestran la ventana entera; para señalar algo se usa el cursor o una leyenda.
 import { helpers } from './design.mjs'
+import { openExample } from './open-example.mjs'
 
 export default (ctx) => {
-  const { ES, freshPage, shot, settle, openPokedex, done } = ctx
+  const { ES, freshPage, shot, settle, done } = ctx
+  const openPokedex = (page) => openExample(ctx, page, 'pokemon')
   const h = helpers(ctx)
   const { L, design, node, select, deselect, bring, panelTab, panelScroll, showOptions, hideOptions, showTitle, hideTitle, zoom, plusBtn, newArazzo, addFromQuick, editYaml, routeDialog, routeStatus, routeKind, closeNotice } = h
   const scenes = {}

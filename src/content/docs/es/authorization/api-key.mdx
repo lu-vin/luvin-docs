@@ -1,15 +1,15 @@
 ---
 title: API Key
-description: Envía una clave fija en un header o en el query de la URL, con los campos exactos y lo que envía Luvin.
+description: Envía una clave fija en un header, en el query de la URL o en una cookie, con los campos exactos y lo que envía Luvin.
 sidebar:
   order: 10
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-Usa **API Key** cuando la documentación de la API dice "envía tu clave en el header `X-API-Key`" o "agrega `?api_key=` a la URL".
+Usa **API Key** cuando la documentación de la API dice "envía tu clave en el header `X-API-Key`", "agrega `?api_key=` a la URL" o "envía la cookie `session`".
 
-![La pestaña Autorización con los campos de API Key](/media/es/auth-apikey.webp)
+![La pestaña Autorización del request Crear pedido: Tipo API Key, Nombre X-Shop-Key, Valor con el secreto shopKey, y Enviar en con Header, Query y Cookie](/media/es/auth-request-apikey.webp)
 
 ## Ejemplo
 
@@ -49,6 +49,17 @@ Request `GET https://httpbin.org/get`, que devuelve lo que recibe.
     }
     ```
   </TabItem>
+  <TabItem label="En una cookie">
+    **Tipo** `API Key`, **Nombre** `session`, **Valor** `k-789`, **Enviar en** **Cookie**.
+
+    Luvin envía:
+
+    ```text
+    Cookie: session=k-789
+    ```
+
+    Si la colección tiene cookies guardadas para ese servidor, van en el mismo header `Cookie`.
+  </TabItem>
 </Tabs>
 
 ## Campos
@@ -57,14 +68,16 @@ Request `GET https://httpbin.org/get`, que devuelve lo que recibe.
 |---|---|
 | **Nombre** | El nombre del header o del parámetro de query, por ejemplo `X-API-Key`. |
 | **Valor** | La clave. Es un campo secreto: va oculto, haz clic en el ojo (**Mostrar**) para verlo. |
-| **Enviar en** | **Header** (por defecto) o **Query**. |
+| **Enviar en** | **Header** (por defecto), **Query** o **Cookie**. |
 
 ## Reglas
 
 - Un header que escribiste tú en **Headers** con el mismo nombre que **Nombre** se respeta tal como lo escribiste.
 - Con **Query**, el parámetro se agrega a la URL.
+- Con **Cookie**, la cookie se agrega al header `Cookie`, junto con las cookies guardadas. Si ya hay una cookie con ese nombre, gana la que ya estaba.
 - Con **Nombre** vacío, no se agrega nada.
-- Funciona en requests, en la colección y en un workflow.
+- Funciona en requests, en la colección, en un workflow y en un solo paso.
+- En un workflow, el token de un paso de login puede ocupar el lugar de la clave: va en el mismo header o parámetro de query, sin prefijo. Mira [Pasa el token del login a los pasos siguientes](/es/authorization/token-from-login/).
 
 ## Secretos
 

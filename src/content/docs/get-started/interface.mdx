@@ -1,6 +1,6 @@
 ---
 title: A tour of the interface
-description: What each part of the Luvin screen is for, from the top bar and the sidebar to the tabs, the run bar, the results, the status bar, search and Preferences.
+description: What each part of the Luvin screen is for, from the top bar and the sidebar to the tabs, the menus and right-click, the run bar, the results, the status bar, search and Preferences.
 sidebar:
   order: 4
 ---
@@ -19,12 +19,12 @@ This page names every part of the screen and says what it is for. Read it once a
 | Run bar | Under the tabs, in a workflow | Where and how to run |
 | Results bar | Bottom of a workflow | The results of the last run |
 | Variables panel | Right, when you open it | Every variable you can use, and where each one lives |
-| Status bar | Bottom edge | Preferences, theme, tour, search and Dev Tools |
+| Status bar | Bottom edge | The sidebar, Preferences, theme, search, Dev Tools and shortcuts |
 
 ## Top bar
 
 - **Home** (the house icon) opens the workspace home, with its collections and quick actions.
-- **The workspace switcher** is the button with the workspace name. Its menu shows where the workspace is saved and offers **Rename workspace**, **Close and switch workspace**, **Delete workspace…** and **Show in Finder** (**Show in file explorer** on Windows).
+- **The workspace switcher** is the button with the workspace name. Its menu shows where the workspace is saved and offers **Rename workspace**, **Show in Finder** (**Show in file explorer** on Windows), **Switch to** with your recent workspaces, **Close and switch workspace** and **Delete workspace…**. See [Switch, rename and close](/workspaces/create-and-open/#switch-rename-and-close).
 - **The save state**, on the right, reads **Saving…**, **✓ Saved** or **Save failed**. Every change is saved automatically. ⌘S (Ctrl+S) saves at once.
 - **The active environments**, at the top right: one pill with two halves. It shows whenever a collection is open, so you always know where your runs go, and it is the only place in the window that shows it.
   - The left half, with a database icon, is the collection environment, in the color you chose for it, or in Luvin green if it has none. Click it to choose another one, marked in a list. Its last option, **Configure environment…**, opens the environment tab.
@@ -36,7 +36,7 @@ This page names every part of the screen and says what it is for. Read it once a
 
 ## Sidebar
 
-At the top of the sidebar, four icons switch between its panels. Luvin remembers your choice on this computer. With no collection open, only the collections show.
+At the top of the sidebar, four icons (five in a workspace, with **Git**) switch between its panels. Luvin remembers your choice on this computer. With no collection open, only the collections show.
 
 | Panel | What it shows |
 |---|---|
@@ -45,17 +45,49 @@ At the top of the sidebar, four icons switch between its panels. Luvin remembers
 | **History** | The latest entries of the collection's history. **See all** opens the **History** tab. |
 | **Mock servers** | The mock servers of the collection. A green dot on the icon means one is running. |
 
-Drag the right border of the sidebar to make it wider or narrower. See [The sidebar](/get-started/sidebar/) for each panel. The dot next to a workflow tells how its last run went. Hover over it to read the state, for example **Passed**, **Failed** or **Not run**. Most rows have a ⋯ menu with actions such as **Rename** and **Delete**.
+Drag the right border of the sidebar to make it wider or narrower. See [The sidebar](/get-started/sidebar/) for each panel. The dot next to a workflow tells how its last run went. Hover over it to read the state, for example **Passed**, **Failed** or **Not run**. Most rows have a ⋯ menu with actions such as **Rename** and **Delete**; a right-click on the row opens the same menu. Double-click a name, or press **F2**, to rename it in place. In **Requests** you can select several rows at once: see [Select several requests and folders](/workspaces/organize-requests/).
 
 ## Tabs
 
 Everything you open becomes a tab: a workflow, a request, a contract, an environment. In a workspace, **Home** is always the first tab.
 
-- **Preview tabs.** In a workspace, a single click opens a preview tab, with its name in italics. The next thing you open replaces it. To keep it, double-click the tab or the sidebar row, edit it, or run it.
+- **Preview tabs.** In a workspace, a single click opens a preview tab, with its name in italics. The next thing you open replaces it. To keep it, double-click the tab, edit it, or run it. A double-click on its row in the sidebar keeps it too, and opens the name of the row to rename it.
 - **The + button** (**Create or import**), at the right end of the tab bar, opens a menu with **New workflow in this file**, **New Arazzo**, **New request**, **New OpenAPI contract**, **New AsyncAPI contract** and **Import collection (Luvin, Postman or Bruno)**. An item is off when it cannot apply, for example when there is no open collection. The **+** stays outside the tabs, so it is always visible.
 - **More tabs than fit.** When the tabs do not fit, three buttons appear next to the **+**. The arrows (**Show the tabs on the left**, **Show the tabs on the right**) scroll the tabs; an arrow is off when there is nothing more on that side. The chevron (**All open tabs**) lists every open tab, with a check on the current one. Choose one to open it.
 - **Variables** (the `{ }` button, next to the **+**) opens or closes the Variables panel on the right. See [The Variables panel](#the-variables-panel).
-- **Right-click a tab** for **New Arazzo**, **Close**, **Close Others**, **Close to the Left**, **Close to the Right** and **Close All**. An item is off when there is nothing to close. The tab **Home** cannot be closed.
+- **Right-click a tab** for **New Arazzo**, **Close**, **Close Others**, **Close to the Left**, **Close to the Right** and **Close All**. An item is off when there is nothing to close. The tab **Home** cannot be closed. Below, under the name of what the tab shows (such as **Request “Create product”**), the menu has the same items as the **⋯** of that request, workflow, Arazzo file, contract, environment, mock server or collection in the sidebar. **Rename** there opens the name in the sidebar, unfolding its folder if needed. Other tabs, such as **Home** or **History**, only have the items to close.
+
+## Menus and right-click
+
+Everything you can do with a row is in one menu, which opens in three ways:
+
+- its **⋯** button;
+- a right-click on the row;
+- **⇧F10** (Shift+F10), or the menu key of the keyboard, with the row focused.
+
+The three show the same items, in the same order. The same element has the same menu everywhere: a request has the same list in the sidebar, in the right-click of its tab and in its **⋯**, and a workflow step has the same list on the canvas, in the **⋯** of its panel and in the sidebar.
+
+Right-click works in the sidebar, on **Home**, in the list of workspaces of the welcome screen, in the history, the cases, the runner, the mock servers, the contract views, the Commit window and the Git window, the terminal sessions and the steps of the canvas. Rows that have buttons but no **⋯**, such as a case or a history entry, open a menu with those same buttons. The menu names what it acts on, such as **Delete from history**, and the right-clicked row stays marked while the menu is open. Nothing is only in a menu: each item is also a button, a **⋯**, a link or a shortcut you can see.
+
+![The right-click menu of a request tab: New Arazzo and the items to close, then Request “Create product” with Rename, Duplicate, Copy as cURL, Cut, Copy, the moves to a folder and Delete](/media/en/tab-menu.webp)
+
+Inside a menu:
+
+| Key | What it does |
+|---|---|
+| **↑** and **↓** | Move through the items. Separators, titles and items that are off are skipped. |
+| **Home** and **End** | Go to the first and the last item. |
+| **→** and **←** | Open a submenu, such as **Move to ›**, and go back. |
+| **Enter** or **Space** | Choose the item. |
+| **Esc** | Closes the menu, and the focus goes back to what opened it. |
+
+An item that applies but cannot be used now is gray, with the reason on its right. The **+ New…** rows, the icons on the left of the sidebar and the buttons with a single action have no menu.
+
+### In a text
+
+In a field you can edit (the URL, a table cell, the body, a script, a contract) a right-click shows **Cut**, **Copy**, **Paste** and **Select all**, with their shortcuts (⌘X, ⌘C, ⌘V and ⌘A, or Ctrl on Windows). Below them, after a line, come the actions of that place when it has them, such as **Convert to variable…**. **Cut** and **Copy** are gray when nothing is selected. On text you cannot edit, such as a response you selected, **Cut** and **Paste** do not appear. What you cut or paste can be undone with **⌘Z**, as if you had used the keyboard.
+
+See an example in [Turn a value into a variable](/environments/convert-to-variable/).
 
 ## The tabs of a workflow
 
@@ -102,10 +134,10 @@ All of them except the **Documentation** border also move with the arrow keys af
 
 | Item | What it does |
 |---|---|
+| Sidebar icon | Hides or shows the sidebar, to give the whole width to the canvas. ⌘B (Ctrl+B) does the same |
 | Gear icon | Opens **Preferences** |
 | Theme icon | Switches the theme: **System**, **Light**, **Dark** |
 | **Local and private** | Hover to read where your data is kept |
-| **Tour** | Starts the [guided tour](/get-started/guided-tour/) |
 | **Search** | Opens the search |
 | **Dev Tools** | Opens Console, Network and Performance, plus a Terminal |
 | **Shortcuts** `?` | Lists the keyboard shortcuts of the canvas, while a workflow is open in **Design** |
@@ -141,7 +173,7 @@ The method and the group name also count when Luvin matches your words, so `get 
 | **Interface** | **Full (development)** or **Simple (product)** |
 | **Theme** | **System**, **Light** or **Dark** |
 
-Preferences also lists the keyboard shortcuts and has **Start the tour**.
+Preferences also lists the keyboard shortcuts.
 
 **The Simple interface** is for people who only run workflows. Compared with the full one:
 
@@ -160,12 +192,11 @@ The first time, the welcome screen does not ask for your role: you can start at 
 
 1. Click **tell us your role**. The page **Before you start** opens.
 2. Under **What is your role?**, choose one: **Product Manager / Owner**, **Business or partners**, **QA / Testing**, **Development**, **Architecture** or **Other**. A line below says which interface you get.
-3. Under **What will you use Luvin for?**, tick what applies: **Validate an integration with a partner**, **Test API flows end to end**, **Review or edit OpenAPI / AsyncAPI contracts**, **Design workflows across several APIs** or **Learn what Arazzo is**.
-4. Click **Continue**. Click **Skip for now** to leave without choosing.
+3. Click **Continue**. Click **Skip for now** to leave without choosing.
 
 </Steps>
 
-Luvin saves your answers on this computer and sets the interface from the role, as described above. It also marks one card of the welcome screen as **Recommended for you**: the tour if you want to learn, the example if you want to try, or creating a workspace if you want to write contracts or workflows. You can change the role later in **Preferences**, under **Your role**.
+Luvin saves your role on this computer and sets the interface from it, as described above. You can change the role later in **Preferences**, under **Your role**.
 
 ## Related
 

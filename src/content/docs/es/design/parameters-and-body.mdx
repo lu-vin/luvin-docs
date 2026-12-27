@@ -11,7 +11,7 @@ Un paso envía dos clases de datos: parámetros (en la ruta, en el query o en lo
 
 ## Ejemplo: el body de Create order
 
-En el ejemplo de PayPal, **Create order** envía un body armado con tres inputs. El mismo body aparece como campos en el panel y como `requestBody` en el archivo.
+En los [workflows de PayPal](/es/recipes/pokedex/#paypal), **Create order** envía un body armado con tres inputs. El mismo body aparece como campos en el panel y como `requestBody` en el archivo.
 
 <Tabs>
   <TabItem label="En la app">
@@ -135,7 +135,7 @@ Para tomar un valor de otro lado, escribe la referencia como texto:
 | `"$inputs.amount"` | El input `amount` del workflow. |
 | `"$steps.createOrder.outputs.orderId"` | El output `orderId` del paso `createOrder`. |
 
-Este es el body de **Create order** en el ejemplo de PayPal:
+Este es el body de **Create order**, en los workflows de PayPal:
 
 ```json title="Editar como JSON" {6-7}
 {

@@ -31,7 +31,7 @@ Luvin elimina esas llamadas manuales. Describes la cadena una sola vez, como un 
 
 ## Ejemplo: la ficha de un Pokémon
 
-El workflow de la Pokédex incluida encadena cuatro llamadas a la PokéAPI pública. Cada flecha es un dato que Luvin conecta por ti:
+Un workflow de una Pokédex encadena cuatro llamadas a la PokéAPI pública. Cada flecha es un dato que Luvin conecta por ti:
 
 ```text
 getPokemon ── id ─────────────▶ getSpecies
@@ -39,7 +39,7 @@ getPokemon ── id ─────────────▶ getSpecies
            ── firstAbility ───▶ getAbility
 ```
 
-Escribes un solo valor, `pokemon: pikachu`. Luvin ejecuta los cuatro pasos, pasa cada resultado al siguiente y te dice si la cadena funcionó. Pruébalo en el [inicio rápido](/es/get-started/quick-start/).
+Escribes un solo valor, `pokemon: pikachu`. Luvin ejecuta los cuatro pasos, pasa cada resultado al siguiente y te dice si la cadena funcionó.
 
 ## Cómo funciona
 
@@ -83,7 +83,7 @@ Consulta todas las [limitaciones conocidas](/es/reference/limitations/).
 ## Sigue con
 
 <CardGrid>
-  <LinkCard title="Inicio rápido" description="ejecuta el ejemplo incluido en pocos minutos" href="/es/get-started/quick-start/" />
+  <LinkCard title="Inicio rápido" description="tu primera ejecución de un workflow, en pocos minutos" href="/es/get-started/quick-start/" />
   <LinkCard title="Qué puedes probar" description="escenarios de negocio y el ejemplo de cada uno" href="/es/get-started/use-cases/" />
   <LinkCard title="Glosario" description="las palabras que usa Luvin, una por concepto" href="/es/reference/glossary/" />
 </CardGrid>

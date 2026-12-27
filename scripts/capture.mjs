@@ -7,6 +7,7 @@
 // luvin/e2e/desktop.mjs), limpia en cada escena: nunca toca los datos de la app instalada. Usa los
 // ejemplos incluidos, la PokéAPI real y una API local de prueba.
 // luvin-architecture: app-architecture/0002 (ADR 0004).
+import { openExample } from './scenes/open-example.mjs'
 import { existsSync, mkdirSync, readdirSync, renameSync, writeFileSync } from 'node:fs'
 import { createServer as createHttp } from 'node:http'
 import path from 'node:path'
@@ -297,7 +298,6 @@ async function saveClip(page, name, _started, from = 0) {
 const V = path.join(OUT, '_video')
 const C = ES
   ? {
-      qs1: 'Abre el ejemplo: una Pokédex contra la PokéAPI real', qs2: 'Abre un workflow: cada paso es una llamada a la API', qs3: 'Sus casos ya están generados', qs4: 'Ejecuta contra la API real', qs5: 'Un paso devolvió una lista: confirma con qué elemento sigue', qs6: 'Cada caso termina con un veredicto', qs7: 'Abre un paso para ver su request y su respuesta',
       d1: 'Crea un workflow nuevo', d2: 'Agrega operaciones desde la paleta', d3: 'Luvin conecta los datos: el segundo paso recibe el id del primero', d4: 'Lo que nadie entrega se vuelve un input del workflow', d5: 'Todo queda escrito en un archivo Arazzo estándar',
       r1: 'Elige Simulación: responde con los ejemplos del contrato', r2: 'Ejecuta los casos', r3: 'Cada caso termina con un veredicto y su razón', r4: 'Este caso espera un error 404, y lo obtiene', r5: 'Abre el paso para ver lo que respondió',
       l1: 'Ejecuta el caso', l2: 'El paso devolvió 10 productos: elige con cuál probar', l3: 'Las columnas marcadas «se usa» pasan al paso siguiente', l4: 'Continúa con el elemento elegido', l5: 'El paso deja anotado lo que elegiste', l6: 'El siguiente paso usó ese producto',
@@ -305,7 +305,6 @@ const C = ES
       e1: 'Abre el ambiente activo', e2: 'Crea otro ambiente: empieza como copia del activo', e3: 'Cambia lo que difiere, por ejemplo la URL base', e4: 'Elige con qué ambiente ejecutas, arriba a la derecha',
     }
   : {
-      qs1: 'Open the example: a Pokédex against the real PokéAPI', qs2: 'Open a workflow: each step is an API call', qs3: 'Its cases are already generated', qs4: 'Run against the real API', qs5: 'A step returned a list: confirm which item it continues with', qs6: 'Every case ends with a verdict', qs7: 'Open a step to see its request and response',
       d1: 'Create a new workflow', d2: 'Add operations from the palette', d3: 'Luvin wires the data: the second step receives the id of the first', d4: 'What nobody provides becomes an input of the workflow', d5: 'Everything is written to a standard Arazzo file',
       r1: 'Choose Simulation: it answers from the contract examples', r2: 'Run the cases', r3: 'Every case ends with a verdict and its reason', r4: 'This case expects a 404 error, and gets it', r5: 'Open the step to see what it answered',
       l1: 'Run the case', l2: 'The step returned 10 products: choose which one to test with', l3: 'The columns marked "used" go to the next step', l4: 'Continue with the chosen item', l5: 'The step records what you chose', l6: 'The next step used that product',
@@ -343,17 +342,9 @@ async function clip(page, name, box, pad = 12) {
 }
 const tab = (page, id) => page.locator(`[role="tab"][data-tab="${id}"]`).first()
 
-async function openPokedex(page) {
-  await page.locator('.welcome-dialog').waitFor()
-  await page.locator('.wd-featured').click()
-  await page.locator('.tree-step').first().waitFor()
-}
-async function openPaypal(page) {
-  await page.locator('.welcome-dialog').waitFor()
-  await page.locator('.wd-profile .link', { hasText: T.more }).click()
-  await page.locator('.wd-example', { hasText: /PayPal/ }).click()
-  await page.locator('.tree-step').first().waitFor()
-}
+// Los ejemplos ya no vienen con la app (luvin 7ba5020): se escriben como workspace y se abren con «Abrir un workspace».
+const openPokedex = (page) => openExample({ root, locale, appHome: () => current?.home }, page, 'pokemon')
+const openPaypal = (page) => openExample({ root, locale, appHome: () => current?.home }, page, 'paypal')
 /** Un workspace (en una carpeta temporal de la app) con la colección "Shop" (la API local de prueba). */
 async function openShop(page) {
   await page.locator('.welcome-dialog').waitFor()
@@ -473,9 +464,9 @@ const scenes = {
     await page.locator('.tree-list li.active .link.small').first().click()
     await shot(page, 'environment')
     await page.locator('.sb-rail-btn[data-panel="collections"]').click()
-    // Contrato con Swagger UI
+    // Contrato, en su vista
     await page.locator('.tree-contract', { hasText: 'pokeapi' }).first().click()
-    await page.locator('.lv-op').first().waitFor({ timeout: 25000 })
+    await page.locator('[data-testid="contract-op"]').first().waitFor({ timeout: 25000 })
     await shot(page, 'contract')
     // Generar requests desde el contrato
     const row = page.locator('.tree-list li', { hasText: 'pokeapi' }).first()
@@ -550,7 +541,8 @@ const scenes = {
 
   async requests() {
     const page = await freshPage()
-    await openPokedex(page)
+    // La colección «Shop» (los ejemplos incluidos ya no vienen con la app).
+    await openShop(page)
     await page.locator('.tree-add', { hasText: T.newRequest }).click()
     await page.locator('.nr-dialog').waitFor()
     await page.locator('.nr-curl-btn[data-kind="curl"]').click()
@@ -649,7 +641,7 @@ Object.assign(scenes, {
     // La API no responde: el panel de ayuda de conexión.
     await page.locator('.sb-rail-btn[data-panel="envs"]').click()
     await page.locator('.tree-list li.active .link.small').first().click()
-    const base = page.locator('.ws-view .field-grid .field input').first()
+    const base = page.locator('.envp-api input').first()
     await base.fill('http://127.0.0.1:9/api/v2')
     await base.press('Tab')
     await settle(page, 600)
@@ -686,7 +678,7 @@ Object.assign(scenes, {
     await page.locator('.home-new').getByRole('button', { name: T.create }).click()
     await page.locator('.tree-collection.current').waitFor()
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.home-action', { hasText: T.importFiles }).click()])
-    await chooser.setFiles([path.join(root, 'examples', 'pokemon', 'workflows', 'pokemon.arazzo.yaml')])
+    await chooser.setFiles([path.join(root, 'test', 'fixtures', 'examples', 'pokemon', 'workflows', 'pokemon.arazzo.yaml')])
     await page.locator('.tree-step').first().waitFor()
     await settle(page, 900)
     const side = await page.locator('aside').first().boundingBox()
@@ -713,7 +705,7 @@ Object.assign(scenes, {
     // La documentación: una colección nueva no tiene; se abre el panel y se genera desde los Arazzo.
     await page.locator('.home-docs-rail').click()
     await page.locator('.home-docs-empty button').last().click()
-    await page.locator('.home-docs-edit textarea').waitFor()
+    await page.locator('.home-docs-edit .docs-editor').waitFor()
     await settle(page, 600)
     await shot(page, 'collection-docs-edit')
     await page.locator('.home-docs-edit button.primary').click()
@@ -792,6 +784,9 @@ Object.assign(scenes, {
     await settle(page, 400)
     await page.locator('.rq-beautify').click()
     await page.locator('.rq-beautify-err').waitFor()
+    // Sin respuesta: se minimiza para que el body se vea entero, desde la primera línea.
+    await page.locator('[data-testid="response-minimize"]').click()
+    await page.locator('.rq-body .cm-scroller').first().evaluate((el) => (el.scrollTop = 0))
     await page.mouse.move(900, 120)
     await unscroll(page)
     await shot(page, 'json-body-comments')
@@ -818,38 +813,6 @@ Object.assign(scenes, {
 
 // ---------------------------------------------------------------------------------------------
 Object.assign(scenes, {
-  async 'clip-quick-start'() {
-    const started = Date.now()
-    const page = await freshPage({ video: V })
-    await page.locator('.welcome-dialog').waitFor()
-    await settle(page, 900)
-    await say(page, C.qs1)
-    await go(page, page.locator('.wd-featured'), { pause: 400 })
-    await page.locator('.tree-step').first().waitFor()
-    await settle(page, 1100)
-    await say(page, C.qs2)
-    await go(page, page.locator('[data-journey="pokemonCard"]'), { pause: 2200 })
-    await say(page, C.qs3)
-    await go(page, tab(page, 'cases'), { pause: 1800 })
-    await say(page, C.qs4)
-    await go(page, page.locator('.ws-run'), { pause: 300 })
-    await page.locator('.lp-dialog').waitFor({ timeout: 25000 })
-    await say(page, C.qs5, 2600)
-    // El paso devuelve dos listas (tipos y habilidades): una pregunta por cada una.
-    for (let i = 0; i < 6; i++) {
-      await go(page, page.locator('.lp-dialog button.primary'), { pause: 900 })
-      const again = await page.locator('.lp-dialog').waitFor({ timeout: 2500 }).then(() => true, () => false)
-      if (!again) break
-      await settle(page, 1500)
-    }
-    await untilDone(page)
-    await say(page, C.qs6, 2400)
-    await say(page, C.qs7, 600)
-    await go(page, page.locator('.ws-results .step-result .step-head').first(), { pause: 3200 })
-    await say(page, '', 400)
-    await saveClip(page, 'quick-start', started, started)
-  },
-
   async 'clip-design-workflow'() {
     const started = Date.now()
     const page = await freshPage({ video: V })
@@ -909,7 +872,7 @@ Object.assign(scenes, {
   async 'clip-request-from-curl'() {
     const started = Date.now()
     const page = await freshPage({ video: V })
-    await openPokedex(page)
+    await openShop(page)
     await settle(page, 800)
     const from = Date.now()
     await say(page, C.c1)
@@ -947,7 +910,7 @@ Object.assign(scenes, {
     await page.keyboard.press('Enter')
     await settle(page, 1500)
     await say(page, C.e3, 500)
-    const base = page.locator('.ws-view .field-grid .field input').first()
+    const base = page.locator('.envp-api input').first()
     await go(page, base, { pause: 300 })
     await base.press('Meta+a')
     await base.pressSequentially('https://staging.example.com/api/v2', { delay: 28 })

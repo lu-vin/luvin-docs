@@ -1,15 +1,15 @@
 ---
 title: API Key
-description: Send a fixed key in a header or in the query of the URL, with the exact fields and what Luvin sends.
+description: Send a fixed key in a header, in the query of the URL or in a cookie, with the exact fields and what Luvin sends.
 sidebar:
   order: 10
 ---
 
 import { Tabs, TabItem, Aside } from '@astrojs/starlight/components';
 
-Use **API Key** when the API documentation says "send your key in the `X-API-Key` header" or "add `?api_key=` to the URL".
+Use **API Key** when the API documentation says "send your key in the `X-API-Key` header", "add `?api_key=` to the URL" or "send the cookie `session`".
 
-![The Authorization tab with the API Key fields](/media/en/auth-apikey.webp)
+![The Authorization tab of the request Create order: Type API Key, Name X-Shop-Key, Value with the secret shopKey, and Send in with Header, Query and Cookie](/media/en/auth-request-apikey.webp)
 
 ## Example
 
@@ -49,6 +49,17 @@ Request `GET https://httpbin.org/get`, which echoes what it receives.
     }
     ```
   </TabItem>
+  <TabItem label="In a cookie">
+    **Type** `API Key`, **Name** `session`, **Value** `k-789`, **Send in** **Cookie**.
+
+    Luvin sends:
+
+    ```text
+    Cookie: session=k-789
+    ```
+
+    If the collection has saved cookies for that server, they go in the same `Cookie` header.
+  </TabItem>
 </Tabs>
 
 ## Fields
@@ -57,14 +68,16 @@ Request `GET https://httpbin.org/get`, which echoes what it receives.
 |---|---|
 | **Name** | The header or query parameter name, for example `X-API-Key`. |
 | **Value** | The key. A secret field: hidden, click the eye (**Show**) to see it. |
-| **Send in** | **Header** (default) or **Query**. |
+| **Send in** | **Header** (default), **Query** or **Cookie**. |
 
 ## Rules
 
 - A header you wrote yourself in **Headers** with the same name as **Name** is kept as you wrote it.
 - With **Query**, the parameter is added to the URL.
+- With **Cookie**, the cookie is added to the `Cookie` header, together with the saved cookies. If a cookie with that name is already there, the one already there wins.
 - With an empty **Name**, nothing is added.
-- It works in requests, in the collection and in a workflow.
+- It works in requests, in the collection, in a workflow and in a single step.
+- In a workflow, the token of a login step can take the place of the key: it goes in the same header or query parameter, with no prefix. See [Pass the login token to the next steps](/authorization/token-from-login/).
 
 ## Secrets
 

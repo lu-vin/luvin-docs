@@ -1,34 +1,36 @@
 ---
 title: Authorization overview
-description: The map of everything about authorization in Luvin - the four places it lives, which one to use and what wins when they overlap.
+description: The map of everything about authorization in Luvin - where you choose it, where you fill in its values, which type to use and what a request or a workflow step ends up sending.
 sidebar:
   order: 1
 ---
 
 import { CardGrid, LinkCard, Aside } from '@astrojs/starlight/components';
 
-Authorization is how Luvin proves who it is to an API: a key, a password, a token or a signature. Luvin has twelve ways to do it and four places to set it. This page is the map.
+Authorization is how Luvin proves who it is to an API: a key, a password, a token or a signature. Luvin has ten types, plus **Inherit from collection** and **No Auth**. You choose it in a request, in the collection, in a workflow or in a single step, and you fill in its values per environment. This page is the map.
 
-![The Authorization tab of a request, with the Type selector and its fields](/media/en/request-auth.webp)
+![The Authorization tab of the request Create order: Type API Key, Name X-Shop-Key, Value with the secret shopKey, and Send in on Header](/media/en/auth-request-apikey.webp)
 
-## Example: the same token in two places
+## Example: a shop with a login
 
-Say your shop API wants `Authorization: Bearer abc123`.
+A shop API has three calls, saved as requests in the collection **Shop**:
 
-- For a **single request**, open its **Authorization** tab, choose **Bearer Token** and write `abc123` in **Token**.
-- For **every request of a collection**, set **Bearer Token** once in the collection overview and leave the requests on **Inherit from collection**.
-- For a **workflow**, set it once per API in the workflow's **Authorization** tab.
+- **Log in** sends `Basic Auth` with `{{user}}` and `{{password}}` and answers a token.
+- **List products** is on **Inherit from collection**. The collection uses **Bearer Token** with `{{accessToken}}`.
+- **Create order** has its own **API Key** in the header `X-Shop-Key`.
 
-The three use the same types and the same fields. Only the place changes.
+Each request sends its own authorization when you press **Send**. When you drag the three into a workflow, each step sends what its request sends, with no extra setup. Luvin also notices that **Log in** gives a token, and passes it to the two steps after it.
 
-## The four places
+## Where you choose it
 
-| Place | What it covers | Where you set it |
+| Place | What it covers | Where |
 |---|---|---|
-| A request | That one request | **Authorization** tab of the request |
-| The collection | Every request set to **Inherit from collection** | **Authorization** tab of the collection overview |
-| A workflow | The steps of a workflow, API by API | **Authorization** tab of the workflow |
-| The environment | The credentials that a contract asks for, used by workflow steps by default | **Credentials** section of the environment |
+| A request | That request, alone and as a workflow step | **Authorization** tab of the request |
+| The collection | Every request on **Inherit from collection** | **Authorization** tab of the collection overview |
+| A step | That step only: a token from an earlier step, another type or **None** | **Authorization** tab of the step's panel, in **Design** |
+| A workflow | One table with what each step uses, and one card per API for the steps that have no request of their own to follow | **Authorization** tab of the workflow |
+
+Values that change per environment, such as `{{password}}`, live in the environment. Its **Authorization** tab shows every authorization of the collection together and what each one needs there. See [The Authorization tab](/environments/credentials/).
 
 Details and click paths: [Where authorization applies](/authorization/where-it-applies/).
 
@@ -36,7 +38,7 @@ Details and click paths: [Where authorization applies](/authorization/where-it-a
 
 | I want to... | Use | Page |
 |---|---|---|
-| Send a fixed key in a header or in the URL | **API Key** | [API Key](/authorization/api-key/) |
+| Send a fixed key in a header, in the URL or in a cookie | **API Key** | [API Key](/authorization/api-key/) |
 | Send a username and password | **Basic Auth** | [Basic Auth](/authorization/basic/) |
 | Send a token I already have | **Bearer Token** | [Bearer Token](/authorization/bearer/) |
 | Get a token from an authorization server and renew it | **OAuth 2.0** | [OAuth 2.0](/authorization/oauth2/) |
@@ -48,23 +50,28 @@ Details and click paths: [Where authorization applies](/authorization/where-it-a
 | Call a SOAP or legacy service | **WSSE Auth** | [WSSE Auth](/authorization/wsse/) |
 | Use the same authorization for all requests of a collection | **Inherit from collection** | [Inherit and No Auth](/authorization/inherit-and-none/) |
 | Send a request with no credentials | **No Auth** | [Inherit and No Auth](/authorization/inherit-and-none/) |
-| Let a workflow use what the contract declares | **From the contract** | [Credentials of the contract](/authorization/contract-credentials/) |
+| Use the token that a login step returns | **Token from an earlier step** | [Pass the login token to the next steps](/authorization/token-from-login/) |
+| Let a step use what the contract declares | The credentials of the contract | [Credentials of the contract](/authorization/contract-credentials/) |
 
-## What wins when they overlap
+## What a request sends
 
-**For a single request**, from the most specific to the least:
+From the most specific to the least:
 
 1. A header you wrote yourself in the **Headers** tab. For **Basic Auth**, **Bearer Token** and **OAuth 2.0**, your own `Authorization` header is kept and Luvin adds nothing. For **API Key** in a header, your header of the same name is kept.
 2. The **Type** of the request. If it is **Inherit from collection**, the type of the collection is used. If the collection has none, the request goes without authorization.
 
-**For a step of a workflow**, from the most specific to the least:
+## What a workflow step sends
 
-1. The step itself, in its **Authorization** tab in **Design**: the token of an earlier step, such as a login, or **None**. See [Pass the login token to the next steps](/authorization/token-from-login/).
-2. **This workflow only**, if you set one for that API.
-3. **All workflows**, if you set one for that API. If it says **Inherit from collection**, the collection's authorization is used.
-4. The credentials of the contract, taken from the active environment.
+From the most specific to the least:
 
-A case that tests a call *without credentials* always goes without authorization, whatever you set.
+1. **The step's own choice**, in the **Authorization** tab of its panel: the token of an earlier step, another type or **None**.
+2. **Its request's authorization**, read when the step runs. If you change the request, the step follows. A request on **No Auth** makes the step go without authorization.
+3. If the request is on **Inherit from collection**: the authorization chosen for its API in the workflow (**This workflow only**, then **All workflows**) and, if nothing is chosen, the collection's.
+4. **The credentials of the contract**, from the active environment. This is where steps without a request end up, such as the steps of a contract you brought, when nothing is chosen for their API.
+
+The **Authorization** tab of the workflow shows the result for every step, with where it comes from. See [Authorization of a workflow](/authorization/workflow/) and [Authorization of a step](/authorization/step/).
+
+The case **Without credentials** of a step always sends that step without authorization, whatever you set. See [Cases](/test/cases/).
 
 <Aside type="note">
 The signing types (**AWS Sig v4**, **OAuth 1.0**, **WSSE Auth**, **Akamai EdgeGrid**) replace an `Authorization` header you wrote yourself. A signature covers the final request, so Luvin calculates it when sending.
@@ -77,6 +84,6 @@ A password, token or key typed as-is is stored encrypted on your computer and is
 ## Next
 
 <CardGrid>
-  <LinkCard title="Where authorization applies" href="/authorization/where-it-applies/" description="Request, collection, workflow and environment side by side." />
-  <LinkCard title="Troubleshooting" href="/authorization/troubleshooting/" description="401, 403, expired tokens and sign-in problems." />
+  <LinkCard title="Where authorization applies" href="/authorization/where-it-applies/" description="Request, collection, step, workflow and environment side by side." />
+  <LinkCard title="Troubleshooting" href="/authorization/troubleshooting/" description="401, 403, expired tokens, a step that doesn't send what its request sends." />
 </CardGrid>

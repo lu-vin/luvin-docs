@@ -39,7 +39,7 @@ Cuando un nombre está en varios lugares, gana el más específico. Del que gana
 |---|---|---|
 | 1 | Valores guardados de una respuesta (la pestaña **Variables** de un request) | Hasta que cambias de ambiente |
 | 2 | Variables del request | Solo en ese request |
-| 3 | El ambiente activo de la colección (sus variables, secretos y URLs base) | Siempre |
+| 3 | El ambiente activo de la colección: sus variables y secretos, y luego las URLs de las APIs de sus contratos | Siempre |
 | 4 | Variables de la colección | Siempre |
 | 5 | El ambiente global activo | Siempre |
 
@@ -65,7 +65,7 @@ Fuera de un request, por ejemplo en un workflow, presiona **Enter** para crearla
 Haz clic en `{ }` en la barra de pestañas para abrir el panel **Variables** a la derecha de cualquier vista.
 
 - **Variables del request**, arriba, son las del request abierto. Escribe en la fila vacía para agregar una, y pasa el mouse por una fila para ver **−** y quitarla.
-- **Todas las variables**, debajo, muestra cada nivel con su letra, del que gana al que pierde: valores guardados, el ambiente de la colección (con sus URLs base y sus secretos), las variables de la colección y el ambiente global.
+- **Todas las variables**, debajo, muestra cada nivel con su letra, del que gana al que pierde: valores guardados, el ambiente de la colección (con sus secretos y las URLs de las APIs de los contratos), las variables de la colección y el ambiente global.
 - Cada valor se edita ahí mismo. Los secretos se ven ocultos; el ojo los muestra.
 - Una variable tapada por un nivel más alto se ve atenuada y tachada. Al pasar el mouse dice, por ejemplo, *tapada por: Ambiente de la colección (intg)*.
 - Sin ambiente global, el panel dice **Sin ambiente global. Crear uno**.

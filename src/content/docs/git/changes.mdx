@@ -1,23 +1,39 @@
 ---
 title: See changes in words
-description: The diff of a workflow, a request or an environment said in words, the workflow on the canvas with new steps in green and changed ones in amber, and the text your team will see.
+description: The diff of a workflow, a request or an environment said in words, on the canvas and as text side by side; choose which changes go into the commit, undo a hunk, and see uncommitted changes and who changed each line where you work.
 sidebar:
   order: 3
 ---
 
-import { Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
 A small change to a workflow is many lines of YAML. Luvin reads both versions and says what changed by name: the new step with its number and title, which step each value comes from, the new header, the new input.
 
-Click a change in the **Commit** panel to open the **Changes** tab of that file. It has three views.
+Click a file in the **Commit** window to open its **Changes · Pokemon card** tab. It has three views: **Changes**, **On the canvas** and **Text**.
 
 ## Changes: in words
 
 What changed, in cards by section (Steps, Inputs, Workflow outputs…), with each step's number as on the canvas:
 
-![The Changes tab of Pokemon card: a new step (5) «Looks up what its first ability does» that receives firstAbility from step 1, a new Accept-Language header on step 1 and a new lang input](/media/en/git-diff.webp)
+![The Changes view of Pokemon card: 2 of 3 changes go into the next commit, the new step 5 and the new Accept-Language header on step 1 checked, and the new lang input unchecked](/media/en/git-diff.webp)
 
 If a file has several workflows and the change touches more than one, each workflow gets its group.
+
+## Choose what goes into the commit
+
+You do not have to commit a whole file. Each change has its checkbox:
+
+<Steps>
+
+1. Open the file's changes from the **Commit** window.
+2. In **Changes**, uncheck what should wait for another commit. The bar at the top says how many go in: «2 of 3 changes go into the next commit.», with **Select all** and **None**.
+3. Commit as usual. What you did not choose is still uncommitted.
+
+</Steps>
+
+Some changes depend on another one, and the card says «goes together with: …»: they go in or stay out together. If a change cannot be separated in words, its checkbox is disabled with «Choose its lines in «Text».».
+
+In the **Commit** window, a file with only part of its changes chosen shows a dash in its checkbox.
 
 ## On the canvas
 
@@ -29,9 +45,16 @@ The canvas shows the workflow as it is now: what was removed is not drawn, but i
 
 ## Text
 
-git's diff, the same lines your team will see in the pull request:
+git's diff, the same lines your team will see in the pull request. Choose **One column** or **Side by side**: Luvin remembers it, and in a wide window it starts side by side. The left column is **In the last commit**, with its hash, and the right one is **Your files · uncommitted**:
 
-![The text diff of pokemon.arazzo.yaml with added lines in green and removed lines in red](/media/en/git-diff-text.webp)
+![The Text view side by side: In the last commit and Your files, hunk 1 that stays out and hunk 2 that goes in, with a checkbox per hunk and per line, and Undo this hunk](/media/en/git-diff-text.webp)
+
+- **Each hunk** has a header with its number, a checkbox and whether it **Goes in**, **Stays out** or how many of its changes go in.
+- **Each changed line** has its own checkbox: tick a whole hunk or line by line.
+- **Undo this hunk** takes those lines back to how they were in the last commit, after asking. The rest of the file does not change. The notice «Hunk undone.» has **Undo**.
+- **Previous change** and **Next change** (**⌥↑** and **⌥↓**) go from change to change, and continue in the next file.
+
+The checkboxes and **Undo this hunk** appear in the uncommitted changes of text files git already knows. A new, renamed, binary or conflicted file is committed whole.
 
 <Aside type="tip" title="When the text exaggerates">
 If a file only changed its formatting (for example, a description split across other lines), the text shows it as a change and **Changes** does not, because it means the same.
@@ -52,11 +75,47 @@ A file Luvin does not understand, or one that cannot be read (for example, a hal
 
 ## History of this workflow
 
-In a workflow's diff, **History of this workflow** opens the [Repository tab](/git/repository/) already filtered: only the commits that changed that workflow, even if the file has others.
+In a workflow's diff, **History of this workflow** opens **Log** in the [Git window](/git/repository/) already filtered: only the commits that changed that workflow, even if the file has others.
+
+## Changes where you work
+
+You do not need to open the diff to see what you changed: the editors mark it.
+
+### In the YAML of a workflow
+
+In the **YAML** view of an Arazzo file, the bar above the code says how many uncommitted changes there are, with arrows to go from one to the next and the legend **new**, **changed**, **removed**. Next to the line numbers, a green bar marks new lines, a blue bar changed lines, and a red triangle where lines were removed.
+
+![The YAML tab of pokemon.arazzo.yaml with 3 uncommitted changes and the Uncommitted change window: (was not there) in the last commit and the new Accept-Language header now, with Undo this change and Show in Changes](/media/en/git-yaml-marks.webp)
+
+Click a mark, or use the arrows, to open **Uncommitted change**:
+
+- **In the last commit** and **Now** show the lines before and after.
+- **Undo this change** puts those lines back as they were. It is one more edit: **⌘Z** brings it back.
+- **Show in Changes** opens the diff of the file.
+- **Copy what was there** copies the lines from the last commit.
+
+### Who changed each line
+
+Click **Who changed each line** (**⌥⌘B**) in the same bar. Next to the code, each block of lines shows who changed it last, when and the commit's subject; your uncommitted lines say «You · not committed».
+
+![Who changed each line in pokemon.arazzo.yaml: the block of Luis Pérez with the commit Pokemon card: step 1 title, what it changed in words, Show the commit, Compare with the previous one and History of this workflow](/media/en/git-blame.webp)
+
+Click a block to see the commit's author, date and hash, and what that commit changed in words. From there, **Show the commit** opens it in **Log**, **Compare with the previous one** shows its diff, and **History of this workflow** filters **Log** by that workflow.
+
+### In a request
+
+A request with uncommitted changes shows a bar above its table: «3 uncommitted changes in this request: 1 new header · 1 removed header · 1 changed header», with **Show changes** and **Undo all**.
+
+![The Search Pokémon request with 3 uncommitted changes: the X-Client header changed, with luvin struck through as in the last commit](/media/en/git-request-marks.webp)
+
+- In **Params**, **Headers** and **Save from response**, a changed row has a blue bar and shows «in the last commit:» with the earlier value; a new row has a green bar.
+- A removed row stays visible, struck through, with **Removed · not committed** and **Undo**, which puts it back.
+- Tabs with changes show a dot: **Has uncommitted changes**.
+- **Undo all** takes the whole request back to how it was in the last commit, after asking.
 
 ## Next
 
 <CardGrid>
-  <LinkCard title="The Repository tab" href="/git/repository/" />
+  <LinkCard title="The Git window" href="/git/repository/" />
   <LinkCard title="Commit and push" href="/git/commit-and-push/" />
 </CardGrid>

@@ -9,7 +9,7 @@ import { Steps, Aside } from '@astrojs/starlight/components';
 
 The collection's authorization is the one authorization that every request set to **Inherit from collection** uses. Set it once, change it in one place.
 
-![The Authorization tab of the collection with Bearer Token selected](/media/en/collection-auth.webp)
+![The Authorization tab of the collection Shop: Type Bearer Token, Token with the variable accessToken and Header prefix Bearer](/media/en/auth-collection.webp)
 
 ## Example
 
@@ -19,12 +19,12 @@ Your shop API takes a bearer token for every call.
 
 1. Click the name of the collection in the sidebar. The collection overview opens.
 2. Click the **Authorization** tab, open **Type** and choose **Bearer Token**.
-3. In **Token**, write `{{token}}`. Leave **Header prefix** on `Bearer`.
+3. In **Token**, write `{{accessToken}}`. Leave **Header prefix** on `Bearer`.
 4. Open a request that is on **Inherit from collection**, click **Send**, then open **Sent request**. The `Authorization` header is there, shortened.
 
 </Steps>
 
-The tab says: *For standalone requests: used by those set to “Inherit from collection”. Workflows pick theirs per API, in their Authorization tab.*
+The environment's **Authorization** tab then shows this authorization and whether `accessToken` has a value there. See [The Authorization tab](/environments/credentials/).
 
 ## Types
 
@@ -37,7 +37,7 @@ A new collection starts with **No Auth**, so inheriting requests go without auth
 - Every HTTP and GraphQL request whose **Type** is **Inherit from collection**. That is the default for new requests of those kinds.
 - A request shows it: *Uses the collection’s authorization: Bearer Token.*
 - In **Headers**, the `Authorization` row reads *Inherited from the collection · Bearer Token*.
-- Workflows do not use it, unless an API is set to **Inherit from collection** in the workflow's tab.
+- In a workflow, every step whose request is on **Inherit from collection** uses it, unless the workflow chooses an authorization for that API. The workflow's **Authorization** tab says *Collection* in **Comes from** for those steps. See [Authorization of a workflow](/authorization/workflow/).
 
 ## Make a request opt out
 
@@ -56,16 +56,17 @@ With **OAuth 2.0**, the tab has **Get new token** and **Clear token**. All inher
 
 In `auth.yaml`, in the folder of the collection, under `collection`. Secrets typed as-is are left out of the file:
 
-```yaml title="auth.yaml" {3-6}
+```yaml title="auth.yaml" {4-7}
+# Luvin: the authorization of the collection and of each API (no secrets: those are stored encrypted on each computer).
 kind: auth
 version: 13
 collection:
   type: bearer
-  token: "{{token}}"
+  token: "{{accessToken}}"
   prefix: Bearer
 ```
 
-With **No Auth**, the `collection` key is not written. A secret typed as-is, for example `abc123` in **Token**, is stored encrypted on your computer and the file keeps only `type: bearer`. Your teammates will not receive it. Use `{{token}}` and fill the value in each environment. See [Secrets](/authorization/secrets/).
+With **No Auth**, the `collection` key is not written. A secret typed as-is, for example `abc123` in **Token**, is stored encrypted on your computer and the file keeps only `type: bearer`. Your teammates will not receive it. Use `{{accessToken}}` and fill the value in each environment. See [Secrets](/authorization/secrets/).
 
 <Aside type="note">
 Set the authorization in the app. Do not edit it by hand in `auth.yaml`.

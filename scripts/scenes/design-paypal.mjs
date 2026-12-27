@@ -1,9 +1,11 @@
 // Escenas de "Diseñar workflows" con el ejemplo de PayPal: el body de un paso y los reutilizables
 // (parámetros y rutas de error guardados como componentes). Ventana entera, como todas las capturas.
 import { helpers } from './design.mjs'
+import { openExample } from './open-example.mjs'
 
 export default (ctx) => {
-  const { freshPage, shot, settle, openPaypal, done } = ctx
+  const { freshPage, shot, settle, done } = ctx
+  const openPaypal = (page) => openExample(ctx, page, 'paypal')
   const h = helpers(ctx)
   const { design, side, select, selectFlow, panelScroll } = h
   const scenes = {}

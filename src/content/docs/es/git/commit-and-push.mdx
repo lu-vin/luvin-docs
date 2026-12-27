@@ -1,78 +1,142 @@
 ---
 title: Commit y subir
-description: El panel Commit agrupa tus cambios como el árbol, revisa que ningún secreto vaya al commit y sube; también traer, deshacer, modificar el último commit, stash y descartar.
+description: La ventana Commit lista tus archivos, revisa que ningún secreto entre en el commit y hace commit o sube; también mensajes recientes, opciones del commit, stash, descartar, subir y traer.
 sidebar:
   order: 2
 ---
 
 import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-El panel **Commit** muestra lo que cambió en la colección desde el último commit, agrupado como en el árbol y con el nombre de cada cosa. Eliges qué va, escribes el mensaje y haces commit, o commit y subir de una vez.
+La ventana **Commit** muestra los archivos que cambiaron en la colección desde el último commit. Marcas qué va, escribes el mensaje y haces commit, o haces commit y subes de una vez.
 
 ## Ejemplo: un workflow, un request y un ambiente
 
-Agregaste un paso al workflow «Pokemon card», un header de idioma, un request para buscar Pokémon y la variable `lang` en el ambiente `local`. El panel lo dice así:
+Agregaste un paso y un header de idioma al workflow «Pokemon card», un request para buscar Pokémon y una variable al ambiente `local`. La ventana **Commit** lo muestra así:
 
-![El panel Commit con los cambios agrupados: el workflow Pokemon card (1 paso nuevo · 1 header nuevo), el request Buscar Pokémon (1 request nuevo) y el ambiente local (1 variable nueva), el mensaje del commit y Revisado: ningún valor parece un secreto](/media/es/git-commit.webp)
+![La ventana Commit: Cambios con local.yaml y pokemon.arazzo.yaml, Sin versionar con search.request.yaml, el mensaje del commit y Revisado: ningún valor parece un secreto](/media/es/git-commit.webp)
 
-- **Los grupos son los del árbol:** Workflows, Casos, Requests, Ambientes, Contratos y Otros. Los README y las imágenes de la documentación van en **Docs**, con las imágenes dichas en palabras («Imagen nueva · 48 KB») y en miniatura para revisarlas antes del commit. Mira [Imágenes en la documentación](/es/document/images/#en-git). Lo que Luvin vuelve a calcular (`.luvin/`) va en una línea aparte, **Lo que actualizó Luvin**, y va siempre en el commit.
-- **Cada cambio tiene su nombre**, el del workflow, el request o el ambiente, y un resumen en palabras. La ruta del archivo va en el tooltip, y la letra de git a la derecha: **M** cambiado, **A** nuevo, **D** borrado.
-- **Haz clic en un cambio** para ver su diff. Mira [Ver los cambios en palabras](/es/git/changes/).
+- **Arriba**, el nombre de la colección y su carpeta, y dos pestañas: **Commit** y **Stash**.
+- **Cambios** tiene los archivos que git ya conoce y que cambiaste. **Sin versionar** tiene los archivos nuevos que git todavía no conoce. Cada grupo dice cuántos archivos tiene y tiene una casilla que marca o desmarca todos.
+- **Cada archivo** muestra su nombre en el color de lo que le pasó (azul cambiado, verde nuevo, naranja sin versionar, gris y tachado borrado) y su carpeta en gris. Pasa el mouse encima para ver qué cambió en palabras: «Cambiado · Pokemon card · 1 paso nuevo · 1 header nuevo», y la ruta.
+- **Haz clic en un archivo** para ver sus cambios. Mira [Ver los cambios en palabras](/es/git/changes/).
+- **Datos de Luvin** (la carpeta `.luvin/`, que Luvin recalcula) siempre entra en el commit: su casilla está marcada y no se puede cambiar.
+- **Un archivo `.env`** muestra un aviso: suele tener valores de cada equipo. Márcalo solo si debe ir al repositorio.
+
+## La barra de herramientas
+
+Sobre los archivos, de izquierda a derecha:
+
+| Botón | Qué hace |
+|---|---|
+| **Volver a leer** | Vuelve a leer los archivos del disco. |
+| **Descartar…** | Descarta los cambios marcados, después de preguntar. Mira [Stash y descartar](#stash-y-descartar). |
+| **Ver el diff (⌘D)** | Abre los cambios de los archivos. |
+| **Agrupar por carpeta** | Muestra los archivos en sus carpetas en lugar de una lista. Luvin lo recuerda. |
+| **Expandir todo** | Abre todos los grupos plegados. |
+| **Guardar en un stash…** | Guarda tus cambios aparte. Mira [Stash y descartar](#stash-y-descartar). |
+
+Haz clic derecho en un archivo para **Ver el diff**, **Descartar…** y **Guardar en un stash…** de ese archivo.
 
 ## Hacer commit
 
 <Steps>
 
-1. Abre el panel **Git** en la barra lateral, o pulsa **⌘⌥K** (**Ctrl+Alt+K**).
-2. Deja marcados los cambios que van al commit. La casilla de un grupo marca o desmarca todos los de ese grupo.
-3. Escribe el mensaje. El contador avisa cuando la primera línea pasa de 72 caracteres, porque así se lee mejor en cualquier herramienta.
-4. Haz clic en **Commit (n)**, o en **Commit y subir…** para subirlo al momento. **⌘Enter** en el mensaje también hace el commit.
+1. Haz clic en el ícono de la rama en la barra lateral, o presiona **⌘⌥K** (**Ctrl+Alt+K**).
+2. Deja marcados los archivos que entran en el commit. Para hacer commit solo de una parte de un archivo, elige sus cambios en el diff: la casilla del archivo muestra entonces un guion. Mira [Elegir qué entra en el commit](/es/git/changes/#elegir-qué-entra-en-el-commit).
+3. Escribe el mensaje en **Qué cambió y por qué**. El contador avisa cuando la primera línea pasa de 72 caracteres, porque así se lee mejor en cualquier herramienta.
+4. Haz clic en **Commit**, o en **Commit y subir…** para subirlo enseguida. **⌘Enter** en el mensaje también hace el commit.
 
 </Steps>
 
-Después del commit, un aviso ofrece **Deshacer**: el commit se deshace y los cambios vuelven a la lista, sin perder nada. Más tarde, mientras el commit no esté en el remoto, haz lo mismo con **Deshacer el último commit** en el **⋯** de la cabecera del panel.
+Después del commit, un aviso dice «Commit hecho: «Pokemon card: paso de habilidades y header de idioma».» y, si algo quedó fuera, «1 archivo quedó fuera y sigue sin commit.». Mientras el commit no está en el remoto, el aviso ofrece **Deshacer**: el commit se deshace y los cambios vuelven a la lista, sin perder nada. Más tarde, haz lo mismo con **Deshacer el último commit** en el **⋯** de la cabecera de la ventana.
+
+Si lo que elegiste dejaría un archivo sin poder leerse (medio bloque de YAML, por ejemplo), Luvin dice qué línea tienes que elegir también y no hace el commit.
+
+## Mensajes recientes
+
+El reloj junto al contador, **Mensajes recientes (⌥⌘M)**, lista los asuntos de tus últimos 20 commits en esta colección, los hechos con tu correo de git. Haz clic en uno para usarlo como mensaje.
+
+## Opciones del commit
+
+El engranaje junto a los botones abre **Opciones del commit**:
+
+- **Agregar Signed-off-by** agrega la línea `Signed-off-by` con tu nombre y tu correo.
+- **Autor de este commit** cambia quién aparece como autor, escrito como `Nombre <correo@ejemplo.com>`.
+
+Valen para este commit. Vacío: el autor de siempre.
 
 ## La revisión de secretos
 
-Los secretos de los ambientes y de la autorización nunca están en los archivos: viven cifrados en tu computadora (mira [Llevar un workspace en git](/es/workspaces/git/#por-qué-los-secretos-están-a-salvo)). Pero un token **pegado** en un header, un body o una variable sí está en el archivo.
+Antes del commit, Luvin revisa los valores escritos en los archivos que marcaste. Bajo el mensaje dice **Revisado: ningún valor parece un secreto**, o cuántos valores parecen secretos.
 
-Antes de cada commit, Luvin revisa los archivos que van, igual que al [exportar una colección](/es/workspaces/export-import/):
+Si hay alguno, al hacer clic en **Commit** se abre **Antes del commit: valores que parecen secretos**, que los lista. Muévelos a una variable secreta del ambiente y haz clic en **Volver a revisar**, o en **Hacer el commit igual** si no son secretos.
 
-- Si nada parece un secreto, lo dice: **Revisado: ningún valor parece un secreto**.
-- Si algo parece un secreto, lo avisa debajo del mensaje y, al hacer commit, muestra dónde está (por ejemplo, «Buscar Pokémon › header Authorization»). Puedes volver a revisarlo o hacer el commit igual.
+Las imágenes de tu documentación también se revisan: las ves en miniatura antes del commit. Mira [Imágenes en la documentación](/es/document/images/).
 
 ## Modificar el último commit
 
-Marca **Modificar el último commit** para cambiar su mensaje o sumarle los cambios elegidos (amend). Si ese commit ya estaba en el remoto, Luvin avisa que después habrá que subir forzando, con protección.
+Marca **Modificar el último commit** para sumar los archivos marcados al commit anterior o corregir su mensaje. El botón cambia a **Modificar el commit**. Si ese commit ya está en el remoto, Luvin te avisa que después hay que subir forzando.
+
+## Stash y descartar
+
+**Guardar en un stash…** abre **Guardar los cambios en un stash**: tus cambios, también los archivos nuevos, se guardan aparte y tus archivos vuelven al último commit. Escribe en **Mensaje** qué estabas haciendo y haz clic en **Guardar en el stash**.
+
+**Descartar…** abre **¿Descartar 2 cambios?** con los nombres de los archivos. Vuelven al último commit y los archivos nuevos se borran. Si no estás seguro, haz clic en **Guardar en un stash**: ahí no se pierden.
+
+La pestaña **Stash** lista los stashes de la colección, con su número en la pestaña. Haz clic en uno para ver sus archivos y qué cambió, y:
+
+| Botón | Qué hace |
+|---|---|
+| **Aplicar y quitar del stash** | Trae los cambios a tus archivos y borra el stash. |
+| **Aplicar** | Trae los cambios a tus archivos y conserva el stash. |
+| **Crear una rama…** | Crea una rama nueva con este stash. |
+| **Borrar** | Borra el stash, después de preguntar. |
 
 ## Subir
 
-Haz clic en **Subir** (↑) arriba, en **Commit y subir…**, o pulsa **⌘⇧K** (**Ctrl+Shift+K**). El diálogo:
+Haz clic en **Subir** (↑) en el widget de la rama, o presiona **⌘⇧K** (**Ctrl+Shift+K**). El diálogo **Subir a origin** muestra qué se va antes de subir:
 
-- lista los commits que se van y qué cambió en cada uno, en palabras;
-- primero busca lo nuevo en el remoto: si alguien subió commits que no tienes, Luvin los trae antes de subir;
-- la primera vez, crea la rama en el remoto.
+![El diálogo Subir a origin: main → origin : main, los dos commits que se van, los archivos del commit elegido, Subir etiquetas y el botón Subir con su menú](/media/es/git-push.webp)
 
-Si reescribiste la historia de una rama que ya estaba en el remoto (un rebase, modificar un commit o volver la rama atrás), Luvin sube **forzando con protección** (`--force-with-lease`): se detiene si alguien subió algo nuevo mientras tanto. Nunca hay un forzado sin protección.
+<Steps>
+
+1. A la izquierda, revisa adónde va: `main → origin : main`. Haz clic en el remoto para elegir otro, o en la rama de destino para escribir otro nombre. Si la rama todavía no está en el remoto, dice **rama nueva en origin**.
+2. Debajo están los commits que se van. Haz clic en uno para ver sus archivos a la derecha; haz clic en un archivo para ver sus cambios ahí mismo.
+3. Marca **Subir etiquetas** para subir también tus etiquetas: **Todas** o **Solo las de «main»**.
+4. Haz clic en **Subir**.
+
+</Steps>
+
+Si el remoto tiene commits que no tienes, el diálogo dice «origin tiene 2 commits que no tienes: Luvin los trae primero y después sube.».
+
+La flecha junto a **Subir** tiene **Subir forzando, con protección…**. Úsala solo si reescribiste la historia (rebase, amend o reset): el botón se pone rojo, **Subir forzando**, y Luvin usa `--force-with-lease`, que no pisa lo que otra persona haya subido. **Subir sin forzar** lo devuelve.
+
+Para subir solo algunos commits, haz clic derecho en un commit en **Log** y elige **Subir hasta aquí…**: los de después muestran **se queda sin subir**. Para subir otra rama, usa **Subir…** en esa rama del menú de ramas.
 
 ## Traer
 
-Haz clic en **Traer cambios** (↓) arriba, o pulsa **⌘T** (**Ctrl+T**). Luvin guarda lo pendiente, trae lo nuevo del remoto, lo combina con tu rama y vuelve a leer la colección. Si tus cambios y los que llegaron tocan el mismo paso, se abre el conflicto. Mira [Conflictos paso por paso](/es/git/conflicts/).
+Haz clic en **Traer cambios** (↓) en el widget de la rama, o presiona **⌘T** (**Ctrl+T**). Luvin primero mira qué hay de nuevo en el remoto. Si no hay nada, dice «Ya tienes todo lo de origin/main.». Si hay, abre **Traer cambios de origin/main**:
 
-## Guardar en un stash y descartar
+![El diálogo Traer cambios de origin/main: los dos commits que llegan, Merge o Rebase para juntarlos con los tuyos, el aviso del archivo sin commit y Usar siempre esta opción](/media/es/git-pull.webp)
 
-En el **⋯** de la cabecera del panel:
+<Steps>
 
-- **Guardar en un stash…** aparta todos tus cambios, también los archivos nuevos, y deja tus archivos como en el último commit. Los recuperas desde la [pestaña Repositorio](/es/git/repository/#stash).
-- **Descartar los cambios marcados…** devuelve los cambios marcados al último commit y borra los archivos nuevos. Siempre pide confirmación y ofrece guardarlos en un stash en vez de perderlos.
+1. **Lo que llega** lista los commits que llegan, con qué cambió en palabras, el autor y el hash.
+2. Si tienes commits sin subir, elige cómo se juntan: **Merge** (un commit de merge junta las dos historias) o **Rebase** (tus commits quedan encima de lo que llega, en una sola línea). Viene elegido lo de tu configuración de git (`pull.rebase`), o **Merge**.
+3. Si tienes cambios sin commit, Luvin lo dice: los guarda antes de traer y los devuelve después.
+4. Haz clic en **Traer**.
 
-<Aside type="note" title="Los errores, en palabras">
-Si git falla, Luvin dice qué pasó y qué hacer. Por ejemplo: «El remoto tiene cambios que no tienes: trae primero», o «git pidió una contraseña: configura una llave SSH o el gestor de credenciales de tu computadora». El texto original de git está en **Ver detalle**.
-</Aside>
+</Steps>
+
+Marca **Usar siempre esta opción** y **⌘T** trae desde entonces sin preguntar en esa colección. **Traer cambios…** del menú de ramas siempre muestra el diálogo.
+
+Si algo choca, Luvin abre el [conflicto](/es/git/conflicts/). Si tus cambios sin commit chocan con lo que llegó, la ventana **Commit** muestra **Devolviendo tus cambios** con los archivos en conflicto: resuélvelos y haz clic en **Terminar**, o haz clic en **Dejarlos guardados** para dejar tus archivos como llegaron y devolver tus cambios después. Mientras están guardados, una franja arriba dice **Tus cambios de antes de traer están guardados.** con **Devolverlos**.
 
 ## Siguiente
 
 <CardGrid>
   <LinkCard title="Ver los cambios en palabras" href="/es/git/changes/" />
+  <LinkCard title="La ventana Git" href="/es/git/repository/" />
   <LinkCard title="Conflictos paso por paso" href="/es/git/conflicts/" />
+  <LinkCard title="Rebase y reescribir la historia" href="/es/git/rebase/" />
 </CardGrid>

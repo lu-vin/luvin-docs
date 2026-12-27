@@ -22,8 +22,8 @@ Después de ejecutar **Pokemon card** en **Simulación**, los resultados muestra
 El camino feliz funciona y todas las comprobaciones salieron como se esperaba.
 · Todo se ejecutó en simulación: Luvin respondió con los ejemplos del contrato y no llamó a tu API.
 
-● Camino feliz                                  Pasó   Sim
-● getPokemon responde 404 → pokemonNotFound     Pasó   Sim
+● Recorrido completo    Pasó   Sim
+● Responde 404          Pasó   Sim
 ```
 
 El punto tiene el color del veredicto. **Sim** marca un caso simulado: en **Simulación** lo tienen todos. Con **API real**, solo lo tiene el caso 404, porque simula el error a propósito. Haz clic en una fila para ver sus pasos a la derecha.
@@ -61,7 +61,7 @@ Arrastra el borde entre el workflow y los resultados para cambiar su tamaño.
 
 Cada workflow guarda los resultados de su última ejecución. Una ejecución nueva de ese workflow los reemplaza.
 
-Probar una ruta y una ejecución parcial (solo, hasta o desde un paso) agregan un caso más a la lista, con ▷ al inicio del nombre, por ejemplo **▷ Prueba: 404 → pokemonNotFound** o **▷ Solo el paso 2 · Camino feliz**. Los demás casos conservan sus resultados, y estas ejecuciones no se guardan en el historial. Mira [Probar rutas y cobertura](/es/test/probe-routes/) y [Depurar un workflow](/es/test/debug/).
+Probar una ruta y una ejecución parcial (solo, hasta o desde un paso) agregan un caso más a la lista, con ▷ al inicio del nombre, por ejemplo **▷ Prueba: 404 → pokemonNotFound** o **▷ Solo el paso 2 · Recorrido completo**. Los demás casos conservan sus resultados, y estas ejecuciones no se guardan en el historial. Mira [Probar rutas y cobertura](/es/test/probe-routes/) y [Depurar un workflow](/es/test/debug/).
 
 ## El resumen
 
@@ -87,11 +87,13 @@ Si no se pudo llegar a la API, un panel titulado **No se pudo conectar con la AP
 
 ## La lista de casos
 
-La lista de la izquierda tiene una fila por caso, con un punto del color de su veredicto. **Sim** marca un caso simulado.
+La lista de la izquierda tiene una fila por caso, con un punto del color de su veredicto. Debajo del nombre, el paso que revisa el caso, por ejemplo *paso 2 · Create an order*. **Sim** marca un caso simulado.
 
 - Haz clic en un caso para ver su detalle a la derecha.
 - Con más de tres casos, aparecen filtros sobre la lista: **Todos**, **No pasaron**, **Advertencias**, **No concluyentes** y **Pasaron**, cada uno con su cantidad.
 - Durante una ejecución, el detalle sigue al caso que se está ejecutando hasta que hagas clic en otro.
+
+La pestaña **Casos** también muestra el último resultado de cada caso, en su propia línea, con **Ver en el resultado** para abrir su detalle aquí. Mira [Los resultados en la lista](/es/test/cases/#los-resultados-en-la-lista).
 
 ## Veredictos
 
@@ -112,10 +114,10 @@ Un camino feliz puede pasar con pasos que tienen advertencias, por ejemplo una r
 
 | Veredicto | Caso | Resultado |
 |---|---|---|
-| **Pasó** | `getProduct responde 404 → productNotFound` (simulado) | *Con la respuesta 404, "getProduct" activó "productNotFound" (end), como se esperaba.* |
+| **Pasó** | **Responde 404** de `getProduct` (simulado) | *Con la respuesta 404, "getProduct" activó "productNotFound" (end), como se esperaba.* |
 | **No pasó** | **Sin credenciales** | *"createOrder" aceptó la petición (201) cuando debía rechazarla con 401 o 403.* |
-| **Advertencia** | **"quantity" con un texto en lugar de un número** | *"createOrder" aceptó la petición (201) cuando debía rechazarla con 400 o 422.* |
-| **No concluyente** | **Pedido de un producto que no existe**, un caso con datos propios que revisa `createOrder` | *No se llegó a una respuesta de "createOrder": el workflow se detuvo en "getProduct" (…).* |
+| **Advertencia** | **«quantity» con un texto en lugar de un número** | *"createOrder" aceptó la petición (201) cuando debía rechazarla con 400 o 422.* |
+| **No concluyente** | **Pedido de un producto que no existe**, un caso personalizado que revisa `createOrder` | *No se llegó a una respuesta de "createOrder": el workflow se detuvo en "getProduct" (…).* |
 
 ![El caso Sin credenciales no pasó: los dos pasos se cumplieron, y createOrder No respondió lo que espera el caso](/media/es/test-verdict-failed.webp)
 

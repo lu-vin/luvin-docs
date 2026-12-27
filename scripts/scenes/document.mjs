@@ -8,11 +8,14 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import YAML from 'yaml'
+import { openExample } from './open-example.mjs'
 
 const here = fileURLToPath(new URL('.', import.meta.url))
 
 export default (ctx) => {
-  const { ES, path, writeFileSync, freshPage, shot, settle, openPokedex, appHome } = ctx
+  const { ES, path, writeFileSync, freshPage, shot, settle, appHome, run } = ctx
+  // Los ejemplos ya no vienen con la app: se escriben como un workspace y se abren con «Abrir un workspace».
+  const openPokedex = (page) => openExample(ctx, page, 'pokemon')
   const L = ES
     ? {
         last: 'Tu último workspace',
@@ -214,21 +217,13 @@ The test data is in the **Inputs** tab.`,
       await page.locator('.fv-tabs [role="tab"][data-tab="docs"]').click()
       await page.locator('.docs-view img').first().waitFor()
       await shot(page, 'docs-arazzo')
-      // El workflow: su description.
-      await page.locator('[data-journey="pokemonCard"]').first().click()
-      await page.locator('.ws-center-head [role="tab"][data-tab="docs"]').click()
-      await page.locator('.docs-view img').first().waitFor()
-      await shot(page, 'docs-workflow')
-      // Un request: su description.
-      await openRequest(page, L.request)
-      await page.locator('.docs-view img').first().waitFor()
-      await shot(page, 'docs-request')
     },
     async 'docs-editor'() {
       const page = await freshPage()
       await documented(page)
-      await page.locator('[data-journey="pokemonCard"]').first().click()
-      await page.locator('.ws-center-head [role="tab"][data-tab="docs"]').click()
+      // El editor con formato, en las docs del archivo Arazzo (las de workflow y request son plantillas: apps 0026 y 0029).
+      await page.locator('.tree-file', { hasText: 'pokemon.arazzo.yaml' }).first().click()
+      await page.locator('.fv-tabs [role="tab"][data-tab="docs"]').click()
       await page.locator('[data-testid="docs-edit"]').click()
       const editor = page.locator('[data-testid="docs-visual"]')
       await editor.waitFor()
@@ -255,16 +250,17 @@ The test data is in the **Inputs** tab.`,
       await page.locator('[data-testid="docs-visual"]').waitFor()
       await page.locator('[data-testid="docs-done"]').click()
       await openRequest(page, L.tricky_name)
-      await page.locator('[data-testid="docs-edit"]').click()
+      await page.locator('[data-testid="rdocs-mode-edit"]').click()
       await page.locator('[data-testid="docs-unsupported"]').waitFor()
       await shot(page, 'docs-unsupported')
     },
     async 'docs-images'() {
       const page = await freshPage()
       const dir = await documented(page)
-      // Agregar una imagen desde la barra.
-      await page.locator('[data-journey="pokemonCard"]').first().click()
-      await page.locator('.ws-center-head [role="tab"][data-tab="docs"]').click()
+      // Agregar una imagen desde la barra, en las docs del archivo Arazzo (las pestañas Docs del workflow y del
+      // request ya no tienen el editor con formato: apps 0026 y 0029).
+      await page.locator('.tree-file', { hasText: 'pokemon.arazzo.yaml' }).first().click()
+      await page.locator('.fv-tabs [role="tab"][data-tab="docs"]').click()
       await page.locator('[data-testid="docs-edit"]').click()
       const editor = page.locator('[data-testid="docs-visual"]')
       await editor.waitFor()
@@ -298,7 +294,7 @@ The test data is in the **Inputs** tab.`,
       git(dir, 'commit', '-q', '-m', ES ? 'Docs de la Pokédex' : 'Pokédex docs')
       // El lienzo de nuevo, ahora con el paso 2 elegido: la versión nueva de la imagen.
       await page.locator('[data-journey="pokemonCard"]').first().click()
-      await page.locator('.ws-center-head [role="tab"][data-tab="design"]').click()
+      await page.locator('[role="tab"][data-tab="design"]:visible').first().click()
       await page.locator('.builder .react-flow__node[data-id="getSpecies"] .step-node').click()
       await settle(page, 600)
       const box = await page.locator('.builder').boundingBox()
@@ -307,22 +303,56 @@ The test data is in the **Inputs** tab.`,
       await reopen(page)
       await page.locator('.sb-rail-btn[data-panel="git"]').click()
       await page.locator('[data-testid="git-panel"]').waitFor()
-      const docs = page.locator('.git-group[data-group="docs"]')
-      await docs.locator('.git-change').first().waitFor()
+      // La ventana Commit: la imagen cambiada en «Cambios», como cualquier archivo, y el aviso con su miniatura.
+      const image = page.locator('.git-change[data-path*="docs/images/"]').first()
+      await image.waitFor()
       await page.locator('[data-testid="git-images-review"] img').first().waitFor()
+      await settle(page, 400)
       await shot(page, 'docs-git')
-      await docs.locator('.git-change').first().locator('.git-change-main').click()
+      await image.locator('.git-change-main').click()
       await page.locator('[data-testid="git-image-diff"] [data-testid="git-image-preview"]').nth(1).waitFor()
       await settle(page, 400)
       await shot(page, 'docs-git-image')
     },
     async 'workflow-reference'() {
+      // La pestaña Docs del workflow (app 0029): Leer, el recorrido, los pasos, Editar y junto al lienzo.
       const page = await freshPage()
       await openPokedex(page)
       await page.locator('[data-journey="pokemonCard"]').first().click()
-      await page.locator('.ws-center-head [role="tab"][data-tab="reference"]').click()
+      // Una ejecución contra la API real, desde Casos (ahí se abren los resultados): la línea de prueba, los ejemplos
+      // reales y el último resultado.
+      await page.locator('[role="tab"][data-tab="cases"]:visible').first().click()
+      await run(page, { mode: 0 })
+      const results = page.locator('.ws-results .rp-toggle')
+      if (await results.count()) await results.first().click()
+      await page.locator('[role="tab"][data-tab="docs"]:visible').first().click()
+      const docs = page.locator('[data-testid="workflow-docs"]')
+      await docs.waitFor()
+      // Editar: la pantalla del paso 1 y su ejemplo real.
+      await page.locator('[data-testid="wdocs-mode-edit"]').click()
+      const step = page.locator('[data-testid="wdocs-edit-step"]').first()
+      await step.scrollIntoViewIfNeeded()
+      await step.locator('[data-testid="wdocs-screen-input"]').setInputFiles({ name: ES ? 'ficha.png' : 'card.png', mimeType: 'image/png', buffer: SCREEN })
+      await step.locator('[data-testid="wdocs-screen-filled"]').waitFor()
+      const sw = step.locator('[data-testid="wdocs-example-switch"]')
+      if (await sw.count()) await sw.click()
+      await settle(page, 600)
+      await page.locator('[data-testid="wdocs-edit-purpose"]').scrollIntoViewIfNeeded()
+      await shot(page, 'workflow-docs-edit')
+      await step.scrollIntoViewIfNeeded()
+      await settle(page, 300)
+      await shot(page, 'workflow-docs-edit-step')
+      // Leer.
+      await page.locator('[data-testid="wdocs-mode-read"]').click()
+      await page.locator('[data-testid="workflow-reference"]').waitFor()
+      await settle(page, 600)
+      await shot(page, 'workflow-docs-read')
+      await page.locator('[data-testid="wdocs-flow"]').scrollIntoViewIfNeeded()
+      await settle(page, 600)
+      await shot(page, 'workflow-docs-flow')
       const ref = page.locator('[data-testid="workflow-reference"]')
-      await ref.locator('.wr-step').nth(3).waitFor()
+      await ref.locator('.wr-step').first().scrollIntoViewIfNeeded()
+      await settle(page, 400)
       await shot(page, 'reference')
       await ref.locator('[data-testid="ref-collapse-all"]').click()
       await ref.locator('.wr-step[open]').first().waitFor({ state: 'detached' })

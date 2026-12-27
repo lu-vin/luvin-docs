@@ -40,7 +40,7 @@ The time, in milliseconds, that Luvin waits for a request to finish. `0` means n
 
 - It covers the whole request: connecting, sending, waiting for the server, downloading, and every redirect Luvin follows.
 - When it runs out, the request fails with *The API did not respond within 30 s, the limit in Preferences → General. Raise it (or set 0 for no limit) if this API takes longer.* (with your limit in seconds).
-- It applies to HTTP and GraphQL requests everywhere: a single send, the runner, workflow runs and **Try it out**. gRPC requests have their own deadline.
+- It applies to HTTP and GraphQL requests everywhere: a single send, the runner, workflow runs and **Try** in a contract. gRPC requests have their own deadline.
 - Through a proxy, opening the tunnel for an HTTPS request has its own limit of 30 seconds, even with no timeout.
 
 **Example.** A report endpoint of the shop takes a minute to answer. With a timeout of `30000`, it fails after 30 s. Set `90000`, or `0`, and send again.

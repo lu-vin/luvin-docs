@@ -52,7 +52,7 @@ También puedes escribir estos pasos en la [pestaña YAML](/es/design/arazzo-edi
 
 ## Ejemplo: Register sighting
 
-**Register sighting**, en el ejemplo de la Pokédex, mezcla una llamada HTTP con dos pasos de mensajería. Consulta un Pokémon, publica un avistamiento y espera que la Pokédex lo confirme.
+**Register sighting**, en [los archivos de la Pokédex](/es/recipes/pokedex/), mezcla una llamada HTTP con dos pasos de mensajería. Consulta un Pokémon, publica un avistamiento y espera que la Pokédex lo confirme.
 
 ```yaml title="pokemon.arazzo.yaml" {3,15-17}
 - stepId: publishSighting
@@ -102,7 +102,7 @@ El prefijo `$message.payload` lee el cuerpo del mensaje y `$message.header` lee 
 
 Por un mismo canal llegan muchos mensajes, de muchos pedidos o usuarios. El `correlationId` le dice al paso cuál es el tuyo. En **Register sighting**, el input `correlationId` es un id único generado. El paso que envía lo pone en un header, y el paso que recibe espera un mensaje con ese mismo id. Usar un solo input para ambos los mantiene iguales.
 
-En el ejemplo de PayPal, **Capture order** espera el webhook de un pedido:
+En [los archivos de PayPal](/es/recipes/pokedex/#paypal), **Capture order** espera el webhook de un pedido:
 
 ```yaml
 - stepId: awaitCaptureEvent

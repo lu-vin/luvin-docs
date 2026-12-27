@@ -9,25 +9,26 @@ import { Steps, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
 Con OAuth 2.0 la API no acepta una clave fija. Primero le pides a un servidor de autorización un **access token** de corta duración y luego lo envías. Luvin pide el token, lo reutiliza mientras sea vigente y lo renueva cuando vence.
 
-![La pestaña Autorización de un request con OAuth 2.0 y Client Credentials](/media/es/auth-oauth2.webp)
+![La pestaña Autorización del request Listar pagos: OAuth 2.0 con Client Credentials, URL del token, Client ID y Client Secret con variables, Scope payments.read, y la línea Sin token con Obtener token nuevo](/media/es/auth-request-oauth2.webp)
 
-## Ejemplo: PayPal sandbox
+## Ejemplo: una API de pagos con Client Credentials
 
-El ejemplo de PayPal incluido usa Client Credentials. Este es un request que lo usa:
+El request **Listar pagos** de la colección **Shop** le pide a una API de pagos su lista. La API pide un token de su servidor de autorización, que se obtiene con un client ID y un secret:
 
-```yaml title="requests/orders.request.yaml" {7-15}
+```yaml title="requests/shop/list-payments.request.yaml" {7-16}
 kind: request
-version: 13
-name: List orders
+version: 14
+name: Listar pagos
 protocol: http
 method: GET
-url: "{{baseUrl}}/v2/checkout/orders/{{orderId}}"
+url: https://payments.example.test/v1/payments
 auth:
   type: oauth2
   grantType: client_credentials
-  accessTokenUrl: https://api-m.sandbox.paypal.com/v1/oauth2/token
+  accessTokenUrl: https://auth.example.test/oauth/token
   clientId: "{{clientId}}"
   clientSecret: "{{clientSecret}}"
+  scope: payments.read
   credentialsIn: header
   tokenIn: header
   headerPrefix: Bearer
@@ -37,12 +38,12 @@ Al pulsar **Enviar**, Luvin hace dos llamadas:
 
 <Steps>
 
-1. El pedido del token: `POST https://api-m.sandbox.paypal.com/v1/oauth2/token` con `Authorization: Basic <clientId:clientSecret en base64>`, `Content-Type: application/x-www-form-urlencoded`, `Accept: application/json` y el body `grant_type=client_credentials`.
+1. El pedido del token: `POST https://auth.example.test/oauth/token` con `Authorization: Basic <clientId:clientSecret en base64>`, `Content-Type: application/x-www-form-urlencoded`, `Accept: application/json` y el body `grant_type=client_credentials&scope=payments.read`.
 2. Tu request, con `Authorization: Bearer <access_token>`.
 
 </Steps>
 
-Los envíos siguientes reutilizan el token hasta que vence. En un workflow, la misma configuración es el `auth.yaml` del ejemplo de PayPal: mira [Autorización de un workflow](/es/authorization/workflow/).
+Los envíos siguientes reutilizan el token hasta que vence. Arrastra el request a un workflow y su paso comparte el mismo token: mira [Quién comparte un token](#quién-comparte-un-token).
 
 ## Elige el tipo de grant
 
@@ -84,7 +85,7 @@ En **URL de callback** escribe la que registraste en el proveedor. Luvin interce
 
 ## El token: obtener, reutilizar, refrescar, borrar
 
-Bajo los campos, una línea muestra el estado del token y sus primeros seis caracteres.
+Bajo los campos, una línea muestra el estado del token y sus primeros seis caracteres. El ojo (**Mostrar el token** / **Ocultar el token**) lo muestra completo, y **Copiar token** lo copia, con el aviso *Es tu credencial real: no la compartas*.
 
 | Ves | Significa |
 |---|---|
@@ -108,10 +109,12 @@ Bajo los campos, una línea muestra el estado del token y sus primeros seis cara
 | La colección | Todos los requests que la heredan. |
 | Un workflow, **Todos los workflows** | Todos los workflows que llaman a esa API. |
 | Un workflow, **Solo este workflow** | Ese workflow. |
+| Un paso de un workflow cuyo request tiene OAuth 2.0 | El paso y su request: un token que obtuviste en el request lo usa el paso, y al revés. |
+| Un paso con OAuth 2.0 propio | Solo ese paso. |
 
 ## En un workflow
 
-Configura OAuth 2.0 en la pestaña **Autorización** del workflow. Con **Authorization Code**, un aviso sobre las pestañas dice *Este workflow inicia sesión con OAuth 2.0 en:* y la API. Pulsa **Iniciar sesión**, o pulsa **Ejecutar** contra la API real: primero se abre el inicio de sesión. Si lo cierras, la ejecución no empieza. Mira [Autorización de un workflow](/es/authorization/workflow/).
+Un paso armado con un request con OAuth 2.0 no necesita nada más: manda la autorización del request y comparte su token. Para los pasos de un contrato que trajiste, configura OAuth 2.0 en la tarjeta de la API en la pestaña **Autorización** del workflow. Con **Authorization Code**, un aviso sobre las pestañas dice *Este workflow inicia sesión con OAuth 2.0 en:* y la API. Pulsa **Iniciar sesión**, o pulsa **Ejecutar** contra la API real: primero se abre el inicio de sesión. Si lo cierras, la ejecución no empieza. Mira [Autorización de un workflow](/es/authorization/workflow/).
 
 ## Cuando falla
 
@@ -134,5 +137,5 @@ Más en [Solución de problemas](/es/authorization/troubleshooting/).
 <CardGrid>
   <LinkCard title="Autorización de un workflow" href="/es/authorization/workflow/" description="Por API, con inicio de sesión antes de ejecutar." />
   <LinkCard title="Receta de login y token" href="/es/recipes/login-token/" description="Usa en cambio el token de un paso de login." />
-  <LinkCard title="Tutorial de PayPal" href="/es/tutorials/oauth-payment/" description="El flujo completo con el sandbox." />
+  <LinkCard title="Prueba un flujo de pago con OAuth 2.0" href="/es/tutorials/oauth-payment/" description="El flujo completo, paso a paso." />
 </CardGrid>

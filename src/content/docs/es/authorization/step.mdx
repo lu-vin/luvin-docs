@@ -1,0 +1,139 @@
+---
+title: Autorización de un paso
+description: La pestaña Autorización de un paso de un workflow - qué manda el paso y por qué, el token de un paso anterior y dónde va, un tipo propio, Ninguna, y los avisos de un valor que falta o de un paso que no sigue a su request.
+sidebar:
+  order: 23
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+Cada paso que llama a una API HTTP tiene una pestaña **Autorización** en su panel. Dice en una frase qué manda el paso y por qué, y te deja cambiarlo solo para ese paso. Por defecto, un paso armado con un request manda la autorización de su request, así que normalmente solo miras aquí para comprobarlo.
+
+![La pestaña Autorización del paso Crear pedido: Manda el token de «Iniciar sesión» en el header X-Shop-Key, como su request, Se usa Token de «Iniciar sesión», Tipo Token de un paso anterior y Paso y dato](/media/es/auth-step-request.webp)
+
+## Ejemplo: el paso Crear pedido
+
+El request **Crear pedido** manda una **API Key** en `X-Shop-Key`. En el workflow, el paso de login da su token a los pasos que siguen. Haz clic en el paso **Crear pedido** y abre **Autorización**:
+
+- *Manda el token de «Iniciar sesión» en el header X-Shop-Key, como su request*
+- **Se usa: Token de «Iniciar sesión» · propia de este paso**
+- **Tipo**: **Token de un paso anterior**, y **Paso y dato**: **Token de «Iniciar sesión»**.
+- *Usa el token de «Iniciar sesión» como API key en «X-Shop-Key».*
+
+El token va donde el request pone su clave, y la reemplaza ahí: el paso no manda las dos. En el lienzo, la tarjeta muestra la etiqueta **token de 1 · header X-Shop-Key** y un 🔑 junto a `X-Shop-Key` en **Parámetros**.
+
+## Abrir la pestaña
+
+<Steps>
+
+1. Abre un workflow y quédate en **Diseño**.
+2. Haz clic en un paso del lienzo.
+3. En el panel, haz clic en **Autorización**. Las pestañas son **Datos**, **Éxito y rutas**, **Autorización** y **Respuesta**.
+
+</Steps>
+
+Desde la pestaña **Autorización** del workflow, **Abrir** en la fila del paso lleva al mismo lugar.
+
+## Qué muestra la pestaña
+
+De arriba abajo:
+
+1. **Token para los pasos siguientes**, solo en un paso que da un token, como un login. Mira [Pasa el token del login a los pasos siguientes](/es/authorization/token-from-login/#dale-el-token-a-los-pasos-siguientes-con-una-acción).
+2. Bajo **Autorización**, una frase en negrita con lo que manda el paso y por qué, por ejemplo *Manda Basic Auth: la de su request «Iniciar sesión»* o *No manda autorización*.
+3. Un aviso, si algo necesita tu atención. Mira [Los avisos](#los-avisos).
+4. **Se usa**, con el tipo y su origen: *la de su request*, *propia de este paso*, *definida en este workflow*, *definida para todos los workflows*, *heredada de la colección* o *credenciales del ambiente*.
+5. **Tipo**, y los campos del tipo que elegiste.
+
+## Las opciones de Tipo
+
+| Opción | Qué manda el paso |
+|---|---|
+| **Token de un paso anterior** | El output de un paso anterior, como el token del login. Se escribe en el Arazzo del paso. |
+| **Valor fijo (escrito en el YAML)** | Solo aparece cuando alguien escribió el valor a mano en el YAML. Luvin lo muestra y no lo sobrescribe. Elige otra opción para cambiarlo. |
+| **Como el request** | Por defecto en un paso armado con un request. *Usa la autorización de su request: API Key.*, con **Abrir el request**. |
+| **Heredar del workflow** | Por defecto en un paso sin request. Usa lo que el workflow eligió para su API, o las credenciales del contrato. **Configurar en el workflow** te lleva ahí. |
+| **AWS Sig v4**, **Basic Auth**, **Bearer Token**, **Digest Auth**, **NTLM Auth**, **OAuth 1.0**, **OAuth 2.0**, **WSSE Auth**, **API Key**, **Akamai EdgeGrid** | Un tipo propio, solo para este paso. Los mismos campos que en un request. |
+| **Ninguna** | Nada: ni la autorización de su request, ni la del workflow, ni las credenciales del contrato. |
+
+Un paso sigue a su request cuando corre, no cuando lo armaste. Si después cambias la autorización del request, el paso manda la nueva.
+
+## El token de un paso anterior
+
+<Steps>
+
+1. En **Tipo**, elige **Token de un paso anterior**.
+2. En **Paso y dato**, elige el paso y su output, por ejemplo **Token de «Iniciar sesión»**. Un campo de la respuesta que todavía no es output también aparece: elegirlo declara el output.
+
+</Steps>
+
+La pestaña lo dice en palabras simples, por ejemplo *Usa el token de «Iniciar sesión» como Bearer en Authorization.*, y agrega *Se escribe en el Arazzo de este paso, así corre igual en otra herramienta. Manda sobre la autorización del workflow.* **Ver cómo queda en el Arazzo** abre el parámetro, con **Copiar**.
+
+![La pestaña Autorización del paso Listar productos: Manda el token de «Iniciar sesión» en Authorization (Bearer) (elegido en este paso), Tipo Token de un paso anterior y Paso y dato Token de «Iniciar sesión»](/media/es/auth-step-from-login.webp)
+
+### Dónde va
+
+El token va donde el request del paso pone su autorización: `Authorization` con `Bearer ` para un **Bearer Token**, el header o parámetro de query de una **API Key**, sin prefijo. **Dónde va** lo cambia para este paso:
+
+| Campo | Qué define |
+|---|---|
+| **Dónde va** | **Header**, **Query** o **Authorization (Bearer)**. |
+| **Nombre** | El nombre del header o del parámetro de query. Con **Authorization (Bearer)** siempre es `Authorization`. |
+| **Prefijo** | El texto antes del token, como `Bearer`. Vacío significa *sin prefijo*. |
+
+Debajo, una frase dice dónde va, por ejemplo *Va en el header X-Shop-Key, como en el request «Crear pedido».* o *(elegido en este paso)* cuando lo cambiaste.
+
+## Un tipo propio
+
+Elige un tipo, como **Basic Auth**, y completa sus campos como en un request. Usa variables como `{{password}}`: un secreto escrito tal cual se guarda cifrado en tu equipo, no en los archivos. Se guarda en el `.luvin.yaml` del workflow, bajo `steps`. Mira [Dónde se guarda](/es/authorization/workflow/#dónde-se-guarda).
+
+Un paso con un tipo propio que no es el de su request muestra el aviso de la sección siguiente.
+
+## Ninguna
+
+**Ninguna** manda el paso sin autorización. La pestaña dice *Este paso va sin autorización: ni la del workflow ni las credenciales del contrato. Arazzo no lo puede decir, así que se guarda junto al workflow, en su archivo .luvin.yaml.* Se guarda bajo `noAuth`.
+
+Úsala para una llamada pública. Para comprobar que la API rechaza una llamada sin credenciales no la necesitas: eso lo hace el caso **Sin credenciales**. Mira [Casos](/es/test/cases/).
+
+## Los avisos
+
+### Falta un valor en el ambiente
+
+Cuando la autorización del paso usa una variable sin valor en el ambiente activo, la pestaña dice, por ejemplo:
+
+*Falta `{{password}}` en el ambiente «local»: sin eso, este paso sale sin su autorización.*
+
+**Completar** abre el ambiente para que le des un valor.
+
+![La pestaña Autorización del paso Iniciar sesión: Token para los pasos siguientes, Manda Basic Auth: la de su request «Iniciar sesión», y el aviso de que falta la variable password en el ambiente local con Completar](/media/es/auth-step-login.webp)
+
+### El paso no usa la autorización de su request
+
+Cuando un paso manda algo distinto de su request, por ejemplo después de elegir **Ninguna**, la pestaña dice:
+
+*Este paso no usa la autorización de su request. Va sin autorización y su request usa API Key.*
+
+| Botón | Qué hace |
+|---|---|
+| **Usar la del request** | Quita lo propio del paso. Vuelve a seguir a su request. |
+| **Dejar así** | Deja el paso como está. El aviso no vuelve. |
+
+La tarjeta del lienzo muestra **sin autorización**, y la pestaña **Autorización** del workflow marca la fila en ámbar.
+
+![La pestaña Autorización del paso Crear pedido en Ninguna: No manda autorización, el aviso Este paso no usa la autorización de su request con Usar la del request y Dejar así, y la tarjeta con sin autorización](/media/es/auth-step-mismatch.webp)
+
+## En el lienzo
+
+La tarjeta de cada paso resume su autorización:
+
+| Lo que ves | Qué significa |
+|---|---|
+| El tipo, como **Basic Auth** | Manda ese tipo. |
+| **token de 1 · header Authorization (Bearer)** | Manda el token del paso 1, en ese lugar. |
+| **🔑 inicia sesión** | Da su token a pasos posteriores. |
+| **sin autorización** | Su API pide autorización y el paso no manda ninguna. |
+
+## Relacionado
+
+- [Autorización de un workflow](/es/authorization/workflow/)
+- [Pasa el token del login a los pasos siguientes](/es/authorization/token-from-login/)
+- [Resumen de la autorización](/es/authorization/overview/)

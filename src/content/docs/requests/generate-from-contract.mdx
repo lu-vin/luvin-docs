@@ -11,11 +11,11 @@ If you have the OpenAPI contract of an API, you do not need to write its request
 
 ## Example
 
-The bundled `pokeapi.openapi.yaml` describes the operation `listPokemon`. Luvin turns it into this request, in the folder of its tag `pokemon`:
+Say you added to your collection a contract `pokeapi.openapi.yaml` that describes the operation `listPokemon`. Luvin turns it into this request, in the folder of its tag `pokemon`:
 
 ```yaml
 kind: request
-version: 13
+version: 14
 name: Lista Pokémon (paginado)
 protocol: http
 description: Lista Pokémon (paginado)
@@ -100,7 +100,7 @@ Luvin keeps this information in the request. When you later drag the request int
 
 ## Each request remembers its operation
 
-The foot of the dialog says it: *Each request remembers which operation it came from. Luvin never changes your contract.* Each request saves in its file the contract, the operation and the version it came from. That way, a workflow that uses it calls that operation of the contract, and the request's **Contract** tab warns you when the contract changes. See [Requests from your team's contract](/contracts/team-contract/).
+The foot of the dialog says it: *Each request remembers which operation it came from. Luvin never changes your contract.* Each request saves in its file the contract, the operation and the version it came from. That way, a workflow that uses it calls that operation of the contract, and the request's **Docs** tab shows a dot when the request and its operation in the contract differ. See [Requests from your team's contract](/contracts/team-contract/).
 
 ## Requests that already exist
 

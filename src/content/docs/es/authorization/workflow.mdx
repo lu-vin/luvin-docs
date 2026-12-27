@@ -1,52 +1,33 @@
 ---
 title: Autorización de un workflow
-description: Elige, por API y por workflow, cómo se autoriza cada llamada, inicia sesión antes de ejecutar y encuentra dónde se guarda la configuración.
+description: La pestaña Autorización de un workflow - qué manda cada paso y de dónde sale, los pasos que no usan la autorización de su request, las tarjetas por API, iniciar sesión antes de ejecutar y dónde se guarda.
 sidebar:
   order: 22
 ---
 
-import { Steps } from '@astrojs/starlight/components';
+import { Steps, Aside } from '@astrojs/starlight/components';
 
-La pestaña **Autorización** de un workflow decide cómo se autoriza cada API que el workflow llama: con las credenciales del contrato, con OAuth 2.0, con una API key, etc. Úsala cuando pegar un token en el ambiente no alcanza, por ejemplo cuando el token vence y hay que pedirlo de nuevo.
+La pestaña **Autorización** de un workflow muestra, en una tabla, qué manda cada paso cuando corre contra la API real y de dónde sale. Debajo de la tabla, una tarjeta por API define lo que usan los pasos que no tienen un request propio.
 
-Arazzo no tiene un concepto de autorización. Esta configuración es de Luvin y no modifica el archivo Arazzo. La única excepción es **Token de un paso de este workflow**: el token de un paso de login se escribe en los pasos que lo usan.
+Arazzo no tiene un concepto de autorización. Esta configuración es de Luvin y no modifica el archivo Arazzo. La única excepción es el token de un paso anterior: se escribe en los pasos que lo usan, así otra herramienta de Arazzo los ejecuta igual.
 
-Si la API tiene su propia llamada de login, un paso de login le puede dar su token a los demás pasos. Mira [Pasa el token del login a los pasos siguientes](/es/authorization/token-from-login/).
+![La pestaña Autorización de un workflow: una fila por paso con Usa, De dónde sale y Va en, y bajo Por API la tarjeta baseUrl plegada](/media/es/auth-workflow-steps.webp)
 
-![La pestaña Autorización de un workflow, con una tarjeta por API](/media/es/workflow-auth.webp)
+## Ejemplo: una tienda armada con requests
 
-## Ejemplo: la configuración de PayPal, como se guarda
+El workflow tiene tres pasos, armados con los requests de la colección **Shop**. Abre su pestaña **Autorización**:
 
-La configuración para todos los workflows se guarda en `auth.yaml`, en la carpeta de la colección, bajo `apis`. Este es el archivo del ejemplo de PayPal:
+| Paso | Usa | De dónde sale | Va en |
+|---|---|---|---|
+| **Iniciar sesión** | Basic Auth · 🔑 inicia sesión | Request «Iniciar sesión» | Header Authorization |
+| **Listar productos** | Token de «Iniciar sesión» | Este paso | Header Authorization (Bearer) |
+| **Crear pedido** | Token de «Iniciar sesión» | Request «Crear pedido» | Header X-Shop-Key |
 
-```yaml title="auth.yaml"
-kind: auth
-version: 13
-apis:
-  paypal:
-    type: oauth2
-    grantType: client_credentials
-    accessTokenUrl: https://api-m.sandbox.paypal.com/v1/oauth2/token
-    clientId: "{{clientId}}"
-    clientSecret: "{{clientSecret}}"
-    credentialsIn: header
-    tokenIn: header
-    headerPrefix: Bearer
-```
+- **Iniciar sesión** manda el **Basic Auth** de su request: la API lo pide para dar el token.
+- **Listar productos** hereda el **Bearer Token** de la colección. Luvin le conectó el token del login, en `Authorization` con `Bearer`.
+- **Crear pedido** tiene su propia **API Key** en `X-Shop-Key`. El token del login va en ese mismo header, donde su request pone su clave.
 
-La configuración de un solo workflow va junto a su archivo Arazzo, en `workflows/<nombre>.luvin.yaml`, bajo `auth` y el id del workflow. Un paso en **Ninguna**, en su propia pestaña **Autorización**, también va ahí, bajo `noAuth`, porque Arazzo no lo puede decir:
-
-```yaml title="workflows/tienda.luvin.yaml"
-kind: workflow
-version: 13
-id: 6b1f0c52-3a7e-8d41-9c2b-5e8a1d4f7c30
-auth:
-  hacerPedido:
-    noAuth:
-      - login
-```
-
-Si renombras o mueves el archivo Arazzo en Luvin, su `.luvin.yaml` se va con él. `auth.yaml` se escribe solo cuando configuras algo.
+Bajo **Por API**, la tarjeta `baseUrl` está plegada: *Ningún paso de este workflow la usa: cada paso usa la de su request.* **Ver** la abre.
 
 ## Abrir la pestaña
 
@@ -57,43 +38,77 @@ Si renombras o mueves el archivo Arazzo en Luvin, su `.luvin.yaml` se va con él
 
 </Steps>
 
-Ves una tarjeta por cada API HTTP que llama el workflow. Los contratos que Luvin genera con tus requests guardados, uno por carpeta, cuentan como una API por URL base: una tarjeta, con el nombre de la variable (`baseUrl`) o del host, aunque los requests de esa URL base estén en varias carpetas, y por lo tanto en varios contratos. Al pasar el mouse por la tarjeta se ven todos, y lo que elijas vale para todos. Si el workflow no llama a ninguna API HTTP, muestra *Este workflow no llama APIs HTTP.* Cada tarjeta muestra qué se usa ahora y dónde se definió, por ejemplo **Se usa: OAuth 2.0 · definida para todos los workflows**. Los otros orígenes son *definida en este workflow*, *heredada de la colección* y *credenciales del ambiente*.
+La pestaña empieza con *Lo que usa cada paso al ejecutar contra la API real. Por defecto, la autorización de su request. Para cambiar la de un paso, ábrelo.* Un workflow sin APIs HTTP muestra que no llama a ninguna.
 
-## Dos niveles: todos los workflows o solo este
+## La tabla de pasos
 
-Cada tarjeta tiene un selector.
+Una fila por paso que llama a una API HTTP, en el orden del workflow.
 
-| Posición | Qué configura |
+| Columna | Qué dice |
+|---|---|
+| **Paso** | El número, el título y el método. |
+| **Usa** | El tipo que manda, **Token de «…»** para el token de un paso anterior, **Ninguna**, o las credenciales del contrato. Un login muestra **🔑 inicia sesión**. |
+| **De dónde sale** | **Request «…»** cuando sigue a su request, **Este paso** cuando lo eligió el paso, o **Workflow**, **API**, **Colección** o **Contrato**. |
+| **Va en** | El header, el parámetro de query o la cookie, por ejemplo **Header Authorization (Bearer)**. |
+
+**Abrir** al final de una fila selecciona el paso en **Diseño**, con su pestaña **Autorización** abierta. Mira [Autorización de un paso](/es/authorization/step/).
+
+## Pasos que no usan la autorización de su request
+
+Un paso armado con un request manda lo que manda su request. Si un paso manda otra cosa, por ejemplo porque lo pusiste en **Ninguna**, su fila se pone ámbar, dice por qué y ofrece **Revisar**:
+
+- *Va sin autorización y su request usa API Key.*
+- *Tiene su propia Basic Auth y su request usa API Key.*
+- *Manda el token en Header X-Api-Key y su request lo manda en Header Authorization (Bearer).*
+
+Sobre **Por API**, un aviso los cuenta: *1 paso(s) no usan la autorización de su request.* con los nombres y *En cada fila, por qué.*
+
+| Botón | Qué hace |
+|---|---|
+| **Usar la del request** | Quita lo propio de cada paso de la lista. Vuelven a seguir a su request. |
+| **Dejar así** | Los deja como están. El aviso no vuelve para esos pasos. |
+
+![La tabla con Crear pedido en ámbar: Ninguna, Este paso, Va sin autorización y su request usa API Key, y el aviso con Usar la del request y Dejar así](/media/es/auth-workflow-mismatch.webp)
+
+El token de un login no cuenta como diferencia: va donde el request pone su autorización, y la reemplaza ahí.
+
+## Por API
+
+*Lo que usan los pasos de un contrato que trajiste (sin request), y lo que heredan los pasos cuyo request hereda.* Una tarjeta por API HTTP que llama el workflow.
+
+Los contratos que Luvin genera a partir de tus requests guardados, uno por carpeta, cuentan como una API por URL base: una tarjeta, con el nombre de la variable (`baseUrl`) o del host. Lo que elijas vale para todos. Cuando todos los pasos de una API siguen a su request y ninguno cae en la tarjeta, la tarjeta se pliega en una línea con **Ver**.
+
+Cada tarjeta muestra qué se usa ahora y dónde se definió, por ejemplo **Se usa: OAuth 2.0 · definida para todos los workflows**. Los otros orígenes son *definida en este workflow*, *heredada de la colección* y *credenciales del ambiente*.
+
+### Todos los workflows o este
+
+| Posición | Qué define |
 |---|---|
 | **Todos los workflows** | La autorización de esta API para todos los workflows de la colección que la llaman, salvo los que definan la suya. |
 | **Solo este workflow** | La autorización de esta API para el workflow abierto. |
 
-Gana lo más específico: **Solo este workflow**, luego **Todos los workflows**, luego las credenciales del contrato. La tarjeta se abre en el nivel que decide hoy.
+Gana lo más específico: **Solo este workflow**, luego **Todos los workflows**. La tarjeta se abre en el nivel que decide hoy.
 
-Por encima de los dos niveles está el paso mismo. Un paso que toma el token de otro paso, o que está en **Ninguna**, en su propia pestaña **Autorización** de **Diseño**, no usa esta tarjeta. Mira [De dónde sale la autorización de un paso](/es/authorization/token-from-login/#de-dónde-sale-la-autorización-de-un-paso).
+### Los tipos
 
-## Los tipos
-
-Bajo **Todos los workflows**, en **Tipo**:
+En **Todos los workflows**, en **Tipo**:
 
 | Opción | Qué pasa |
 |---|---|
-| **Del contrato** | El valor por defecto. Usa los `securitySchemes` del contrato con los valores de **Credenciales** del ambiente activo. **Abrir el ambiente** lleva allí. Mira [Credenciales del contrato](/es/authorization/contract-credentials/). |
-| **Heredar de la colección** | Usa la autorización del resumen de la colección. Si no tiene ninguna, las llamadas van sin autorización. |
-| **AWS Sig v4**, **Basic Auth**, **Bearer Token**, **Digest Auth**, **NTLM Auth**, **OAuth 1.0**, **OAuth 2.0**, **WSSE Auth**, **API Key**, **Akamai EdgeGrid** | Luvin la aplica en cada paso de esa API. Mismos campos que en un request. |
-| **Sin autorización** | Las llamadas van sin autorización. |
+| **Del contrato** | Por defecto. Usa los `securitySchemes` del contrato con los valores de la pestaña **Autorización** del ambiente. **Abrir el ambiente** te lleva ahí. Mira [Credenciales del contrato](/es/authorization/contract-credentials/). |
+| **Heredar de la colección** | Usa la autorización de la colección. Si no tiene ninguna, las llamadas van sin autorización. |
+| **AWS Sig v4**, **Basic Auth**, **Bearer Token**, **Digest Auth**, **NTLM Auth**, **OAuth 1.0**, **OAuth 2.0**, **WSSE Auth**, **API Key**, **Akamai EdgeGrid** | Luvin la aplica en los pasos que caen en esta tarjeta. Los mismos campos que en un request. |
+| **Sin autorización** | Esas llamadas van sin autorización. |
 
-Bajo **Solo este workflow**, la primera opción es **Como en todos los workflows** (el valor por defecto), luego los mismos tipos, **Sin autorización** y **Token de un paso de este workflow**. Esta última le pasa el token de un paso de login a todos los pasos de esta API: mira [Configúralo una vez para toda la API](/es/authorization/token-from-login/#configúralo-una-vez-para-toda-la-api). **Editar para todos los workflows** cambia la tarjeta al otro nivel.
+En **Solo este workflow**, la primera opción es **Token de un paso de este workflow**, luego **Como en todos los workflows** (por defecto), los mismos tipos y **Sin autorización**. **Token de un paso de este workflow** pasa el token de un paso de login a todos los pasos de esta API: mira [Configúralo una vez para toda la API](/es/authorization/token-from-login/#configúralo-una-vez-para-toda-la-api). **Editar para todos los workflows** cambia la tarjeta al otro nivel.
 
-![La tarjeta de una API en Solo este workflow, con el tipo Token de un paso de este workflow y el token del login elegido](/media/es/auth-token-tab.webp)
-
-## Configurarla
+## Configurar OAuth 2.0 para un contrato que trajiste
 
 <Steps>
 
 1. Abre un workflow que llame a la API y haz clic en **Autorización**.
-2. En la tarjeta de la API, elige **Todos los workflows**.
-3. En **Tipo**, elige **OAuth 2.0** y completa los campos. Usa variables para lo que cambia por ambiente o es secreto: `{{clientId}}`, `{{clientSecret}}`.
+2. Bajo **Por API**, en la tarjeta de la API, elige **Todos los workflows**.
+3. En **Tipo**, elige **OAuth 2.0** y completa los campos. Usa variables para lo que cambia según el ambiente o es secreto: `{{clientId}}`, `{{clientSecret}}`.
 4. Ejecuta el workflow contra la **API real**.
 
 </Steps>
@@ -104,18 +119,62 @@ La pestaña **Autorización** muestra un número: las APIs de este workflow con 
 
 Con **OAuth 2.0** y **Authorization Code** nadie puede iniciar sesión en silencio. Un aviso sobre las pestañas dice *Este workflow inicia sesión con OAuth 2.0 en:* y la API. Pulsa **Iniciar sesión**, o pulsa **Ejecutar** contra la API real: primero se abre el inicio de sesión. Si lo cierras o falla, la ejecución no empieza y el aviso dice por qué.
 
-En la tarjeta, **Obtener token nuevo** hace lo mismo para una API. Con **Client Credentials** y **Password Credentials** el token se pide solo en el primer paso.
+En la tarjeta, **Obtener token nuevo** hace lo mismo para una API. Con **Client Credentials** y **Password Credentials** el token se pide solo en el primer paso. Un paso cuyo request usa **OAuth 2.0** comparte el token del request: si ya obtuviste uno en el request, el paso lo usa.
+
+## Dónde se guarda
+
+Una configuración para todos los workflows se guarda en `auth.yaml`, en la carpeta de la colección, bajo `apis`:
+
+```yaml title="auth.yaml"
+# Luvin: the authorization of the collection and of each API (no secrets: those are stored encrypted on each computer).
+kind: auth
+version: 13
+apis:
+  payments:
+    type: oauth2
+    grantType: client_credentials
+    accessTokenUrl: https://auth.example.test/oauth/token
+    clientId: "{{clientId}}"
+    clientSecret: "{{clientSecret}}"
+    credentialsIn: header
+    tokenIn: header
+    headerPrefix: Bearer
+```
+
+Lo demás va junto al archivo Arazzo, en `workflows/<nombre>.luvin.yaml`, bajo `auth` y el id del workflow:
+
+```yaml title="workflows/nuevo.luvin.yaml"
+# Luvin: the inputs, the cases, the authorization and the request of each step of nuevo.arazzo.yaml.
+kind: workflow
+version: 13
+id: 6b1f0c52-3a7e-8d41-9c2b-5e8a1d4f7c30
+auth:
+  miWorkflow:
+    noAuth:
+      - crearPedido
+    keep:
+      - crearPedido
+```
+
+| Clave | Qué guarda |
+|---|---|
+| `apis` | Lo elegido en **Solo este workflow**, por API. |
+| `noAuth` | Los pasos en **Ninguna**. Arazzo no puede decir que un paso va sin autorización. |
+| `steps` | Los pasos con un tipo propio, como **Basic Auth**. |
+| `keep` | Los pasos que dejaste como están con **Dejar así**. |
+
+Si renombras o mueves el archivo Arazzo en Luvin, su `.luvin.yaml` va con él. `auth.yaml` se escribe solo cuando configuras algo.
 
 ## Bueno saber
 
-- Con cualquier opción distinta de **Del contrato**, los pasos de esa API dejan de usar las credenciales del contrato.
-- Los casos que prueban una llamada *sin credenciales* siguen yendo sin autorización. Esperan el rechazo del primer paso protegido que no es el login.
-- Se aplica contra la API real. En [simulación](/es/test/simulation/) ninguna llamada sale de tu computadora.
-- Un secreto escrito tal cual no se escribe en `auth.yaml` ni en el `.luvin.yaml` del workflow: se guarda cifrado en tu equipo. Usa `{{clientSecret}}` para compartir la configuración.
+- La tarjeta de una API en **Del contrato** manda las credenciales del contrato solo a los pasos que caen en ella. Un paso que sigue a su request manda la autorización de su request, sin credenciales del ambiente.
+- El caso **Sin credenciales** de un paso sigue mandando ese paso sin autorización. Los anteriores llevan la suya. Mira [Casos](/es/test/cases/).
+- Se aplica contra la API real. En [simulación](/es/test/simulation/) ninguna llamada sale de tu equipo.
+- Un secreto escrito tal cual no va a `auth.yaml` ni al `.luvin.yaml` del workflow: se guarda cifrado en tu equipo. Usa `{{clientSecret}}` para compartir la configuración.
 
 ## Relacionado
 
+- [Autorización de un paso](/es/authorization/step/)
 - [Pasa el token del login a los pasos siguientes](/es/authorization/token-from-login/)
-- [OAuth 2.0](/es/authorization/oauth2/)
 - [Dónde se aplica la autorización](/es/authorization/where-it-applies/)
 - [Secretos](/es/authorization/secrets/)

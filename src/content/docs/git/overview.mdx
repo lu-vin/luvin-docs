@@ -1,13 +1,13 @@
 ---
 title: Git in Luvin
-description: Create or clone a collection's repository, see your branch at the top, and pull, commit and push without leaving Luvin, with the git on your computer.
+description: Create or clone a collection's repository, see your branch at the top left, and pull, commit and push without leaving Luvin, with the git on your computer.
 sidebar:
   order: 1
 ---
 
 import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Luvin has git built in: commit a workflow, push, pull your team's changes, switch branches and resolve conflicts without opening another app. Every change is explained in words («new step, receives `ability` from step 1»), not only as lines of YAML.
+Luvin has git built in: commit a workflow, push, pull your team's changes, switch branches, read the history and resolve conflicts without opening another app. Every change is explained in words («new step, receives `ability` from step 1»), not only as lines of YAML.
 
 Luvin uses **the git installed on your computer**, with your SSH keys and your credential manager. It stores no accounts or passwords.
 
@@ -30,52 +30,99 @@ Examples/
     └── requests/
 ```
 
-If the collection is already inside a bigger repository (for example, your API's), Luvin finds it and uses that one. The panel then shows only the collection's changes and says how many there are outside it.
+If the collection is already inside a bigger repository (for example, your API's), Luvin finds it and uses that one. The **Commit** window then shows only the collection's changes and says how many there are outside it.
 
 ## What you need
 
-- **git 2.30 or newer.** If it is not installed, the **Git** panel says so and links to how to install it.
+- **git 2.30 or newer.** If it is not installed, Luvin says so with **How to install git** and **Look again**. If it is older, it tells you which version you have.
 - To push and pull: access to the remote from your computer, the way you use it in the terminal (an SSH key or the credential manager). If git asks for a password, Luvin explains it in words instead of waiting.
 
-## Open the Git panel
+## Where git is in Luvin
 
-In the sidebar, click the branch icon, the last one at the top. The number on the icon is how many uncommitted changes the open collection has.
+Git lives in three places, and all three show the open collection:
 
-If the collection is not in git yet, the panel offers to create the repository or clone one:
+| Where | What you do there |
+|---|---|
+| **The branch widget**, at the top left, next to the workspace | See your branch, pull, commit and push, and open the branch menu. |
+| **The Commit window**, from the branch icon in the sidebar | Choose what goes in the commit, write the message, and keep or discard changes. See [Commit and push](/git/commit-and-push/). |
+| **The Git window**, at the bottom | **Log** with the history, branches, tags, stashes and remotes, and **Console** with the git commands Luvin ran. See [The Git window](/git/repository/). |
 
-![The Git panel of the Pokédex collection, not in git yet, with Create repository and Clone a repository](/media/en/git-no-repo.webp)
+The branch icon is the last one at the top of the sidebar. Its number is how many uncommitted changes the open collection has.
 
 ## Create a collection's repository
 
+If the collection is not in git yet, the **Commit** window offers to create the repository or clone one:
+
+![The Commit window of the Pokédex collection, not in git yet, with Create repository and Clone a repository](/media/en/git-no-repo.webp)
+
 <Steps>
 
-1. In the **Git** panel, click **Create repository…**. It is also at the top, left of the environment.
-2. Check the collection folder. The initial branch is `main`, and Luvin adds a `.gitignore` for system files such as `.DS_Store`.
-3. Leave **Make the first commit with everything** checked. Luvin first checks that no value looks like a secret.
-4. If you already have an empty repository on GitHub, GitLab or another server, type its address in **Remote**. Luvin adds it as `origin` and pushes the branch at the end.
+1. Click **Create repository…** in the **Commit** window. It is also in the branch widget, at the top left.
+2. Check the **Collection folder**. The **Initial branch** is `main`. Luvin adds a `.gitignore` for system files such as `.DS_Store`, and a `.gitattributes` that folds what Luvin updates (`.luvin/`) in pull requests on GitHub and GitLab.
+3. Choose whether to check **Make the first commit with everything**. It is unchecked: your files stay in **Unversioned**, and you choose what goes in the first commit. If you check it, Luvin first reviews that no value looks like a secret.
+4. If you already have an empty repository on GitHub, GitLab or another server, type its address in **Remote (optional)**. Luvin adds it as `origin`. The branch is pushed after your first commit.
 5. Click **Create repository**.
 
 </Steps>
 
-![The Create the «Pokédex» repository dialog: the folder, the main branch, the .gitignore, the reviewed first commit and an optional remote](/media/en/git-create.webp)
+![The Create the «Pokédex» repository dialog: the folder, the main branch, the .gitignore and the .gitattributes, the first commit unchecked and an optional remote](/media/en/git-create.webp)
+
+<Aside type="caution" title="A repository that asks git to run programs">
+If a repository's `.git/config` names programs git would run when reading the status, comparing or pushing, Luvin does not use git in it until you trust it. The branch widget shows **Review the repository**, and the **Commit** window explains which programs they are, with **Trust this repository**. If you do not know where the repository came from, review them first.
+</Aside>
 
 ## Clone a collection
 
-To work on a collection or a workspace that is already in a repository, clone it from the welcome screen, Home, the collections' **＋**, search (**⌘K**) or the **Git** panel's **⋯**. Luvin says what arrived, adds it to your workspace and shows which secrets are missing. See [Clone a repository](/git/clone/).
+To work on a collection or a workspace that is already in a repository, clone it from the welcome screen, Home, the collections' **＋**, search (**⌘K**) or the **⋯** of the **Commit** window. Luvin says what arrived, adds it to your workspace and shows which secrets are missing. See [Clone a repository](/git/clone/).
 
-## At the top: your branch, pull, commit and push
+## The branch widget
 
-At the top, left of the environment, you see the open collection's branch with what is left to push (↑) and to pull (↓), and three buttons:
+At the top left, next to the workspace, you see the open collection's branch with what is left to push (↑) and to pull (↓), and three buttons:
 
 | Button | Shortcut | What it does |
 |---|---|---|
-| **Pull changes** (↓) | **⌘T** (**Ctrl+T**) | Pulls what is new on the remote and combines it with your branch. If something clashes, it opens the conflict. |
-| **Commit** | **⌘⌥K** (**Ctrl+Alt+K**) | Opens the Commit panel with the cursor in the message. |
-| **Push** (↑) | **⌘⇧K** (**Ctrl+Shift+K**) | Shows the commits that go and pushes them. |
+| **Pull changes** (↓) | **⌘T** (**Ctrl+T**) | Shows what arrives and how it joins your commits, and pulls it. See [Pull](/git/commit-and-push/#pull). |
+| **Commit** | **⌘⌥K** (**Ctrl+Alt+K**) | Opens the **Commit** window with the cursor in the message. |
+| **Push** (↑) | **⌘⇧K** (**Ctrl+Shift+K**) | Shows the commits that go and their files, and pushes them. See [Push](/git/commit-and-push/#push). |
 
-Click the branch name to open the **branch menu**: search a branch, create one, see the recent, local and remote ones, and open the repository (**⌘9**). Each branch has its actions: checkout, new branch from there, and rebase yours onto it.
+During a rebase the widget reads `main · rebase`. If you checked out a commit instead of a branch, it reads **No branch** with the commit.
 
-![The branch menu open: search a branch, Pull, Commit, Push, New branch, Open the repository, and the recent and local branches with the actions of one](/media/en/git-branch-menu.webp)
+## The branch menu
+
+Click the branch name to open the branch menu:
+
+<Steps>
+
+1. At the top, **Search a branch** filters the list as you type.
+2. Below are **Pull changes…**, **Commit…**, **Push…**, **New branch from «main»…** and **Open the Git window** (**⌘9**).
+3. Then come the branches: **Recent**, **Local** (with what is left to push and pull, or «no longer on the remote») and **Remote**.
+4. Click a branch, or right-click it, to see its actions.
+
+</Steps>
+
+![The branch menu open: search a branch, Pull changes, Commit, Push, New branch, Open the Git window, and the recent and local branches with the actions of feature/battle-tests](/media/en/git-branch-menu.webp)
+
+The actions of a branch that is not yours:
+
+| Action | What it does |
+|---|---|
+| **Checkout** | Switches to that branch. A remote branch gets a local branch that follows it. |
+| **New branch from «feature/battle-tests»…** | Creates a branch from there and switches to it. Your uncommitted changes come with you. |
+| **Compare with «main»** | Opens in the Git window the commits and files that differ between the two branches. |
+| **See the differences with your files** | Shows what changes between that branch and your files as they are now. |
+| **Rebase «main» onto «feature/battle-tests»** | Puts your commits on top of that branch. See [Rebase](/git/rebase/). |
+| **Merge «feature/battle-tests» into «main»…** | Joins that branch into yours, after asking. If something clashes, it opens the [conflict](/git/conflicts/). |
+| **Push…**, **Rename…**, **Delete…** | Pushes, renames or deletes that branch. A remote branch has **Delete from the remote…**. |
+
+Your own branch has fewer actions: **Compare with** its remote branch if it has one, **Push…** and **Rename…**. If you delete a branch whose commits are in no other branch, Luvin asks again with **Delete anyway**.
+
+## The Git window
+
+When the open collection has a repository, a strip with **Git**, **Log**, **Console** and **⌘9** appears at the bottom. Click it, or press **⌘9** (**Ctrl+9**), to open the Git window. Drag its top edge to change the height, **Maximize** it, or **Hide (⌘9)** it. Luvin remembers whether it was open, its height and its tab. See [The Git window](/git/repository/).
+
+## Shortcuts
+
+**Preferences → Shortcuts** has a **Git** group with every shortcut on this page and the ones of the **Log** tab.
 
 <Aside type="tip" title="Before and after git, Luvin saves and reads again">
 Before pulling, switching branches, discarding or stashing, Luvin saves what you were typing. Afterwards it reads the collection again from disk. A request you just created is not lost even if you pull a second later.
@@ -86,6 +133,6 @@ Before pulling, switching branches, discarding or stashing, Luvin saves what you
 <CardGrid>
   <LinkCard title="Commit and push" href="/git/commit-and-push/" />
   <LinkCard title="See changes in words" href="/git/changes/" />
-  <LinkCard title="The Repository tab" href="/git/repository/" />
+  <LinkCard title="The Git window" href="/git/repository/" />
   <LinkCard title="Step-by-step conflicts" href="/git/conflicts/" />
 </CardGrid>

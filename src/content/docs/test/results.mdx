@@ -22,8 +22,8 @@ After a run of **Pokemon card** in **Simulation**, the results show a summary an
 The happy path works and every check went as expected.
 · Everything ran in simulation: Luvin answered from the contract's examples and didn't call your API.
 
-● Happy path                                   Passed   Sim
-● getPokemon responds 404 → pokemonNotFound    Passed   Sim
+● Whole workflow    Passed   Sim
+● Responds 404      Passed   Sim
 ```
 
 The dot has the color of the verdict. **Sim** marks a simulated case: in **Simulation** every case has it. Against **Real API**, only the 404 case has it, because it simulates the error on purpose. Click a row to see its steps on the right.
@@ -61,7 +61,7 @@ Drag the border between the workflow and the results to resize them.
 
 Each workflow keeps the results of its last run. A new run of that workflow replaces them.
 
-A route probe and a partial run (only, up to or from a step) add one more case to the list, with ▷ at the start of its name, for example **▷ Probe: 404 → pokemonNotFound** or **▷ Only step 2 · Happy path**. The other cases keep their results, and these runs are not saved in the history. See [Probe routes and coverage](/test/probe-routes/) and [Debug a workflow](/test/debug/).
+A route probe and a partial run (only, up to or from a step) add one more case to the list, with ▷ at the start of its name, for example **▷ Probe: 404 → pokemonNotFound** or **▷ Only step 2 · Whole workflow**. The other cases keep their results, and these runs are not saved in the history. See [Probe routes and coverage](/test/probe-routes/) and [Debug a workflow](/test/debug/).
 
 ## The summary
 
@@ -87,11 +87,13 @@ If the API could not be reached, a panel titled **Could not reach the API** expl
 
 ## The case list
 
-The list on the left has one row per case, with a dot in the color of its verdict. **Sim** marks a simulated case.
+The list on the left has one row per case, with a dot in the color of its verdict. Under the name, the step the case checks, for example *step 2 · Create an order*. **Sim** marks a simulated case.
 
 - Click a case to see its detail on the right.
 - With more than three cases, filters appear above the list: **All**, **Failed**, **Warnings**, **Inconclusive** and **Passed**, each with its count.
 - During a run, the detail follows the case that is running until you click another one.
+
+The **Cases** tab also shows the last result of each case, on its own line, with **See in the result** to open its detail here. See [Results in the list](/test/cases/#results-in-the-list).
 
 ## Verdicts
 
@@ -112,10 +114,10 @@ A happy path can pass with steps that have warnings, for example a response that
 
 | Verdict | Case | Result |
 |---|---|---|
-| **Passed** | `getProduct responds 404 → productNotFound` (simulated) | *With response 404, "getProduct" triggered "productNotFound" (end), as expected.* |
+| **Passed** | **Responds 404** of `getProduct` (simulated) | *With response 404, "getProduct" triggered "productNotFound" (end), as expected.* |
 | **Failed** | **Without credentials** | *"createOrder" accepted the request (201) when it should have rejected it with 401 or 403.* |
-| **Warning** | **"quantity" with text instead of a number** | *"createOrder" accepted the request (201) when it should have rejected it with 400 or 422.* |
-| **Inconclusive** | **Order an unknown product**, a custom data case that checks `createOrder` | *No response was reached for "createOrder": the workflow stopped at "getProduct" (…).* |
+| **Warning** | **«quantity» with text instead of a number** | *"createOrder" accepted the request (201) when it should have rejected it with 400 or 422.* |
+| **Inconclusive** | **Order an unknown product**, a custom case that checks `createOrder` | *No response was reached for "createOrder": the workflow stopped at "getProduct" (…).* |
 
 ![The Failed case Without credentials: both steps Succeeded, and createOrder Did not respond what the case expects](/media/en/test-verdict-failed.webp)
 

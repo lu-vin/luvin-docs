@@ -8,8 +8,8 @@ export default (ctx) => {
 
   // Textos de la interfaz que las escenas buscan (los mismos de src/i18n/locales/{en,es}/ui.ts).
   const L = ES
-    ? { vars: 'Variables', checks: 'Comprobaciones', addVar: 'Variable', addCheck: 'Comprobación', gt: 'es mayor que', home: 'Inicio', quickTime: 'tarda menos de 1 s', toArazzo: 'Pasar a la expresión de Arazzo' }
-    : { vars: 'Variables', checks: 'Checks', addVar: 'Variable', addCheck: 'Check', gt: 'is greater than', home: 'Home', quickTime: 'takes less than 1 s', toArazzo: 'Switch to the Arazzo expression' }
+    ? { addVar: 'Variable', addCheck: 'Comprobación', gt: 'es mayor que', home: 'Inicio', quickTime: 'tarda menos de 1 s', toArazzo: 'Pasar a la expresión de Arazzo' }
+    : { addVar: 'Variable', addCheck: 'Check', gt: 'is greater than', home: 'Home', quickTime: 'takes less than 1 s', toArazzo: 'Switch to the Arazzo expression' }
 
   /** Escribe la expresión de una fila y cierra su lista «De la última respuesta» (se abre al enfocar). */
   async function fillExpr(row, expr) {
@@ -44,8 +44,8 @@ export default (ctx) => {
   }
   const hideOptions = (page) => page.evaluate(() => document.getElementById('demo-select')?.remove())
 
-  /** Una pestaña del request (no la de la respuesta, que en español se llama igual). */
-  const reqTab = (page, label) => page.locator('.rq-req-tabs [role="tab"]', { hasText: label }).first()
+  /** Una pestaña del request por su id (vars: «Guardar de la respuesta», asserts: «Comprobaciones»), no la de la respuesta. */
+  const reqTab = (page, id) => page.locator(`.rq-req-tabs [role="tab"][data-tab="${id}"]`).first()
 
   async function send(page) {
     await page.locator('.rq-send').click()
@@ -84,7 +84,7 @@ export default (ctx) => {
       await send(page)
 
       // Variables: el SKU del primer producto, para los requests siguientes.
-      await reqTab(page, L.vars).click()
+      await reqTab(page, 'vars').click()
       await page.locator('.checks-add button', { hasText: L.addVar }).first().click()
       const v = page.locator('.checks-row').last()
       await v.locator('.checks-name').fill('firstSku')
@@ -114,7 +114,7 @@ export default (ctx) => {
       await tallRequest(page, -120)
 
       // Comprobaciones: status, cantidad, tiempo y una que no se cumple (el stock del primero es 40).
-      await reqTab(page, L.checks).click()
+      await reqTab(page, 'asserts').click()
       // Una fila nueva empieza como «$statusCode es igual a 200».
       await page.locator('.checks-add button', { hasText: L.addCheck }).first().click()
       const addRow = async (expr, op, value) => {
@@ -149,8 +149,8 @@ export default (ctx) => {
       await shot(page, 'response-checks-tab')
       await tallRequest(page, 330)
 
-      // El valor de la variable después de enviar: "Guardadas ahora" en la pestaña Variables.
-      await reqTab(page, L.vars).click()
+      // El valor de la variable después de enviar: "Guardadas ahora" en la pestaña «Guardar de la respuesta».
+      await reqTab(page, 'vars').click()
       await settle(page, 500)
       await shot(page, 'request-vars-runtime')
       await ctx.done()
