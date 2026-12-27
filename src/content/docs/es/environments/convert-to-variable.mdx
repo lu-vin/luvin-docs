@@ -1,0 +1,203 @@
+---
+title: Convertir un dato en una variable
+description: Haz clic derecho en un dato de un request, una respuesta o un paso de un workflow y conviértelo en una {{variable}}, con el nombre y el lugar sugeridos, en todos los requests o pasos que tienen el mismo dato, y se deshace de una vez.
+sidebar:
+  order: 6
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Escribiste a mano el mismo servidor, token o cliente en varios requests. Elígelo, haz clic derecho y elige **Convertir en variable…**: Luvin sugiere un nombre y dónde guardarla, ofrece los otros requests que tienen el mismo dato y los cambia todos de una vez. Desde una respuesta, **Guardar como variable…** guarda un dato que devolvió la API. En un workflow, un valor fijo pasa a ser un input y un dato de la respuesta de un paso pasa a ser un output.
+
+<video controls muted playsinline preload="metadata" poster="/media/es/convert-variable.webp" src="/media/es/convert-variable.mp4"></video>
+
+## Ejemplo: el servidor de cuatro requests
+
+La carpeta **Tienda** tiene cuatro requests escritos contra el mismo servidor local: **Listar productos**, **Ver producto**, **Crear pedido** y **Cancelar pedido**. Cada uno tiene `http://127.0.0.1:18080` escrito en su URL.
+
+<Steps>
+
+1. Abre **Listar productos** y elige el principio de su URL, `http://127.0.0.1:18080`.
+2. Haz clic derecho sobre lo elegido. El menú muestra **Cortar**, **Copiar**, **Pegar** y **Seleccionar todo**, y debajo **Convertir en variable…**.
+
+   ![El menú del clic derecho en la URL de Listar productos: Cortar, Copiar, Pegar y Seleccionar todo, y debajo de una línea, Convertir en variable…](/media/es/convert-menu.webp)
+
+3. Elige **Convertir en variable…**. Se abre una tarjeta con el dato arriba.
+   - **Nombre** dice `baseUrl`, y debajo *Sugerido: es el principio de la URL.*
+   - En **Dónde guardarla** está elegido **Ambiente de la colección (local)**, con la razón *cambia entre ambientes*.
+   - *Usarla también en **3 requests** de «Shop» que empiezan igual.* está marcado. Haz clic en **Ver cuáles** para verlos, cada uno con su método y **URL**, el lugar donde tiene el dato.
+   - **Quedará** muestra cómo queda el campo: `{{baseUrl}}/products`.
+
+   ![La tarjeta Convertir en variable de http://127.0.0.1:18080: el nombre baseUrl, Ambiente de la colección (local) elegido porque cambia entre ambientes, Usarla también en 3 requests de Shop que empiezan igual con la lista abierta (Cancelar pedido, Crear pedido, Ver producto) y Quedará baseUrl/products](/media/es/convert-card.webp)
+
+4. Haz clic en **Convertir**. Los cuatro requests empiezan ahora con `{{baseUrl}}`, el ambiente `local` tiene `baseUrl` y un aviso arriba dice ***baseUrl** quedó en el ambiente «local» y ahora la usan 4 requests de «Shop».*
+
+   ![El aviso baseUrl quedó en el ambiente local y ahora la usan 4 requests de Shop, con Deshacer ⌘Z y Abrir el ambiente; la URL de Listar productos dice ahora baseUrl/products](/media/es/convert-done.webp)
+
+</Steps>
+
+Para que los cuatro requests vayan a otro servidor, cambia `baseUrl` una sola vez en otro ambiente. Mira [Crear, renombrar, colorear y eliminar](/es/environments/manage/).
+
+## Dónde aparece
+
+La opción está en el menú del clic derecho. En un campo que se puede editar, va después de **Cortar**, **Copiar**, **Pegar** y **Seleccionar todo**:
+
+| Dónde | Opción |
+|---|---|
+| Un request: la URL, los query params, las variables de ruta, los headers, todos los campos de la pestaña **Autorización**, el body y las filas de un body de formulario | **Convertir en variable…** |
+| Una respuesta: el body (**Pretty**, **Raw** y el árbol de **Preview**), los **Headers** y las **Cookies** | **Guardar como variable…** |
+| Un paso de un workflow: un valor fijo en el panel del paso, y el body cuando lo editas como JSON | **Convertir en variable…** |
+| La respuesta de un paso, después de ejecutarlo | **Guardar como variable…** |
+
+No se ofrece en el historial, el runner, los ejemplos guardados ni el request enviado, que son el registro de lo que pasó. Un dato que ya es una `{{variable}}`, o una expresión de Arazzo como `$inputs.customer` o `$steps.login.outputs.token`, tampoco la ofrece.
+
+### Qué toma
+
+- **Lo que elegiste**, sin los espacios de alrededor. También sirve una parte de un campo: en `Bearer tok-7Hq2v8Kd`, elige solo el token y el campo queda `Bearer {{token}}`.
+- **Sin nada elegido:** el campo entero. En un body JSON, el valor bajo el cursor: haz clic derecho sobre `"Ana"` en `{"customer": "Ana"}` y toma `Ana`, el valor de `customer`.
+- Lo elegido que pasa de un valor del JSON a otro, o que corta una `{{variable}}` por la mitad, no ofrece nada.
+
+## La tarjeta
+
+| Parte | Qué hace |
+|---|---|
+| **Nombre** | El nombre sugerido, listo para cambiarlo. Debajo, por qué se sugirió. |
+| **Dónde guardarla** | Los lugares donde puede vivir la variable, con el sugerido elegido y su razón a la derecha. |
+| Una nota | Si eliges un secreto, cómo se guarda. Desde un paso, qué pasa con el input. |
+| **Usarla también en…** | Los otros requests o pasos con el mismo dato, marcados. **Ver cuáles** abre la lista: desmarca uno para dejarlo como está. |
+| **Quedará** | Cómo queda el campo. |
+| **Cancelar** y **Convertir** | **Convertir** queda en gris mientras el nombre tenga un problema, y la razón sale debajo del nombre. |
+
+### El nombre sugerido
+
+| El dato es… | Nombre | La tarjeta dice |
+|---|---|---|
+| El principio de una URL (el servidor y la parte fija del camino) | `baseUrl` | *Sugerido: es el principio de la URL.* |
+| El valor de un header | El nombre del header sin `X-`, en camelCase: `X-Tenant-Id` → `tenantId` | *Sugerido: es el nombre del header.* |
+| El token del header `Authorization` | `token` | *Sugerido: es el token del header Authorization.* |
+| Una cookie de un header `Cookie` | El nombre de la cookie | *Sugerido: es el nombre de la cookie.* |
+| Un query param o una variable de ruta | El nombre del param | *Sugerido: es el nombre del param.* |
+| Un campo de la pestaña **Autorización** | El nombre del campo; `apiKey` para el valor de una API key | *Sugerido: es el campo de la autorización.* |
+| Un campo de un body JSON o de un formulario | El nombre del campo: `items/0/sku` → `sku` | *Sugerido: es el nombre del campo.* |
+
+El nombre sigue la misma regla que **→ input** en los workflows: letras, números, `_`, `.` y `-`, y empieza con una letra o `_`.
+
+### El lugar sugerido
+
+Los lugares son los cuatro niveles de una variable: **Ambiente de la colección (…)**, **Secreto en el ambiente (…)**, **Colección**, **Este request**, y el ambiente global cuando hay uno activo. Mira [Dónde vive una variable](/es/environments/variable-levels/).
+
+| Cuándo | Sugerido | Razón en la tarjeta |
+|---|---|---|
+| El dato parece una credencial: un campo de la pestaña **Autorización**, un header o campo que se llama como `token`, `password`, `apiKey` o `secret`, o un valor con forma de token | **Secreto en el ambiente (…)** | *parece una credencial* |
+| Es el principio de una URL | **Ambiente de la colección (…)** | *cambia entre ambientes* |
+| Otros requests de la colección tienen el mismo dato | **Colección** | *la usan N requests* |
+| Cualquier otro dato de un request | **Este request** | |
+
+Con un secreto, la tarjeta dice: *Como secreto, el valor queda cifrado en este equipo: no se escribe en los archivos de la colección ni llega a git. Quien clone la colección pone el suyo.* Mira [Variables y secretos](/es/environments/variables-and-secrets/).
+
+![La tarjeta del token del header Authorization de Crear pedido: el nombre token, Secreto en el ambiente (local) elegido porque parece una credencial, la nota de cómo se guarda un secreto y Quedará Authorization: Bearer token](/media/es/convert-secret.webp)
+
+### Cuando el nombre tiene un problema
+
+| Situación | Qué hace la tarjeta |
+|---|---|
+| El nombre está vacío | *Escribe un nombre.* y **Convertir** queda en gris. |
+| El nombre tiene un carácter que no se permite | *Un nombre empieza con una letra o _ y sigue con letras, números, _, . o -.* |
+| El nombre ya existe en ese lugar con otro valor | *«nombre» ya existe en el ambiente «local» con otro valor (…). Elige otro nombre.* No se pisa nada. |
+| El nombre existe en otro nivel | Una nota: *Tapa a «nombre» de … en este request.*, o *«nombre» de … la tapa en este request.* Igual puedes convertir. |
+| Ya existe una variable con este mismo valor | La tarjeta dice que `nombre` ya existe *con este mismo valor* en ese lugar, y ofrece **Usar `{{nombre}}`**, que solo reemplaza el texto, o **Crear otra con otro nombre**. |
+
+### El mismo dato en otros requests
+
+Luvin busca en los requests de la misma colección el mismo texto en el mismo lugar: el mismo servidor al principio de la URL, el mismo header con el mismo valor, el mismo campo del body. Un request que ya usa una `{{variable}}` ahí queda fuera, y los bodies XML o de texto no se buscan.
+
+Todo cambia en un solo movimiento: la variable, el request donde estabas y los requests marcados.
+
+## Deshacerlo
+
+El aviso queda arriba con **Deshacer ⌘Z** y un botón para abrir el lugar: **Abrir el ambiente** o **Abrir la colección**.
+
+- **Deshacer ⌘Z** en el aviso, o **⌘Z** (**Ctrl+Z**) cuando el foco no está en un campo de texto, deshace todo de una vez: la variable, y cada request vuelve a lo que tenía.
+- Dentro de un campo de texto, **⌘Z** deshace lo que escribiste, como siempre.
+
+## Desde una respuesta
+
+En una respuesta, la opción es **Guardar como variable…**. Primero envía el request y después haz clic derecho en un valor de su body, un header o una cookie.
+
+La tarjeta pregunta **Cuándo**:
+
+| Opción | Qué hace |
+|---|---|
+| **Cada vez que se envíe** (*siempre el valor nuevo*) | Agrega una fila a la pestaña **Guardar de la respuesta** del request, como `sku ← $response.body#/items/0/sku`. El valor de esta respuesta queda guardado ya, y cada vez que envías el request se actualiza. La tarjeta dice: *Queda en el ambiente «local» como valor de este equipo: no se escribe en los archivos. Cada vez que envíes «Listar productos», se actualiza.* |
+| **Solo este valor** (*queda fijo*) | Crea la variable con este valor, en el lugar que elijas, como desde un request. |
+
+Con **Cada vez que se envíe**, Luvin también busca los requests que mandan un campo, header, param o cookie con el mismo nombre y un valor escrito a mano, y los ofrece: *Usarla en los **2 requests** que mandan sku con un valor escrito a mano: Crear pedido y Ver producto.*
+
+![La tarjeta Guardar como variable de SKU-100 en la respuesta de Listar productos: el nombre sku, Cada vez que se envíe elegido, Se agrega a Guardar de la respuesta: sku ← $response.body#/items/0/sku, la nota de dónde queda y Usarla en los 2 requests que mandan sku con un valor escrito a mano: Crear pedido y Ver producto](/media/es/convert-response.webp)
+
+Algunos casos:
+
+- Si una fila de **Guardar de la respuesta** ya guarda ese dato, la tarjeta usa su nombre: *Ya hay una fila en «Guardar de la respuesta» que guarda este dato: se usa esa.*
+- Una cookie: Luvin ya guarda las cookies y las envía solo al mismo servidor, y la tarjeta lo dice. Guárdala como variable solo si la necesitas en otro lugar. Mira [Cookies y ejemplos guardados](/es/requests/cookies-and-examples/).
+- Una cookie, un body que no es JSON o solo una parte de un valor: no hay un campo que leer en el próximo envío, así que la tarjeta no tiene **Cuándo** y funciona como **Solo este valor**.
+
+Las filas de **Guardar de la respuesta**, su **Cuándo** y su candado se explican en [Guarda valores de una respuesta](/es/requests/save-variables/).
+
+## En un workflow
+
+### Un valor fijo pasa a ser un input
+
+Un paso que manda un valor fijo, como `customer: Ana`, manda siempre lo mismo. Conviértelo en un input y los casos lo pueden variar.
+
+<Steps>
+
+1. Abre el workflow en **Diseño** y haz clic en el paso para abrir su panel.
+2. Haz clic derecho sobre el valor fijo y elige **Convertir en variable…**.
+3. Está elegido **Input del workflow**, con la razón *cambia en cada caso*. La nota dice: *«Ana» queda como valor por defecto del input: el workflow sigue igual y los casos lo pueden variar.*
+4. Si otros pasos mandan el mismo campo con el mismo valor, la tarjeta los ofrece: *Usarla también en el **paso 3**, que tiene el mismo dato: `customer: Ana`.*
+5. **Quedará** muestra `customer: $inputs.customer`. Haz clic en **Convertir**.
+
+</Steps>
+
+El aviso dice ***customer** es un input del workflow, con «Ana» por defecto. Lo usan los pasos 2 y 3, y los casos pueden variarlo.* y ofrece **Ver los inputs**. Hace exactamente lo mismo que **→ input** en el lienzo: el mismo input, con el mismo valor por defecto. Mira [Convertir un valor fijo en input](/es/design/parameters-and-body/#convertir-un-valor-fijo-en-input).
+
+![La tarjeta Convertir en variable de Ana en el paso Crear pedido: el nombre customer, Input del workflow elegido porque cambia en cada caso, la nota del valor por defecto, Usarla también en el paso 3, que tiene el mismo dato: customer: Ana, y Quedará customer: $inputs.customer](/media/es/convert-step.webp)
+
+**Input del workflow** sale en gris, con la razón, cuando:
+
+- elegiste solo una parte del valor: *un input reemplaza el valor entero*. Elige un ambiente o la colección, y el paso queda con `{{nombre}}` en esa parte;
+- el valor parece una credencial: *su valor por defecto quedaría escrito en el Arazzo*. La tarjeta sugiere un secreto.
+
+Los lugares de un paso son **Input del workflow**, el ambiente, un secreto en el ambiente, la colección y el ambiente global. **Este request** no se ofrece: un paso no es un request.
+
+En un body que editas con **Editar como JSON**, haz clic derecho sobre el valor de un campo: la tarjeta es la misma que la del valor fijo de ese campo.
+
+![El aviso customer es un input del workflow, con Ana por defecto. Lo usan los pasos 2 y 3, y los casos pueden variarlo, con Ver los inputs](/media/es/convert-step-done.webp)
+
+### Un dato de la respuesta de un paso pasa a ser un output
+
+Después de una ejecución, abre la pestaña **Respuesta** de un paso, haz clic derecho en un valor de su body JSON y elige **Guardar como variable…**.
+
+| Opción | Qué hace |
+|---|---|
+| **Para los pasos siguientes** (*el de cada ejecución*) | Agrega un output al paso, como `itemsSku ← $response.body#/items/0/sku`, y los pasos de después que mandan a mano un campo con ese nombre lo leen: *Usarla en los **pasos 2 y 3**, que mandan sku con un valor escrito a mano.* **Quedará en los pasos 2 y 3** muestra `sku: $steps.listProducts.outputs.itemsSku`. |
+| **Solo este valor** (*queda fijo*) | Crea una `{{variable}}` con el valor de esta ejecución, en el lugar que elijas, y ofrece los pasos de después que mandan ese mismo valor. |
+
+El nombre sugerido sale del camino del campo. Si el paso ya tiene un output con esa expresión, la tarjeta dice *El paso ya tiene un output con este dato: se usa ese.* El aviso ofrece **Ver el paso 1**. Mira [Conectar datos entre pasos](/es/design/wire-data/).
+
+![La tarjeta Guardar como variable de SKU-100 en la respuesta del paso Listar productos: el nombre itemsSku, Para los pasos siguientes elegido, Se agrega a los outputs de este paso: itemsSku ← $response.body#/items/0/sku, y Usarla en los pasos 2 y 3, que mandan sku con un valor escrito a mano](/media/es/convert-step-output.webp)
+
+En un paso, el cambio va al archivo Arazzo en un solo movimiento, y **⌘Z**, el **Deshacer** del aviso o el botón de deshacer del lienzo lo revierten.
+
+<Aside type="note" title="Las mismas reglas en todas partes">
+El nombre, el lugar y qué otros requests o pasos tienen el mismo dato siguen las mismas reglas en un request, una respuesta y un paso de un workflow. Un header que conviertes en variable en un request se encuentra igual en un paso.
+</Aside>
+
+## Relacionado
+
+<CardGrid>
+  <LinkCard title="Usar variables" href="/es/environments/use-variables/" />
+  <LinkCard title="Dónde vive una variable" href="/es/environments/variable-levels/" />
+  <LinkCard title="Guarda valores de una respuesta" href="/es/requests/save-variables/" />
+  <LinkCard title="Inputs" href="/es/test/inputs/" />
+</CardGrid>

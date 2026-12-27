@@ -38,6 +38,10 @@ Si el login responde `401`, `{{token}}` conserva el valor que tenía, y **Variab
 
 ![La pestaña Variables de Log in: la fila token ← $response.body#/accessToken, con Si responde 200 en la columna Cuándo y el candado encendido, y la nota Para el token del login no hace falta un script](/media/es/request-vars-token.webp)
 
+<Aside type="tip" title="Desde la misma respuesta">
+Haz clic derecho en un valor del body de la respuesta, un header o una cookie y elige **Guardar como variable…**: con **Cada vez que se envíe**, Luvin agrega la fila por ti y ofrece los requests que mandan ese dato a mano. Mira [Convertir un dato en una variable](/es/environments/convert-to-variable/#desde-una-respuesta).
+</Aside>
+
 ## La fila, campo por campo
 
 Cada fila de la pestaña **Variables** se lee de izquierda a derecha:
