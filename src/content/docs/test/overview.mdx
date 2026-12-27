@@ -9,7 +9,7 @@ import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components'
 
 Testing a workflow means running its chain of calls with given data and checking that each step answers what it should. Luvin writes the test plan for you: from the contracts and the design it generates the **cases**, runs them against the real API or in simulation, and gives each one a verdict with its reason. You decide the data, choose where to run and read the results.
 
-This video is the whole loop with the Pokédex example, which needs no account or credentials.
+This video is the whole loop with the [Pokédex workflows](/recipes/pokedex/), which need no account or credentials.
 
 <video controls muted playsinline preload="metadata" poster="/media/en/test-loop.webp" src="/media/en/test-loop.mp4"></video>
 
@@ -21,7 +21,7 @@ This video is the whole loop with the Pokédex example, which needs no account o
 
    ![The Inputs tab of a shop workflow: three required inputs, one of them a generator, and an optional input with options](/media/en/test-inputs-types.webp)
 
-2. **Cases.** One run of the workflow with given inputs and an expected result. Luvin generates them in groups: the **Happy path**, **Data validation**, **Security** and **Cases by response**. You add your own in **Custom data cases**. See [Cases](/test/cases/).
+2. **Cases.** One run of the workflow with given inputs and an expected result. Luvin generates them in groups: the **Happy path**, **Data validation**, **Security** and **Cases by response**. You add your own in **Custom cases**. See [Cases](/test/cases/).
 
    ![The Cases tab: the line that says what Run will do, and the cases in their groups](/media/en/test-case-groups.webp)
 
@@ -57,7 +57,7 @@ Every verdict, with screenshots, is in [What to test, case by case](/test/what-t
 | Sends requests | Yes, to the environment you choose | No |
 | Needs credentials and a running API | Yes | No |
 | Proves | That the API behaves as the workflow expects | That the workflow is consistent with its contracts |
-| Runs **Data validation**, **Security** and **Custom data cases** | Yes | No, they show **Will not run** |
+| Runs **Data validation** and **Security** cases, and custom cases | Yes | No, they say **Won't run:** with the reason. A custom case that changes what a step sends runs, and ends **Inconclusive** |
 | Good for | Trusting the workflow before release | Designing, error paths, demos, working offline |
 
 A common way to work: design with **Simulation** until the chain is right, then switch to **Real API** before you trust it.
@@ -76,7 +76,7 @@ Open the [Overview tab](/test/overview-tab/) first. It shows the errors in the d
 | Set the starting values | [Inputs](/test/inputs/) |
 | Understand the generated cases | [Cases](/test/cases/) |
 | Change, add or omit data in one case | [Adjust a case](/test/adjust-cases/) |
-| Test a situation of my own | [Custom data cases](/test/custom-cases/) |
+| Test a situation of my own | [Custom cases](/test/custom-cases/) |
 | Run, run one case, stop a run | [Run](/test/run/) |
 | Run without calling the API | [Simulation](/test/simulation/) |
 | See the run on the diagram, and compare it with the previous one | [Results on the canvas](/test/run-on-canvas/) |

@@ -1,66 +1,165 @@
 ---
 title: Probar una operación
-description: Cómo llamar a una sola operación de un contrato, desde la vista del contrato o desde un paso, con el servidor y la autorización del ambiente activo, y dónde aparece la llamada en Dev Tools.
+description: Cómo llamar a una sola operación de un contrato, desde la vista del contrato o desde un paso, con el servidor y la autorización de un ambiente, cómo usar el token que trae una respuesta, y dónde aparece la llamada en Dev Tools.
 sidebar:
   order: 7
 ---
 
 import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-No necesitas un workflow para comprobar una operación. Luvin te deja llamar a una sola operación de un contrato, con los datos que escribas, y muestra si la respuesta cumple el contrato. Úsalo para ver que una API está arriba, para saber qué responde o para preparar los datos de un workflow.
+No necesitas un workflow para comprobar una operación. Luvin te deja llamar a una sola operación de un contrato, con los datos que escribas, y te dice si la respuesta es una de las que describe el contrato. Úsalo para ver que una API está arriba, para saber qué responde o para conseguir el token que piden las demás operaciones.
 
 Hay dos formas: **Probar** en la vista del contrato, y **Probar sola** en un paso de un workflow.
 
-## Ejemplo: llama a `getPokemon` por separado
+## Ejemplo: entrar y después crear un pedido
 
-Con el contrato de la PokéAPI y el ambiente `local`:
+El contrato `orders` tiene dos autorizaciones: **Basic** para `POST /login`, y **Token** (un token bearer) para las otras tres operaciones. El token es lo que devuelve `POST /login`.
 
-| Haces | Luvin hace |
+| Tú haces | Luvin hace |
 |---|---|
-| Expandes `GET /pokemon/{idOrName}`, haces clic en **Probar**, escribes `pikachu` en `idOrName` y haces clic en **Enviar** | Envía `GET https://pokeapi.co/api/v2/pokemon/pikachu` al servidor elegido en **Servidor** |
-| Lees la respuesta bajo la operación | Muestra el status `200` y el body JSON |
-| Abres **Dev Tools**, **Network** | Registra la llamada: **Caso** *Try it out*, **Paso** `/api/v2/pokemon/pikachu`, con la etiqueta **Swagger UI** |
+| Abres el contrato. En **Probar con**, haces clic en **Autorizar** y escribes el usuario y la clave de **Basic** | Los manda solo con **Entrar**. La fila **Token** sigue diciendo *Sin valor en «local»*. |
+| Abres **Entrar**, haces clic en **Probar** y después en **Enviar** | Muestra **Respondió** `200` y *Trae un token en `access_token`: es el que pide **Token***. |
+| Haces clic en **Usarlo para probar** | Las 3 operaciones que piden **Token** lo mandan desde ahora, mientras Luvin esté abierto. |
+| Abres **Crear pedido**, haces clic en **Probar** y después en **Enviar** | La llamada sale con el token. La respuesta se revisa contra el contrato. |
 
-## Probarla desde el contrato
+Nada de esto se escribe en un archivo, salvo que elijas **Guardar en «local»**.
+
+## Probar con: el servidor y la autorización
+
+La tarjeta **Probar con** está bajo el encabezado del contrato. Todo lo que manda **Probar** sale de aquí, para todas las operaciones del contrato.
+
+![La tarjeta Probar con del contrato orders: el servidor del ambiente local, y la tabla Autorización con Basic, el que escribiste aquí, para Solo Entrar, y Token, sin valor en local, para las otras 3. Debajo: El token sale de la respuesta de Entrar](/media/es/contract-try-with.webp)
+
+### Servidor
+
+La lista tiene una entrada por cada ambiente que tiene URL para el contrato, con la etiqueta *Ambiente «local»*, y después los servidores del contrato, con su descripción o *Del contrato*. El ambiente activo va primero.
+
+- Elegir otro ambiente solo cambia **Probar**. El tooltip dice *Probar usa la URL y la autorización de «dev». Tus workflows siguen en «local».* La URL y la autorización salen siempre del mismo ambiente.
+- Un servidor del contrato toma los valores por defecto de sus variables. Si a su URL todavía le queda una `{variable}`, no aparece, y tampoco uno con la misma URL que una entrada de arriba.
+- Con una sola opción, la lista no se abre. Sin ninguna, dice **Sin servidor** y **Enviar** no se puede pulsar: pon la URL en el ambiente (mira [Servidores y credenciales](/es/contracts/servers-and-credentials/)).
+- En un contrato Swagger 2.0, una nota dice *Sale de host, basePath y schemes del contrato.*
+
+### Autorización
+
+Bajo **Autorización**, una tabla lista las autorizaciones que declara el contrato (sus `securitySchemes`). Un contrato que no declara ninguna dice **No pide autorización**.
+
+| Columna | Qué muestra |
+|---|---|
+| **Cuál** | El tipo de autorización, con un candado: **API Key**, **Token** (un token bearer), **Basic**, **Digest**, **OAuth 2.0**, **OpenID Connect** o **Certificado de cliente** (mutual TLS). |
+| **Dónde va** | Dónde va el valor al enviar, por ejemplo `Header Authorization: Bearer …`, o `Cookie session`. |
+| **Valor** | De dónde sale el valor. Mira la tabla de abajo. |
+| **Para** | Qué operaciones la usan: **Todas**, **Solo Entrar** o **Las otras 3**. |
+
+| La columna Valor dice | Significa |
+|---|---|
+| *`{{token}}` de «local»*, o *Usuario y contraseña de «local»* | **Probar** manda el valor que tiene el ambiente para ella. |
+| **El que escribiste aquí** | Escribiste un valor en **Autorizar**. |
+| **de la respuesta de «Entrar»** | Elegiste **Usarlo para probar** en la respuesta de esa operación. |
+| **Token vigente** · *vence en 12 min* | Un token OAuth 2.0 que Luvin ya consiguió. |
+| **Luvin pide el token al enviar** | OAuth 2.0 con lo que necesita para pedir el token solo. |
+| **Falta entrar** | OAuth 2.0 con el flujo authorization code, u OpenID Connect: entra en **Autorizar**. |
+| *Usuario y contraseña de «local» · va como Digest* | Digest: Luvin responde al desafío del servidor. |
+| **Certificado «nombre» de Preferencias**, **El de Preferencias para este servidor** o **Falta configurarlo en Preferencias** | Certificado de cliente: el de ese servidor, o ninguno todavía. |
+| **Sin valor en «local»** | No hay nada que mandar. La API probablemente responderá 401. |
+
+Cuando una operación del contrato devuelve el token que pide otra autorización, una línea bajo la tabla lo dice: *El token sale de la respuesta de **Entrar**.* **Probar «Entrar»** abre esa operación para probarla.
+
+Al bajar, una línea queda fija arriba con el mismo resumen: *Probar con*, el servidor y su URL, y cada autorización con ✓ o **falta el valor**. **Cambiar** te lleva de vuelta a la tarjeta.
+
+### Autorizar
+
+Haz clic en **Autorizar** para poner los valores. El diálogo es **Autorización para probar** y dice: *La que pide el contrato, para «local». Se mantiene mientras Luvin esté abierto, en todas las pestañas; no se escribe en ningún archivo.*
+
+![El diálogo Autorización para probar del contrato orders: Basic con el usuario ana.rojas y la clave tapada, y la autorización Token debajo](/media/es/contract-try-authorize.webp)
+
+Cada autorización pide lo que necesita su tipo:
+
+| Tipo | Qué completas |
+|---|---|
+| **API Key** | El valor. En una cookie, una nota dice *Va en el header Cookie, junto a las cookies que Luvin ya guardó para este servidor.* |
+| **Token** | El token. |
+| **Basic** | **Usuario** y **Clave**. |
+| **Digest** | **Usuario** y **Clave**. *Luvin responde al desafío del servidor, igual que en un request.* |
+| **OAuth 2.0** | Elige el flujo (**Client credentials**, **Password**, **Authorization code**, **Implicit**), después el client ID, el client secret y, con **Password**, el usuario y la clave. **Authorization code** muestra la **URL de callback**. **Permisos · del contrato** lista los scopes. **Obtener token** lo pide (*Pide el token a la URL del contrato, como un request con OAuth 2.0.*), **Entrar en el navegador** abre la página de entrada y **Renovar el token** lo pide de nuevo. **o pega un token** acepta uno que ya tengas. Con **Implicit**: *El flujo implicit no se puede pedir desde Luvin: pega un token que tengas.* |
+| **OpenID Connect** | **Configuración:** muestra la dirección de la configuración. **Entrar en el navegador** consigue el token. Si no se puede leer: *No se pudo leer la configuración de OpenID Connect (respondió 404).* |
+| **Certificado de cliente** | Nada que escribir: *Luvin usa el certificado de cliente de Preferencias para el host, como en un request.* **Configurar en Preferencias** lo abre. |
+
+Los botones al pie de cada autorización:
+
+- **Usar el de «local»** vuelve al valor del ambiente.
+- **Guardar en «local»** escribe el valor en el ambiente, como secreto, para que también lo usen los requests y los workflows. Usa la variable que el ambiente ya nombra para ella, o crea una con el nombre de la autorización. Si ese nombre ya está tomado, Luvin agrega `_2`.
+- **Listo** cierra el diálogo.
+
+Los valores que escribes duran mientras Luvin esté abierto, para este contrato y este ambiente. Si cambias a otro ambiente, partes de sus valores.
+
+## Probar una operación
 
 <Steps>
 
 1. Abre un contrato OpenAPI desde la lista **Contratos**, en el modo **Dividido** o **Visual**.
-2. En la tarjeta **Servidor**, revisa el servidor y la autorización. Mira [Autorización](#autorización).
-3. Haz clic en una operación para abrirla, y haz clic en **Probar**. Su tooltip dice *Manda esta operación al servidor elegido arriba, con la autorización de «Autorizar»*.
-4. Completa los parámetros y el body, y haz clic en **Enviar**.
+2. Revisa **Probar con**: el servidor y la autorización.
+3. Abre una operación y haz clic en **Probar**. Su tooltip dice *Manda esta operación al servidor elegido arriba, con la autorización de «Autorizar»*.
+4. Completa la columna **Valor** de los parámetros y el body.
+5. Haz clic en **Enviar**, o pulsa ⌘/Ctrl + Enter.
 
 </Steps>
 
-La respuesta aparece bajo la operación: **Respuesta del servidor**, con su código, su body y sus headers, y un **cURL** de la llamada. **Limpiar** la quita, y **Cancelar** cierra el formulario. Los textos están en el idioma de la app.
+![La operación Crear pedido, lista para probar: Va al ambiente local con la URL de orders, con Token de la respuesta de Entrar; los parámetros con su columna Valor; y la tabla Headers](/media/es/contract-try-form.webp)
 
-Lo que hace Luvin por ti:
+Mientras pruebas:
 
-- **El servidor sale del ambiente activo.** En la tarjeta **Servidor**, la URL base del ambiente es la primera, con el nombre *Ambiente «local»*, y después vienen los servidores del contrato, con el nombre *Del contrato*. Cambia el ambiente activo, o elige otro servidor, y la llamada va ahí.
-- **La autorización también sale del ambiente.** La tarjeta muestra la autorización que pide el contrato, y **Probar** manda el valor que definiste en el ambiente, así no tienes que escribirlo. Mira [Variables y secretos](/es/environments/variables-and-secrets/).
-- **La llamada sale de Luvin, no de la vista.** Usa el proxy y los certificados de [Preferencias → Red](/es/get-started/network/).
-- **Los secretos quedan ocultos.** El comando cURL oculta con `••••` los valores de los secretos del ambiente.
+- **Va a** muestra el servidor y la URL completa, con los parámetros que completaste, y la autorización que manda la operación: *Va a **Ambiente «local»** `http://…/orders` · con **Token** ✓*. *Se cambia en «Probar con», arriba.*
+- **Parámetros** suma una columna **Valor**. Parte del ejemplo de cada parámetro. Un header o una cookie con el mismo nombre que una autorización no se escribe aquí: su fila dice *La pone «Probar con»: es la Token*.
+- **Headers** lista todos los headers que llevará la llamada: los que escribiste, la autorización (*La pone «Probar con» · Bearer*) y los que Luvin agrega como en cualquier request (`User-Agent`, `Accept`, `Accept-Encoding`, `Cache-Control`, `Host`, `Connection`, `Content-Type`, `Content-Length`, y `Cookie` con las cookies que Luvin guardó para el servidor). Las filas con casilla, como `Cache-Control` y `Cookie`, se pueden dejar fuera. **Ocultar headers automáticos** muestra solo los tuyos.
+- **Body** pasa a ser un editor con el ejemplo. **Volver al ejemplo** lo vuelve a poner. Un body de formulario (`multipart/form-data` o `application/x-www-form-urlencoded`) muestra una fila por campo, con **Elegir archivo** para los archivos.
+- **Dejar de probar** cierra el formulario y su respuesta.
 
-Esta llamada es siempre contra la API real. Aquí no se simula nada.
+La llamada sale de Luvin, no de la vista, así que usa el proxy y los certificados de [Preferencias → Red](/es/get-started/network/), y las cookies que Luvin guarda, igual que un request. No se guarda nada: ni los valores ni la respuesta.
 
-### Autorización
+## La respuesta
 
-Bajo **Autorización que pide**, cada esquema de seguridad del contrato es un chip, como **API Key** `header X-Api-Key`. Haz clic en **Autorizar** para ver de dónde sale cada valor:
+La respuesta aparece bajo **Enviar**: **Respondió**, el status, el tiempo y el tamaño, con tres pestañas: **Body**, **Headers** y **cURL**. En el comando cURL, los secretos aparecen como `••••`.
 
-| El popup dice | Significado |
+Sobre el body, Luvin compara la respuesta con el contrato:
+
+| La línea dice | Significa |
 |---|---|
-| **lista**, *de* `{{api_key}}` *en «local»* | **Probar** manda el valor de esa variable del ambiente. |
-| **falta el valor**, *sin valor en «local»* | El ambiente no tiene un valor para ella. La API probablemente responda 401. |
+| ✓ *Es una de las respuestas del contrato: 200 · La sesión. El body tiene los campos de su esquema.* | El status está en el contrato y el body calza con su esquema. |
+| **No calza con el contrato**, y una línea por problema | El status está en el contrato, pero el body no calza, por ejemplo falta un campo obligatorio. |
+| *El contrato no dice nada de 200: solo tiene 204. Si es una respuesta real, agrégala al contrato.* | El status no está en el contrato. |
 
-**Usar otro valor** te deja escribir un valor solo para esta vista. **Usar el de «local»** vuelve al valor del ambiente. Pulsa **Listo** para cerrarlo. Mientras usas tu propio valor, la nota dice *Para «Probar» aquí se usa el valor que elegiste en «Autorizar».*
+![La respuesta de Consultar pedido: 200, No calza con el contrato, con una línea por cada campo que falta o tiene otro tipo](/media/es/contract-try-mismatch.webp)
 
-Lo que eliges en **Autorizar** solo vale para **Probar** en esta vista. Los workflows usan la autorización de cada request. Mira [Dónde se aplica la autorización](/es/authorization/where-it-applies/).
+![La respuesta de Cancelar pedido: 200, y el contrato no dice nada de 200, solo tiene 204](/media/es/contract-try-undocumented.webp)
+
+Si la llamada no puede salir, la tarjeta dice *No se pudo enviar:* y el motivo. Para la revisión completa de una respuesta, mira [¿La respuesta cumple el contrato?](/es/contracts/response-check/)
+
+## Usar el token que trae una respuesta
+
+Cuando una respuesta 2xx trae el valor que pide una autorización del contrato, Luvin lo ofrece:
+
+<Steps>
+
+1. Prueba la operación que devuelve el token, por ejemplo **Entrar**.
+2. Bajo el veredicto, lee *Trae un token en `access_token`: es el que pide **Token** (Header Authorization: Bearer …).*
+3. Haz clic en **Usarlo para probar**. Si el valor sirve para varias autorizaciones, hay un botón por autorización: **Para «Token»**.
+
+</Steps>
+
+![La respuesta de Entrar: 200, una de las respuestas del contrato, y la línea Trae un token en access_token, es el que pide Token, con el botón Usarlo para probar](/media/es/contract-try-token.webp)
+
+La línea pasa a decir *Las 3 operaciones que piden «Token» lo usan, mientras Luvin esté abierto.* En **Probar con**, el **Valor** de **Token** pasa a ser **de la respuesta de «Entrar»**.
+
+- **Guardar en «local»** lo deja en el ambiente, como secreto, para los requests y los workflows. La línea pasa a decir *Guardado en «local»*.
+- **Deshacer** vuelve al valor que tenías antes.
+
+![Después de Usarlo para probar: las 3 operaciones que piden Token lo usan mientras Luvin esté abierto, con los botones Guardar en local y Deshacer](/media/es/contract-try-token-used.webp)
+
+Si la respuesta pone una cookie que pide una autorización en cookie, no hay que hacer clic: *Trajo la cookie session: quedó en las cookies y la usan las operaciones que piden «session».*
 
 <Aside type="note" title="Un contrato que ningún workflow usa">
-El servidor y las credenciales del ambiente se guardan bajo el nombre que un archivo de workflow le da al contrato. Un contrato que agregaste y que ningún archivo de workflow nombra todavía no tiene ese nombre, así que **Servidor** lista solo los servidores del contrato y **Autorizar** empieza sin valor. Agrega el contrato a un archivo de workflow para tenerlos. Mira [Agregar un contrato](/es/contracts/add/#un-contrato-agregado-después-del-archivo-de-workflow). Un contrato armado desde tus requests siempre toma su servidor y su autorización de sus requests.
+La URL y las credenciales de un ambiente se guardan bajo el nombre que un archivo de workflow le da al contrato. Un contrato que ningún archivo de workflow nombra todavía no tiene ese nombre, así que **Servidor** lista solo los servidores del contrato y las autorizaciones empiezan sin valor. Agrega el contrato a un archivo de workflow para tenerlos. Mira [Agregar un contrato](/es/contracts/add/#un-contrato-agregado-después-del-archivo-de-workflow). Un contrato armado desde tus requests siempre toma su servidor y su autorización de sus requests.
 </Aside>
-
-![El popup Autorización para probar del contrato pedidos: API Key en el header X-Api-Key, lista, de la variable api_key del ambiente local](/media/es/contract-authorize.webp)
 
 ## Probarla desde un paso
 
@@ -93,7 +192,7 @@ Luvin recuerda lo que escribiste en cada operación mientras la app está abiert
 
 | Mensaje | Qué hacer |
 |---|---|
-| *El ambiente no tiene URL para «nombre» ni el contrato define servers: complétala en el ambiente o usa la simulación.* | Agrega la URL base al ambiente, o elige **Simulado**. |
+| *El ambiente no tiene URL para «nombre» ni el contrato define servers: complétala en el ambiente o usa la simulación.* | Agrega la URL al ambiente, o elige **Simulado**. |
 | *Faltan credenciales en «ambiente»: la API probablemente responderá 401.* | Haz clic en **Configurar** y completa las credenciales. |
 | *Se envían las credenciales del ambiente (nombres).* | Nada: se encontraron las credenciales. |
 | *Sin valor (obligatorios): nombres. Se puede enviar igual para ver qué responde la API.* | Opcional. Puedes enviar igual. |
@@ -110,17 +209,15 @@ Cada llamada de **Probar** y de **Probar sola** queda registrada en **Dev Tools*
 
 | Dónde la probaste | En la fila de Network |
 |---|---|
-| **Probar** en el contrato | **Caso**: *Try it out*. **Paso**: la ruta de la URL que se llamó. La llamada lleva la etiqueta **Swagger UI**. |
-| **Probar sola** en un paso | **Caso**: el método y la ruta, por ejemplo `GET /pokemon/{idOrName}`. **Paso**: el `operationId` (o `request` cuando no tiene). La llamada lleva la etiqueta **Probar operación**. |
+| **Probar** en el contrato | **Paso**: la ruta de la URL que se llamó, junto al nombre del archivo del contrato, por ejemplo `/orders · orders.openapi.yaml`. El caso es *Probar*. |
+| **Probar sola** en un paso | **Paso**: el `operationId` (o `request` cuando no tiene), junto a *Probar operación*. El caso es el método y la ruta, por ejemplo `GET /orders/{id}`. |
 
 Abre la fila para ver los headers, el body y la respuesta. Mira [Network](/es/dev-tools/network/).
-
-![Dev Tools: la pestaña Network con un request seleccionado](/media/es/devtools-network.webp)
 
 ## Relacionado
 
 <CardGrid>
-  <LinkCard title="Editar un contrato" href="/es/contracts/edit/" />
+  <LinkCard title="Leer un contrato" href="/es/contracts/view/" />
   <LinkCard title="Servidores y credenciales" href="/es/contracts/servers-and-credentials/" />
   <LinkCard title="Ambientes" href="/es/environments/overview/" />
   <LinkCard title="Simulación" href="/es/test/simulation/" />

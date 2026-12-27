@@ -95,7 +95,7 @@ Tres formas de ejecutar una parte del workflow:
 | Acción | Qué ejecuta | Necesita una ejecución anterior |
 |---|---|---|
 | **▷ Ejecutar solo este paso** | Solo este paso, con lo que dieron los pasos de antes en la última ejecución. | Sí |
-| **▷ Ejecutar hasta aquí** | Desde el principio, y se detiene después de este paso sin seguir su ruta. | No: sin una, usa el **Camino feliz** |
+| **▷ Ejecutar hasta aquí** | Desde el principio, y se detiene después de este paso sin seguir su ruta. | No: sin una, usa **Recorrido completo**, el caso del camino feliz |
 | **Ejecutar desde este paso** | Este paso y los que siguen, con lo que dieron los pasos de antes en la última ejecución. | Sí |
 
 Dónde están:
@@ -117,7 +117,7 @@ Sin una ejecución anterior, **Ejecutar solo este paso** y **Ejecutar desde este
 
 ### El resultado
 
-La ejecución parcial es un chip más en la barra de resultado, por ejemplo **▷ Solo el paso 2 · Camino feliz**, **▷ Hasta el paso 3 · Camino feliz** o **▷ Desde el paso 2 · Camino feliz**. Pasa cuando pasan los pasos que se ejecutan.
+La ejecución parcial es un chip más en la barra de resultado, por ejemplo **▷ Solo el paso 2 · Recorrido completo**, **▷ Hasta el paso 3 · Recorrido completo** o **▷ Desde el paso 2 · Recorrido completo**. Pasa cuando pasan los pasos que se ejecutan.
 
 Los pasos que quedan fuera dicen **no se ejecutó**, y en los resultados completos: *No se ejecutó: queda fuera de lo que se pidió ejecutar.*
 

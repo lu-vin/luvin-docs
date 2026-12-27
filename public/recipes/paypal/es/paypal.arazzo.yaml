@@ -1,0 +1,204 @@
+arazzo: 1.1.0
+info:
+  title: Pagos con PayPal
+  version: 1.0.0
+  description: >-
+    Cobrar con PayPal (sandbox): crear un pedido, capturar el pago cuando el comprador lo aprobó y
+    emitir el recibo. Muestra la autorización OAuth 2.0 por API (Luvin pide el token solo),
+    acciones y parámetros reutilizables (components), un workflow que depende de otro y un webhook.
+sourceDescriptions:
+  - name: paypal
+    url: ./paypal-orders.openapi.yaml
+    type: openapi
+  - name: paypalEvents
+    url: ./paypal-events.asyncapi.yaml
+    type: asyncapi
+components:
+  parameters:
+    # Idempotencia: el mismo id en cada reintento, para no crear dos pedidos.
+    requestId:
+      name: PayPal-Request-Id
+      in: header
+      value: '{{$randomUUID}}'
+    fullResponse:
+      name: Prefer
+      in: header
+      value: return=representation
+  failureActions:
+    unauthorized:
+      name: unauthorized
+      type: end
+      criteria:
+        - condition: $statusCode == 401
+    invalidRequest:
+      name: invalidRequest
+      type: end
+      criteria:
+        - condition: $statusCode == 400
+    notApproved:
+      name: notApproved
+      type: end
+      criteria:
+        - condition: $statusCode == 422
+workflows:
+  - workflowId: createOrder
+    summary: Crear un pedido
+    description: >-
+      Crea un pedido por un monto y lo consulta. Devuelve el enlace de aprobación que hay que mostrarle
+      al comprador.
+    inputs:
+      type: object
+      required: [amount]
+      properties:
+        amount:
+          type: string
+          description: Monto a cobrar, con punto decimal.
+          example: '25.00'
+        currency:
+          type: string
+          description: Moneda (ISO 4217).
+          default: USD
+          example: USD
+        description:
+          type: string
+          description: Qué se está cobrando.
+          example: Suscripción mensual
+    steps:
+      - stepId: createOrder
+        description: Crea el pedido con el monto.
+        operationId: $sourceDescriptions.paypal.createOrder
+        parameters:
+          - reference: $components.parameters.requestId
+          - reference: $components.parameters.fullResponse
+        requestBody:
+          contentType: application/json
+          payload:
+            intent: CAPTURE
+            purchase_units:
+              - amount:
+                  currency_code: $inputs.currency
+                  value: $inputs.amount
+                description: $inputs.description
+        successCriteria:
+          - condition: $statusCode == 201
+          - condition: $response.body#/status == 'CREATED'
+        onFailure:
+          - reference: $components.failureActions.invalidRequest
+          - reference: $components.failureActions.unauthorized
+        outputs:
+          orderId: $response.body#/id
+          status: $response.body#/status
+          approveUrl: $response.body#/links/1/href
+      - stepId: showOrder
+        description: Confirma que el pedido quedó creado.
+        operationId: $sourceDescriptions.paypal.showOrderDetails
+        parameters:
+          - name: id
+            in: path
+            value: $steps.createOrder.outputs.orderId
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/id == $steps.createOrder.outputs.orderId
+        onFailure:
+          - reference: $components.failureActions.unauthorized
+          - name: orderNotFound
+            type: end
+            criteria:
+              - condition: $statusCode == 404
+        outputs:
+          status: $response.body#/status
+          total: $response.body#/purchase_units/0/amount/value
+    outputs:
+      orderId: $steps.createOrder.outputs.orderId
+      approveUrl: $steps.createOrder.outputs.approveUrl
+      status: $steps.showOrder.outputs.status
+  - workflowId: captureOrder
+    summary: Capturar el pago
+    description: >-
+      Cobra un pedido que el comprador ya aprobó y espera el webhook que confirma la captura. Si el
+      comprador no aprobó, PayPal responde 422 (ORDER_NOT_APPROVED) y el workflow termina ahí.
+    inputs:
+      type: object
+      required: [orderId]
+      properties:
+        orderId:
+          type: string
+          description: Id de un pedido aprobado por el comprador.
+          example: 5O190127TN364715T
+    steps:
+      - stepId: checkOrder
+        description: Verifica que el comprador aprobó el pedido.
+        operationId: $sourceDescriptions.paypal.showOrderDetails
+        parameters:
+          - name: id
+            in: path
+            value: $inputs.orderId
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/status == 'APPROVED'
+        onFailure:
+          - reference: $components.failureActions.unauthorized
+          - name: orderNotFound
+            type: end
+            criteria:
+              - condition: $statusCode == 404
+        outputs:
+          payerEmail: $response.body#/payer/email_address
+      - stepId: capture
+        description: Captura el pago.
+        operationId: $sourceDescriptions.paypal.captureOrder
+        parameters:
+          - name: id
+            in: path
+            value: $inputs.orderId
+          - reference: $components.parameters.requestId
+          - reference: $components.parameters.fullResponse
+        successCriteria:
+          - condition: $statusCode == 201
+          - condition: $response.body#/status == 'COMPLETED'
+        onFailure:
+          - reference: $components.failureActions.notApproved
+          - reference: $components.failureActions.unauthorized
+        outputs:
+          captureId: $response.body#/purchase_units/0/payments/captures/0/id
+          captureStatus: $response.body#/purchase_units/0/payments/captures/0/status
+      - stepId: awaitCaptureEvent
+        description: Espera el webhook PAYMENT.CAPTURE.COMPLETED del pedido.
+        channelPath: '{$sourceDescriptions.paypalEvents.url}#/channels/captureCompleted'
+        action: receive
+        correlationId: $inputs.orderId
+        timeout: 5000
+        successCriteria:
+          - condition: $message.payload#/resource/status == 'COMPLETED'
+        outputs:
+          eventId: $message.payload#/id
+          capturedAmount: $message.payload#/resource/amount/value
+    outputs:
+      captureId: $steps.capture.outputs.captureId
+      capturedAmount: $steps.awaitCaptureEvent.outputs.capturedAmount
+      payerEmail: $steps.checkOrder.outputs.payerEmail
+  - workflowId: orderReceipt
+    summary: Recibo del pedido
+    description: >-
+      Depende de «Crear un pedido»: usa el id que devolvió para consultar el pedido y armar el recibo.
+    dependsOn: [createOrder]
+    steps:
+      - stepId: receipt
+        description: Consulta el pedido recién creado.
+        operationId: $sourceDescriptions.paypal.showOrderDetails
+        parameters:
+          - name: id
+            in: path
+            value: $workflows.createOrder.outputs.orderId
+        successCriteria:
+          - condition: $statusCode == 200
+        onFailure:
+          - reference: $components.failureActions.unauthorized
+        outputs:
+          orderId: $response.body#/id
+          total: $response.body#/purchase_units/0/amount/value
+          currency: $response.body#/purchase_units/0/amount/currency_code
+    outputs:
+      orderId: $steps.receipt.outputs.orderId
+      total: $steps.receipt.outputs.total
+      currency: $steps.receipt.outputs.currency

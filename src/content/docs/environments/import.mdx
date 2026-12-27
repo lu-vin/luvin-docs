@@ -62,7 +62,7 @@ Or click **Choose .json** and pick the file Bruno exports. Its environments come
 
 The summary lists where the variables go, for example *1 collection variable(s): they apply in all its environments*. Collections you imported before keep their variables where they were.
 
-A variable named `baseUrl` stays a variable, not a [base URL](/environments/base-urls/). It works the same in `{{baseUrl}}/customers`. Imported environments have no color: give them one if you want. See [Create, rename, color and delete](/environments/manage/).
+A variable named `baseUrl` stays a variable. That is how base URLs work in Luvin: see [Base URLs](/environments/base-urls/). Imported environments have no color: give them one if you want. See [Create, rename, color and delete](/environments/manage/).
 
 <Aside type="note" title="Dynamic variables come along">
 Requests that use `{{$guid}}`, `{{$randomEmail}}` or another Postman dynamic variable keep working, because Luvin uses the same names. A `$` name Luvin does not have shows in red. See [Postman-compatible variables](/environments/postman-variables/).
@@ -73,9 +73,9 @@ Requests that use `{{$guid}}`, `{{$randomEmail}}` or another Postman dynamic var
 <Steps>
 
 1. Open the **Environments** panel. The first imported environment is active.
-2. Open each environment and check **Secrets**. Fill in any empty value, as Bruno secrets always are.
+2. Open each environment and check **Secrets**: the tab counts the empty ones, such as **2 without a value**. Fill them in, as Bruno secrets always come empty.
 3. Open a request and check that no `{{name}}` is red. A red one was skipped or never existed in that environment.
-4. If you add a contract and workflows later, fill in the **Credentials** their security schemes ask for. See [Credentials](/environments/credentials/).
+4. Check the **Authorization** tab of each environment: it lists what the imported authorizations need. If you add a contract and workflows later, its cards also ask for the credentials of its security schemes. See [The Authorization tab](/environments/credentials/).
 
 </Steps>
 

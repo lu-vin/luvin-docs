@@ -87,11 +87,12 @@ También puedes dejar un workflow escrito para el éxito, como el login de [Inic
 <Steps>
 
 1. Abre el workflow y haz clic en la pestaña **Casos**.
-2. En el grupo **Casos con datos propios**, pulsa **+ Nuevo caso con datos**.
-3. En **Nombre del caso**, escribe `Wrong password`. En **Paso que se verifica**, elige `login`.
-4. En **Status esperado**, escribe `400`.
-5. En **Inputs del caso**, escribe `not-the-password` en `password`.
-6. Pulsa **Agregar caso** y luego **Ejecutar** con **API real**.
+2. En el grupo **Casos personalizados**, pulsa **+ Nuevo caso**.
+3. En **1 · EL PASO QUE QUIERES PROBAR**, haz clic en **login**.
+4. En **2 · LOS DATOS QUE ENVÍA «login»**, en la fila `password` (body, **← password · Inicio**), elige **Otro valor** y escribe `not-the-password` en **Valor en este caso**.
+5. En **3 · LO QUE ESPERAS QUE RESPONDA**, deja **400**: es el status de error que el contrato documenta para este paso (*Invalid credentials*).
+6. En **Nombre del caso**, escribe `Wrong password`.
+7. Pulsa **Agregar caso** y luego ejecútalo con **API real**.
 
 </Steps>
 
@@ -125,6 +126,6 @@ Luvin lee el script sin ejecutarlo, y los tests de un script importado también 
 <CardGrid>
   <LinkCard title="Comprueba que tu API rechaza datos malos" href="/es/tutorials/negative-cases/" description="Los casos de rechazo que Luvin genera, paso a paso." />
   <LinkCard title="Casos" href="/es/test/cases/" description="La pestaña Casos y sus grupos." />
-  <LinkCard title="Casos con datos propios" href="/es/test/custom-cases/" description="Agrega un caso con tus datos y el status esperado." />
+  <LinkCard title="Casos personalizados" href="/es/test/custom-cases/" description="Agrega un caso con tus datos y el status esperado." />
   <LinkCard title="Criterios de éxito" href="/es/reference/criteria/" description="Todos los tipos de criterio." />
 </CardGrid>

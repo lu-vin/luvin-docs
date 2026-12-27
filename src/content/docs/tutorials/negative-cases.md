@@ -23,7 +23,7 @@ The Pokédex has no credentials, and its inputs go in the URL path, so it only g
 
 ## 2. Open a workflow with a rejection case
 
-1. Open the Pokédex example. See the [Quick start](/get-started/quick-start/).
+1. Open the Pokédex example. If you don't have it yet, import it: see [The Pokédex and PayPal files](/recipes/pokedex/).
 2. Click **Type explorer** in the sidebar and open the **Cases** tab.
 
 Its input `type` only allows 18 type names. Luvin generated the case **"type" with a value outside the enum** in the group **Data validation**. Next to it you see **Rejection expected**, and **Real API**.

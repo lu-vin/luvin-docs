@@ -45,7 +45,7 @@ If `pokeapi` had shown a faint icon, the problem would have been the file, not t
 | The row shows the type `schemas` | The file starts with neither `openapi:` nor `asyncapi:`. Often a file of shared schemas, which is fine. Sometimes a typo such as `openApi:`. | If it is a contract, fix the first key. |
 | Its operations are not in **＋ Step** | The contract did not load, or the search box filters them out. | Check the mark in the list and clear the search. See [Where operations are listed](/contracts/operations-and-steps/#where-operations-are-listed). |
 | **＋ Step** says *The collection has no OpenAPI or AsyncAPI contracts. Add one to see its operations here.* | No OpenAPI or AsyncAPI contract of the collection has loaded. | Add one, or fix the one that does not load. |
-| The **Credentials** of the environment do not list a scheme of the contract | Credentials are listed only for schemes that a step of a workflow uses. | Add a step that calls a protected operation. See [Servers and credentials](/contracts/servers-and-credentials/#from-security-to-credentials). |
+| The **Authorization** tab of the environment has no card for a scheme of the contract | Credentials are listed only for schemes that a step of a workflow uses. | Add a step that calls a protected operation. See [Servers and credentials](/contracts/servers-and-credentials/#from-security-to-credentials). |
 
 ## Editing the contract
 
@@ -53,8 +53,10 @@ If `pokeapi` had shown a faint icon, the problem would have been the file, not t
 |---|---|---|
 | You cannot type, and the top bar says *remote, read-only* | The contract was downloaded or attached. | **Make a local copy**. See [Edit a contract](/contracts/edit/#make-a-local-copy). |
 | The view stops changing while you type | The YAML cannot be read. The view keeps the last readable version. | Fix the error marked on its line in the code. |
-| *Couldn’t load Swagger UI:* | The view could not start. | Close the contract tab and open it again. The editor and its errors keep working meanwhile. |
-| **Server**, in the contract view, does not list the environment | No workflow file lists the contract, or the environment has no base URL for it. | List the contract in a workflow file, and check **Base URLs** in the environment. |
+| *This file’s documentation can’t be shown.* | The file is not a contract Luvin can show. | Check that it starts with `openapi:`, `swagger:` or `asyncapi:`, and fix the errors marked in the code. |
+| **Server**, in **Try with**, does not list the environment | No workflow file lists the contract, or the environment has no API URL for it. | List the contract in a workflow file, and check the **API URL** row in the **Variables** tab of the environment. |
+| **Server** says **No server** and **Send** cannot be clicked | Neither the environments nor the contract have a URL for it. | Set the API URL in the environment, or add `servers` to the contract. See [Try one operation](/contracts/try-it-out/#server). |
+| An authorization says **No value in «local»**, and the API answers 401 | The environment has no value for it. | Click **Authorize** and type it, or use the token a response returns. See [Try one operation](/contracts/try-it-out/#use-the-token-a-response-returns). |
 | The bar says *no new problems*, but a workflow shows errors | The workflow already had those problems when you first opened the contract, before your edits. Only problems your edits add are new. | Look at the workflow itself. See [When a change breaks a workflow](/contracts/impact/#what-counts-as-a-new-problem). |
 | A message points to a line that looks fine | A wrong indentation above moves everything below it. | Look one or two lines up. See [Contract errors and warnings](/contracts/lint-errors/). |
 
@@ -74,10 +76,10 @@ If `pokeapi` had shown a faint icon, the problem would have been the file, not t
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Calls still go to the old server after you changed `servers` | Environments keep the base URL they already have. | Change the base URL in each environment. See [Servers and credentials](/contracts/servers-and-credentials/#from-servers-to-base-urls). |
+| Calls still go to the old server after you changed `servers` | Environments keep the base URL they already have. | Change the base URL in each environment. See [Servers and credentials](/contracts/servers-and-credentials/#from-servers-to-the-api-url). |
 | *There is no server URL for source "x". Set it on the parameters screen.* | The environment has no base URL and the contract has no `servers`. | Set the base URL in the environment. |
 | One operation ignores the environment | The operation, or its path, declares its own full `servers`. | Remove it from the operation, or make it relative. |
-| The API answers `401` | The credentials of the environment are empty, or the API expects another scheme. | Fill **Credentials** in the environment. See [Credentials of the contract](/authorization/contract-credentials/). |
+| The API answers `401` | The credentials of the environment are empty, or the API expects another scheme. | Fill in the contract card in the **Authorization** tab of the environment. See [Credentials of the contract](/authorization/contract-credentials/). |
 | A step ends **Succeeded with warnings**, *Response out of contract* | The response differs from the schema. | Read the **Contract** tab of the step. See [Does the response match the contract?](/contracts/response-check/) |
 | *Status N is not documented in the contract of …* | The API answered a status the operation does not list. | Document it, with its schema and an example. |
 | *Could not validate against the contract schema:* | Files the schema references are missing, or the schema has something Luvin cannot compile. | Add the missing `$ref` files, then check the schema. |

@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-A case ended as **Failed** and you need to know why: your workflow, your data or the API? You will cause a failure on purpose in the Pokédex example, and follow it from the verdict down to the exact request. You need about 20 minutes, Luvin open with the Pokédex example, an internet connection and, for step 5, a terminal.
+A case ended as **Failed** and you need to know why: your workflow, your data or the API? You will cause a failure on purpose in the Pokédex example, and follow it from the verdict down to the exact request. You need about 20 minutes, Luvin open with the [Pokédex example](/recipes/pokedex/), an internet connection and, for step 5, a terminal.
 
 ## 1. Cause a failure
 

@@ -12,7 +12,7 @@ El **runner** ejecuta muchas cosas de una vez: los requests guardados de una car
 ## Ejemplo: ejecuta los workflows de la Pokédex
 
 <Steps>
-1. Abre el ejemplo de la Pokédex y pulsa ⌘K (Ctrl+K en Windows).
+1. Importa [los archivos de la Pokédex](/es/recipes/pokedex/) en una colección y pulsa ⌘K (Ctrl+K en Windows).
 2. Escribe `runner` y elige **Ejecutar workflows**. Se abre la pestaña **Runner** con **Workflows** elegido.
 3. En **Orden de ejecución**, los cuatro workflows de la Pokédex están marcados.
 4. En **Tipo de ejecución**, deja **Funcional**. En **Contra**, elige **Simulado**.
@@ -66,7 +66,7 @@ Mira [Pruebas de rendimiento](/es/runner/performance/).
 
 - Nunca se detiene a preguntar. Una ejecución del runner no necesita a nadie mirando: una lista en una respuesta se elige por su regla, y una ejecución que falla sigue, a menos que le pidas detenerse.
 - No envía requests WebSocket. Quedan fuera de la lista.
-- No edita tus requests ni tus workflows. Solo tres cosas salen del runner: las variables y cookies que conserva una ejecución de requests cuando sus ajustes lo dicen, la marca de un caso (es la misma marca de la pestaña **Casos**) y **Quitar** en una regla de lista, que borra la regla del archivo Arazzo.
+- No edita tus requests ni tus workflows. Solo cuatro cosas salen del runner: las variables y cookies que conserva una ejecución de requests cuando sus ajustes lo dicen, las cookies que reciben los pasos en una ejecución funcional de workflows (se guardan en la colección, como cuando un paso se ejecuta desde su pestaña; mira [Lo que envía un paso](/es/test/what-a-step-sends/#cookies)), la marca de un caso (es la misma marca de la pestaña **Casos**) y **Quitar** en una regla de lista, que borra la regla del archivo Arazzo.
 
 ## En esta sección
 

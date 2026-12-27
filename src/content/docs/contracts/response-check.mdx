@@ -100,6 +100,7 @@ Formats such as `date`, `date-time`, `email`, `uri` and `uuid` are checked. `nul
 | The case | It keeps its verdict. A happy path with warnings passes, and says in which steps. |
 | The step card | A yellow box, *N contract warning(s)*, and the **Contract** tab. In the **Response** tab, the fields that differ are marked in yellow, and ‹ › move between them. See [Read a step result](/test/step-results/). |
 | **Try alone** | *N difference(s) from the contract* instead of **Matches the contract**. |
+| **Try**, in the view of the contract | **Does not match the contract**, with one line per problem, instead of *It is one of the contract's responses*. A status the contract does not have says *The contract says nothing about 200: it only has 204.* See [Try one operation](/contracts/try-it-out/#the-answer). |
 | Reports | The **Contract** section of each step lists the differences, or says *The response matches the contract*. See [Reports](/test/reports/). |
 
 Simulated answers are checked too. Since they come from the examples of the contract, a difference there means an example that breaks its own schema. See [Examples, simulation and mocks](/contracts/examples/).

@@ -7,7 +7,7 @@ sidebar:
 
 This page lists the keyboard shortcuts that Luvin has. On macOS the main key is **⌘**. On Windows it is **Ctrl**.
 
-**Preferences**, in its **Shortcuts** section, lists the main ones in three groups: **General** (run or send, save, search, open Preferences, close dialogs and menus), **Tabs** and **Workflow canvas** (undo and redo).
+**Preferences**, in its **Shortcuts** section, lists the main ones in five groups: **General** (run or send, save, search, open Preferences, close dialogs and menus, open the menu of the focused item), **Tabs**, **Workflow canvas** (undo and redo), **Tree** and **Git**.
 
 ## The ones to learn first
 
@@ -25,11 +25,23 @@ With the collection's repository open (see [Git in Luvin](/git/overview/)):
 
 | Shortcut | What it does |
 |---|---|
-| **⌘T** (**Ctrl+T**) | Pulls the changes from the remote. |
-| **⌘⌥K** (**Ctrl+Alt+K**) | Opens the Commit panel with the cursor in the message. |
-| **⌘⇧K** (**Ctrl+Shift+K**) | Pushes your commits. |
-| **⌘9** (**Ctrl+9**) | Opens the Repository tab. |
+| **⌥⌘K** (**Ctrl+Alt+K**) | **Commit**: opens the Commit window with the cursor in the message. |
+| **⌘T** (**Ctrl+T**) | **Pull changes** from the remote. |
+| **⇧⌘K** (**Ctrl+Shift+K**) | **Push** your commits. |
+| **⌘9** (**Ctrl+9**) | **Open or hide the Git window**. |
+| **⌥⌘M** (**Ctrl+Alt+M**) | **Recent messages**: the subjects of your latest commits. See [Commit and push](/git/commit-and-push/). |
+| **⌥⌘B** (**Ctrl+Alt+B**) | **Who changed each line**. See [See changes in words](/git/changes/). |
 | **⌘Enter** (**Ctrl+Enter**) | In the commit message, commits. |
+
+In the **Log** tab of the Git window, with a commit selected:
+
+| Shortcut | What it does |
+|---|---|
+| **↑** and **↓** | Commit above or below. |
+| **←** and **→** | Go to the child or parent commit. |
+| **F2** | Edit the commit message. |
+| **⌥⇧⌘C** (**Ctrl+Alt+Shift+C**) | Copy the commit hash. |
+| **⌥⌘N** (**Ctrl+Alt+N**) | New branch from the commit. |
 
 ## Search
 
@@ -64,7 +76,7 @@ The first group of the search, **Actions**, holds things that are not a file. Ty
 | **⌘Enter** (**Ctrl+Enter**) | Anywhere | Runs the selected cases of the open workflow. It does nothing while the YAML of the workflow can't be read. |
 | **⌘Enter** (**Ctrl+Enter**) | Anywhere in an open request: the URL, the headers, the body | Sends the request. WebSocket requests are the exception. |
 | **Enter** | The URL of an HTTP, GraphQL or gRPC request | Sends the request. While a `{{` suggestion list is open, Enter picks the suggestion instead. |
-| **⌘Enter** (**Ctrl+Enter**) | In **Try it out** of a contract | Sends that operation. It does not run the workflow behind it. |
+| **⌘Enter** (**Ctrl+Enter**) | In **Try** of a contract | Sends that operation. It does not run the workflow behind it. |
 | **⌘Enter** (**Ctrl+Enter**) | In the box of **Import from cURL** | Imports the pasted command. |
 | **⌘Enter** (**Ctrl+Enter**) | In **Edit as JSON** of a request body in the Design tab | Applies the JSON. |
 | **⌘S** (**Ctrl+S**) | Anywhere | Saves the open workspace now. Without a workspace it does nothing. |
@@ -95,6 +107,7 @@ On the canvas. Press **?**, or choose **Keyboard shortcuts** in **⋯**, to see 
 | **⇧ click (Shift+click)** | Select several steps |
 | **⌘A (Ctrl+A)** | Select every step |
 | **⌘C ⌘V (Ctrl+C Ctrl+V)** | Copy and paste steps |
+| **⇧F10 (Shift+F10)** | Open the menu of the selected step |
 | **⇧1 (Shift+1)** | Fit the zoom |
 | **?** | See these shortcuts |
 
@@ -115,11 +128,43 @@ The history of **Undo** is kept when you go to another tab of the workflow, such
 | **⌘W** (**Ctrl+W**) | **Close**: closes the current tab. |
 | **⇧⌘W** (**Ctrl+Shift+W**) | **Close All**: closes all the tabs that can be closed. |
 
+## The tree of the sidebar
+
+With the focus on a row of the **REQUESTS** section. See [Select several requests and folders](/workspaces/organize-requests/).
+
+| Shortcut | What it does |
+|---|---|
+| **⌘A** (**Ctrl+A**) | Select all in the folder; again, the whole section |
+| **⌘-click** (**Ctrl-click**) | Add or remove a row |
+| **⇧-click** (**Shift-click**) | Select a range |
+| **⇧↑ ⇧↓** (**Shift+↑ Shift+↓**) | Extend the selection |
+| **⌘X** (**Ctrl+X**) | Cut |
+| **⌘C** (**Ctrl+C**) | Copy |
+| **⌘V** (**Ctrl+V**) | Paste into the focused folder |
+| **⌘D** (**Ctrl+D**) | Duplicate |
+| **⌫** (**Delete**) | Delete, with confirmation |
+| **⌘Z** (**Ctrl+Z**) | Undo the last change |
+| **⇧F10** (**Shift+F10**) | The selection menu |
+| **Esc** | Clear the selection or cancel the cut |
+| **F2** | Rename the focused row. It works on every row with a name, also outside **REQUESTS**. |
+
+## The sidebar
+
+| Shortcut | What it does |
+|---|---|
+| **⌘B** (**Ctrl+B**) | Hides or shows the sidebar. It does nothing while you type in a field. |
+
 ## Menus, dialogs and fields
 
 | Key | Where | What it does |
 |---|---|---|
+| **⇧F10** (**Shift+F10**) or the menu key | A focused row, tab or step | Opens its menu, the same as a right-click or its **⋯**. See [Menus and right-click](/get-started/interface/#menus-and-right-click). |
+| **↑** and **↓** | An open menu | Move through the items, skipping separators, titles and items that are off. |
+| **Home** and **End** | An open menu | Go to the first and the last item. |
+| **→** and **←** | An open menu | Open a submenu, such as **Move to ›**, and go back. |
+| **Enter** or **Space** | An open menu | Choose the item. |
 | **Esc** | Dialogs, menus and the search | Closes them. This includes **Preferences**, the welcome screen, the **⋯** menus and the workspace menu. |
+| **F2** | A row of the sidebar | Opens its name to rename it in place. See [Rename in place](/get-started/sidebar/#rename-in-place). |
 | **Esc** | A field you are renaming | Cancels the change and keeps the old name. |
 | **Enter** | A field you are renaming, such as an environment or a collection | Saves the new name. |
 | **Enter** | The field **Other (Enter)** of the expected status in a case | Adds that status. |
@@ -129,14 +174,6 @@ The history of **Undo** is kept when you go to another tab of the workflow, such
 | **Esc** | A `{{` suggestion list | Closes the suggestions. |
 | **↑** and **↓** | The method picker of a request | Move through the methods. |
 | **Esc** | The sidebar search | Closes it. |
-
-## The guided tour
-
-| Key | What it does |
-|---|---|
-| **→** | Next step of the tour. |
-| **←** | Previous step. |
-| **Esc** | Closes the section picker. |
 
 ## Resize with the keyboard
 

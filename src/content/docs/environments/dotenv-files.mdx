@@ -1,0 +1,87 @@
+---
+title: .env files
+description: Use the values of your .env files in requests, workflows and scripts with process.env, which files Luvin reads, which one wins, how to edit them and how they stay out of git.
+sidebar:
+  order: 5
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+A `.env` file keeps values that are only on your computer, such as a local code or a port, in the folder of your project. Luvin reads them, so you can use those values in requests, workflows and scripts without copying them into an environment. They are the same in every environment.
+
+## Example: a partner code
+
+The shop collection has a `.env.local` file in its folder:
+
+```bash title=".env.local"
+PARTNER_CODE=AND-01
+```
+
+In the environments `local` and `staging`, the variable `partnerCode` is `{{process.env.PARTNER_CODE}}`. Under its value, the Variables tab shows `= AND-01 · from .env.local`. The request `{{baseUrl}}/partners/{{partnerCode}}/orders` goes to `/partners/AND-01/orders`.
+
+You can also write `{{process.env.PARTNER_CODE}}` directly in any field.
+
+## Which files Luvin reads
+
+| Rule | Detail |
+|---|---|
+| Names | `.env` and `.env.*`, such as `.env.local` or `.env.development`. `.env.example` and `.env.sample` are templates and are not read. |
+| Folders | The folder of the collection and the folder of the workspace. Not subfolders. |
+| Between folders | The collection's files win over the workspace's. |
+| In one folder | `.env` first, then the others by name, and `.env.local` last. A name in a later file wins. |
+
+The files are read again when you come back to the Luvin window, so a change made in another editor shows up.
+
+## Find and edit them
+
+The **Environments** panel of the sidebar has a **.env files** section. It lists the files of the collection, and those of the workspace with the tag **workspace**. Under the list: *The same in every environment. Their values are not secrets.*
+
+![The .env.local file open: in the collection folder, Not in .gitignore with Add, the Table view with PARTNER_CODE = AND-01 used by partnerCode in «local», partnerCode in «staging», and the notes on secrets and usage](/media/en/env-dotenv.webp)
+
+<Steps>
+
+1. In **.env files**, click the file. It opens in a tab.
+2. Choose **Table** to edit one row per name, or **Text** to edit the file as is. In **Text**, comments, quotes and order stay as you leave them.
+3. Change a value, or click **+ Add variable**. The header says **Unsaved**.
+4. Click **Save**, or press ⌘S. **Undo** brings back the file as it was.
+
+</Steps>
+
+| In the table | What it means |
+|---|---|
+| *used by partnerCode in «local», partnerCode in «staging»* | The variables of the environments that use this name. |
+| *also in .env.local, which wins* | The same name is in a file that wins over this one. |
+| A name in red | It does not work in a `.env`: *These names don't work in a .env (letters, digits and _; not starting with a digit): …*. Save stays off until you fix it. |
+
+## Create one
+
+<Steps>
+
+1. In **.env files**, click **+** (**New .env file**).
+2. Luvin creates `.env` in the collection folder, or `.env.local` if `.env` already exists, and opens it.
+
+</Steps>
+
+A file created from Luvin is added to the collection's `.gitignore`. A file that is not covered shows **Not in .gitignore** with **Add**: click it to add the file. A covered file shows **In .gitignore**.
+
+## Use the values
+
+| Where | You write |
+|---|---|
+| A field of a request, a workflow or an environment | `{{process.env.PARTNER_CODE}}` |
+| A script | `process.env.PARTNER_CODE` (read only) |
+
+When an environment uses `.env` values, the Variables tab says how many under the table, with **Open .env.local**. See [Variables and secrets](/environments/variables-and-secrets/#env-values).
+
+<Aside type="caution" title="Their values are not secrets">
+A `.env` value stays in the file, as text, and shows like any variable. For a token or a password, use an environment secret. See [Variables and secrets](/environments/variables-and-secrets/).
+</Aside>
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Variables and secrets" href="/environments/variables-and-secrets/" />
+  <LinkCard title="Secret managers" href="/environments/secret-managers/" />
+  <LinkCard title="Where a variable lives" href="/environments/variable-levels/" />
+  <LinkCard title="Scripts" href="/requests/scripts/" />
+</CardGrid>

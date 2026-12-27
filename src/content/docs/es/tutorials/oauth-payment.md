@@ -1,6 +1,6 @@
 ---
 title: Prueba un flujo de pago con OAuth 2.0
-description: Abre el ejemplo de PayPal, mira cómo Luvin obtiene solo el token de acceso, ejecuta una captura en Simulación y prepara el sandbox de PayPal para ejecutarla de verdad.
+description: Importa la colección de ejemplo de PayPal, mira cómo Luvin obtiene solo el token de acceso, ejecuta una captura en Simulación y prepara el sandbox de PayPal para ejecutarla de verdad.
 sidebar:
   order: 3
 ---
@@ -9,12 +9,15 @@ Vas a explorar un flujo de pago armado sobre el Orders API de PayPal: crear una 
 
 OAuth 2.0 significa que la API no acepta una clave fija: pide un token de acceso que primero debes solicitar y que vence. Luvin lo solicita, lo reutiliza y lo envía en cada llamada.
 
-## 1. Abre el ejemplo de PayPal
+## 1. Importa el ejemplo de PayPal
 
-1. En la pantalla de bienvenida, haz clic en **Ver más ejemplos**, abajo. Si ya abriste un workspace antes, haz clic en **Ver los ejemplos**.
-2. Haz clic en **Probar pagos con PayPal**.
+El ejemplo es una colección de Luvin en un solo archivo. Necesitas un workspace abierto: si no tienes uno, créalo como en el [Inicio rápido](/es/get-started/quick-start/#2-crea-un-workspace-y-una-colección).
 
-Luvin abre la colección **PayPal** en el workspace **Ejemplos**. Se abre en **Simulación**, porque todavía no hay credenciales.
+1. Descarga [paypal.luvin.json](/examples/es/paypal.luvin.json).
+2. En **Inicio**, en **Acciones rápidas**, haz clic en **Importar colección (Luvin, Postman o Bruno)**, después en **Elegir .luvin.json**, y elige el archivo.
+3. El diálogo muestra lo que trae el archivo: 3 workflows, 2 contratos y 1 ambiente, y *Llegan sin valor 1 secreto(s): clientSecret. Al terminar te los pide.* Haz clic en **Importar**.
+
+Luvin agrega la colección **PayPal** a tu workspace y abre su primer workflow, **Create order**. El ambiente de arriba a la derecha es **Sandbox**. Un aviso dice **Faltan 1 secreto(s) de «PayPal»: clientSecret.** Lo completas en el paso 6; mientras tanto, ejecuta en **Simulación**. Mira [Exportar e importar una colección](/es/workspaces/export-import/).
 
 ## 2. Mira los tres workflows
 
@@ -34,7 +37,7 @@ Las tarjetas marcadas con ♻ usan *reutilizables*: el header de idempotencia `P
 
 1. Haz clic en la pestaña **Autorización** de **Create order**.
 
-Una tarjeta muestra la API `paypal`. Dice **Se usa: OAuth 2.0 · definida para todos los workflows**. Ábrela para ver los campos:
+En **Por API**, una tarjeta muestra la API `paypal`. Dice **Se usa: OAuth 2.0 · definida para todos los workflows**. Ábrela para ver los campos:
 
 | Campo | Valor |
 |---|---|
@@ -50,8 +53,8 @@ El client id y el secret no se escriben aquí: son variables, `{{clientId}}` y `
 ## 4. Ejecuta Capture order en Simulación
 
 1. Haz clic en **Capture order** y abre la pestaña **Inputs**. El input `orderId` ya tiene un valor de ejemplo.
-2. Abre la pestaña **Casos**. Además de **Camino feliz**, Luvin generó casos por respuesta, por ejemplo uno donde el paso `capture` responde 422 y el workflow termina por la acción `notApproved`.
-3. En la barra de ejecución, comprueba que esté elegida **Simulación**.
+2. Abre la pestaña **Casos**. Además de **Camino feliz**, Luvin generó **Casos por respuesta**, por ejemplo uno donde el paso `capture` responde 422 y el workflow termina por la acción `notApproved`.
+3. En la barra de ejecución, elige **Simulación**.
 4. Haz clic en **Ejecutar**.
 
 Junto al nombre del workflow, una nota dice que un paso de mensajería se simula. Es el último paso, `awaitCaptureEvent`: espera el webhook `PAYMENT.CAPTURE.COMPLETED`. Luvin no recibe eventos de PayPal: **los webhooks siempre se simulan**, tanto en Simulación como contra la API real.
@@ -72,9 +75,9 @@ Para ejecutar de verdad necesitas una app del sandbox. El sandbox no mueve diner
 
 1. Entra a [developer.paypal.com/dashboard](https://developer.paypal.com/dashboard/). Abre **Apps & Credentials**, elige la pestaña **Sandbox** y haz clic en **Create App**.
 2. Copia el **Client ID** y el **Secret** de la app.
-3. En Luvin, abre el ambiente **Sandbox**, en el panel **Ambientes** de la barra lateral.
-4. En **Variables**, escribe el Client ID en el **Valor** de `clientId`.
-5. En **Secretos**, escribe el Secret en el **Valor** de `clientSecret`.
+3. En Luvin, haz clic en **Completarlos** en el aviso del secreto que falta. Abre el ambiente **Sandbox**. (Sin el aviso, abre el ambiente desde la pastilla de arriba a la derecha, con **Configurar ambiente…**.)
+4. En la pestaña **Variables**, escribe el Client ID junto a `clientId`, en la columna **Valor en «Sandbox»**.
+5. En la pestaña **Secretos**, escribe el Secret junto a `clientSecret`.
 
 El secret se guarda cifrado en tu computador y nunca se escribe en los archivos de la colección. Mira [URLs base, variables y secretos](/es/environments/variables-and-secrets/).
 
@@ -114,4 +117,4 @@ PayPal solo captura una orden que el comprador aprobó.
 
 - [Comprueba que tu API rechaza datos malos](/es/tutorials/negative-cases/)
 - [OAuth 2.0](/es/authorization/oauth2/)
-- [Los ejemplos incluidos](/es/reference/examples/)
+- [Colecciones de ejemplo](/es/reference/examples/)

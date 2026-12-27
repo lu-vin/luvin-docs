@@ -9,7 +9,7 @@ import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components'
 
 Cada sección es una situación que puedes querer probar. Dice qué demuestra la prueba, cómo se hace en Luvin, qué debes ver y qué página la explica en detalle. La mayoría no necesita preparación: Luvin genera el caso y tú solo lo ejecutas.
 
-Los ejemplos usan la Pokédex y PayPal, que vienen con Luvin, y un workflow de tienda pequeño, **Place order**, que consulta un producto con `getProduct` y crea un pedido con `createOrder`. Las capturas de la tienda son ejecuciones reales contra una API de tienda de prueba en el mismo equipo, que acepta cualquier pedido.
+Los ejemplos usan los [workflows de la Pokédex y de PayPal](/es/recipes/pokedex/), y un workflow de tienda pequeño, **Place order**, que consulta un producto con `getProduct` y crea un pedido con `createOrder`. Las capturas de la tienda son ejecuciones reales contra una API de tienda de prueba en el mismo equipo, que acepta cualquier pedido.
 
 | Situación | Luvin la genera | Necesita la API real |
 |---|---|---|
@@ -19,7 +19,7 @@ Los ejemplos usan la Pokédex y PayPal, que vienen con Luvin, y un workflow de t
 | [Una llamada sin credenciales](#una-llamada-sin-credenciales) | Sí | Sí |
 | [Cada respuesta de error documentada](#cada-respuesta-de-error-documentada) | Sí | No |
 | [Un rechazo debe devolver un status dado](#un-rechazo-debe-devolver-un-status-dado) | Sí, tú eliges el status | Sí |
-| [Una situación propia](#una-situación-propia-caso-con-datos-propios) | No, la agregas tú | Sí |
+| [Una situación propia](#una-situación-propia-caso-personalizado) | No, la agregas tú | Sí |
 | [Una respuesta de error, contra la API real](#una-respuesta-de-error-contra-la-api-real) | Sí, tú das los datos | Sí |
 | [Cada ruta, sin que la API falle](#cada-ruta-sin-que-la-api-falle) | No, pulsas **▷ Probar** | No |
 | [Otro valor en un paso, sin cambiar los inputs](#otro-valor-en-un-paso-sin-cambiar-los-inputs) | No, pausas el paso | Depende del caso |
@@ -37,7 +37,7 @@ Los ejemplos usan la Pokédex y PayPal, que vienen con Luvin, y un workflow de t
 
 <Steps>
 
-1. Abre el workflow y haz clic en la pestaña **Casos**. El caso **Camino feliz** está en el primer grupo, marcado.
+1. Abre el workflow y haz clic en la pestaña **Casos**. El caso **Recorrido completo** está en el primer grupo, **Camino feliz**, marcado.
 2. En la barra de ejecución, elige **Simulación** para revisar el diseño, o **API real** para revisar la API.
 3. Pulsa **Ejecutar**.
 
@@ -56,7 +56,7 @@ Si no pasa, el resumen nombra el paso donde se detiene: *El camino feliz no func
 <Steps>
 
 1. En la pestaña **Casos**, abre el grupo **Validación de datos**.
-2. Busca **Sin el input obligatorio "…"**. Hay uno por cada input obligatorio.
+2. Busca **Sin «…»**, con el nombre del input. Hay uno por cada input obligatorio.
 3. Comprueba que la barra de ejecución diga **API real** y pulsa **Ejecutar**, o ▶ en el caso para ejecutarlo solo.
 
 </Steps>
@@ -65,7 +65,7 @@ Si no pasa, el resumen nombra el paso donde se detiene: *El camino feliz no func
 
 Si la API acepta igual el request, el caso termina en **Advertencia**. Mira [Qué significa cada veredicto](#qué-significa-cada-veredicto).
 
-Un input que va en la ruta de la URL no tiene caso de "falta": sin él, la URL apunta a otro recurso. Mira [Casos](/es/test/cases/#los-casos-que-luvin-genera).
+Un input que va en la ruta de la URL no tiene caso de "falta": sin él, la URL apunta a otro recurso. Mira [Casos](/es/test/cases/#los-casos-que-genera-luvin).
 
 ## Un input con un valor incorrecto
 
@@ -74,7 +74,7 @@ Un input que va en la ruta de la URL no tiene caso de "falta": sin él, la URL a
 <Steps>
 
 1. En la pestaña **Casos**, abre **Validación de datos**.
-2. Busca el caso con el nombre del input, por ejemplo **"type" con un valor fuera del enum** en **Type explorer**.
+2. Busca el caso con el nombre del input, por ejemplo **«type» con un valor fuera del enum** en **Type explorer**.
 3. Ejecútalo contra la **API real**.
 
 </Steps>
@@ -98,7 +98,7 @@ Luvin solo genera este caso para inputs con opciones permitidas, de tipo número
 
 **Qué debes ver:** **Pasó** si el paso respondió 401 o 403. Si respondió otra cosa, el caso **no pasa**, porque una operación protegida dejó pasar el request.
 
-![Los casos de Create order de PayPal: Sin el input obligatorio "amount", Sin credenciales y un caso por respuesta](/media/es/test-paypal-cases.webp)
+![Los casos de Create order de PayPal: Sin «amount», Sin credenciales y un caso por respuesta](/media/es/test-paypal-cases.webp)
 
 ## Cada respuesta de error documentada
 
@@ -106,7 +106,7 @@ Luvin solo genera este caso para inputs con opciones permitidas, de tipo número
 
 <Steps>
 
-1. En la pestaña **Casos**, abre **Casos por respuesta**. Cada caso lleva el nombre del paso, el status y la acción: `getPokemon responde 404 → pokemonNotFound`.
+1. En la pestaña **Casos**, abre **Casos por respuesta**. Cada caso lleva el nombre del status que simula, por ejemplo **Responde 404**. Su columna **Paso** dice qué paso lo responde y qué acción se activa: **→ ① Consulta el Pokémon por nombre o número.** **· activa `pokemonNotFound`**.
 2. Pulsa **Ejecutar**. Estos casos se simulan, así que funcionan con la barra de ejecución en cualquiera de las dos opciones.
 
 </Steps>
@@ -127,43 +127,41 @@ Luvin solo genera este caso para inputs con opciones permitidas, de tipo número
 
 <Steps>
 
-1. En **Validación de datos** o **Seguridad**, busca el caso. Debajo, **Status que debe responder «…»:** muestra los status que acepta.
-2. Haz clic en un status para agregarlo o quitarlo. Un punto marca los status documentados en el contrato.
-3. Para un status que no está en la lista, escríbelo en **Otro (Enter)** y pulsa Enter.
+1. En **Validación de datos** o **Seguridad**, busca el caso. Su columna **Status** muestra los status que acepta, por ejemplo **400, 422 ▾** con borde punteado: los sugirió Luvin.
+2. Haz clic en el control. El panel lista los status que documenta el contrato para ese paso, con su descripción, y **Otros**.
+3. Haz clic en el status que quieres. El primero reemplaza la sugerencia; haz clic en más para agregarlos. Para un status que no está en la lista, escríbelo en **Otro status…** y pulsa Enter.
+4. Haz clic fuera del panel para cerrarlo.
 
 </Steps>
 
-**Qué debes ver:** el caso ahora dice **Si responde otra cosa: error**. Una respuesta distinta de la API es un **No pasó**, no una advertencia, porque el status es lo que tú afirmas de tu API. **Volver a lo sugerido** deshace tu elección.
+**Qué debes ver:** el control tiene borde sólido, por ejemplo **400 ▾**. Una respuesta distinta de la API ahora es un **No pasó**, no una advertencia, porque el status es lo que tú afirmas de tu API. **Volver a lo sugerido**, en el panel, deshace tu elección.
 
-![Un caso de Validación de datos que solo acepta 422: Si responde otra cosa: error, y Volver a lo sugerido](/media/es/test-status-chosen.webp)
+![El mismo caso después de elegir 400: el control muestra 400 con borde sólido](/media/es/test-status-chosen.webp)
 
 Mira [Ajusta un caso](/es/test/adjust-cases/#elige-el-status-que-debe-devolver-un-caso-de-rechazo).
 
-## Una situación propia (caso con datos propios)
+## Una situación propia (caso personalizado)
 
-**Qué demuestra:** una situación de negocio que Luvin no puede deducir del contrato: un cliente que ya existe, una cuenta sin saldo, un Pokémon que no existe. Tú eliges los inputs y lo que debe responder un paso.
+**Qué demuestra:** una situación de negocio que Luvin no puede deducir del contrato: un cliente que ya existe, una cuenta sin saldo, un Pokémon que no existe. Tú eliges el paso, lo que envía y lo que debe responder.
 
 <video controls muted playsinline preload="metadata" poster="/media/es/test-data-case.webp" src="/media/es/test-data-case.mp4"></video>
 
 <Steps>
 
-1. En la pestaña **Casos**, en **Casos con datos propios**, pulsa **+ Nuevo caso con datos**.
-2. En **Nombre del caso**, escribe lo que prueba: `Pokémon que no existe`.
-3. En **Paso que se verifica**, elige `getPokemon`.
-4. Completa lo que debe pasar. Basta con uno de los tres:
-   - **Status esperado**: `404`. Varios se separan con comas: `200, 201`.
-   - **Code esperado en el body (opcional)**: el campo `code` de la respuesta, por ejemplo `ACCOUNT_ALREADY_EXISTS`.
-   - **Acción esperada (opcional)**: `pokemonNotFound (end)`.
-5. En **Inputs del caso**, cambia los datos que provocan la situación: `pokemon` = `missingno`.
+1. En la pestaña **Casos**, en **Casos personalizados**, pulsa **+ Nuevo caso**.
+2. En **1 · EL PASO QUE QUIERES PROBAR**, haz clic en el paso **1**, **Consulta el Pokémon por nombre o número.**
+3. En **2 · LOS DATOS QUE ENVÍA «…»**, en la fila `idOrName`, elige **Otro valor** y escribe `missingno`.
+4. En **3 · LO QUE ESPERAS QUE RESPONDA**, elige **404**.
+5. En **Nombre del caso**, escribe lo que prueba: `Pokémon que no existe`.
 6. Pulsa **Agregar caso** y ejecútalo contra la **API real**.
 
 </Steps>
 
-![El formulario de un caso nuevo completo: nombre, paso, acción, status esperado 404 y el input pokemon cambiado a missingno](/media/es/test-new-data-case.webp)
+![El editor Nuevo caso personalizado completo: paso 1, idOrName con el otro valor missingno, status esperado 404 y el nombre Pokémon que no existe](/media/es/test-new-data-case.webp)
 
-**Qué debes ver:** **Pasó**, con el resultado *"getPokemon" respondió 404 y activó "pokemonNotFound", como se esperaba.* Si algo difiere, el caso **no pasa** y dice qué, por ejemplo *"getProduct" respondió 200 y se esperaba 404; no se activó "productNotFound".* Si el workflow se detiene antes del paso, el caso es **No concluyente**.
+**Qué debes ver:** **Pasó**, con el resultado *"getPokemon" respondió 404, como se esperaba.* Si algo difiere, el caso **no pasa** y dice qué, por ejemplo **No respondió lo que espera el caso:** *este caso cambia los datos y espera 404, pero «getProduct» respondió 200.* Si el workflow se detiene antes del paso, el caso es **No concluyente**.
 
-Mira [Casos con datos propios](/es/test/custom-cases/).
+Mira [Casos personalizados](/es/test/custom-cases/).
 
 ## Una respuesta de error, contra la API real
 
@@ -173,7 +171,7 @@ Mira [Casos con datos propios](/es/test/custom-cases/).
 
 <Steps>
 
-1. En **Casos por respuesta**, cambia el caso de **Simulado** a **API real**. Se abren sus inputs, y el caso dice que **No se ejecutará** hasta que cambies uno.
+1. En **Casos por respuesta**, en **Responde 404**, cambia **Simulado** a **API real** en su columna **Status**. Se abren sus inputs, y el caso dice **No se ejecutará:** hasta que cambies uno.
 2. Cambia el input que provoca el error: `pokemon` = `missingno`.
 3. Pulsa ▶ en el caso.
 
@@ -181,7 +179,7 @@ Mira [Casos con datos propios](/es/test/custom-cases/).
 
 **Qué debes ver:** el paso respondió 404 de verdad, el caso **Pasó** y la nota muestra lo que dijo la API: *La API dijo: Not Found*.
 
-![El caso por respuesta en API real con el input pokemon cambiado a missingno](/media/es/test-response-real.webp)
+![El caso por respuesta en API real sin inputs cambiados: No se ejecutará, con Usar «…», Elegir inputs… y Pasar a Simulado](/media/es/test-blocked-fix.webp)
 
 Un caso por respuesta en **API real** llama a la API aunque la barra de ejecución esté en **Simulación**. Mira [Ajusta un caso](/es/test/adjust-cases/#ejecuta-un-caso-por-respuesta-contra-la-api-real).
 
@@ -231,7 +229,7 @@ Un caso por respuesta en **API real** llama a la API aunque la barra de ejecuci�
 
 ![Inputs del camino feliz: quantity cambiado a 5, delivery omitido, los demás por defecto](/media/es/test-case-inputs.webp)
 
-**Qué debes ver:** el caso muestra cuántos inputs cambia, por ejemplo **2 input(s) cambiado(s)**, y su línea **Inputs** dice `por defecto + quantity = 5, sin delivery`. El cambio solo aplica a ese caso. Mira [Ajusta un caso](/es/test/adjust-cases/).
+**Qué debes ver:** el cambio solo aplica a ese caso. Pulsa **Inputs** otra vez para cerrarlos y pasa el puntero por el nombre del caso para leer lo que cambia: `por defecto + quantity = 5, sin delivery`. Mira [Ajusta un caso](/es/test/adjust-cases/).
 
 ## Datos fijos o datos nuevos en cada ejecución
 
@@ -258,14 +256,14 @@ Un caso por respuesta en **API real** llama a la API aunque la barra de ejecuci�
 <Steps>
 
 1. En la barra de ejecución, haz clic en **Simulación** o en **API real**.
-2. Lee la línea de arriba de la pestaña **Casos**. Dice cuántos casos van **contra la API real**, cuántos son **simulados** y cuántos **no se ejecutarán**.
+2. Lee la línea de arriba de la pestaña **Casos**. Dice cuántos casos van **contra la API real**, cuántos son **simulados** y cuántos **no se ejecutarán**. Cada grupo también lo dice, por ejemplo **1 necesita inputs** o **2 necesitan la API real**.
 3. Pulsa **Ejecutar**.
 
 </Steps>
 
-**Qué debes ver:** en **Simulación**, los casos de **Validación de datos**, **Seguridad** y **Casos con datos propios** muestran **No se ejecutará**, con la razón. Necesitan una API que pueda rechazar datos.
+**Qué debes ver:** en **Simulación**, los casos de **Validación de datos** y **Seguridad**, y los casos personalizados que no cambian nada en un paso, dicen **No se ejecutará:** con la razón y un botón para arreglarlo. Necesitan una API que pueda rechazar datos.
 
-![La pestaña Casos en Simulación: 3 simulados, 6 no se ejecutarán, y cada caso bloqueado dice por qué](/media/es/test-wont-run.webp)
+![La pestaña Casos en Simulación: los casos que necesitan la API real dicen No se ejecutará, con Usar la API real](/media/es/test-wont-run.webp)
 
 Mira [Simulación](/es/test/simulation/).
 
@@ -329,7 +327,7 @@ Mira [Ejecutar](/es/test/run/#cuando-un-workflow-depende-de-otro) y la receta [R
 
 | Tu API usa | Cómo inicia sesión Luvin |
 |---|---|
-| OAuth 2.0 con client credentials, como el ejemplo de PayPal | Configúralo en la pestaña **Autorización** del workflow. Luvin pide el token antes de las llamadas y lo renueva solo. |
+| OAuth 2.0 con client credentials, como los workflows de PayPal | Configúralo en la pestaña **Autorización** del workflow. Luvin pide el token antes de las llamadas y lo renueva solo. |
 | OAuth 2.0 en el que una persona inicia sesión | La barra de ejecución dice *Este workflow inicia sesión con OAuth 2.0 en: …*. Pulsa **Iniciar sesión**, o pulsa **Ejecutar** y el inicio de sesión se abre primero. Si lo cancelas, no se ejecuta nada. |
 | Una llamada de login propia | Agrega el login como primer paso y pasa su token a los pasos siguientes. Mira [Pasa el token del login a los pasos siguientes](/es/authorization/token-from-login/). Para compartir un login entre varios workflows, ponlo en un workflow propio y haz que los demás dependan de él: se ejecuta primero, en **Preparación**. |
 
@@ -347,7 +345,7 @@ Cada caso termina con uno de cuatro veredictos y una razón. Estos cuatro salen 
 
 El caso hizo lo que esperaba. En un caso de rechazo, significa que la API rechazó el request.
 
-*Ejemplo:* `getProduct responde 404 → productNotFound` simula un 404 y la acción `productNotFound` termina el workflow, como espera el caso (mira la captura en [Cada respuesta de error documentada](#cada-respuesta-de-error-documentada)).
+*Ejemplo:* **Responde 404** de `getProduct` simula un 404 y la acción `productNotFound` termina el workflow, como espera el caso (mira la captura en [Cada respuesta de error documentada](#cada-respuesta-de-error-documentada)).
 
 ### No pasó
 

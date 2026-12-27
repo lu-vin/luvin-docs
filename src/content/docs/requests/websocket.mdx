@@ -53,6 +53,8 @@ Environment `{{variables}}` in the URL are replaced when you connect.
 
 The connection stays open when you switch to another tab of Luvin. It closes when you press **Disconnect**, when the server closes it, or when you rename or delete the request.
 
+The request has four tabs: **Messages**, **Headers**, **Authorization** and **Docs** (see [Document a request](/requests/contract/#graphql-grpc-and-websocket-requests)). The headers and the authorization go with the connection; see [Limits](#limits).
+
 ## Send messages
 
 The left side keeps the messages you want to send. A new request starts with **Message 1**.
@@ -99,9 +101,9 @@ The log keeps the latest 1,000 lines. It lives in memory: it is not saved with t
 
 ## Limits
 
-- **No custom headers.** Luvin opens the connection like a browser does, without custom headers. Put what the server needs in the URL, for example `wss://api.example.com/stream?token={{token}}`.
-- **No Authorization tab.** For the same reason, send the token in the URL or in the first message, as the server expects.
-- **No subprotocols.** The connection is opened without one.
+- **Headers and authorization go only when connecting.** The rows of the **Headers** tab and the **Authorization** tab (**Basic Auth**, **Bearer Token**, **API Key** or **OAuth 2.0**, in a header or in the query) travel with the request that opens the connection. Luvin adds no other headers and no cookies.
+- **Subprotocols.** To ask for one, write a `Sec-WebSocket-Protocol` header with the subprotocols, separated by commas.
+- **No checks or scripts.** A WebSocket request has no **Save from response**, **Checks** or **Scripts** tabs.
 - **Text messages.** What you send is sent as text. A binary message that arrives is shown as text.
 - A WebSocket request cannot be used as a workflow step.
 

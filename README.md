@@ -127,6 +127,10 @@ Cada receta es una carpeta de `public/recipes/<nombre>/` con su contrato y su Ar
 
 `npm run verify-recipes` ejecuta cada workflow con el motor real de Luvin contra la API real y dice si pasa. Ninguna receta se publica sin pasar. Opcionales en la carpeta: `inputs.json` (valores de los inputs por workflow) y `expect.json` (`"failed"` para los workflows que deben terminar en fallo a propósito). Necesita el repositorio de la app al lado con sus dependencias; escribe una prueba temporal en la app y la borra al terminar.
 
+## Colecciones de ejemplo (Pokédex y PayPal)
+
+La app ya no trae ejemplos (luvin 7ba5020). La Pokédex y los pagos con PayPal se descargan desde las docs como colecciones de Luvin: `public/examples/<idioma>/pokedex.luvin.json` y `paypal.luvin.json` (los usan `reference/examples` y los tutoriales). Se generan con la app real, con «Exportar colección…»: `node scripts/capture.mjs <en|es> <carpeta> example-collections` deja los dos archivos en la carpeta, y se copian a mano a `public/examples/<idioma>/`. `example-collections-check` los importa en un workspace nuevo para revisarlos.
+
 ## Subtemas
 
 Los subtemas de cada sección (los grupos plegables de la barra lateral) están en `astro.config.mjs`, en la lista `sidebar`. Una página que no esté en ningún subtema aparece igual, al final de su sección.

@@ -28,7 +28,7 @@ if (lu.response.status === 200) lu.set('token', lu.response.get('$response.body#
 `lu.set` sin nivel guarda donde `token` ya vive. Si `token` es un secreto del ambiente `qa`, su valor actual queda ahí, cifrado en este equipo, y se tapa en el historial.
 
 <Aside type="tip" title="Para esto no necesitas código">
-La pestaña **Variables** hace lo mismo sin un script: una fila `token` ← `$response.body#/access_token` con **Cuándo** en **Si responde 200**. Mira [Guarda valores de una respuesta](/es/requests/save-variables/#guardar-solo-con-algunas-respuestas).
+La pestaña **Guardar de la respuesta** hace lo mismo sin un script: una fila `token` ← `$response.body#/access_token` con **Cuándo** en **Si responde 200**. Mira [Guarda valores de una respuesta](/es/requests/save-variables/#guardar-solo-con-algunas-respuestas).
 </Aside>
 
 ## Variables
@@ -113,7 +113,7 @@ Si el body no es un JSON válido, `lu.response.json()` falla con *la respuesta n
 
 ### Expresiones de Arazzo
 
-`lu.response.get` lee la respuesta con las mismas expresiones que un paso de un workflow y que las pestañas **Variables** y **Comprobaciones**:
+`lu.response.get` lee la respuesta con las mismas expresiones que un paso de un workflow y que las pestañas **Guardar de la respuesta** y **Comprobaciones**:
 
 | Expresión | Qué lee |
 |---|---|

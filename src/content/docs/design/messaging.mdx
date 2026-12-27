@@ -52,7 +52,7 @@ You can also write these steps in the [YAML tab](/design/arazzo-editor/). The ed
 
 ## Example: Register sighting
 
-**Register sighting**, in the Pokédex example, mixes an HTTP call with two messaging steps. It looks up a Pokémon, publishes a sighting and waits for the Pokédex to confirm it.
+**Register sighting**, in the [Pokédex files](/recipes/pokedex/), mixes an HTTP call with two messaging steps. It looks up a Pokémon, publishes a sighting and waits for the Pokédex to confirm it.
 
 ```yaml title="pokemon.arazzo.yaml" {3,15-17}
 - stepId: publishSighting
@@ -102,7 +102,7 @@ The prefix `$message.payload` reads the body of the message and `$message.header
 
 Many messages arrive on the same channel, for many orders or users. The `correlationId` tells the step which one is yours. In **Register sighting**, the input `correlationId` is a generated unique id. The send step puts it in a header, and the receive step waits for a message with that same id. Using one input for both keeps them equal.
 
-In the PayPal example, **Capture order** waits for the webhook of one order:
+In the [PayPal files](/recipes/pokedex/#paypal), **Capture order** waits for the webhook of one order:
 
 ```yaml
 - stepId: awaitCaptureEvent

@@ -314,7 +314,7 @@ paths:
       await snap(page, 'follow-operation')
       // El nombre del contrato lo abre en esa operación.
       await page.locator('[data-testid="step-follows"] .bl-follow-link').click()
-      await page.locator('.lv-op[data-op="post /partners"][aria-expanded="true"]').waitFor({ timeout: 10000 })
+      await page.locator('.ct-op-row[aria-expanded="true"]', { hasText: '/partners' }).first().waitFor({ timeout: 10000 })
       await settle(page, 900)
       await snap(page, 'follow-operation-contract')
 

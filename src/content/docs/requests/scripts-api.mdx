@@ -28,7 +28,7 @@ if (lu.response.status === 200) lu.set('token', lu.response.get('$response.body#
 `lu.set` without a level saves where `token` already lives. If `token` is a secret of the environment `qa`, its current value stays there, encrypted on this computer, and it is masked in the history.
 
 <Aside type="tip" title="No code needed for this one">
-The **Variables** tab does the same without a script: a row `token` ← `$response.body#/access_token` with **When** set to **If it responds 200**. See [Save values from a response](/requests/save-variables/#save-only-with-some-responses).
+The **Save from response** tab does the same without a script: a row `token` ← `$response.body#/access_token` with **When** set to **If it responds 200**. See [Save values from a response](/requests/save-variables/#save-only-with-some-responses).
 </Aside>
 
 ## Variables
@@ -113,7 +113,7 @@ If the body is not valid JSON, `lu.response.json()` fails with *the response is 
 
 ### Arazzo expressions
 
-`lu.response.get` reads the response with the same expressions as a workflow step and as the **Variables** and **Checks** tabs:
+`lu.response.get` reads the response with the same expressions as a workflow step and as the **Save from response** and **Checks** tabs:
 
 | Expression | What it reads |
 |---|---|

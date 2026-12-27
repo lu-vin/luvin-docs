@@ -11,7 +11,7 @@ A step sends two kinds of data: parameters (in the path, the query or the header
 
 ## Example: the body of Create order
 
-In the PayPal example, **Create order** sends a body built from three inputs. The same body appears as fields in the panel and as `requestBody` in the file.
+In the [PayPal workflows](/recipes/pokedex/#paypal), **Create order** sends a body built from three inputs. The same body appears as fields in the panel and as `requestBody` in the file.
 
 <Tabs>
   <TabItem label="In the app">
@@ -135,7 +135,7 @@ To take a value from somewhere else, write the reference as a text:
 | `"$inputs.amount"` | The input `amount` of the workflow. |
 | `"$steps.createOrder.outputs.orderId"` | The output `orderId` of the step `createOrder`. |
 
-This is the body of **Create order** in the PayPal example:
+This is the body of **Create order**, in the PayPal workflows:
 
 ```json title="Edit as JSON" {6-7}
 {

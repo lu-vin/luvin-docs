@@ -1,6 +1,6 @@
 ---
 title: Adjust a case
-description: Change the inputs of one case, choose the status a rejection must return, run a response case against the real API, and import or export cases.
+description: Change the inputs of one case, choose the status a rejection must return with the status control, run a response case against the real API, and import or export cases.
 sidebar:
   order: 3
 ---
@@ -11,7 +11,7 @@ The generated cases work as they are. Adjust one when it needs other data, when 
 
 ## Example: a Pokémon that does not exist
 
-The case `getPokemon responds 404 → pokemonNotFound` is simulated. To try it against your API, switch it to **Real API** and change one input.
+The case **Responds 404**, on step 1 of **Pokemon card**, is simulated. To try it against your API, switch it to **Real API** and change one input.
 
 | Input | State | Value |
 |---|---|---|
@@ -30,10 +30,10 @@ The case now sends `missingno`, and `getPokemon` must answer 404 so that the act
 2. Type a new value. The row goes from **Default** to **Changed** and shows the default below.
 3. To leave an input out, press **Omit**. The row says **Not sent in this case**.
 4. To go back, press **Reset** on the row, or **Reset all** at the top.
-5. Press **Close inputs**.
+5. Press **Inputs** again to close them.
 </Steps>
 
-The change applies to this case only. The case then shows how many inputs it changes, for example **2 input(s) changed**, and its **Inputs** line says what: `defaults + quantity = 5, without delivery`.
+The change applies to this case only. The inputs open under the case, joined to it by a line on the left. Once closed, rest the pointer on the case name to read what it changes: `defaults + quantity = 5, without delivery`.
 
 ![Inputs of this case: quantity Changed to 5 with its default below, delivery Omitted, the others Default](/media/en/test-case-inputs.webp)
 
@@ -44,38 +44,63 @@ The change applies to this case only. The case then shows how many inputs it cha
 | **Omitted** | The case does not send this input. |
 | **Set by the case** | The value is what the case tests, for example the invalid value. You cannot edit it. |
 
-Inputs that are a group or a list show a summary; **Edit fields** opens them. Values accept variables and generators, such as `{{uuid}}`. See [Custom data cases](/test/custom-cases/).
+Inputs that are a group or a list show a summary; **Edit fields** opens them. Values accept variables and generators, such as `{{uuid}}`. See [Custom cases](/test/custom-cases/#fresh-data-with-generators).
 
 If the workflow has no inputs yet, the editor offers **Choose data to vary**. See [Inputs](/test/inputs/).
 
 ## Choose the status a rejection case must return
 
-**Data validation** and **Security** cases expect a step to reject the request. Under the case, **Status «…» must respond:** shows the accepted statuses.
+**Data validation** and **Security** cases expect a step to reject the request. Their **Status** column shows the statuses that count as that rejection, in a compact control such as **400, 422 ▾**.
 
-Luvin suggests 400 or 422 when the contract documents them for that step, or else the other 4xx statuses it documents. For **Without credentials** it suggests 401 and 403. With no status chosen, any 4xx counts.
+Luvin suggests 400 or 422 when the contract documents them for that step, or else the other 4xx statuses it documents. For **Without credentials** it suggests 401 and 403. With nothing documented, it suggests **any 4xx**.
 
-![A Data validation case with the statuses Luvin suggests, 400 and 422, and If it responds otherwise: warning](/media/en/test-status-suggested.webp)
+The control says who chose the status:
+
+| How it looks | Who chose it | If the API answers something else |
+|---|---|---|
+| Dotted border, in gray: **400, 422 ▾** | Suggested by Luvin | In a **Data validation** case, a **warning**: APIs are often more permissive than their contract, and the workflow still works. In **Without credentials**, the case fails. |
+| Solid border: **400 ▾** | You | The case **fails**: it is what you state about your API. |
+
+Rest the pointer on the control to read it in words.
+
+![A Data validation case with the statuses Luvin suggests, 400, 422, in a dotted control](/media/en/test-status-suggested.webp)
 
 <video controls muted playsinline preload="metadata" poster="/media/en/test-choose-status.webp" src="/media/en/test-choose-status.mp4"></video>
 
 <Steps>
-1. Click a status to add or remove it. A dot marks the statuses documented in the contract.
-2. For a status that is not in the list, type it in **Other (Enter)** and press Enter.
-3. To undo your choice, press **Back to the suggestion**.
+1. Click the control. A panel opens with the question: **Which status should «Create an order» reject it with?**
+2. Under **The ones the contract documents for this step**, each status has its description from the contract, for example **400** *Invalid data*. If the contract documents no error status for that step, it says so: *No error ones: it only documents 201.*
+3. Under **Others**, 400, 401, 403, 404 and 422 appear, without the ones already above. For any other status, type it in **Other status…** and press Enter. You can type several, separated by spaces or commas.
+4. Click a status. The first one you click replaces the suggestion; the next ones are added, or removed if they were already chosen. You can choose more than one.
+5. Click outside the panel to close it. The control now has a solid border.
 </Steps>
 
-What happens when the API answers something else depends on who chose the status. The case says it: **If it responds otherwise: warning** or **If it responds otherwise: error**.
+The panel also explains the rule. With the suggestion: **Now: 400, 422, suggested by Luvin.** *If it responds otherwise, it is a warning: the API may be more permissive than the contract.* And always: *What you choose is what you state about your API: if it responds otherwise, the case fails. You can choose more than one.*
 
-| Status | If the API answers something else |
-|---|---|
-| Suggested by Luvin, in a **Data validation** case | **Warning**. APIs are often more permissive than their contract, and the workflow still works. |
-| Chosen by you | **Failed**. It is what you state about your API. |
-| **Without credentials** | **Failed**. |
+![The status panel open on «quantity» with text instead of a number: the documented statuses 400, 401 and 422 with their descriptions, Others, and the rule](/media/en/test-status-select.webp)
 
-![The same case after removing 400: only 422 counts, If it responds otherwise: error, and Back to the suggestion (400, 422)](/media/en/test-status-chosen.webp)
+Choosing a status always counts as yours, even when it is the same one Luvin suggests: choosing **400** when Luvin suggests 400 leaves it solid, and the case fails if the API answers something else.
+
+To go back, open the control and press **Back to the suggestion**, or remove the last status you chose. With nothing chosen, the case goes back to the suggestion.
+
+![The same case after choosing 400: the control shows 400 with a solid border](/media/en/test-status-chosen.webp)
+
+The panel opens and closes with the keyboard too: Enter or Space opens it, the arrows move between the options, and Escape closes it.
+
+What you choose is saved in the `.luvin.yaml` next to the workflow file, under `expect.status` of that case, so your team gets it too. **Back to the suggestion** removes it.
+
+```yaml title="workflows/orders.luvin.yaml"
+cases:
+  - workflow: placeOrder
+    case: placeOrder::invalid-quantity
+    name: «quantity» with text instead of a number
+    inputs: {}
+    expect:
+      status: [400]
+```
 
 <Aside type="tip">
-If your API accepts a request that the contract says it should reject, and that is fine, add `200` and remove the others. The case shows **Expects 200** and passes when the API answers 200.
+If your API accepts a request that the contract says it should reject, and that is fine, choose `200` in **Other status…** and remove the others. The case passes when the API answers 200.
 </Aside>
 
 ## Run a response case against the real API
@@ -85,14 +110,20 @@ Response cases are simulated: Luvin makes the step answer the response that trig
 <video controls muted playsinline preload="metadata" poster="/media/en/test-response-real-run.webp" src="/media/en/test-response-real-run.mp4"></video>
 
 <Steps>
-1. On the case, switch **Simulated** to **Real API**. Its inputs open.
-2. Change the inputs. For `getPokemon responds 404 → pokemonNotFound`, set `pokemon` to a name that does not exist.
-3. Run the case.
+1. On the case, switch **Simulated** to **Real API** in its **Status** column. Its inputs open.
+2. Change the inputs. For **Responds 404** in **Pokemon card**, set `pokemon` to a name that does not exist.
+3. Run the case with ▶.
 </Steps>
 
-Until you change at least one input, the case shows **Will not run**: *To test it against the real API, change in the case inputs the values that cause this response.* Message cases have no switch: they are always simulated.
+Until you change at least one input, the case says **Won't run:** *Against the real API it needs its own inputs that make this step respond 404.* The same line offers the fix:
 
-![The response case on Real API with no input changed: Will not run, and its inputs open](/media/en/test-response-needs-data.webp)
+- **Use «…»** copies the inputs of a **Data validation** case that targets the same step, one that already passed if there is one. That case makes the step reject the request for real.
+- **Choose inputs…** opens the inputs of the case.
+- **Switch to Simulated** sets it back.
+
+A **Responds 401** case needs no inputs: against the real API, that step goes without credentials. Message cases have no switch: they are always simulated.
+
+![The response case on Real API with no input changed: Won't run, with Use «…», Choose inputs… and Switch to Simulated](/media/en/test-blocked-fix.webp)
 
 With `missingno`, the PokéAPI answers 404 for real, the action fires and the case passes. The step says *The API said: Not Found*.
 
@@ -108,8 +139,8 @@ A response case set to **Real API** calls the API even when the run bar is on **
 
 At the top right of the **Cases** tab, the **⋯** menu has two actions:
 
-- **Export cases** downloads a YAML file named after the Arazzo file, ending in `.escenarios.yaml`: `orders.arazzo.yaml` gives `orders.arazzo.escenarios.yaml`. It holds the default inputs of each workflow in that file, your custom data cases, the inputs you changed in generated cases, and the generated cases you deleted.
-- **Import cases** reads a `.yaml`, `.yml` or `.json` file in that format. It replaces the custom data cases of this Arazzo file and the default inputs of the workflows named in the file. A message then says how many were added and updated, and lists what could not be applied.
+- **Export cases** downloads a YAML file named after the Arazzo file, ending in `.escenarios.yaml`: `orders.arazzo.yaml` gives `orders.arazzo.escenarios.yaml`. It holds the default inputs of each workflow in that file, your custom cases, and the generated cases that have something of their own: changed inputs, a status you chose, **Real API** on a response case, or unticked. It also lists the generated cases you deleted.
+- **Import cases** reads a `.yaml`, `.yml` or `.json` file in that format. It replaces the custom cases of this Arazzo file and the default inputs of the workflows named in the file. A message then says how many were added and updated, and lists what could not be applied.
 
 ```yaml
 inputs:
@@ -126,7 +157,7 @@ cases:
       action: pokemonNotFound
 ```
 
-An exported file starts with a few comment lines that explain its keys. This one was exported from **Place order**, with two custom data cases:
+An exported file starts with a few comment lines that explain its keys. This one was exported from **Place order**, with two custom cases:
 
 ```yaml title="orders.arazzo.escenarios.yaml"
 # Luvin cases
@@ -134,6 +165,7 @@ An exported file starts with a few comment lines that explain its keys. This one
 # removed: generated cases deleted on purpose; they are not generated again.
 # simulate: what a step responds in simulation (status, body) to test a route; expect.action: the route it takes.
 # send: what one step sends differently in this case (omit or values), named with Arazzo request expressions.
+# expect.status on a generated case: the status you chose instead of the suggested one. enabled: false: the case is not selected.
 # Supports generators: {{email}} {{cpf}} {{rut}} {{uuid}} {{number:8}} {{date}} {{timestamp}}
 inputs:
   placeOrder:
@@ -159,7 +191,9 @@ cases:
 | `name` | The name of the case. |
 | `inputs` | The inputs the case changes. |
 | `omit` | The inputs the case does not send, as a list. |
-| `expect` | For a custom data case: `step`, and `status`, `code` or `action`. |
+| `expect` | For a custom case: `step`, and `status`, `code` or `action`. For a generated case: `status`, the status you chose. |
+| `send` | For a custom case: what it changes in one step, `omit` or `values`. |
+| `enabled` | `false` when the case is unticked. |
 | `case` | For a generated case: its id. Luvin uses it to find the case and apply its `inputs` and `omit`. |
 | `mode` | For a response case: `real` or `simulated`. |
 
@@ -171,7 +205,7 @@ In a workspace you do not need to export to keep your cases: Luvin saves this sa
 
 <CardGrid>
   <LinkCard title="Cases" href="/test/cases/" />
-  <LinkCard title="Custom data cases" href="/test/custom-cases/" />
+  <LinkCard title="Custom cases" href="/test/custom-cases/" />
   <LinkCard title="Read the results" href="/test/results/" />
   <LinkCard title="Keep the cases in git" href="/test/what-to-test/#keep-the-cases-in-git" />
 </CardGrid>

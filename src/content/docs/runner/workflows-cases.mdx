@@ -11,12 +11,12 @@ Each workflow runs its ticked cases. In the Runner you can see them under each w
 
 ## Example: Place order in both modes
 
-**Place order**, a shop workflow, has nine cases, all ticked: the happy path, five data validation cases, **Without credentials** and two response cases. See [Cases](/test/cases/#every-kind-of-case-in-one-workflow).
+**Place order**, a shop workflow, has nine cases, all ticked: **Whole workflow** of the happy path, five data validation cases, **Without credentials** and two response cases. See [Cases](/test/cases/#every-kind-of-case-in-one-workflow).
 
 <Steps>
 1. Open the Runner for `shop.arazzo.yaml` with **Run workflows (runner)**.
 2. Under **Against**, choose **Simulated**. The row of **Place order** says **3 of 9 cases**.
-3. Click **Place order**. The happy path and the two response cases have the tag **Simulated**. The six other cases say *Needs the real API: the simulation does not validate the data sent.*
+3. Click **Place order**. **Whole workflow** and the two response cases have the tag **Simulated**. The six other cases say *Needs the real API: the simulation does not validate the data sent.*
 4. Under **Against**, choose **Real API**. The row now says **9 of 9 cases**: seven with the tag **Real API** and the two response cases with **Simulated**.
 </Steps>
 
@@ -24,7 +24,7 @@ Each workflow runs its ticked cases. In the Runner you can see them under each w
 
 Click the name of a workflow, or the count next to it, for example **3 of 9 cases**. Its cases appear below it. Click again to hide them.
 
-![The Run order of pokemon.arazzo.yaml with Pokemon card open: Happy path with the tag Real API and getPokemon responds 404 → pokemonNotFound with the tag Simulated; each row shows its count, like 2 of 2 cases](/media/en/runner-workflows-cases.webp)
+![The Run order of pokemon.arazzo.yaml with Pokemon card open: Whole workflow with the tag Real API and Responds 404 with the tag Simulated; each row shows its count, like 2 of 2 cases](/media/en/runner-workflows-cases.webp)
 
 Each case has:
 
@@ -49,10 +49,11 @@ The row of the workflow counts the cases that are ticked and can run in this mod
 
 | Kind of case | With **Real API** | With **Simulated** |
 |---|---|---|
-| **Happy path** | **Real API** | **Simulated** |
+| **Whole workflow** (happy path) | **Real API** | **Simulated** |
 | **Data validation** | **Real API** | Cannot run |
 | **Security** | **Real API** | Cannot run |
-| **Custom data cases** | **Real API** | Cannot run |
+| Custom case that changes what a step sends | **Real API** | **Simulated**: it shows what the step would send and ends **Inconclusive** |
+| Custom case that changes nothing in a step | **Real API** | Cannot run |
 | Response case | **Simulated** | **Simulated** |
 | Response case switched to **Real API**, with its inputs changed | **Real API** | **Real API** |
 | Response case switched to **Real API**, with no input changed | Cannot run | Cannot run |
@@ -65,14 +66,14 @@ A response case simulates that one step answers a given response, so it does not
 | Reason | Which cases | What to do |
 |---|---|---|
 | *Needs the real API: the simulation does not validate the data sent.* | **Data validation** and **Security**, with **Simulated**. | Choose **Real API** under **Against**. |
-| *Custom data cases only make sense against the real API.* | **Custom data cases**, with **Simulated**. | Choose **Real API**. |
-| *To test it against the real API, change in the case inputs the values that cause this response.* | A response case switched to **Real API** without changing its inputs, in either mode. | Change its inputs in the **Cases** tab, or set it back to **Simulated**. |
+| *Custom data cases only make sense against the real API.* | A custom case that changes nothing in a step, with **Simulated**. | Choose **Real API**. |
+| *Against the real API it needs its own inputs that make this step respond 404.* | A response case switched to **Real API** without changing its inputs, in either mode. | Change its inputs in the **Cases** tab, or set it back to **Simulated**. |
 
 A ticked case that cannot run is skipped. The other cases of the workflow run.
 
 ## In a performance test
 
-With **Performance**, the list shows the cases with the tags they would have against the real API, and one of them has the tag **Repeated in the load test**. The row of the workflow says which, for example **Load: Happy path**. See [Performance of workflows](/runner/performance-workflows/).
+With **Performance**, the list shows the cases with the tags they would have against the real API, and one of them has the tag **Repeated in the load test**. The row of the workflow says which, for example **Load: Whole workflow**. See [Performance of workflows](/runner/performance-workflows/).
 
 ## Related
 

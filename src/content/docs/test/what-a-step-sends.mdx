@@ -1,0 +1,77 @@
+---
+title: What a step sends
+description: "Each step of a workflow sends its call the same way as a request: the headers Luvin adds, the cookies of the collection and every type of authorization."
+sidebar:
+  order: 6
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Each step of a workflow sends its call the same way Luvin sends a request from its tab. An API that needs a header, a cookie or a type of authorization answers a step the same as it answers the request.
+
+This applies when you run from the **Cases**, **Inputs** or **Design** tab, and when the Runner runs workflows.
+
+## Example: the first step of Place order
+
+Run **Place order** against the real API, open a case in the results and open the step **Product detail**. Its **Request** tab, under **Line and headers**, shows:
+
+```text title="Line and headers"
+GET http://127.0.0.1:52501/products/SKU-999
+Cache-Control: no-cache
+User-Agent: Luvin/0.2.0-beta.23
+Accept: */*
+Accept-Encoding: gzip, deflate, br
+```
+
+The workflow writes none of these four headers: Luvin adds them, as in a request. The version in `User-Agent` is the version of your Luvin.
+
+![The Request tab of the step Product detail: the line and the four headers Luvin added, the empty body of a GET, and Copy as cURL](/media/en/test-step-request.webp)
+
+## The headers Luvin adds
+
+| Header | Value | When |
+|---|---|---|
+| `Cache-Control` | `no-cache` | Always, unless it is turned off in the step's request. |
+| `User-Agent` | `Luvin/` and the version | Always. |
+| `Accept` | `*/*` | Always. |
+| `Accept-Encoding` | `gzip, deflate, br` | Always. |
+| `Content-Type` | The type of the body | When the step sends a body. |
+| `Cookie` | The cookies saved for that server | When there are any. See the next section. |
+
+- A header the step writes wins: if the step writes its own `Accept`, that one goes out and Luvin does not add its own.
+- When the step comes from a request, the automatic headers turned off in that request (`Cache-Control` or `Cookie`) are not sent by the step either. See [Headers that Luvin adds](/requests/auto-headers/#turn-one-off).
+
+## Cookies
+
+A workflow uses the cookies of the collection, the same ones as the requests:
+
+- Each step sends the cookies saved for its server, and the cookies its response sets are saved for the next steps and requests. A session that an API keeps in a cookie works without you copying it.
+- A run in **Simulation** sends and saves no cookies.
+- No cookie is sent when the step writes its own `Cookie` header, when `Cookie` is turned off in the step's request, or when **Automatic cookies** is off in Preferences.
+- In a performance test, each virtual user starts with a copy of the cookies of the collection. What a user receives is not saved.
+
+Because a run uses the saved cookies, its result can depend on what you tried before. To start clean, open **Cookies** and press **Clear all**. See [The cookie jar](/requests/cookies-and-examples/#the-cookie-jar).
+
+## Authorization
+
+The authorization of a step is sent like the one of a request:
+
+- **The authorization of its request, or of the workflow's Authorization tab.** It goes out as in the request, also the types Luvin works out when sending: it answers the Digest or NTLM challenge of the server, and it requests the OAuth 2.0 token and renews it when it expires. See [Authorization of a workflow](/authorization/workflow/).
+- **The credentials of the contract.** Each type goes where the contract says: Bearer, an API key in a header, in the query or in a cookie, Basic, and Digest, with the user and password you fill in. For OAuth 2.0 and OpenID Connect, the token you paste goes as Bearer. A client certificate (mutual TLS) goes in the connection: the certificate set in Preferences for that server. See [Credentials of the contract](/authorization/contract-credentials/) and [Certificates](/get-started/network-certificates/).
+
+What the step writes on purpose wins. An API key in a cookie is sent once, even if the same cookie is also saved for that server.
+
+In the **Request** tab, the value of `Authorization` is masked. A type that is worked out when sending shows `•••• (Digest: computed when sent)`.
+
+## What you see is what was sent
+
+The **Request** tab of a step, its **Copy as cURL** and its code show the message that went out, with the headers Luvin added and the cookies. **Copy as cURL** writes secrets as `<secret>`. See [Read a step result](/test/step-results/).
+
+## Related
+
+<CardGrid>
+  <LinkCard title="Run" href="/test/run/" />
+  <LinkCard title="Read a step result" href="/test/step-results/" />
+  <LinkCard title="Headers that Luvin adds" href="/requests/auto-headers/" />
+  <LinkCard title="Authorization of a workflow" href="/authorization/workflow/" />
+</CardGrid>

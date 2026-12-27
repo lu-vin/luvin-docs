@@ -11,7 +11,7 @@ El lienzo es la pestaña **Diseño** de un workflow. Dibuja el workflow de arrib
 
 ## Ejemplo: Pokemon card
 
-Abre **Pokemon card** en el ejemplo de la Pokédex y haz clic en **Diseño**.
+Abre **Pokemon card**, de [los archivos de la Pokédex](/es/recipes/pokedex/), y haz clic en **Diseño**.
 
 - Arriba, el botón verde **▶ Inicio · 1 input**. El input es `pokemon`.
 - Después, cuatro tarjetas numeradas del **1** al **4**. La tarjeta **2**, «Consulta la especie», tiene el parámetro `idOrName` con el chip **← id · de 1**: el valor es el `id` que entrega el paso 1.
@@ -95,8 +95,8 @@ Cada tarjeta muestra el paso completo de entrada.
 | **Parámetros** | Cada parámetro y campo del body con su valor. Un valor que viene de otro lado es un chip que nombra su origen, como **← id · de 1** o **← pokemon · Inicio**. Un valor obligatorio sin nada dice **sin origen**. |
 | **Criterios de éxito** | Cada criterio con su tipo: **simple**, **jsonpath**, **regex** o **xpath**. Un ⚠ marca un criterio que no se puede cumplir nunca. |
 | **Outputs** | Lo que el paso entrega a los siguientes. |
-| **Si pasa y se cumple** | En verde. Las rutas que se toman cuando el paso pasa y además se cumple una condición. |
-| **Si falla** | En rojo. Las rutas que se toman cuando el paso falla, y cada status que declara el contrato y que nada maneja. |
+| **Si pasa y se cumple** | Su título va en verde. Las rutas que se toman cuando el paso pasa y además se cumple una condición. |
+| **Si falla** | Su título va en rojo. Las rutas que se toman cuando el paso falla, y cada status que declara el contrato y que nada maneja. |
 
 Cada ruta es una fila, en el orden del Arazzo, con su flecha a la izquierda. [Rutas: qué pasa después de cada paso](/es/design/branches/) explica las filas y los colores.
 

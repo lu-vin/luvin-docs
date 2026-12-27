@@ -78,7 +78,7 @@ And its variables:
 }
 ```
 
-The request screen has four tabs:
+The request screen has these tabs:
 
 | Tab | What it holds |
 |---|---|
@@ -86,6 +86,8 @@ The request screen has four tabs:
 | **Variables** | A JSON object with the variables of the query. A new request starts with `{}`. |
 | **Headers** | The same table as in an HTTP request, with the automatic headers. |
 | **Authorization** | The same options as in an HTTP request. A new GraphQL request inherits the authorization of the collection. |
+| **Save from response**, **Checks** and **Scripts** | The same as in an HTTP request. See [Variables and checks](/requests/variables-and-checks/) and [Scripts](/requests/scripts/). |
+| **Docs** | What the request is for. A GraphQL request does not generate a contract. See [Document a request](/requests/contract/#graphql-grpc-and-websocket-requests). |
 
 There is no **Params** tab and no **Body** tab: the body is built from the query and the variables.
 

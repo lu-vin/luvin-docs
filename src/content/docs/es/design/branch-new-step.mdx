@@ -180,7 +180,7 @@ Cada uno de estos pasos termina el workflow cuando pasa, así que uno nunca sigu
 1. Mira el panel del paso nuevo. Cada parámetro obligatorio tiene un origen.
 2. Revisa de dónde sale cada dato. Luvin puede tomar datos de cualquier paso de arriba, también de pasos que la ruta salta. En el ejemplo, `getWeakness` y `getAbility` nunca se ejecutan cuando `getSpecies` responde 404, así que en ese camino sus outputs quedan vacíos.
 3. Si un dato viene de un paso saltado, su chip queda en ámbar con ⚠, y [Por revisar](/es/design/review/) dice qué ruta lo salta. Cambia su origen a un paso que se ejecute antes de la ruta, o a un input. Ver [Conectar datos entre pasos](/es/design/wire-data/).
-4. Abre la pestaña **Casos**. El caso generado **getSpecies responde 404 → on404** simula el 404 y comprueba que la ejecución vaya a `listPokemon`. Para seguir el camino en el lienzo sin llamar a la API, usa **▷ Probar** en la ruta: ver [Probar rutas y cobertura](/es/test/probe-routes/).
+4. Abre la pestaña **Casos**. En **Casos por respuesta**, el caso generado **Responde 404** de `getSpecies` simula el 404 y comprueba que la ejecución vaya a `listPokemon`. Para seguir el camino en el lienzo sin llamar a la API, usa **▷ Probar** en la ruta: ver [Probar rutas y cobertura](/es/test/probe-routes/).
 </Steps>
 
 ## Deshacer

@@ -9,21 +9,21 @@ import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components'
 
 Un [mock server](/es/mocks/overview/) responde en tu equipo, en una dirección como `http://127.0.0.1:4010`. Para que tus requests y tus workflows lo llamen, no los editas: cambias a un ambiente cuyas URLs apuntan al mock. Luvin arma ese ambiente por ti.
 
-## Ejemplo: la Pokédex contra su mock
+## Ejemplo: la tienda contra su mock
 
 <Steps>
 
-1. Crea un mock de la Pokédex con **Respuestas desde** en **Un contrato OpenAPI** y pulsa **Encender**. Mira [Crea un mock server](/es/mocks/create/).
+1. Crea un mock de la tienda con **Respuestas desde** en **Un contrato OpenAPI** y pulsa **Encender**. Mira [Crea un mock server](/es/mocks/create/).
 2. En la pestaña del mock, pulsa **Crear ambiente del mock**.
-3. Se crea el ambiente **Mock · Mock de Pokédex**, en morado, y queda activo. La pastilla de arriba a la derecha lo muestra.
-4. Abre **Pokemon card**, elige **API real** y pulsa **Ejecutar**. Cada paso llama al mock en vez de a la PokéAPI.
-5. Cuando termines, haz clic en la pastilla de arriba a la derecha y elige `local`. La siguiente ejecución vuelve a ir a la PokéAPI.
+3. Se crea el ambiente **Mock · Mock de Shop**, en morado, y queda activo. La pastilla de arriba a la derecha lo muestra.
+4. Abre **View products**, elige **API real** y pulsa **Ejecutar**. Cada paso llama al mock en vez de a la API real.
+5. Cuando termines, elige `local` en la pastilla de arriba a la derecha. La siguiente ejecución vuelve a ir a tu servidor de siempre.
 
 </Steps>
 
 Tu ambiente `local` no cambió en ningún momento. El ambiente del mock es otro.
 
-![El ambiente Mock · Mock de Shop, activo y en morado, con la URL base shop del contrato apuntando al mock más /v1 (127.0.0.1:4010/v1); el mismo ambiente se ve en la pastilla de arriba a la derecha y en el panel Ambientes de la barra lateral](/media/es/mocks-env.webp)
+![El ambiente Mock · Mock de Shop, activo y en morado: en su pestaña Variables, la URL de la API shop del contrato y la variable baseUrl apuntan al mock más /v1, 127.0.0.1:4010/v1](/media/es/env-mock.webp)
 
 ## Créalo
 
@@ -35,11 +35,11 @@ Luvin parte del ambiente que está activo cuando lo pulsas:
 |---|---|
 | Nombre | **Mock ·** y el nombre del mock. |
 | Color | Morado. |
-| URLs base de los contratos | La URL del mock más la ruta del servidor de cada contrato, como `http://127.0.0.1:4010/api/v2`. Con un mock desde un contrato, solo cambia la URL base de ese contrato. |
+| URLs de las APIs de los contratos | La URL del mock más la ruta del servidor de cada contrato, como `http://127.0.0.1:4010/v1`. Con un mock desde un contrato, solo cambia la URL de la API de ese contrato. |
 | Variables cuyo valor es una URL | La URL del mock. No solo `baseUrl`: cada variable que empieza con `http://` o `https://`. |
 | Otras variables | Se copian tal cual. |
 | Secretos | Solo sus nombres, con los valores vacíos. |
-| Credenciales | Vacías. |
+| Valores de las tarjetas de contrato, en **Autorización** | Vacíos. |
 
 Los detalles, como la ruta del servidor de un contrato, están en [Usa un mock con requests y workflows](/es/mocks/with-workflows/).
 
@@ -49,11 +49,11 @@ Si una variable guarda la URL de otro servicio, como la del token, también apun
 
 ## Actualízalo
 
-Cuando ya existe, la pestaña del mock dice *Ambiente «Mock · Mock de Pokédex»* y el botón dice **Actualizar ambiente**. Púlsalo después de cambiar el puerto, para que las URLs sigan al mock.
+Cuando ya existe, la pestaña del mock dice *Ambiente «Mock · Mock de Shop»* y el botón dice **Actualizar ambiente**. Púlsalo después de cambiar el puerto, para que las URLs sigan al mock.
 
 - Si el ambiente del mock está activo, parte de sí mismo: las variables que cambiaste a mano se quedan, salvo las que tienen una URL como valor.
 - Si hay otro ambiente activo, vuelve a partir de ese.
-- Los secretos y las credenciales que completaste en el ambiente del mock se quedan.
+- Los secretos y las credenciales de los contratos que completaste en el ambiente del mock se quedan.
 - El ambiente del mock queda activo. Si había otro activo, se borran los valores guardados por los requests, los tokens de OAuth 2.0 y las cookies de los requests sueltos, como en cualquier cambio de ambiente.
 
 ## Vuelve a tu ambiente de siempre
@@ -69,8 +69,8 @@ Elige tu ambiente de siempre en la pastilla de arriba a la derecha, o haz clic e
 
 ## Es un ambiente como cualquier otro
 
-- Tiene su propio archivo, como `environments/mock-mock-de-pokedex.yaml`, y va a git como los demás.
-- Puedes renombrarlo, cambiarle el color y agregarle variables.
+- Tiene su propio archivo, como `environments/mock-mock-de-shop.yaml`, y va a git como los demás.
+- Puedes renombrarlo, cambiarle el color y agregarle variables, como a cualquier otro: mira [Crear, renombrar, colorear y eliminar](/es/environments/manage/).
 - Luvin lo encuentra por su nombre. Si renombras el mock o el ambiente, **Crear ambiente del mock** crea uno nuevo.
 - Eliminar el mock no lo elimina. Elimínalo desde el panel **Ambientes**: **⋯** y luego **Eliminar ambiente…**.
 

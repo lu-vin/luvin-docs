@@ -7,7 +7,7 @@ sidebar:
 
 import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Cuando importas una colección, sus pruebas siguen funcionando. Los tests de Postman y los scripts de Bruno se traen completos, a la pestaña **Scripts**, y corren sin cambios con la [API de compatibilidad](/es/requests/compatibility-api/) cuando confías en la colección. Los bloques `vars:post-response` y `assert` de Bruno, que no tienen código, pasan a las pestañas **Variables** y **Comprobaciones** de cada request.
+Cuando importas una colección, sus pruebas siguen funcionando. Los tests de Postman y los scripts de Bruno se traen completos, a la pestaña **Scripts**, y corren sin cambios con la [API de compatibilidad](/es/requests/compatibility-api/) cuando confías en la colección. Los bloques `vars:post-response` y `assert` de Bruno, que no tienen código, pasan a las pestañas **Guardar de la respuesta** y **Comprobaciones** de cada request.
 
 Esta página lista qué pasa a ser una comprobación, y cómo pasar a mano una prueba de un script a una comprobación, si prefieres comprobaciones sin código.
 
@@ -19,7 +19,7 @@ Esta página lista qué pasa a ser una comprobación, y cómo pasar a mano una p
 | Postman: el script **Tests** (post-response) de la colección, una carpeta o un request | El script **Después de la respuesta** del mismo nivel |
 | Bruno: `script:pre-request` de `collection.bru`, `folder.bru` o un request | El script **Antes del request** del mismo nivel |
 | Bruno: `script:post-response` y `tests` | El script **Después de la respuesta** del mismo nivel, primero uno y luego el otro |
-| Bruno: `vars:post-response` de un request | La pestaña **Variables** del request |
+| Bruno: `vars:post-response` de un request | La pestaña **Guardar de la respuesta** del request |
 | Bruno: `assert` de un request | La pestaña **Comprobaciones** del request |
 
 Funciona desde una carpeta de archivos `.bru` y desde el `.json` que exporta Bruno. Mira [Scripts](/es/requests/scripts/) e [Importar de Postman o Bruno](/es/get-started/import/#los-scripts-se-traen-completos).
@@ -42,7 +42,7 @@ Después de importar, el request tiene:
 
 | Pestaña | Fila |
 |---|---|
-| **Variables** | `token` ← `$response.body#/token` |
+| **Guardar de la respuesta** | `token` ← `$response.body#/token` |
 | **Comprobaciones** | `$statusCode` **es igual a** `200` |
 | **Comprobaciones** | `$response.body#/name` **es texto** |
 | **Comprobaciones** | `$response.body#/types` **no está vacío** |
@@ -126,9 +126,9 @@ Déjala en el script cuando la prueba:
 
 - recorre una lista, como cada elemento de `jsonData.items`;
 - calcula el valor esperado, como una suma o una fecha;
-- guarda un valor que tiene que seguir ahí después de cerrar Luvin (`pm.environment.set`, o `lu.set` en Luvin). La pestaña **Variables** conserva los valores solo mientras la colección está abierta.
+- guarda un valor que tiene que seguir ahí después de cerrar Luvin (`pm.environment.set`, o `lu.set` en Luvin). La pestaña **Guardar de la respuesta** conserva los valores solo mientras la colección está abierta.
 
-Un valor que se guarda solo con una condición ya no necesita un script: `if (pm.response.code === 200) pm.environment.set("token", …)` es una fila de la pestaña **Variables** con **Cuándo** en **Si responde 200**. Mira [Guardar solo con algunas respuestas](/es/requests/save-variables/#guardar-solo-con-algunas-respuestas).
+Un valor que se guarda solo con una condición ya no necesita un script: `if (pm.response.code === 200) pm.environment.set("token", …)` es una fila de la pestaña **Guardar de la respuesta** con **Cuándo** en **Si responde 200**. Mira [Guardar solo con algunas respuestas](/es/requests/save-variables/#guardar-solo-con-algunas-respuestas).
 
 Para conservar el script pero escribirlo con `lu`, usa **Pasar todo el script a `lu`** en la pestaña **Scripts**: mira [La API de compatibilidad](/es/requests/compatibility-api/#pasar-todo-el-script).
 

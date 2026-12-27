@@ -7,7 +7,7 @@ sidebar:
 
 import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Un header es una línea de información que viaja con un request, como `Accept: */*`. Luvin agrega algunos por su cuenta, como lo haría un navegador o Postman. Abre esta página cuando veas filas en **Headers** que no escribiste y quieras saber de dónde vienen o cómo cambiarlas.
+Un header es una línea de información que viaja con un request, como `Accept: */*`. Luvin agrega algunos por su cuenta, como lo haría un navegador. Abre esta página cuando veas filas en **Headers** que no escribiste y quieras saber de dónde vienen o cómo cambiarlas.
 
 ## Ejemplo: un POST con body JSON
 
@@ -35,6 +35,7 @@ La versión de `User-Agent` es la de tu Luvin. Estas filas van encima de las tuy
 | `Content-Length` | El request tiene body. | **Tamaño del body, en bytes** |
 | `Authorization` y similares | La pestaña **Autorización**, o la colección cuando el request la hereda. | **Según la pestaña Autorización · Bearer**, o **Heredada de la colección · Bearer** |
 | `Cookie` | El almacén de cookies tiene cookies para ese dominio. | **Del almacén de cookies · api.shop.test** |
+| `Cookie`, con una API key | La pestaña **Autorización** envía una API key en una cookie. El valor de la key se muestra como lo escribiste, como `session={{sessionKey}}`. | **Según la pestaña Autorización · API Key** |
 
 El valor de `Authorization` va enmascarado: `Bearer ••••••`. Con OAuth 2.0 dice **El token se obtiene al enviar** hasta que Luvin tiene un token. En los tipos que firman el request, como Digest o AWS Signature, muestra `…` y **Luvin la calcula al enviar (Digest)**. Consulta [Autorización](/es/authorization/overview/).
 
@@ -58,7 +59,7 @@ Luvin guarda la elección en el archivo del request, en `autoHeadersOff`, así q
 
 ```yaml title="requests/get-post.request.yaml"
 kind: request
-version: 13
+version: 14
 name: Get post
 protocol: http
 method: GET

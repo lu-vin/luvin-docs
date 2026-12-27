@@ -1,6 +1,6 @@
 ---
-title: Rebase and interactive rebase
-description: Move your branch onto another, reorder, squash or edit commits, continue a rebase that stopped on a conflict and push the new history with protection.
+title: Rebase and rewrite history
+description: Move your branch onto another, continue a rebase that stopped on a conflict, reorder, squash or edit commits, and push the new history with protection.
 sidebar:
   order: 6
 ---
@@ -15,9 +15,10 @@ Both **rewrite history**: if the branch was already on the remote, you need to f
 
 <Steps>
 
-1. In the [Repository tab](/git/repository/), click the target branch (for example, `main`). It is also in the branch menu at the top, in each branch's actions.
-2. Click **Rebase «your branch» onto «main»** and confirm.
-3. If no commit clashes, Luvin says your branch now starts from `main`.
+1. Click your branch in the branch widget, at the top left, then click the target branch (for example, `main`). It is also under **Local** and **Remote** in [Log](/git/repository/#the-references).
+2. Click **Rebase «feature/battle-tests» onto «main»**.
+3. Luvin explains what happens: your commits are applied again on top of `main`, one by one, and if one clashes, it stops and shows you the conflict. Click **Rebase**.
+4. If no commit clashes, Luvin says «feature/battle-tests» now starts from «main».
 
 </Steps>
 
@@ -25,24 +26,24 @@ Both **rewrite history**: if the branch was already on the remote, you need to f
 
 If a commit clashes, the rebase stops there and its conflict opens, resolved [step by step](/git/conflicts/). Meanwhile:
 
-- at the top, the branch reads «your-branch · rebase»;
-- the banner says which commit clashed: «Rebase in progress: commit 2 of 3 has a conflict in «Pokemon card»»;
-- the **Commit** panel says «Rebase of «your branch» onto «main»: commit 2 of 3» with its message, and has **Continue**, **Skip this commit** and **Cancel the rebase**.
+- the branch widget reads `feature/battle-tests · rebase`;
+- the banner says which commit clashed: «Rebase in progress: commit 2 of 3 has a conflict in «Pokemon card».»;
+- the **Commit** window is titled **Rebase in progress**, says «Rebase of «feature/battle-tests» onto «main»: Commit 2 of 3.» with its message, and has **Cancel the rebase**, **Skip this commit** and **Continue**.
 
-**Continue** goes on with the next commit, and if that one clashes too, opens its conflict. **Cancel** leaves everything as it was before the rebase.
+**Continue** goes on with the next commit, and if that one clashes too, opens its conflict. **Skip this commit** leaves that commit out. **Cancel the rebase** leaves everything as it was before the rebase.
 
 ## Interactive rebase
 
 <Steps>
 
-1. In the **Repository** tab, click the commit you want to start from, then **Actions** → **Interactive rebase from here…**.
-2. The commits are listed oldest first. Use ↑ and ↓ to change the order, and choose what to do with each one:
+1. In [Log](/git/repository/#the-commit-menu), right-click the commit you want to start from and choose **Interactive rebase from here…**. It must be a commit of the branch you are on.
+2. The commits are listed oldest first, and they are applied top to bottom. Use the arrows (**Up** and **Down**) to change the order, and choose what to do with each one:
    - **Use**: stays as it is.
    - **Change the message**: type the new one.
    - **Squash into the previous one**: joins the commit above. If you leave the message empty, both messages are joined.
    - **Squash without its message**: joins the one above and keeps only that one's message.
    - **Drop**: the commit disappears.
-3. Check how many commits are left («2 commits instead of 3») and the warning if any is already on the remote.
+3. Check the result («Result: 2 commits instead of 3.») and the warning if any is already on the remote.
 4. Click **Start the rebase**.
 
 </Steps>
@@ -51,9 +52,25 @@ If a commit clashes, the rebase stops there and its conflict opens, resolved [st
 
 The first commit in the list cannot be squashed into a previous one. If there are merges between that commit and the last one, Luvin does not let you start, because the rebase would flatten them.
 
+## Other ways to rewrite history
+
+The [commit menu](/git/repository/#the-commit-menu) in **Log** does the most common rewrites in one step, without opening the interactive rebase:
+
+| Action | What it does |
+|---|---|
+| **Edit the message…** (**F2**) | Changes the message of a commit. |
+| **Fixup into another commit…** | Adds its changes to an earlier commit you choose in **Which commit**, which keeps its message. |
+| **Squash into another commit…** | Joins it with an earlier commit you choose, with the message you write. |
+| **Drop the commit…** | Removes it from the branch and reapplies the ones after it. |
+| **Reset «main» to this commit…** | Takes the branch back: **Keep my changes**, **Keep the files** or **Discard everything**. |
+
+With several commits chosen, **Squash the 2 commits…** and **Drop the 2 commits…** do the same with all of them. Editing the message, fixup, squash and drop work on commits that are not on the remote and have no merge after them: otherwise the menu says why.
+
 ## Push after rewriting history
 
-After a rebase, amending the last commit or resetting the branch, **Push** offers **Force push (with protection)**. If you rewrote history outside Luvin, in the terminal, check **I rewrote history** in the push dialog. If you do not check it, Luvin pulls from the remote first, as usual.
+After a rebase, amending a pushed commit or resetting the branch in Luvin, the push dialog already comes ready to force push: it explains why and the button is red, **Force push**.
+
+If you rewrote history outside Luvin, in the terminal, open the arrow next to **Push** and choose **Force push, with protection…**. If you do not, Luvin pulls from the remote first, as usual. **Push without force** turns it back.
 
 <Aside type="caution" title="On a shared branch">
 Rewriting the history of a branch that other people use makes them pull again. Use it on your working branches, before the pull request.
@@ -64,4 +81,5 @@ Rewriting the history of a branch that other people use makes them pull again. U
 <CardGrid>
   <LinkCard title="Step-by-step conflicts" href="/git/conflicts/" />
   <LinkCard title="Commit and push" href="/git/commit-and-push/" />
+  <LinkCard title="The Git window" href="/git/repository/" />
 </CardGrid>

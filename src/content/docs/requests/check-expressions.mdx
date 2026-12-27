@@ -7,7 +7,7 @@ sidebar:
 
 import { Steps, Tabs, TabItem, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-An expression says which part of the response to read: the status, a header, a field of the body. The same expressions work in the **Variables** tab (what to save) and in the **Checks** tab (what to check). They are short paths, not code.
+An expression says which part of the response to read: the status, a header, a field of the body. The same expressions work in the **Save from response** tab (what to save) and in the **Checks** tab (what to check). They are short paths, not code.
 
 They are **Arazzo expressions**, from the open Arazzo standard: the same ones a workflow step uses in its outputs and success criteria, and the same ones a script reads with [`lu.response.get`](/requests/scripts-api/#arazzo-expressions). An expression you write for a request works unchanged in a workflow.
 
@@ -128,7 +128,7 @@ What happens then:
 
 | In | Result |
 |---|---|
-| **Variables** | The value is not saved and the variable keeps its previous value. The response says **was not in the response** and the chip next to the status turns red. The preview of the row says **not in the last response**. |
+| **Save from response** | The value is not saved and the variable keeps its previous value. The response says **was not in the response** and the chip next to the status turns red. The preview of the row says **not in the last response**. |
 | **Checks** | The failed row says **Got: (missing)**. **exists**, **is null**, the type checks, **equals**, **contains**, **starts with**, **ends with** and **has N items** fail. **does not exist**, **is empty**, **does not equal** and **does not contain** pass. **is greater than** and the like fail with **They are not numbers**. **matches (regex)** reads an empty text, so a pattern like `.*` still passes. |
 
 A path that reads `null` is not missing: `$response.body#/discount` **exists** and **is null**.
@@ -142,7 +142,7 @@ A path that reads `null` is not missing: `$response.body#/discount` **exists** a
 | `$response.headers.content-type` | `$response.header.content-type` |
 | `$response.body#/tags/{{i}}` | One index per check, such as `$response.body#/tags/0` |
 
-In **Variables**, the preview of the row says **invalid expression**; point at it to read the message. In **Checks**, the row fails with the message.
+In **Save from response**, the preview of the row says **invalid expression**; point at it to read the message. In **Checks**, the row fails with the message.
 
 Expressions do not accept `{{variables}}`. Only the expected value of a check accepts them.
 

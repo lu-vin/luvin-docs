@@ -15,7 +15,7 @@ When you have no contract, Luvin builds one for you from your saved requests, on
 
 ## Example: one operation of the PokéAPI contract
 
-This is a trimmed fragment of the bundled `examples/pokemon/pokeapi.openapi.yaml`:
+This is a trimmed fragment of a contract for the public PokéAPI, `pokeapi.openapi.yaml`:
 
 ```yaml title="pokeapi.openapi.yaml"
 servers:
@@ -62,8 +62,8 @@ This one operation is what Luvin needs to design, run and simulate a call:
 | `parameters` and `requestBody` | The parameters and body of each step, the inputs of the workflow and the generated cases. | [Schemas, inputs and cases](/contracts/schemas-and-cases/) |
 | `responses` and their schemas | Success criteria, error branches, outputs and the check of each response. | [Does the response match the contract?](/contracts/response-check/) |
 | `example` and `examples` | **Simulation**, mock servers, **Try**, generated requests and the starting values of inputs. | [Examples, simulation and mocks](/contracts/examples/) |
-| `servers` | The **Base URLs** of every environment. | [Servers and credentials](/contracts/servers-and-credentials/) |
-| `security` and `securitySchemes` | The **Credentials** of every environment, and the **Without credentials** case. | [Servers and credentials](/contracts/servers-and-credentials/) |
+| `servers` | The API URL of every environment, and the servers of **Try with**. | [Servers and credentials](/contracts/servers-and-credentials/) |
+| `security` and `securitySchemes` | The contract cards in the **Authorization** tab of every environment, and the **Without credentials** case. | [Servers and credentials](/contracts/servers-and-credentials/) |
 | `tags` | The **＋ Step** search, and one folder per tag when you generate requests. | [Generate requests from a contract](/requests/generate-from-contract/) |
 | AsyncAPI `channels`, `operations` and messages | Send and receive steps, always simulated. | [AsyncAPI contracts](/contracts/asyncapi/) |
 | `$ref` to other files | The parts that live in other files, joined into one contract. | [References between files](/contracts/references/) |
@@ -90,7 +90,7 @@ Luvin matches each address with a file of the collection by its file name. You d
 
 | Kind | Versions | With another version |
 |---|---|---|
-| OpenAPI | 3.x, for example `openapi: 3.0.3` | Swagger 2.0 opens and is listed, with the warning *This is Swagger 2.0: Luvin works with OpenAPI 3.x; consider migrating it.* Parts of it may not work as expected. |
+| OpenAPI | 3.x, for example `openapi: 3.0.3` | Swagger 2.0 opens and is listed, with the warning *This is Swagger 2.0: Luvin works with OpenAPI 3.x; consider migrating it.* Its view, **Try** and **Generate requests** work as with 3.x, without changing the file. It is not validated. See [Read a contract](/contracts/view/#swagger-20-and-asyncapi). |
 | AsyncAPI | 2.x and 3.x | The editor warns *AsyncAPI version “x”: 2.x or 3.x is expected.* |
 
 Luvin tells the kind of a file from its first fields: `openapi:` or `swagger:` for OpenAPI, `asyncapi:` for AsyncAPI. A YAML or JSON file with neither, such as a file of shared schemas, is listed as `schemas`. The file name does not decide the kind, but names such as `pokeapi.openapi.yaml` make the list easier to read.

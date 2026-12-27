@@ -32,7 +32,7 @@ Luvin lo guarda como este archivo, así que está ahí la próxima vez:
 
 ```yaml title="requests/get-post.request.yaml"
 kind: request
-version: 13
+version: 14
 name: Get post
 protocol: http
 method: GET
@@ -77,19 +77,24 @@ Un request no tiene casos ni veredicto: lo envías y lees la respuesta.
 
 ## La pantalla del request
 
-![Un request con su método, URL, pestañas y la respuesta debajo](/media/es/request.webp)
+![El request Listar productos: su nombre, los botones de la fila del título, el método y la URL, los tres grupos de pestañas y la respuesta debajo con sus dos filas](/media/es/request-screen.webp)
 
 De arriba hacia abajo:
 
-- **Nombre.** Haz clic para renombrar el request. A su derecha ves el estado del guardado. El ambiente activo está arriba a la derecha de la ventana.
-- **Descripción.** Bajo el nombre, hasta dos líneas de lo que hace el request. Haz clic para editarla en su lugar, o en **Agregar una descripción…** cuando no tiene. Es el mismo texto de la pestaña **Docs**, y va al contrato que Luvin arma desde tus requests. Mira [Describir un request para su contrato](/es/requests/contract/).
+- **Nombre y descripción.** Haz clic en el nombre para renombrar el request. Debajo, hasta dos líneas de para qué sirve el request; haz clic en ellas, o en el lápiz, para editarlas en su lugar. En un request HTTP que no la tiene, **Agregar para qué sirve** abre la pestaña **Docs** lista para escribirla. Cuando el texto es más largo, **Ver más** abre la pestaña **Docs**. Mira [Documentar un request](/es/requests/contract/).
+- **Fila del título, a la derecha.** **Variables del request** abre el panel Variables en las variables que usa este request, con cuántas son (mira [Params, headers y body](/es/requests/params-headers-body/#variables-del-request)). **Cookies** abre el almacén de cookies, **Copiar como cURL** muestra el request como un comando de terminal y al final va el estado del guardado. El ambiente activo está arriba a la derecha de la ventana.
 - **Método, URL y Enviar.** Elige el método, escribe la URL y pulsa **Enviar** (⌘/Ctrl + Enter). Mientras el request va en camino, el botón pasa a ser **Cancelar**.
-- **Pestañas del request.** **Params**, **Autorización**, **Headers**, **Body**, **Variables**, **Comprobaciones** y **Scripts**, después **Docs** y, en los requests HTTP, **Contrato**. Cuando no caben, la fila se desplaza y **Más pestañas** muestra el resto. A la derecha de las pestañas, **Variables en el request** abre el panel Variables en las variables que usa este request (mira [Params, headers y body](/es/requests/params-headers-body/#variables-en-el-request)), **Cookies** abre el almacén de cookies y **Copiar como cURL** muestra el request como un comando de terminal.
-- **Respuesta.** El status, el tiempo y el tamaño, y las pestañas **Body**, **Headers**, **Cookies** y **Request enviado**, más **Comprobaciones** cuando el request tiene comprobaciones o guarda variables, y **Pruebas** y **Consola** cuando corrieron [scripts](/es/requests/scripts/). **Request enviado** muestra lo que Luvin envió de verdad: la URL final, todos los headers y el body. Mira [Variables y comprobaciones](/es/requests/variables-and-checks/).
+- **Pestañas del request**, en tres grupos separados por una línea fina:
+  - lo que envías: **Params**, **Autorización**, **Headers** y **Body**;
+  - qué pasa con la respuesta: **Guardar de la respuesta**, **Comprobaciones** y **Scripts**;
+  - **Docs**, la documentación del request. En un request HTTP dice cuánto queda pendiente, como **3 pendientes**.
 
-En la pestaña **Body** de la respuesta, **Pretty** da formato y color a la respuesta, **Raw** la muestra exactamente como la envió el servidor, y **Preview** muestra el JSON como una tabla que puedes expandir o dibuja una página HTML.
+  Cuando las pestañas no caben, la fila se desplaza: usa las flechas **Más pestañas** y **Pestañas anteriores** de sus extremos.
+- **Respuesta**, en dos filas. La primera tiene el status, el tiempo, el tamaño, y después **Abajo** y **Al lado** y **Minimizar**. La segunda tiene las pestañas **Body**, **Headers**, **Cookies** y **Request enviado** a la izquierda (más **Comprobaciones** cuando el request tiene comprobaciones o guarda valores, y **Pruebas** y **Consola** cuando corrieron [scripts](/es/requests/scripts/)) y las acciones del body a la derecha: **Pretty**, **Raw** y **Preview**, **Buscar**, **Filtrar**, **Copiar** y **Guardar respuesta**. **Request enviado** muestra lo que Luvin envió de verdad: la URL final, todos los headers y el body. Mira [Lee una respuesta en detalle](/es/requests/response-details/).
 
-La respuesta va debajo del request o al lado: elige **Abajo** o **Al lado** al final de la barra de la respuesta. Arrastra la línea entre el request y la respuesta para cambiar su tamaño. Los editores del body y de los scripts crecen para llenar el espacio. Haz doble clic en la línea para volver al tamaño original. También puedes hacer clic en ella y usar las flechas del teclado. Luvin recuerda la disposición y el tamaño en este equipo, para todos los requests. Mira [Lee una respuesta en detalle](/es/requests/response-details/#abajo-o-al-lado).
+Apunta a la **ⓘ** junto a un título, como **Query params** o **Valores que se guardan**, para leer para qué sirve. Haz clic en ella para dejarla abierta; Esc la cierra.
+
+La respuesta va debajo del request o al lado. Arrastra la línea entre el request y la respuesta para cambiar su tamaño, y usa **Minimizar** para darle todo el espacio al request. Luvin recuerda la disposición y el tamaño en este equipo, para todos los requests. Mira [Lee una respuesta en detalle](/es/requests/response-details/#abajo-o-al-lado).
 
 :::note
 Si el request no se puede completar, el área de la respuesta dice **No se pudo completar el request** y da el motivo. Mira [Ayuda de conexión](/es/dev-tools/connection-help/).
@@ -125,6 +130,8 @@ Las carpetas son subcarpetas reales de `requests/`, así que se ven igual en el 
 | Copiar o mover un request o una carpeta a otra colección | **⋯** → **Copiar a otra colección** o **Mover a otra colección**, o arrástralo sobre la otra colección. Ver [Copiar o mover a otra colección](/es/workspaces/move-between-collections/). |
 | Renombrar una carpeta | **⋯** → **Renombrar**. |
 | Eliminar una carpeta | **⋯** → **Eliminar**. Luvin pregunta antes, porque los requests de dentro también se eliminan. |
+
+Para mover, copiar o eliminar varios requests y carpetas a la vez, selecciónalos con ⌘-clic o ⇧-clic. Mira [Seleccionar varios requests y carpetas](/es/workspaces/organize-requests/).
 
 ## Renombrar, duplicar o eliminar un request
 

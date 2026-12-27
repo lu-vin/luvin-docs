@@ -9,21 +9,21 @@ import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components'
 
 A [mock server](/mocks/overview/) answers on your computer, at an address like `http://127.0.0.1:4010`. To make your requests and workflows call it, you do not edit them: you switch to an environment whose URLs point to the mock. Luvin builds that environment for you.
 
-## Example: the Pokédex against its mock
+## Example: the shop against its mock
 
 <Steps>
 
-1. Create a mock of the Pokédex with **Responses from** set to **An OpenAPI contract**, and press **Start**. See [Create a mock server](/mocks/create/).
+1. Create a mock of the shop with **Responses from** set to **An OpenAPI contract**, and press **Start**. See [Create a mock server](/mocks/create/).
 2. In the mock tab, press **Create mock environment**.
-3. The environment **Mock · Pokédex mock** is created, in purple, and becomes active. The pill at the top right shows it.
-4. Open **Pokemon card**, choose **Real API** and press **Run**. Every step calls the mock instead of the PokéAPI.
-5. When you are done, click the pill at the top right and choose `local`. The next run goes to the PokéAPI again.
+3. The environment **Mock · Shop mock** is created, in purple, and becomes active. The pill at the top right shows it.
+4. Open **View products**, choose **Real API** and press **Run**. Every step calls the mock instead of the real API.
+5. When you are done, choose `local` in the pill at the top right. The next run goes to your usual server again.
 
 </Steps>
 
 Your environment `local` did not change at any moment. The mock environment is a separate one.
 
-![The environment Mock · Shop mock, active and in purple, with the base URL shop from the contract pointing to the mock plus /v1 (127.0.0.1:4010/v1); the same environment shows in the pill at the top right and in the Environments panel of the sidebar](/media/en/mocks-env.webp)
+![The environment Mock · Shop mock, active and in purple: in its Variables tab, the API URL shop from the contract and the variable baseUrl point to the mock plus /v1, 127.0.0.1:4010/v1](/media/en/env-mock.webp)
 
 ## Create it
 
@@ -35,11 +35,11 @@ Luvin starts from the environment that is active when you press it:
 |---|---|
 | Name | **Mock ·** and the name of the mock. |
 | Color | Purple. |
-| Base URLs of the contracts | The URL of the mock plus the path of each contract's server, such as `http://127.0.0.1:4010/api/v2`. With a mock from a contract, only that contract's base URL changes. |
+| API URLs of the contracts | The URL of the mock plus the path of each contract's server, such as `http://127.0.0.1:4010/v1`. With a mock from a contract, only that contract's API URL changes. |
 | Variables whose value is a URL | The URL of the mock. Not only `baseUrl`: every variable that starts with `http://` or `https://`. |
 | Other variables | Copied as they are. |
 | Secrets | Only their names, with empty values. |
-| Credentials | Empty. |
+| Values of the contract cards, in **Authorization** | Empty. |
 
 The details, such as the server path of a contract, are in [Use a mock with requests and workflows](/mocks/with-workflows/).
 
@@ -49,11 +49,11 @@ If a variable holds the URL of another service, such as a token endpoint, it als
 
 ## Update it
 
-Once it exists, the mock tab says *Environment “Mock · Pokédex mock”* and the button reads **Update environment**. Press it after you change the port, so the URLs follow the mock.
+Once it exists, the mock tab says *Environment “Mock · Shop mock”* and the button reads **Update environment**. Press it after you change the port, so the URLs follow the mock.
 
 - If the mock environment is active, it starts from itself: the variables you changed by hand stay, except those whose value is a URL.
 - If another environment is active, it starts again from that one.
-- The secrets and credentials you filled in the mock environment stay.
+- The secrets and contract credentials you filled in the mock environment stay.
 - The mock environment becomes active. If another one was active, the values saved by requests, the OAuth 2.0 tokens and the cookies of single requests are cleared, as with any switch.
 
 ## Go back to your usual environment
@@ -69,8 +69,8 @@ Choose your usual environment in the pill at the top right, or click it in the *
 
 ## It is an ordinary environment
 
-- It has its own file, such as `environments/mock-pokedex-mock.yaml`, and goes to git like the others.
-- You can rename it, change its color and add variables.
+- It has its own file, such as `environments/mock-shop-mock.yaml`, and goes to git like the others.
+- You can rename it, change its color and add variables, like any other: see [Create, rename, color and delete](/environments/manage/).
 - Luvin finds it by its name. If you rename the mock or the environment, **Create mock environment** creates a new one.
 - Deleting the mock does not delete it. Delete it from the **Environments** panel: **⋯**, then **Delete environment…**.
 

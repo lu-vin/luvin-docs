@@ -44,7 +44,7 @@ An operation from a contract carries this information: the contract says that `b
 What you mark has two effects:
 
 - **Required data.** When you turn a fixed value into an input, that input is required only if you marked its field as required. See [Build from saved requests](/design/from-requests/).
-- **Negative cases.** For each required input, Luvin generates a case that leaves it out, **Without the required input "…"**, and checks that the API rejects it. See [Cases](/test/cases/).
+- **Negative cases.** For each required input, Luvin generates a case that leaves it out, **Without «…»**, and checks that the API rejects it. See [Cases](/test/cases/).
 
 Anything you leave unmarked is optional. Until you answer, the step has no negative cases.
 

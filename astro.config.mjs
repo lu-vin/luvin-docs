@@ -32,9 +32,10 @@ function section(label, es, dir, groups) {
   return { label, translations: { es }, items: [...items, ...rest] }
 }
 const sidebar = [
-  section('Get started', 'Empieza aquí', 'get-started', ['welcome', 'use-cases', 'quick-start', 'install', 'interface', 'sidebar', 'preferences', ['Network settings', 'Ajustes de red', ['network', 'network-requests', 'network-proxy', 'network-certificates']], ['Guided tour', 'Tour guiado', ['guided-tour', 'guided-tour-sections', 'guided-tour-workspace']], 'import', 'troubleshooting']),
+  section('Get started', 'Empieza aquí', 'get-started', ['welcome', 'use-cases', 'quick-start', 'install', 'interface', 'sidebar', 'preferences', ['Network settings', 'Ajustes de red', ['network', 'network-requests', 'network-proxy', 'network-certificates']], 'import', 'troubleshooting']),
   section('Examples', 'Ejemplos', 'recipes', [
     'overview',
+    'pokedex',
     ['Business processes', 'Procesos de negocio', ['place-order', 'session-refresh']],
     ['Log in and tokens', 'Login y tokens', ['login-token', 'depends-on', 'cross-document']],
     ['Work with data', 'Trabajar con datos', ['list-pick', 'pagination-query', 'generated-data']],
@@ -57,7 +58,7 @@ const sidebar = [
   section('Test workflows', 'Probar workflows', 'test', [
     ['Start here', 'Para empezar', ['overview', 'what-to-test']],
     ['Inputs and cases', 'Inputs y casos', ['inputs', 'cases', 'adjust-cases', 'custom-cases']],
-    ['Run', 'Ejecutar', ['run', 'run-on-canvas', 'probe-routes', 'debug', 'lists', 'simulation']],
+    ['Run', 'Ejecutar', ['run', 'what-a-step-sends', 'run-on-canvas', 'probe-routes', 'debug', 'lists', 'simulation']],
     ['Results', 'Resultados', ['results', 'step-results', 'overview-tab', 'reports']],
   ]),
   section('Document', 'Documentar', 'document', ['overview', 'editor', 'images', 'workflow-reference']),
@@ -89,15 +90,15 @@ const sidebar = [
   ]),
   section('Contracts', 'Contratos', 'contracts', [
     ['Start here', 'Empieza aquí', ['overview', 'add', 'list']],
-    ['Contracts from your requests', 'Contratos desde tus requests', ['from-requests', 'what-it-learns', 'header', 'suggestions', { link: '/requests/contract/', label: 'The request\'s Contract tab', es: 'La pestaña Contrato del request' }]],
-    ['Edit and validate', 'Editar y validar', ['edit', 'lint-errors', 'impact', 'try-it-out']],
+    ['Contracts from your requests', 'Contratos desde tus requests', ['from-requests', 'what-it-learns', 'header', 'suggestions', { link: '/requests/contract/', label: 'Document a request: the Docs tab', es: 'Documentar un request: la pestaña Docs' }]],
+    ['Edit and validate', 'Editar y validar', ['edit', 'view', 'lint-errors', 'impact', 'try-it-out']],
     ['How Luvin uses a contract', 'Cómo usa Luvin un contrato', ['team-contract', 'operations-and-steps', 'schemas-and-cases', 'servers-and-credentials', 'examples', 'response-check']],
     ['Events, references and URLs', 'Eventos, referencias y URLs', ['asyncapi', 'references', 'remote-and-refs']],
     'troubleshooting',
   ]),
   section('Environments', 'Ambientes', 'environments', [
     ['Start here', 'Empieza aquí', ['overview', 'manage']],
-    ['What an environment holds', 'Qué guarda un ambiente', ['base-urls', 'variables-and-secrets', 'credentials']],
+    ['What an environment holds', 'Qué guarda un ambiente', ['base-urls', 'variables-and-secrets', 'credentials', 'secret-managers', 'dotenv-files']],
     ['Use variables', 'Usar variables', ['use-variables', 'convert-to-variable', 'variable-levels', 'suggestions']],
     ['Dynamic variables', 'Variables dinámicas', ['dynamic-variables', 'generators', 'postman-variables']],
     ['Files, teams and problems', 'Archivos, equipos y problemas', ['files-and-teams', 'import', 'mock-environments', 'troubleshooting']],
@@ -105,11 +106,11 @@ const sidebar = [
   section('Authorization', 'Autorización', 'authorization', [
     ['Start here', 'Empieza aquí', ['overview', 'where-it-applies', 'inherit-and-none']],
     ['Types', 'Tipos', ['api-key', 'basic', 'bearer', 'oauth2', 'oauth1', 'digest', 'ntlm', 'aws-sigv4', 'akamai', 'wsse']],
-    ['Collections and workflows', 'Colecciones y workflows', ['contract-credentials', 'collection', 'workflow', 'token-from-login']],
+    ['Collections and workflows', 'Colecciones y workflows', ['contract-credentials', 'collection', 'workflow', 'step', 'token-from-login']],
     ['Security and problems', 'Seguridad y problemas', ['secrets', 'troubleshooting']],
   ]),
   section('Workspaces', 'Workspaces', 'workspaces', [
-    ['Workspaces and collections', 'Workspaces y colecciones', ['overview', 'create-and-open', 'collections', 'collection-authorization', 'collection-overview']],
+    ['Workspaces and collections', 'Workspaces y colecciones', ['overview', 'create-and-open', 'collections', 'organize-requests', 'move-between-collections', 'collection-authorization', 'collection-overview']],
     ['History', 'Historial', ['history', 'history-requests', 'history-runs', 'history-settings']],
     ['Documentation', 'Documentación', ['documentation']],
     ['Files and teams', 'Archivos y equipos', ['files', 'export-import', 'git', 'without-workspace']],

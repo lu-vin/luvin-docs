@@ -29,11 +29,11 @@ Luvin recuerda cada ajuste en este equipo. No los guarda en tu workspace ni en t
 | Sección | Qué tiene |
 |---|---|
 | **General** | **Requests**, **Aplicación**, **Workspaces** e **Historial** (mira más abajo). |
-| **Tema** | **Sistema**, **Claro** u **Oscuro**. **Sistema** sigue la apariencia de macOS o Windows y cambia sola. |
-| **Atajos** | Los atajos de teclado, en grupos: **General**, **Pestañas** y **Canvas de un workflow**. La lista completa está en [Atajos de teclado](/es/reference/shortcuts/). |
+| **Apariencia** | El tema: **Sistema**, **Claro** u **Oscuro**. **Sistema** sigue la apariencia de macOS o Windows y cambia sola. |
+| **Atajos** | Los atajos de teclado, en grupos: **General**, **Pestañas**, **Canvas de un workflow**, **Árbol** y **Git**. La lista completa está en [Atajos de teclado](/es/reference/shortcuts/). |
 | **Certificados** | Certificados CA y certificados de cliente. |
 | **Proxy** | Proxy del sistema, variables de entorno y un proxy propio. |
-| **Acerca de** | La versión de Luvin, **Privacidad** y el **Tour guiado**, con **Empezar el tour**. |
+| **Acerca de** | La versión de Luvin y **Privacidad**. |
 
 ## General
 
@@ -83,17 +83,17 @@ El ícono de sol o luna junto al engranaje, en la barra de estado, cambia el tem
 
 ## Acerca de
 
-**Privacidad** dice dónde viven tus datos: *Todo corre en tu equipo. Las peticiones salen de la app, sin pasar por ningún servidor nuestro. Tu sesión se guarda sin credenciales.* Con un workspace abierto: *Cada cambio se guarda solo en los archivos del workspace. Secretos y credenciales, cifrados en este equipo: nunca en los archivos.* Para **Empezar el tour**, consulta [El tour guiado](/es/get-started/guided-tour/).
+**Privacidad** dice dónde viven tus datos: *Todo corre en tu equipo. Las peticiones salen de la app, sin pasar por ningún servidor nuestro. Tu sesión se guarda sin credenciales.* Con un workspace abierto: *Cada cambio se guarda solo en los archivos del workspace. Secretos y credenciales, cifrados en este equipo: nunca en los archivos.*
 
-## Ejemplo: una persona de producto abre Pokemon card
+## Ejemplo: una persona de producto abre un workflow
 
-Abre el ejemplo de la Pokédex con cada interfaz y compara el mismo workflow.
+Abre el mismo workflow con cada interfaz y compara. Aquí sus pasos son `listProducts` y `getProduct`.
 
 <Tabs>
   <TabItem label="Completa (desarrollo)">
 
   - El workflow se abre en **Diseño**. **Resumen** es la última pestaña.
-  - Los pasos se llaman `getPokemon`, `getSpecies`, y cada uno muestra su método, por ejemplo `GET`.
+  - Los pasos se llaman `listProducts`, `getProduct`, y cada uno muestra su método, por ejemplo `GET`.
   - El panel de un paso lista `onSuccess`, `onFailure` y `Outputs`.
   - **Dev Tools** está en la barra de estado.
 
@@ -101,7 +101,7 @@ Abre el ejemplo de la Pokédex con cada interfaz y compara el mismo workflow.
   <TabItem label="Simple (producto)">
 
   - El workflow se abre en **Resumen**, que ahora es la primera pestaña. **Diseño** va después.
-  - Los pasos se llaman **Get pokemon**, **Get species**, sin método.
+  - Los pasos se llaman **List products**, **Get product**, sin método.
   - El panel de un paso dice **Si sale bien**, **Si sale mal** y **Datos obtenidos**.
   - El criterio `$statusCode == 200` se lee **La API responde 200 (OK)**.
   - **Dev Tools** desaparece.
@@ -118,12 +118,11 @@ Cambia cómo se muestran las cosas. No cambia lo que hace Luvin: se ejecutan los
 | Barra de estado | El botón **Dev Tools** desaparece, y el panel queda oculto aunque estuviera abierto. Consulta [Dev Tools](/es/dev-tools/overview/). |
 | Terminal | **Abrir en terminal** está desactivado, con la pista **no en modo simple**. |
 | Pestañas de un workflow | **Resumen** va primero. El workflow se abre en ella. |
-| Barra lateral y pestañas | Los pasos usan un nombre legible (`getPokemon` pasa a ser **Get pokemon**) y no llevan el distintivo del método. |
+| Barra lateral y pestañas | Los pasos usan un nombre legible (`getProduct` pasa a ser **Get product**) y no llevan el distintivo del método. |
 | El lienzo (**Diseño**) | Las tarjetas muestran nombres legibles, la descripción del paso y los criterios en palabras. |
 | La pestaña de un paso | Sin la línea técnica (operationId, timeout, dependsOn). Los valores se muestran en palabras y la expresión aparece al apuntarlos. Los títulos son **Si sale bien**, **Si sale mal** y **Datos obtenidos**. |
 | Resultados | Los nombres de los pasos son legibles y la línea del request se oculta. Los criterios están en palabras, y uno que pasó muestra **—** en lugar del detalle. La pestaña de outputs es **Datos obtenidos**. |
 | Diálogo para elegir de una lista | Los nombres de los pasos son legibles. Consulta [Listas](/es/test/lists/). |
-| Tour guiado | Se salta la parada de **Dev Tools**. |
 
 <Aside type="note">
 El YAML, los inputs, los casos, los ambientes y los contratos son los mismos en las dos interfaces. Cambia a **Completa (desarrollo)** cuando necesites el detalle técnico.

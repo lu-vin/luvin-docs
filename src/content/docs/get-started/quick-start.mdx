@@ -1,132 +1,174 @@
 ---
 title: Quick start
-description: Open the bundled Pokédex example, run the "Pokemon card" workflow and read the results, click by click.
+description: Download a ready workflow, create a workspace, import its files, run it against a real public API and read the results, click by click.
 sidebar:
   order: 2
 ---
 
-import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import { Steps, Aside, LinkCard, CardGrid, LinkButton } from '@astrojs/starlight/components';
 
-A complete first run with the bundled Pokédex, which calls the public PokéAPI. It needs no credentials and no setup. If Luvin is not open yet, see [Install and open Luvin](/get-started/install/).
+A complete first run with a ready workflow from these docs. It calls the public [DummyJSON](https://dummyjson.com) API with its demo user, so it needs no account and no credentials. It takes about five minutes. If Luvin is not open yet, see [Install and open Luvin](/get-started/install/).
 
 <video controls muted playsinline preload="metadata" poster="/media/en/quick-start.webp" src="/media/en/quick-start.mp4"></video>
 
 ## What you will run
 
-The **Pokemon card** workflow, from `pokemon.arazzo.yaml`. Each step uses what the previous one returned:
+The workflow `loginAndCarts`, which Luvin shows as **Login and carts**. It logs in, reads the logged-in user with the token and lists that user's carts. Each step uses what the previous one returned:
 
-```yaml title="pokemon.arazzo.yaml" {8,13-14}
+```yaml title="login-token.arazzo.yaml" {11,17,25}
 workflows:
-  - workflowId: pokemonCard
-    inputs:
-      properties:
-        pokemon: { type: string, example: pikachu }
+  - workflowId: loginAndCarts
     steps:
-      - stepId: getPokemon
-        operationId: $sourceDescriptions.pokeapi.getPokemon
-        parameters:
-          - name: idOrName
-            in: path
-            value: $inputs.pokemon
+      - stepId: login
+        operationId: login
+        requestBody:
+          payload:
+            username: $inputs.username
+            password: $inputs.password
         outputs:
-          id: $response.body#/id
-      - stepId: getSpecies
-        operationId: $sourceDescriptions.pokeapi.getPokemonSpecies
+          token: $response.body#/accessToken
+      - stepId: getMe
+        operationId: getMe
         parameters:
-          - name: idOrName
+          - name: Authorization
+            in: header
+            value: Bearer {$steps.login.outputs.token}
+        outputs:
+          userId: $response.body#/id
+      - stepId: getUserCarts
+        operationId: getUserCarts
+        parameters:
+          - name: userId
             in: path
-            value: $steps.getPokemon.outputs.id
+            value: $steps.getMe.outputs.userId
 ```
 
-Run with `pokemon: pikachu`, the first call is `GET https://pokeapi.co/api/v2/pokemon/pikachu` and the second `GET https://pokeapi.co/api/v2/pokemon-species/25`.
+The first call is `POST https://dummyjson.com/auth/login`. The token it returns goes in the `Authorization` header of `GET /auth/me`, and the user id that call returns goes in the path of `GET /carts/user/1`. The full file and what each line does are in the recipe [Log in and use the token](/recipes/login-token/).
 
-## Run it
+## 1. Download the two files
+
+<LinkButton href="/recipes/login-token/login-token.arazzo.yaml" icon="download" download>login-token.arazzo.yaml</LinkButton>
+<LinkButton href="/recipes/login-token/dummyjson.openapi.yaml" icon="download" variant="secondary" download>dummyjson.openapi.yaml</LinkButton>
+
+`login-token.arazzo.yaml` is the workflow. `dummyjson.openapi.yaml` is the contract of the three operations it calls. Save both in the same folder.
+
+## 2. Create a workspace and a collection
+
+A workspace is a folder on your computer with your collections. A collection holds the contracts, workflows and environments of one API or topic.
 
 <Steps>
 
-1. **Open the example.** Open Luvin and click **Try the example** on the screen titled **Welcome to Luvin**.
+1. Open Luvin. On the welcome screen, click **Create a workspace**.
+2. In **Workspace name**, type `First steps` and click **Create workspace**.
 
-   Luvin creates a workspace called **Examples** with the collection **Pokédex** and opens its first workflow, **Pokemon card**.
+   The workspace opens on **Home**.
 
-   ![The welcome screen, with Try the example at the top and the cards to create a workspace, open one or take the guided tour](/media/en/welcome.webp)
+3. Under **Quick actions**, click **New collection**.
+4. In **Collection name (e.g. Cobrand)**, type `DummyJSON` and click **Create**.
 
-2. **Look at the design.** Click the **Design** tab.
-
-   The canvas shows `getPokemon`, `getSpecies`, `getWeakness` and `getAbility`. The lines between them are the data that travels.
-
-3. **Check the cases.** Click the **Cases** tab.
-
-   You see **Happy path** and a case for the 404 the workflow handles. Only ticked cases run.
-
-4. **Choose Real API.** In the run bar, above the tabs, leave **Real API** selected. The environment at the top right of the window shows `local`.
-
-5. **Run.** Click **Run** (its label says how many cases, for example **Run 2 cases**) or press ⌘ Enter (Ctrl+Enter on Windows).
-
-   The **Result** bar at the bottom opens by itself and fills in as each case finishes.
-
-6. **Continue the lists.** A dialog titled **Run paused** opens. Click **Continue with this item**. It opens twice: `types` has one item and `abilities` has two.
-
-   See [Choose an item from a list](/test/lists/) for what the dialog offers.
+   The collection appears in the sidebar, with an environment called `local`.
 
 </Steps>
 
-<Aside type="note" title="No &quot;Try the example&quot; button?">
-If you opened a workspace before, the welcome screen offers to reopen it. Click **See the examples**, then **Try the Pokédex**.
-</Aside>
+See [Create and open a workspace](/workspaces/create-and-open/) for where the folder is created and how to change it.
+
+## 3. Import the files
+
+<Steps>
+
+1. On **Home**, under **Quick actions**, click **Import Arazzo or contracts**.
+2. Pick the two files you downloaded and confirm.
+
+   Luvin adds them to the collection and opens the workflow **Login and carts** in the **Design** tab. The canvas shows its three steps: **Log in and get a token**, **The logged-in user** and **The carts of a user**.
+
+</Steps>
+
+![The workflow Login and carts open in the Design tab after the import: its steps in the sidebar and the card of the first step on the canvas](/media/en/quick-start-imported.webp)
+
+The chips on each card are the data it receives. `username` and `password` come from **Start**, the first node of the canvas: they are the inputs of the workflow. Their example values are the DummyJSON demo user, so you do not have to type anything.
+
+## 4. Look at the cases
+
+<Steps>
+
+1. Click the **Cases** tab.
+
+</Steps>
+
+Luvin generated four cases from the workflow and the contract. A *case* is one run of the workflow with given inputs and an expected result.
+
+![The Cases tab with 4 of 4 cases selected: Happy path, Custom cases, Data validation and Security](/media/en/quick-start-cases.webp)
+
+| Group | Case | What it expects |
+|---|---|---|
+| **Happy path** | **Whole workflow** | Every step meets its criteria. |
+| **Data validation** | **Without «username»** and **Without «password»** | The login rejects the call. |
+| **Security** | **Without credentials** | `getMe`, sent without its authorization, answers 401 or 403. |
+
+Only ticked cases run. **Custom cases** is where you add your own with **+ New case**.
+
+## 5. Run against the real API
+
+<Steps>
+
+1. In the run bar, at the top right, leave **Real API** selected.
+2. Click the **Design** tab, so you see the run on the canvas.
+3. Click **Run 4 cases**, or press ⌘ Enter (Ctrl+Enter on Windows).
+
+</Steps>
+
+While a step runs, its card says **↻ running…**. When the run ends, each card shows its status and time, for example **✓ 200 · 336 ms**, and each chip the value the step received, for example `username = "emilys"`. The bar at the bottom of the canvas says **1 of 4 case failed**, with one chip per case.
+
+![The canvas after the run: the login card with 200 and the values it received, the step panel on the right and the bar 1 of 4 case failed at the bottom](/media/en/quick-start-canvas.webp)
+
+See [Results on the canvas](/test/run-on-canvas/) for everything the cards show.
+
+## 6. Read the results
+
+<Steps>
+
+1. In the bar at the bottom of the canvas, click **Results**.
+
+   The **Result** panel opens. Its header counts ✓ 3 and ✕ 1, and the summary says **The happy path works, but other cases failed.**
+
+2. Click **Whole workflow** in the case list. It **Passed**: every step met its criteria. Its **Outputs** are `firstName` = Emily and `carts` = 1.
+3. Click **Without credentials**.
+
+</Steps>
+
+![The results of the run: the counters, the summary The happy path works, but other cases failed, and the list of cases](/media/en/quick-start-results.webp)
+
+**Without credentials** failed, and that is a real finding about the API: `getMe` went without the `Authorization` header and DummyJSON still answered 200. The detail says *Responded 200 and expected 401, 403.* The reason is a cookie. When you log in, DummyJSON also sets the token in a cookie, and Luvin sends the cookies a response set in the next steps, the same as for a request. See [What a step sends](/test/what-a-step-sends/#cookies).
+
+![The case Without credentials, failed: what it checks, what it expected, Responded 200 and expected 401, 403, and the button It’s fine: stop testing it](/media/en/quick-start-failed.webp)
+
+If that behavior is acceptable for your API, click **It’s fine: stop testing it**. Luvin unticks the case. You can tick it again in **Cases**.
+
+| Part of the results | What it shows |
+|---|---|
+| **Header** | The counters, **Rerun**, **JSON** and **Report** |
+| **Case list** (left) | One row per case with a colored dot, and filters by verdict |
+| **Detail** (right) | The verdict, what was **Expected**, where it **Ran against**, the **Result** in plain words, the **Inputs** used and the **Outputs** |
+| **Steps** | One card per step. Click one to open **Criteria**, **Request**, **Response**, **Contract** and **Outputs** |
+
+See [Read the results](/test/results/) for every part.
 
 <Aside type="note">
 With the **Simple** interface a workflow opens on the **Overview** tab, not **Design**. See [A tour of the interface](/get-started/interface/).
 </Aside>
 
-## What is in the sidebar
-
-| Section | What the example has |
-|---|---|
-| **Collections** | **Pokédex**, its file `pokemon.arazzo.yaml`, four workflows and their steps |
-| **Contracts** | `pokeapi` (OpenAPI) and `pokedexEvents` (AsyncAPI), each with a ✓ because it is loaded |
-| **Environments** | One environment, `local` |
-
-| Workflow | What it shows |
-|---|---|
-| **Pokemon card** | Four steps, each using what the previous one returned |
-| **Type explorer** | A type, its first Pokémon and its species |
-| **Battle matchup** | A workflow that depends on another: **Type explorer** runs first |
-| **Register sighting** | A real HTTP call plus two messaging steps, which are simulated |
-
-A banner says **You’re viewing an example** and offers **Start the tour**. If you close it with ✕, it does not come back on this device.
-
-## Real API or Simulation
-
-| Option | What it does |
-|---|---|
-| **Real API** | Calls pokeapi.co over the network. The example opens with this one. |
-| **Simulation** | Calls nothing. Luvin answers with the examples in the contract. |
-
-Against **Real API** the **Run paused** dialog shows even when a list has one item. In **Simulation** it shows only when the list has more than one.
-
-## Read the results
-
-![The results of a run: the list of cases on the left and the steps of a passed case on the right](/media/en/results.webp)
-
-| Part | What it shows |
-|---|---|
-| **Header** | Counts: ✓ passed, ✕ failed, ! warnings, ? inconclusive |
-| **Case list** (left) | One row per case with a colored dot. A **Sim** badge marks a case with simulated steps. The 404 case is simulated even with **Real API**, so you see the error handling without causing it |
-| **Detail** (right) | The verdict (**Passed**, **Failed**, **Warning**, **Inconclusive**), what was **Expected**, the **Result** in plain words and the **Inputs** used |
-| **Steps** | One card per step. Click one to open **Criteria**, **Request**, **Response**, **Contract** and **Outputs** |
-
 ## What to try next
 
-- **Another Pokémon.** In **Inputs**, change `pokemon` to `charizard` or `150` and run again.
-- **Simulation.** Select **Simulation** and run: no network call.
-- **A dependency.** Run **Battle matchup**. The results show a **Preparation** block: **Type explorer** ran first.
-- **A report.** Click **Report** in the results header for a shareable HTML file.
+- **A wrong password.** Click the **Inputs** tab, change `password` to `wrong` and run again. DummyJSON answers 400 to the login, so the happy path fails and the later steps are skipped.
+- **Simulation.** Select **Simulation** and run. Luvin calls nothing and answers from the contract. See [Simulation](/test/simulation/).
+- **A report.** Click **Report** in the results header for an HTML file you can share.
+- **More examples.** Every [runnable example](/recipes/overview/) opens the same way: download its files, import them into a collection and run.
 
 ## Next
 
 <CardGrid>
   <LinkCard title="A tour of the interface" href="/get-started/interface/" />
-  <LinkCard title="The guided tour" href="/get-started/guided-tour/" />
+  <LinkCard title="Runnable examples" href="/recipes/overview/" />
   <LinkCard title="Design a workflow" href="/design/overview/" />
   <LinkCard title="Read the results" href="/test/results/" />
 </CardGrid>

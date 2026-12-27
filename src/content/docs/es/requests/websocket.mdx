@@ -53,6 +53,8 @@ Las `{{variables}}` del ambiente en la URL se reemplazan al conectar.
 
 La conexión sigue abierta cuando cambias a otra pestaña de Luvin. Se cierra cuando pulsas **Desconectar**, cuando la cierra el servidor, o cuando renombras o eliminas el request.
 
+El request tiene cuatro pestañas: **Mensajes**, **Headers**, **Autorización** y **Docs** (mira [Documentar un request](/es/requests/contract/#requests-graphql-grpc-y-websocket)). Los headers y la autorización van con la conexión; mira [Límites](#límites).
+
 ## Enviar mensajes
 
 El lado izquierdo guarda los mensajes que quieres enviar. Un request nuevo empieza con **Mensaje 1**.
@@ -99,9 +101,9 @@ El registro conserva las últimas 1.000 líneas. Vive en memoria: no se guarda c
 
 ## Límites
 
-- **Sin headers propios.** Luvin abre la conexión como lo hace un navegador, sin headers propios. Pon lo que el servidor necesita en la URL, por ejemplo `wss://api.example.com/stream?token={{token}}`.
-- **Sin pestaña de autorización.** Por el mismo motivo, envía el token en la URL o en el primer mensaje, como lo espere el servidor.
-- **Sin subprotocolos.** La conexión se abre sin uno.
+- **Los headers y la autorización van solo al conectar.** Las filas de la pestaña **Headers** y la pestaña **Autorización** (**Basic Auth**, **Bearer Token**, **API Key** u **OAuth 2.0**, en un header o en la query) viajan con el request que abre la conexión. Luvin no agrega otros headers ni cookies.
+- **Subprotocolos.** Para pedir uno, escribe un header `Sec-WebSocket-Protocol` con los subprotocolos, separados por comas.
+- **Sin comprobaciones ni scripts.** Un request WebSocket no tiene las pestañas **Guardar de la respuesta**, **Comprobaciones** ni **Scripts**.
 - **Mensajes de texto.** Lo que envías se envía como texto. Un mensaje binario que llega se muestra como texto.
 - Un request WebSocket no se puede usar como paso de un workflow.
 

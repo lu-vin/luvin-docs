@@ -87,11 +87,12 @@ You can also leave a workflow written for success, such as the login of [Log in 
 <Steps>
 
 1. Open the workflow and click the **Cases** tab.
-2. In the group **Custom data cases**, press **+ New data case**.
-3. In **Case name**, type `Wrong password`. In **Step to check**, choose `login`.
-4. In **Expected status**, type `400`.
-5. Under **Case inputs**, type `not-the-password` in `password`.
-6. Press **Add case**, then **Run** with **Real API**.
+2. In the **Custom cases** group, press **+ New case**.
+3. Under **1 · THE STEP YOU WANT TO TEST**, click **login**.
+4. Under **2 · THE DATA «login» SENDS**, in the row `password` (body, **← password · Start**), choose **Other value** and type `not-the-password` in **Value in this case**.
+5. Under **3 · WHAT YOU EXPECT IT TO RESPOND**, keep **400**: it is the error status the contract documents for this step (*Invalid credentials*).
+6. In **Case name**, type `Wrong password`.
+7. Press **Add case**, then run it with **Real API**.
 
 </Steps>
 
@@ -125,6 +126,6 @@ Luvin reads the script without running it, and the tests of an imported script c
 <CardGrid>
   <LinkCard title="Prove your API rejects bad data" href="/tutorials/negative-cases/" description="The rejection cases Luvin generates, step by step." />
   <LinkCard title="Cases" href="/test/cases/" description="The Cases tab and the groups of cases." />
-  <LinkCard title="Custom data cases" href="/test/custom-cases/" description="Add a case with your own data and expected status." />
+  <LinkCard title="Custom cases" href="/test/custom-cases/" description="Add a case with your own data and expected status." />
   <LinkCard title="Success criteria" href="/reference/criteria/" description="Every kind of criterion." />
 </CardGrid>

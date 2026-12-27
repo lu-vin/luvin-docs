@@ -15,7 +15,7 @@ When you run from the **Design** tab, the canvas shows what happened. Each step 
 1. Open **Pokemon card**. It opens in the **Design** tab.
 2. In the run bar, choose **Simulation** and press **Run 2 cases**.
 3. The canvas switches from **Design** to **Run**, at the top left. While a step runs, its card says **↻ running…**.
-4. When it ends, the bar at the bottom says **✓ 2 of 2 cases passed**, with one chip per case: **Happy path ✓** and **getPokemon responds 404 → pokemonNotFound ✓**.
+4. When it ends, the bar at the bottom says **✓ 2 of 2 cases passed**, with one chip per case: **Whole workflow ✓** and **Responds 404 ✓**.
 5. Click the chip of the 404 case. The card of `getPokemon` says **✕ 404 → ends**, its 404 route says **taken**, and the other steps say **did not run**. The step panel opens on that step, in the **Response** tab.
 </Steps>
 
@@ -57,6 +57,23 @@ The rows of the card change too:
 - Each data chip shows the value the step received, for example `← id = 25`. Rest the pointer on a chip to read where the value comes from and its last value.
 - A value you changed in a pause shows **✎**.
 
+### The color of a card
+
+Each card that ran has one color, the color of its result:
+
+| Color | When |
+|---|---|
+| Green | The step passed. |
+| Amber | The step failed, but a route handled it and the workflow went on to another step or workflow. |
+| Red | The step failed, also when a route ended the workflow there. |
+
+That color is in three places: an even border on all four sides, a soft tint on the header of the card (method, path and title), and the result chip, which is solid, for example **✓ 200 · simulated** or **✕ 404 → ends**.
+
+- The route sections are not painted. Their titles keep their color: **If it passes and matches** in green and **On failure** in red.
+- The route the case took fills its whole row with a soft background of the result color, and says **taken** in that color.
+- A route you probed says **✓ tested** in gray, with a green check. See [Probe routes and coverage](/test/probe-routes/).
+- The step that is running is violet and pulses. A paused step has an amber dotted border. A step that did not run has a dotted border and is dimmed.
+
 ## The result bar
 
 The bar floats at the bottom of the canvas. From left to right:
@@ -65,7 +82,7 @@ The bar floats at the bottom of the canvas. From left to right:
 
 | Element | What it does |
 |---|---|
-| **✓ 2 of 2 cases passed** or **✕ 1 of 3 cases failed** | How the run ended. While it runs: **Running «Happy path»…**. When it is paused: **⏸ Paused before step 2** and **▷ Continue**. |
+| **✓ 2 of 2 cases passed** or **✕ 1 of 3 cases failed** | How the run ended. While it runs: **Running «Whole workflow»…**. When it is paused: **⏸ Paused before step 2** and **▷ Continue**. |
 | One chip per case | Its name and a mark: ✓ passed, ✕ failed, ! warning or inconclusive, … not finished. Click a chip to see the path of that case on the canvas. Rest the pointer on it to read why it did not pass. |
 | **⇄ Compare** | Marks what changed since the previous run of that case. See below. |
 | **↻ Repeat** | Runs the selected cases again, like **Run**. |
@@ -89,7 +106,7 @@ While a run is in progress, the canvas follows the case that is running. Once it
 
 ## The Response tab of a step
 
-Select a step and open **Response** in its panel. It says what the step answered in the chosen case: **Case «Happy path»**, the status, the time (or **simulated**) and the number of attempts.
+Select a step and open **Response** in its panel. It says what the step answered in the chosen case: **Case «Whole workflow»**, the status, the time (or **simulated**) and the number of attempts.
 
 ![The Response tab of getPokemon after it answered 404 for missingno: Why it failed, with $statusCode == 200 that was 404, What it received and the Body with Copy as cURL](/media/en/test-canvas-failed-response.webp)
 
@@ -102,7 +119,7 @@ When the step failed, it adds:
 | **Body** | The body of the response, with **Copy as cURL**. |
 | **What to do** | **▷ Run from this step**, to repeat from here. **Retry more (×5, every 5 s)** when a retry route was taken: it changes that route in the Arazzo to retry every 5 s, up to 5 times. **＋ Route if it responds 404…** when no route handles that status: it opens the route editor for that status. |
 
-When a route handled the failure, the tab says **The route «…» handled it. It does not count as a failure.**
+When a route handled the failure and the workflow went on, the tab says **The route «…» handled it. It does not count as a failure.** When a route ended the workflow there, it says **The route «…» ended the workflow here (End). It counts as failed.**
 
 **See the full request and response**, folded at the end, opens the same step card as in the full results: criteria, request, response, contract and outputs. See [Read a step result](/test/step-results/).
 

@@ -1,71 +1,130 @@
 ---
-title: La pestaña Repositorio
-description: El historial de la colección con el grafo de ramas y sus filtros, el detalle de cada commit en palabras, y las ramas, etiquetas, stash y remotos con sus acciones.
+title: La ventana Git
+description: La ventana Git abajo en Luvin. Log tiene el historial con su grafo, filtros y búsqueda, los archivos y las acciones de cada commit, y las ramas, etiquetas, stashes y remotos; Consola tiene los comandos de git que corrió Luvin.
 sidebar:
   order: 4
 ---
 
 import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-La pestaña **Repositorio** es para mirar y ordenar: el historial con el grafo de ramas, las ramas, las etiquetas, el stash y los remotos. Ábrela con **Ver el repositorio** en el **⋯** del panel **Commit**, con **Abrir el repositorio** en el menú de ramas o con **⌘9** (**Ctrl+9**).
+La ventana Git se abre abajo en Luvin, bajo lo que estás trabajando. Tiene dos pestañas: **Log**, con el historial de la colección, y **Consola**, con los comandos de git que corrió Luvin.
 
-![La pestaña Repositorio de Pokédex: a la izquierda HEAD, las ramas, las etiquetas, el stash y los remotos; al centro el historial con el grafo de un merge; a la derecha el detalle de un commit con su paso nuevo en palabras](/media/es/git-repository.webp)
+## Abrir la ventana Git
 
-## El historial
+<Steps>
 
-Al centro, los commits de la colección, del más nuevo al más viejo, con el grafo de ramas a la izquierda:
+1. Abre una colección que tenga repositorio. Abajo aparece una franja con **Git**, **Log**, **Consola** y **⌘9**.
+2. Haz clic en la franja, o presiona **⌘9** (**Ctrl+9**). **Abrir la ventana Git** en el menú de ramas hace lo mismo.
+3. Arrastra su borde de arriba para cambiar el alto. **Maximizar** le da casi toda la ventana, y **Volver al alto de antes** la devuelve.
+4. **Ocultar (⌘9)** la pliega otra vez en la franja.
 
-- **↑** marca un commit que todavía no está en el remoto.
-- Las etiquetas de color son las ramas (la tuya en verde), las ramas remotas y las etiquetas.
-- Arriba están los filtros: **Todas las ramas** o **Solo** la tuya, **Autor**, **Fecha** (los últimos días), **Workflow** y un buscador por mensaje, autor o hash. Con un filtro puesto, el grafo se esconde.
+</Steps>
 
-El filtro **Workflow** deja solo los commits que cambiaron ese workflow, no todos los que tocaron su archivo.
+Luvin recuerda si estaba abierta, su alto y su pestaña. **Historial de este workflow**, **Comparar con «main»** en el menú de ramas y **Ver el commit** también la abren, en **Log**.
 
-## El detalle de un commit
+![La ventana Git abierta bajo el Inicio: las ramas, etiquetas, el stash y el remoto a la izquierda, el historial con su grafo al centro y el commit elegido a la derecha](/media/es/git-window.webp)
 
-Haz clic en un commit para ver a la derecha su autor, su fecha, su hash (con **Copiar**) y **qué cambió, en palabras**, archivo por archivo, como en [Ver los cambios](/es/git/changes/).
+## Log
 
-**Comparar con lo actual** muestra qué cambia entre ese commit y tus archivos de ahora. **Acciones** tiene:
+**Log** tiene tres partes: las referencias a la izquierda, el historial al centro y lo que elegiste a la derecha.
+
+![La ventana Git maximizada: las referencias, el historial y el commit elegido con sus archivos, autor, fecha y ramas](/media/es/git-repository.webp)
+
+### Las referencias
+
+A la izquierda, **Buscar ramas y etiquetas** filtra la lista. Debajo están **HEAD**, las ramas **Locales** y **Remotas**, las **Etiquetas**, el **Stash** y los **Remotos**. El **＋** de **Locales** crea una rama, el de **Stash** guarda tus cambios en un stash, y el de **Remotos** agrega un remoto.
+
+Haz clic en uno para verlo a la derecha con sus acciones:
+
+- **Una rama** tiene las mismas acciones que en el [menú de ramas](/es/git/overview/#el-menú-de-ramas). Haz clic derecho para abrirlas como menú.
+- **Una etiqueta** muestra el commit al que apunta, con **Checkout**, **Comparar con lo actual**, **Subir a origin** y **Borrar**.
+- **Un stash** muestra sus archivos y qué cambió, con **Aplicar y quitar del stash**, **Aplicar**, **Crear una rama…** y **Borrar**.
+- **Un remoto** muestra su dirección, cuándo se trajo por última vez y qué credenciales usa (las de tu computadora), con **Buscar cambios (fetch)**, **Editar** y **Quitar**. Al agregar o editar un remoto, Luvin prueba la conexión antes de guardarlo.
+
+### El historial
+
+Al centro, cada commit es una fila con el grafo de sus ramas, su asunto, una flecha si no está subido, sus ramas y etiquetas, su autor y cuándo se hizo. Pasa el mouse sobre la fecha para ver la exacta. El historial llega en páginas de 200 commits, con **Ver más commits** al final.
+
+Encima, **Texto o hash** busca en los asuntos y los autores, y en el comienzo de los hashes. **.\*** busca con una expresión regular y **Aa** distingue mayúsculas. Al lado están los filtros:
+
+| Filtro | Qué muestra |
+|---|---|
+| **Rama** | **Todas las ramas**, **Solo main** o una rama. |
+| **Autor** | Los commits de un autor. |
+| **Fecha** | Los últimos 1, 7, 30 o 90 días. |
+| **Rutas** | Los commits que cambiaron una carpeta o un archivo, elegidos en un árbol. |
+| **Workflow** | Los commits que cambiaron un workflow, aunque su archivo tenga otros. |
+
+Un filtro en uso se pone verde y dice su valor, por ejemplo «Autor: Ana Rojas». Mientras buscas o usas **Autor**, **Fecha**, **Rutas** o **Workflow**, el grafo se oculta.
+
+Para elegir varios commits, haz **⌘**-clic (**Ctrl**-clic) o **⇧**-clic. Con el teclado:
+
+| Tecla | Qué hace |
+|---|---|
+| **↑** **↓** | El commit de arriba o de abajo. |
+| **←** **→** | El commit hijo o el padre. |
+| **F2** | Editar el mensaje del commit. |
+| **⌥⇧⌘C** (**Ctrl+Alt+Shift+C**) | Copiar el hash. |
+| **⌥⌘N** (**Ctrl+Alt+N**) | Nueva rama desde el commit. |
+
+### El detalle de un commit
+
+A la derecha, arriba, están los archivos del commit por carpeta, cada uno con qué cambió en palabras («1 paso nuevo»). Haz clic en un archivo para abrir su diff en una pestaña, «pokemon.arazzo.yaml · commit 0474ea4». Sobre los archivos:
+
+| Botón | Qué hace |
+|---|---|
+| **Ver qué cambió (⌘D)** | Abre el diff del archivo en el que estás en el árbol. |
+| **Revertir los cambios elegidos…** | Deshace en tus archivos lo que hizo el commit en los archivos que elegiste. No hace un commit: los cambios quedan en la ventana **Commit**. |
+| **Historial del archivo** | Filtra **Log** por el archivo elegido. |
+| **Agrupar por carpeta** | Muestra los archivos en sus carpetas o en una lista. |
+| **Expandir todo** / **Plegar todo** | Abre o pliega todas las carpetas. |
+
+Bajo los archivos está el mensaje, el **Commit** con **Copiar**, el **Autor** con su correo, la **Fecha** exacta, las **Ramas** que lo tienen y sus **Etiquetas**. **Acciones** abre el menú del commit y **Comparar con lo actual** compara esa versión con tus archivos.
+
+Con varios commits elegidos, la derecha dice «2 commits elegidos», los lista y muestra los archivos de todos juntos.
+
+## El menú de un commit
+
+Haz clic derecho en un commit, o en **Acciones**, para abrir su menú. Lo que no se puede hacer está en gris con el motivo a la derecha: «ya está en «main»», «no está en el remoto», «hay un merge después», «solo el último».
+
+![El menú de un commit todavía sin subir: copiar el hash, crear un parche, cherry-pick, checkout, ver el repositorio, comparar, volver, revertir, deshacer, editar el mensaje, fixup, juntar, quitar, rebase interactivo, subir hasta aquí, nueva rama, nueva etiqueta, commit hijo y padre, y ver en el navegador](/media/es/git-commit-menu.webp)
 
 | Acción | Qué hace |
 |---|---|
-| **Checkout de esta versión** | Deja tus archivos como en ese commit, sin rama, para mirar o probar. |
-| **Nueva rama desde aquí…** | Crea una rama que sale de ese commit y se cambia a ella. |
-| **Nueva etiqueta aquí…** | Pone una etiqueta (por ejemplo, `v1.0`) en ese commit. |
-| **Revertir** | Hace un commit nuevo que deshace ese. El historial no se borra. |
-| **Cherry-pick en «tu rama»** | Copia ese commit como uno nuevo en tu rama. |
-| **Rebase interactivo desde aquí…** | Reordena, junta o edita los commits desde ese hasta el último. Mira [Rebase](/es/git/rebase/#rebase-interactivo). |
-| **Volver «tu rama» a este commit…** | Mueve la rama a ese commit, y elige qué pasa con lo de después: **Conservar mis cambios** (soft), **Conservar los archivos** (mixed) o **Descartar todo** (hard). |
-| **Copiar el hash** | Copia el hash completo. |
+| **Copiar el hash** | Copia el hash del commit. |
+| **Crear un parche…** | Guarda el commit como un archivo `.patch`. |
+| **Cherry-pick en «main»** | Copia el commit como un commit nuevo en tu rama. |
+| **Checkout de esta versión** | Tus archivos quedan como en esa versión, sin rama: sirve para mirar o probar. |
+| **Ver el repositorio en esta versión** | Abre una pestaña de solo lectura, «pokedex en 0474ea4», con los archivos como eran. |
+| **Comparar con lo actual** | Compara esa versión con tus archivos. |
+| **Volver «main» a este commit…** | Lleva la rama de vuelta a ese commit. Eliges **Conservar mis cambios**, **Conservar los archivos** o **Descartar todo**, y haces clic en **Volver la rama**. |
+| **Revertir** | Hace un commit nuevo que lo deshace. El historial no se borra. |
+| **Deshacer el commit** | Deshace el último commit, si no está subido: sus cambios vuelven a la ventana **Commit**. |
+| **Editar el mensaje…** | Cambia el mensaje de un commit que no está subido. |
+| **Fixup en otro commit…** | Suma sus cambios a un commit anterior que elijas, que conserva su mensaje. |
+| **Juntar con otro commit…** | Lo junta con un commit anterior que elijas, con el mensaje que escribas. |
+| **Quitar el commit…** | Lo quita de la rama y vuelve a aplicar los que vienen después. |
+| **Rebase interactivo desde aquí…** | Reordena, junta o edita los commits desde ahí. Mira [Rebase interactivo](/es/git/rebase/#rebase-interactivo). |
+| **Subir hasta aquí…** | Sube hasta ese commit. Los de después se quedan sin subir. |
+| **Nueva rama desde aquí…** / **Nueva etiqueta aquí…** | Crea una rama o una etiqueta en ese commit. |
+| **Ir al commit hijo** / **Ir al commit padre** | Mueve la selección por el historial. |
+| **Ver en el navegador** | Abre el commit en la página del remoto, si tiene una. |
 
-## Ramas
+Con varios commits elegidos, el menú tiene **Copiar los hashes**, **Crear un parche…**, hacer cherry-pick de ellos del más viejo al más nuevo, **Comparar entre sí** (con dos), **Revertir los 2**, **Juntar los 2 commits…**, **Quitar los 2 commits…** y **Subir hasta aquí…**.
 
-Haz clic en una rama de la izquierda para ver sus acciones: **Checkout**, **Comparar** con la tuya, **Merge en «tu rama»**, **Rebase de «tu rama» sobre esta**, **Nueva rama desde aquí**, **Renombrar** y **Borrar**.
+## Consola
 
-- Con **Checkout** de una rama remota, Luvin crea la rama local que la sigue.
-- **Borrar** una rama con commits que no están en ninguna otra pide confirmar otra vez, porque esos commits se pierden.
-- El **+** junto a **Locales** crea una rama nueva desde donde estás.
+**Consola** lista los comandos de git que corrió Luvin en esta sesión, del más nuevo al más viejo, sin contraseñas ni tokens. Las lecturas de todos los días (el estado, el historial) solo aparecen si fallan.
 
-## Etiquetas
+![La pestaña Consola con el comando git fetch --prune origin, su hora y cuánto tardó](/media/es/git-console.webp)
 
-Una etiqueta muestra a qué commit apunta. Desde ahí puedes hacer checkout, comparar, **subirla** al remoto o borrarla.
-
-## Stash
-
-Lo que guardaste aparte con **Guardar en un stash**. Haz clic en uno para ver qué cambios tiene, en palabras, y elige:
-
-- **Aplicar y quitar del stash**: trae los cambios a tus archivos y borra el stash.
-- **Aplicar**: trae los cambios y conserva el stash.
-- **Crear una rama…**: una rama nueva con esos cambios.
-- **Borrar**: con confirmación, porque no se puede recuperar desde Luvin.
-
-## Remotos
-
-Un remoto muestra su dirección y cuándo se trajo. **Buscar cambios (fetch)** mira si hay algo nuevo sin cambiar tus archivos. **Editar** y el **+** junto a **Remotos** prueban la conexión con las credenciales de tu computadora antes de guardar. **Quitar** pide confirmación: las ramas remotas dejan de verse, pero el repositorio del servidor no se toca.
+Cada entrada muestra el comando, cuándo corrió y cuánto tardó. Si falló, dice **Falló** o el código con el que salió. Haz clic en **Salida** para ver qué respondió git. **Volver a leer** actualiza la lista.
 
 ## Siguiente
 
 <CardGrid>
+  <LinkCard title="Rebase y reescribir la historia" href="/es/git/rebase/" />
   <LinkCard title="Conflictos paso por paso" href="/es/git/conflicts/" />
-  <LinkCard title="Rebase y rebase interactivo" href="/es/git/rebase/" />
+  <LinkCard title="Ver los cambios en palabras" href="/es/git/changes/" />
+  <LinkCard title="Commit y subir" href="/es/git/commit-and-push/" />
 </CardGrid>

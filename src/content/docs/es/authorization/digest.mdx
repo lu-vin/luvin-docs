@@ -51,7 +51,7 @@ El segundo request lleva `username`, `realm`, `nonce`, `uri`, `qop`, `nc`, `cnon
 
 - El algoritmo es **MD5**, salvo que el servidor pida **SHA-256**. Las variantes `-sess` están soportadas.
 - Cuando el servidor ofrece varias opciones de `qop`, Luvin prefiere `auth` y luego `auth-int`.
-- Funciona en requests, en la colección y en un workflow.
+- Funciona en requests, en la colección, en un workflow y en un solo paso.
 
 ## Secretos
 

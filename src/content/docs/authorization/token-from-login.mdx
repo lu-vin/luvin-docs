@@ -1,76 +1,49 @@
 ---
 title: Pass the login token to the next steps
-description: A login step gives its token to the steps of the same API, written in standard Arazzo. Luvin reads it from the login's Variables tab or its script, and connects it as you build.
+description: A login step gives its token to the steps after it, written in standard Arazzo. Luvin reads it from the login's Save from response tab or its script, connects it as you build, and puts it where each step's request sends its authorization.
 sidebar:
-  order: 23
+  order: 24
 ---
 
 import { Steps, Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-Most private APIs work the same way: a login returns a token, and every other call sends it in the `Authorization` header. In a workflow, the login is a step, and its token goes to the steps that come after it. Use this when the API has its own login call, so the workflow runs on its own, with an empty environment and no token pasted before.
+Most private APIs work the same way: a login returns a token, and every other call sends it. In a workflow, the login is a step, and its token goes to the steps that come after it. Use this when the API has its own login call, so the workflow runs on its own, with no token pasted before.
 
 Luvin writes it in the Arazzo file, as a parameter of each step that uses the token. Another Arazzo tool runs the file the same way.
 
 ## Example: a shop with a login
 
-A shop API has a login that answers `{"accessToken": "eyJ…"}`, and the steps **List products** and **Create order** need `Authorization: Bearer <token>`. This is how the workflow is saved:
+A shop API has a login that answers `{"accessToken": "tok-7Hq2v8Kd"}`. The request **List products** inherits the collection's **Bearer Token**, and **Create order** sends an **API Key** in the header `X-Shop-Key`. Build a workflow with the three requests and Luvin connects the token. This is how the workflow is saved:
 
-```yaml title="shop.arazzo.yaml"
-- stepId: login
+```yaml title="new.arazzo.yaml"
+- stepId: logIn
   outputs:
     token: $response.body#/accessToken
 - stepId: listProducts
   parameters:
     - name: Authorization
       in: header
-      value: Bearer {$steps.login.outputs.token}
+      value: Bearer {$steps.logIn.outputs.token}
 - stepId: createOrder
   parameters:
-    - name: Authorization
+    - name: X-Shop-Key
       in: header
-      value: Bearer {$steps.login.outputs.token}
+      value: $steps.logIn.outputs.token
 ```
 
 | Line | What it does |
 |---|---|
 | `token: $response.body#/accessToken` | The login step declares the token as its output `token`. |
-| `Bearer {$steps.login.outputs.token}` | Each step that uses it sends it in `Authorization`. The braces mark an expression inside a text. |
+| `Bearer {$steps.logIn.outputs.token}` | **List products** sends it in `Authorization`, with `Bearer`, as its request's **Bearer Token** does. The braces mark an expression inside a text. |
+| `value: $steps.logIn.outputs.token` | **Create order** sends it in `X-Shop-Key`, with no prefix, where its request puts its API key. |
 
-If the contract asks for an API key instead, for example in the header `X-Shop-Key`, the token goes in that header without `Bearer`: `value: $steps.login.outputs.token`.
+The token goes where each step's request sends its authorization, and replaces it there. You never write these lines by hand: the ways below write them for you.
 
-You never write these lines by hand. The three ways below write them for you.
+## In the step
 
-## Where a step gets its authorization
+Each step has an **Authorization** tab in its panel. With the token of an earlier step, its **Type** is **Token from an earlier step**, and **Step and value** says which one, for example **Token from «Log in»**. **Where it goes** changes the header, query parameter or prefix for that step. See [Authorization of a step](/authorization/step/#the-token-of-an-earlier-step).
 
-Each step that calls an HTTP API has an **Authorization** tab in its panel. It says where its authorization comes from, and lets you change it.
-
-<Steps>
-
-1. Open the workflow in the **Design** tab and click a step.
-2. In the panel, click the **Authorization** tab.
-3. Open the list and choose where the authorization comes from.
-
-</Steps>
-
-| Option | What the step sends |
-|---|---|
-| **From the workflow** | The default. The authorization of that API in the workflow's **Authorization** tab or, if it has none, the credentials of the contract in the environment. The tab says which one, for example *Uses Bearer Token &#123;&#123;accessToken&#125;&#125; · set for every workflow.* |
-| **Token from «Log in»** | The token of an earlier step. The options are grouped by step, with its title. A field of the response that is not an output yet is listed too: choosing it declares the output. |
-| **Token from workflow …** | The output of a workflow this one depends on (`dependsOn`). It is written as `$workflows.<id>.outputs.<name>`. |
-| **None** | Nothing: neither the workflow's authorization nor the contract credentials. |
-| **Fixed value (written in the YAML)** | Shown only when someone wrote the header by hand in the YAML. Luvin shows it and does not overwrite it. |
-
-With a token, the tab says it in plain words, for example *Uses the token from «Log in» as Bearer in Authorization.*, and adds that it wins over the workflow's authorization. **See how it looks in the Arazzo** opens the full parameter, with **Copy**.
-
-When you choose the token of a step, that step (the login) is set to **None**: its token does not exist yet when it runs, and an old one could make the login fail. You can change it.
-
-The step's own choice always wins: first the step, then the authorization of the API in the workflow, then the contract credentials.
-
-<Aside type="note">
-Arazzo cannot say that a step goes with no authorization. **None** is saved in the workflow's `.luvin.yaml`, next to its Arazzo file, with the rest of the workflow authorization. See [Authorization of a workflow](/authorization/workflow/#example-the-paypal-setup-as-saved).
-</Aside>
-
-![The Authorization tab of 02 - Create order: Token from «01 - Login», the sentence Uses the token from «01 - Login» as Bearer in Authorization, and See how it looks in the Arazzo open](/media/en/auth-step-token.webp)
+![The Authorization tab of the step List products: Sends the token from «Log in» in Authorization (Bearer), Type Token from an earlier step and Step and value Token from «Log in»](/media/en/auth-step-from-login.webp)
 
 ## Give the token to the next steps in one action
 
@@ -82,34 +55,40 @@ From the login step, one action passes its token to every step after it that nee
 2. In the **Authorization** tab of the panel, find **Token for the next steps**.
 3. Press **🔑 Use «token» as authorization in the following steps**.
 
-   If more than one output could be the token, the line says **Use as authorization in the next steps:** with one chip per output. Click the one that is the token.
+   If more than one output could be the token, the line says **🔑 Use as authorization in the next steps:** with one chip per output. Click the one that is the token.
 
 </Steps>
 
-A notice says which steps got it: *Now 2 step(s) use the token from «Log in»: List products, Create order. «Log in» goes without authorization (it is the one that gives it).* **Undo** reverts it.
+A notice says which steps got it, for example *Now 2 step(s) use the token from «Log in»: List products, Create order. «Log in» keeps its credentials: the API asks for them to give the token.* **Undo** reverts it.
 
 The token reaches the steps that:
 
 - come after the login;
-- call an API that asks for authorization: its contract declares `security`, or the API has an authorization in the workflow (for example, the one of the request it was built from);
-- are still on **From the workflow**.
+- ask for authorization: their contract declares `security`, or what they would send without a choice of their own (their request's, or what it inherits) is an authorization;
+- have no choice of their own: no other token, no type of their own, not **None**.
 
-Steps on **None**, or with another token chosen, are not touched. If no step qualifies, the notice says *No step after «Log in» asks for authorization: nothing was connected.* Then choose the token in the **Authorization** tab of each step.
+If no step qualifies, the notice says *No step after «Log in» asks for authorization: nothing was connected.* Then choose the token in the **Authorization** tab of each step.
 
 Steps you add later, after the login, get the token by themselves.
 
-The **Authorization** tab of the login step now says *Signs in: gives its token to 2 step(s) (List products, Create order).* **Stop using as authorization** takes the token out of those steps, and they go back to **From the workflow**.
+The **Authorization** tab of the login step now says *Signs in: gives its token to 2 step(s) (List products, Create order).* **Stop using as authorization** takes the token out of those steps, and they follow their request again.
 
-![The login step after Use «token» as authorization: the notice with Undo, and in its Authorization tab the line Signs in: gives its token to 2 step(s)](/media/en/auth-token-share.webp)
+![The step Log in: Token for the next steps with Signs in: gives its token to 2 step(s) and Stop using as authorization, and under Authorization Sends Basic Auth: its request «Log in»’s](/media/en/auth-step-login.webp)
+
+### What the login sends
+
+The login keeps its own authorization when the API asks for it to give the token, such as **Basic Auth** with a user and password. Its tab says *This step signs in and keeps its credentials: the API asks for them to give the token. It would go without authorization only if its own were the same token it gives.*
+
+If the login's own authorization were the token it gives, for example a request that inherits `Bearer {{accessToken}}` from the collection, the login goes without authorization: that token does not exist yet when the login runs, and an old one could make it fail. Its tab then says *It goes without authorization because it is the one that gives the token.*, and the notice ends with *«Log in» goes without authorization (it is the one that gives it).* You can change it.
 
 ## Set it once for the whole API
 
-The workflow's **Authorization** tab can say it too, once per API. Both ways write the same lines.
+For the steps of a contract you brought, with no requests, the workflow's **Authorization** tab can say it once per API. Both ways write the same lines.
 
 <Steps>
 
 1. Open the workflow and click the **Authorization** tab.
-2. On the card of the API, choose **This workflow only**.
+2. Under **By API**, on the card of the API, choose **This workflow only**.
 3. In **Type**, choose **Token from a step of this workflow**.
 4. In **Step and token**, choose the login and its token, for example **Log in › token**. The token Luvin recognized says **· the login token**.
 
@@ -120,92 +99,86 @@ The card shows **In use: token from «Log in» · set in this workflow**, and be
 - where the token goes (with Bearer, `Authorization: Bearer token`);
 - which steps use it, with *Steps you add later get it automatically.*;
 - the steps of that API that use another authorization, if any;
-- *«Log in» goes without authorization: it is the one that gives the token.*
+- whether the login goes without authorization or keeps its own.
 
 Here the token goes to every step of that API that asks for authorization, also the ones that used another token. Choosing another **Type** takes it out of those steps.
 
 A step exists only in its workflow, so under **All workflows** this type is not offered. To share one login across workflows, put the login in its own workflow and make the others depend on it. See [Reuse a login with dependsOn](/recipes/depends-on/).
 
-![The Authorization tab of the workflow: This workflow only, Type Token from a step of this workflow, Step and token Log in › token, and the steps that use it](/media/en/auth-token-tab.webp)
-
 ## Luvin connects it while you build
 
 When you build a workflow from your saved requests, you usually do nothing: Luvin recognizes the token of the login request and connects it. It works even if you never sent the login. Luvin only needs to know which field of the login's response is the token, and the login request already says it.
 
-### Without code: the Variables tab of the login
+### Without code: the Save from response tab of the login
 
-The simplest way to save the token needs no script. In the login request, the **Variables** tab saves it, only when the login answers `200`:
+The simplest way to save the token needs no script. In the login request, the **Save from response** tab saves it, only when the login answers `200`:
 
 <Steps>
 
 1. Open the login request and press **Send** once.
-2. In its **Variables** tab, click the field of the token under **From the last response:**, such as `access_token`. The row reads `$response.body#/access_token`, with the lock on.
+2. In its **Save from response** tab, click the field of the token under **From the last response:**, such as `accessToken`. The row reads `$response.body#/accessToken`, with the lock on.
 3. Change the name to the variable the other requests use, such as `accessToken` in `Bearer {{accessToken}}`.
 4. In **When**, choose **If it responds 200**.
 
 </Steps>
 
-The request file keeps that row:
+The tab adds a note: *The login token needs no script.* The request file keeps that row:
 
 ```yaml
 vars:
   - name: accessToken
-    from: $response.body#/data/access_token
+    from: $response.body#/accessToken
     when: $statusCode == 200
     secret: true
 ```
 
-When you add the first step after the login that needs authorization, the notice says *Luvin connected the token from «01 - Login»: its Variables tab saves it. 1 step(s) use it: 02 - Instrument. «01 - Login» goes without authorization.* **Undo** reverts it. See [Save values from a response](/requests/save-variables/#save-only-with-some-responses).
+When you add the first step after the login that needs authorization, the notice says, for example, *Luvin connected the token from «Log in»: its Variables tab saves it. 2 step(s) use it: List products, Create order. «Log in» keeps its credentials.* **Undo** reverts it. See [Save values from a response](/requests/save-variables/#save-only-with-some-responses).
 
-![The Variables tab of Log in: the row token ← $response.body#/accessToken, with If it responds 200 in the When column and the lock on, and the note The login token needs no script](/media/en/request-vars-token.webp)
+![The Save from response tab of Log in: the row accessToken ← $response.body#/accessToken, with If it responds 200 in the When column and the lock on, and the note The login token needs no script](/media/en/auth-login-save-token.webp)
 
 ### With a script
 
 If the login has an **After response** script that saves the token, Luvin reads the script. It does not run it:
 
 ```js
-if (lu.response.status === 200) lu.set('accessToken', lu.response.json().data.access_token)
+if (lu.response.status === 200) lu.set('accessToken', lu.response.json().accessToken)
 ```
 
-Luvin follows the variable `accessToken` to the field `data/access_token` of the response. The notice then says *Luvin connected the token from «01 - Login»: it read it from the login script (without running it). 1 step(s) use it: 02 - Instrument. «01 - Login» goes without authorization.*
+Luvin follows the variable `accessToken` to the field `accessToken` of the response. The notice then starts with *Luvin connected the token from «Log in»: it read it from the login script (without running it).*
 
 ### How Luvin recognizes the token
 
 From most to least sure:
 
 1. **The login script.** It reads `lu.set`, and follows the value through simple variables up to the response: `lu.response.json()`, or `lu.response.get('$response.body#/…')`. If the other requests use a variable in their authorization, only the `set` of that variable counts. The scripts of an imported collection are read too, with the [compatibility API](/requests/compatibility-api/).
-2. **The Variables tab of the login.** A row with an Arazzo expression of the body, such as `accessToken` ← `$response.body#/data/access_token`. Its **When** does not change where the token comes from. If the other requests use a variable in their authorization, only that row counts; if not, a row with a token name.
+2. **The Save from response tab of the login.** A row with an Arazzo expression of the body, such as `accessToken` ← `$response.body#/accessToken`. Its **When** does not change where the token comes from. If the other requests use a variable in their authorization, only that row counts; if not, a row with a token name.
 3. **The name of the field**, once Luvin knows the response: `access_token`, `accessToken`, `token`, `jwt`, `id_token`, `authToken` and similar, at any depth. Never `refresh_token`, `token_type` or an expiry.
 
 A script it does not understand is ignored. If two fields are equally good, Luvin does not choose: the **Authorization** tab of the next step proposes it, for example *«Log in» returns a token (access_token).*, with the button **Use the token from «Log in» in this and the following steps**.
 
-<video controls muted playsinline preload="metadata" poster="/media/en/token-from-script.webp" src="/media/en/token-from-script.mp4"></video>
-
 ## On the canvas
 
 - The login card shows **🔑 signs in**. Pointing at it says how many steps get its token.
-- Each step that uses the token shows **🔑**.
+- Each step that uses the token shows **🔑**, and the chip says where it goes, for example **token from 1 · header Authorization (Bearer)**.
 - The token lines are hidden so they do not cover the data. They show when you select the login, when you point at a 🔑, or when you press **Authorization** in the **View** bar. The number next to it counts the steps that use a token.
-- A step whose API asks for authorization and has none shows **🔑 no authorization**: no token from a step, no workflow authorization and no environment credentials.
-
-![The login card with 🔑 signs in and its token lines, and Authorization 2 on in View](/media/en/auth-token-canvas.webp)
+- A step whose API asks for authorization and that sends none shows **no authorization**.
 
 ## When you run
 
 - **The login needs no confirmation.** Signing in does not modify data, so a run against the real API does not ask about it. Other `POST`, `PUT` and `DELETE` steps still ask.
-- **The case Without credentials** does not expect the login to reject you: the login is public. It expects `401` or `403` from the first step that uses authorization and is not a sign-in or on **None**. That includes steps built from requests. See [Cases](/test/cases/).
+- **The case Without credentials** exists once per step that sends authorization: that step goes without it, the earlier steps keep theirs, and it must answer `401` or `403`. A login built from a request that keeps its credentials gets one too. A login from a contract you brought, or a step on **None**, does not. See [Cases](/test/cases/).
+- Each run uses the token its own login just returned, not one saved in the environment.
 
 ## Good to know
 
 - The output that Luvin declares for the token is called `token`. If `token` is already taken by another field, it is `accessToken`, or else a name from the field's path.
-- The token goes where the API asks for it: `Authorization` with `Bearer ` by default, or the header or query of the API key that the contract declares or that the API has in the workflow.
-- Each run uses the token its own login just returned, not one saved in the environment.
+- A step whose request uses **OAuth 2.0** does not need a login step: it shares the request's token. See [OAuth 2.0](/authorization/oauth2/).
 
 ## Related
 
 <CardGrid>
   <LinkCard title="Log in and use the token" href="/recipes/login-token/" description="A recipe you can run against DummyJSON." />
   <LinkCard title="Build from saved requests" href="/design/from-requests/" description="How requests become steps and how their data is wired." />
-  <LinkCard title="Authorization of a workflow" href="/authorization/workflow/" description="The Authorization tab, per API and per workflow." />
+  <LinkCard title="Authorization of a step" href="/authorization/step/" description="What a step sends, and how to change it." />
   <LinkCard title="Reuse a login with dependsOn" href="/recipes/depends-on/" description="One login workflow for many workflows." />
 </CardGrid>

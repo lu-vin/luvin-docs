@@ -1,6 +1,6 @@
 // Escenas de los contratos que Luvin arma desde los requests (luvin-architecture: app 0016): un contrato por carpeta
 // de requests, su menú en el árbol, la vista en tres modos, el encabezado editado en su lugar, el servidor y la
-// autorización, una operación abierta, las sugerencias, renombrar y eliminar; y en el request, la descripción bajo el
+// autorización (en la vista), una operación abierta, las sugerencias, renombrar y eliminar; y en el request, la descripción bajo el
 // título, la pestaña Contrato, describir los datos del body y la respuesta al lado.
 // La colección se escribe como archivos (requests en dos carpetas, con ejemplos guardados y descripciones) y la API es
 // local, con un puerto libre.
@@ -235,33 +235,23 @@ export default (ctx) => {
     await page.locator('[data-testid="contract-header-save"]').click()
     await page.locator('[data-testid="contract-header"]').waitFor()
     await settle(page, 1500)
-    // El visor completa la descripción de una operación al abrirla la primera vez: se abre y se cierra cada una.
-    for (const row of await page.locator('.lv-op').all()) {
-      await row.click()
-      await settle(page, 500)
-      await row.click()
-      await settle(page, 300)
-    }
-    await page.locator('[data-testid="contract-status"]').evaluate((el) => el.scrollIntoView({ block: 'start' }))
+    await page.locator('[data-testid="contract-header"]').evaluate((el) => el.scrollIntoView({ block: 'start' }))
     await settle(page, 600)
     await shot(page, 'contract-visual')
     // Una operación abierta: de qué request sale, Probar, sus parámetros y de dónde sale cada respuesta.
-    const op = page.locator('.lv-op', { hasText: '/orders' }).filter({ hasText: 'POST' }).first()
+    const op = page.locator('.contract-editor [data-testid="contract-op"]', { has: page.locator('.ct-op-name', { hasText: N.create }) }).first()
     await op.scrollIntoViewIfNeeded()
     await op.click()
     await settle(page, 1000)
-    await page.locator('.lv-resp-wrap').first().evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    await op.evaluate((el) => {
+      el.scrollIntoView({ block: 'start' })
+      const box = el.closest('.se-preview')
+      if (box) box.scrollTop -= 70
+    })
     await settle(page, 600)
     await shot(page, 'contract-operation')
     await op.click()
     await settle(page, 500)
-    // Autorizar: de dónde sale el valor para «Probar».
-    await page.locator('[data-testid="contract-server-auth"]').scrollIntoViewIfNeeded()
-    await page.locator('[data-testid="contract-authorize"]').click()
-    await page.locator('[data-testid="contract-authorize-dialog"]').waitFor()
-    await shot(page, 'contract-authorize')
-    await page.keyboard.press('Escape')
-    await settle(page, 400)
     // Las sugerencias, en su panel.
     await page.locator('[data-testid="contract-suggestions-chip"]').click()
     await page.locator('[data-testid="contract-suggestions"]').waitFor()

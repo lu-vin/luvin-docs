@@ -1,18 +1,26 @@
 ---
-title: The bundled examples
-description: The Pokédex and PayPal payments examples in detail, what each workflow shows and what you need to run them.
+title: Example collections
+description: The Pokédex and PayPal payments example collections in detail, how to import them, what each workflow shows and what you need to run them.
 sidebar:
   order: 1
 ---
 
-Luvin ships with two examples so you can try everything without your own API. The **Pokédex** runs against a public API and needs nothing. **PayPal payments** shows authorization, reusable pieces and webhooks, and runs in simulation or against the PayPal sandbox. Both are real collections: you can change them and run them again.
+Two example collections let you try everything without your own API. The **Pokédex** runs against a public API and needs nothing. **PayPal payments** shows authorization, reusable pieces and webhooks, and runs in simulation or against the PayPal sandbox. Each one is a Luvin collection in one `.luvin.json` file: once imported, it is a collection of your workspace that you can change and run again.
 
-## Open an example
+For smaller examples, one per topic, see the [runnable examples](/recipes/overview/): each one is an Arazzo file and its contract.
 
-1. On the welcome screen, click **Try the Pokédex** or **Try PayPal payments**. **See the examples** lists both.
-2. Luvin opens the example as a collection of a workspace called **Examples**, saved inside Luvin, with its documentation in the panel on the right.
+## Import an example
 
-The Pokédex opens in **Real API** mode. PayPal opens in **Simulation**, because it has no credentials yet. The [guided tour](/get-started/guided-tour/) walks through both.
+| Example | File |
+|---|---|
+| Pokédex | [pokedex.luvin.json](/examples/en/pokedex.luvin.json) |
+| PayPal payments | [paypal.luvin.json](/examples/en/paypal.luvin.json) |
+
+1. Download the file. You need an open workspace: see [Create and open a workspace](/workspaces/create-and-open/).
+2. On **Home**, under **Quick actions**, click **Import collection (Luvin, Postman or Bruno)**, then **Choose .luvin.json**, and pick the file.
+3. Read the summary and click **Import**.
+
+Luvin adds the collection to your workspace and opens its first workflow. PayPal arrives without the value of its secret `clientSecret`: a notice offers **Fill them in**, and until you do, run it in **Simulation**. See [Export and import a collection](/workspaces/export-import/).
 
 ## Pokédex
 

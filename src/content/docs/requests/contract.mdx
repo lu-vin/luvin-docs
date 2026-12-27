@@ -1,109 +1,189 @@
 ---
-title: The request's Contract tab and field descriptions
-description: The description under the request's title, the request's Contract tab, and how to describe each parameter, header and JSON field so it reaches the contract Luvin builds.
+title: "Document a request: the Docs tab"
+description: "The Docs tab of an HTTP request, in Read and Edit: what it is for, when not to use it, what each response means, the data with its types and required fields, what is pending, and how it reaches the contract Luvin builds from your requests."
 sidebar:
   order: 7
 ---
 
 import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-When a workflow uses your requests, Luvin builds a contract from them (see [Contracts from your requests](/contracts/from-requests/)). Whatever you describe in a request reaches that contract: the description of the request is the description of its operation, and each field you describe is the description of that field.
+The **Docs** tab holds the documentation of a request: what it is for, when not to use it, what each response means and what each field is. Luvin already knows a lot without you writing it, such as the method, the path, the authorization and the responses it saw. You only write what nobody else can know.
 
-You describe everything where you see it, in the request. You never write YAML for it.
+What you write is saved in the request file. When Luvin builds a contract from the requests of a folder (see [Contracts from your requests](/contracts/from-requests/)), it goes to that contract too: what the request is for becomes the description of its operation, and each field you describe becomes the description of that field. You never write YAML for it.
 
 ## Example: Create order
 
-The request **Create order**, in the folder `orders`, sends a JSON body with a customer and its lines. To document it:
+The request **Create order**, in the folder **Shop**, sends a JSON body with a customer and its lines, and answers **201** or **400**. To document it:
 
 <Steps>
 
-1. Under its title, write what it does: *Creates an order for a customer with one or more lines. Answers **201** with the order id, or **400** when the customer is missing.*
-2. In the **Body** tab, choose **Describe fields** and describe `customer`: *Who places the order*.
-3. Open the **Contract** tab: it shows which fields still have no description, and what the contract already knows about the operation.
+1. Open the request and click the **Docs** tab. The tab says how much is still to write, such as **3 pending**, and the response below is minimized so the documentation has room.
+2. Click **Edit**. Under **1. What it is for**, write *Creates an order for a customer with one or more lines.* Under **2. When not to use it**, write *It does not charge: payment is separate.*
+3. Under **3. What each response means**, write what the **201** means: *The order was created. Keep its `id` to look it up later.*
+4. Open **Data**, tick **Required** next to `customer` and describe it: *Who places the order*.
+5. Click **Read** to see the documentation as others read it.
 
 </Steps>
 
-![The Contract tab of Create order: Operation in the contract orders, its operation id and summary, Field descriptions with 11 fields without a description, and What the contract knows about this operation](/media/en/request-contract-tab.webp)
+![The Docs tab of Create order in Read: POST /orders with its operation id, What it is for, When not to use it, the Input table with customer required, and on the right the folder definitions and Where it shows](/media/en/request-docs-read.webp)
 
-## The description under the title
+## Read and Edit
 
-The description of a request sits right under its title. It shows up to two lines; when it is longer, **See more** opens the **Docs** tab with the whole text.
+At the top of the tab, **Read** and **Edit** switch between the documentation as others read it and the form where you write it. Next to them, a line says where it is saved:
+
+| The line says | When |
+|---|---|
+| *Published in the «shop» contract and saved in the request file.* **See what is published** | The folder of the request has a contract. **See what is published** opens that contract on the operation of this request. |
+| *Saved in the request file. The folder has no contract yet («shop»).* **Create contract** | The folder has no contract yet. **Create contract** creates it right away: see [Create the contract from Docs](#create-the-contract-from-docs). |
+| *Saved in the request file.* | The request cannot be part of a contract yet. |
+
+On the right, **3 pending · readers don’t see them** counts what is still to write. The **Docs** tab shows the same count, such as **3 pending**, so you see it from any tab.
+
+![The Docs tab of Get product in Read with 3 pending: What it is for and When not to use it as pending boxes with Write, and the Input table with sku in the path](/media/en/request-docs-pending.webp)
+
+Pending items are:
+
+- **What it is for**, when it is empty;
+- **When not to use it**, when it is empty;
+- each known response without a text;
+- one more when Luvin does not know any response yet.
+
+A field without a description is not counted as pending: **Data** shows how many fields have none.
+
+## What Read shows
+
+From top to bottom:
+
+- **The operation**: the method, the path, the operation id and, when the request has one, its authorization with where it comes from, **from the request** or **from the collection**.
+- **What it is for** and **When not to use it.** When one is empty, a box says **Pending** with the question to answer, and *Readers of the documentation won’t see it until you write it.* **Write** opens **Edit** right there.
+- **Input**, *what you send*: the parameters, in a table with **Name**, **Where**, **Type**, **Required** and **Description**, and the body, in a table with **Field**, **Type**, **Required** and **Description**. Above each table, how many fields there are and how many are required. When some have no description, **Describe them** opens them in **Data**. A request without parameters or body says *Sends no parameters or body.*
+- **Output**, *what the API answers · what each response means and what it brings*: one block per response code, with its text, or a **Pending** box when it has none. The first successful response comes open; **See** opens the others and **Fold** closes them.
+- **Use cases**: your saved examples, by name, each marked **published** or **not published**. Without examples: *No saved examples yet. When you save a response as an example, it shows here by name.*
+
+![The Output of Create order: 201 Created with its text, the JSON example with a dot next to each field without description, JSON and Schema, Copy, and 400 Bad Request still pending](/media/en/request-docs-output.webp)
+
+Each response block shows its body:
+
+- **JSON** shows the example, and **Schema** the shape of the body with the type of each field. A body that is not JSON shows **Text** instead of **JSON**.
+- When the request has several examples with that code, **Example** chooses which one to show.
+- The content type, such as `application/json`, and **Copy**. Secrets are shown and copied hidden.
+- Point at a field to read its type, its description and whether it always has a value. A dot next to a field means it has no description: click the dot to describe it.
+- Without an example: *Run the request and save the response to see the example.* A response without a body says *This response has no body.*
+
+On the right:
+
+- **«Shop» definitions**: the description of the folder. It is written once in the folder and applies to all its requests. **Edit in the folder** opens it.
+- **Where it shows**: who reads this documentation. What is pending shows nowhere.
+
+## What Edit has
+
+![The Docs tab of Create order in Edit: 1. What it is for with its Markdown editor, 2. When not to use it, and on the right Operation in the contract shop and Use cases that are published](/media/en/request-docs-edit.webp)
+
+Each section asks a question in grey, as a guide:
+
+1. **What it is for**: *What does this request solve, and who uses it? One or two sentences.* It is the same text as the description under the title of the request.
+2. **When not to use it**: *When is another request better, or not calling it at all?*
+3. **What each response means**: *One entry per known response: what causes it, and what does the caller do?*
+
+The first two have the same editor as the rest of the documentation of Luvin, with its toolbar and **Markdown**.
+
+![Section 3 of Create order: 201 Created from your example «201 - Order created» with its text, 400 Bad Request empty, Add a code, and on the right What is already known, without writing it](/media/en/request-docs-codes.webp)
+
+In **3. What each response means**, Luvin lists every code it knows, with where it learned it: **from your example «201 - Order created»**, **from your examples**, **from what it answered when run** or **added by hand**. Write in the field of each code; it is empty with *What does it return?* until you do.
+
+To document a code Luvin has not seen yet:
 
 <Steps>
 
-1. Click the description, or the pencil next to it. A request without a description shows **Add a description…** instead. Its tooltip says *Goes to the contract as the operation's description*.
+1. Click **+ Add a code**.
+2. Type the code, from 100 to 599, that is not in the list yet.
+3. Press **Add**.
+
+</Steps>
+
+A code added by hand has **Remove**. When Luvin knows no response at all, the section says *No response is known yet. They appear when you press Send or save an example; you can also add a code by hand.*
+
+### The right column
+
+| Card | What it has |
+|---|---|
+| **Operation in the contract** | The contract of the request, such as **shop**: click its name to open it. **Operation id** is the `operationId`, such as `createOrder`: type a new one, such as `placeOrder`, and press **Change**: the contract and the workflows that use it change in one step, and a notice says *Done: the contract and the workflows that use it now call it “placeOrder”.* Below, how many workflows use it, or *No workflow uses it yet.* **Summary** is the name of the request, with *(the request name)*: to change it, rename the request. |
+| **Use cases that are published** | Each saved example with what it has, such as *body and 201 response*, and a switch. Turn it off and the example leaves the contract; turn it on and it comes back. Before publishing, Luvin hides tokens, passwords and secret values, and the card says which ones. See [No secrets in the contract](/contracts/from-requests/#no-secrets-in-the-contract). |
+| **What is already known, without writing it** | What Luvin learned from the request, each with its origin: the method and the path, the authorization (or *No authorization declared*), the parameters and the body, and each response code with where it came from. |
+
+An id must start with a letter and use only letters, numbers, `_`, `.` and `-`, and no other operation of the contract can have it. A request that is not in a contract yet says *This request is not in a contract yet. Its id will be createOrder.*
+
+A request that came from your team's contract shows its operation in that contract instead, with the differences if there are any; the **Docs** tab then has a dot that says how many. See [Requests from your team's contract](/contracts/team-contract/).
+
+## Data types and required fields
+
+At the bottom of **Edit**, **Data** lists every field of the request, folded. Its summary says how many there are, such as *12 fields: 4 input, 8 output*, and **10 without description**. Click it to open it.
+
+![Data of Create order open: the Input table with customer required and described, and the Output of the 201 with Always present](/media/en/request-docs-data.webp)
+
+| Table | Columns |
+|---|---|
+| **Input** · *what you send* | **Field**, **Type**, **Required** and **Description**. Each field says where it goes, such as *body* or *body · lines[]*. |
+| **Output** · *what it answers · 201*, one per code | **Field**, **Type**, **Always present** and **Description**. |
+
+- **Required** marks the fields the API needs. It is the same list as **Mark required fields** in the step panel of a workflow, so Luvin uses it to know which data a workflow needs and which negative cases to generate. A field of the path is always required, and its box cannot be unticked: *A path field is always required: without it the URL points somewhere else.*
+- **Always present** is ticked by Luvin when the field comes in every saved response with that code. Its **ⓘ** says so. If you know it sometimes does not come, untick it: your mark is saved and wins.
+- **Description** is the same text as the **Description** column of the **Params** tab and the trees of the body and the response: it is written only once. Empty, it asks *What is it, and in what unit?*
+
+### The type of a field
+
+Click the type of a field to change it.
+
+![The type menu of qty: Automatic · integer (from the value 2), number, Can be empty (null), Allowed values · optional, Seen so far: 2, and the note about the types that fit](/media/en/request-docs-type.webp)
+
+- **Automatic** is the type Luvin deduces, with the value it saw, such as **Automatic · integer** *(from the value 2)*.
+- Below come the other types that fit that value, such as **number** for `2`. *Only the types that fit the JSON value. An object or a list comes from the JSON: change it there.* For a parameter, the note says *In the URL everything travels as text: the type says what the API expects.*
+- **Can be empty (null)** says the field may come empty.
+- **Allowed values** · *optional*: type a value and press Enter to add it. *Seen so far* lists the values that came. Without values, any value of that type is valid.
+
+A type you changed says **changed (was …)**. When the example no longer fits the type, the field says **does not fit the value …**, so you can fix one or the other.
+
+A description whose field is no longer in the request or its responses shows under **No field**. Luvin keeps it in case the field comes back; **Remove** deletes it.
+
+## Create the contract from Docs
+
+When the folder has no contract yet, you do not have to wait for a workflow to use the request.
+
+<Steps>
+
+1. In the line at the top of **Docs**, click **Create contract**.
+2. Luvin creates the contract of the folder and says what it includes, for example *Contract created: shop. 3 REST requests are included. 1 does not generate a contract: 1 GraphQL.* **Undo** takes it back.
+3. The line now says *Published in the «shop» contract and saved in the request file.*, with **See what is published**.
+
+</Steps>
+
+## The description under the title
+
+The description of a request sits right under its title. It is the same text as **What it is for**: change it in one place and the other one changes too. It shows up to two lines; when it is longer, **See more** opens the **Docs** tab with the whole text.
+
+<Steps>
+
+1. Click the description, or the pencil next to it. An HTTP request without a description shows **Add what it is for**, which opens **Docs** in **Edit** on that section.
 2. Write the text. Markdown works: **bold**, `code`, lists and links.
 3. Press **Save**, or ⌘+Enter (Ctrl+Enter).
 
 </Steps>
 
-Press Esc, or **Cancel**, to leave it as it was. While you write, the right of the title says **Unsaved** instead of **Saved automatically**.
-
-![The description of Create order in edit mode, under the request's title, with Save and the hint that it is the same description as the Docs tab](/media/en/request-description-edit.webp)
-
-It is the same description as the **Docs** tab: change it in one place and the other one changes too. In the contract, it is the `description` of the operation.
-
-## The Contract tab
-
-The **Contract** tab is in HTTP requests, after **Docs**. It says what the contract publishes about this request and where each part comes from.
-
-This is for the requests Luvin describes in the contract it builds from your requests. A request that came from the team contract shows its operation in that contract, with the differences if there are any: see [Requests from your team's contract](/contracts/team-contract/).
-
-### Operation in the contract
-
-The card shows the contract of the request, such as **orders**. Click its name to open it.
-
-| Field | What it is |
-|---|---|
-| **Operation id** | The `operationId` of the operation, such as `createOrder`. Type a new one, such as `placeOrder`, and press **Change**: the contract and the workflows that use it change in one step. A notice says *Done: the contract and the workflows that use it now call it “placeOrder”.* |
-| **Summary** | The name of the request, with *(the request name)*. To change it, rename the request. If you changed the `summary` in the YAML, the card says *The contract says “…”: it was edited in the YAML and is kept.* |
-
-An id must start with a letter and use only letters, numbers, `_`, `.` and `-`, and no other operation of the contract can have it.
-
-A request that no workflow uses yet has no contract. The tab then says *This request is not in a contract yet: Luvin builds its folder's contract (“orders”) when a workflow uses it. Its id will be createOrder.*
-
-### Field descriptions
-
-This card lists each field of the request that has no description yet, with where it is: `customer (body)`, `orderId (path)`, `id (response 201)`. Click one to go to it and describe it.
-
-When there is nothing left, it says *Every field of this request has a description.*
-
-A description whose field is no longer in the request or its responses is listed under **No field**. Luvin keeps it in case the field comes back. **Remove** deletes it.
-
-### Published examples
-
-Each example you saved in the request is listed with what it has, such as *body and 201 response*, and a switch. Turn the switch off and the example leaves the contract; turn it on and it comes back. The choice is kept under `contract` in the `_folder.yaml` of the folder the contract comes from.
-
-Before publishing, Luvin hides tokens, passwords and secret values. The card says which ones, for example *Tokens, passwords and secret values are hidden before publishing: access_token.* See [No secrets in the contract](/contracts/from-requests/#no-secrets-in-the-contract).
-
-Without saved examples, it says *This request has no saved examples. Save a response as an example and it shows up here.*
-
-### What the contract knows about this operation
-
-A list of what Luvin learned from the request, each with its origin:
-
-| Line | Origin |
-|---|---|
-| *Authorization: API Key in the X-Api-Key header* | **from the request**, or **from the collection** when the request inherits it |
-| *201 Created* | **from your saved example “201 - Order created”** |
-| *200 OK* | **answered when run**: what the request answered when you sent it, on its own or as a step of a workflow |
-
-Without responses, it says *It does not know any response yet: send the request or save an example.*
+Press Esc, or **Cancel**, to leave it as it was. While you write, the right of the title says **Unsaved** instead of **Saved automatically**. In the contract, it is the `description` of the operation.
 
 ## Describe each field
 
-Every place where you see a field lets you describe it. Each description goes to the contract.
+Every place where you see a field lets you describe it, and each description is the same one you see in **Data**.
 
 | Where | How |
 |---|---|
-| **Params** tab, **Path variables** | The **Description** column of each variable, such as `orderId`. |
+| **Params** tab, **Path variables** | The **Description** column of each variable, such as `sku`. |
 | **Params** tab, **Query params**, and the **Headers** tab | The **Description** column of each row. |
 | **Body** tab, form fields | The **Description** column of each field. |
 | **Body** tab, JSON body | Choose **Describe fields** instead of **Edit**. The body shows as a tree. |
 | The response, in **Preview** | The JSON of the response shows as a tree, with the same **Describe** on each field. |
 | A saved example | Its response shows as a tree too. |
-
-![The Body tab of Create order in Describe fields: the field customer with its description Who places the order, Save, and the note that it goes to the body schema](/media/en/request-describe-fields.webp)
+| **Docs** tab, **Edit**, **Data** | The **Description** column of each field. |
 
 To describe a field of a tree:
 
@@ -119,11 +199,30 @@ The line under the field says where the description goes, for example *What you 
 
 The items of a list are described once: `lines[].qty` describes the `qty` of every line.
 
-While a request has fields without a description, the tree of the body and the tree of the response end with a note such as *11 fields without a description in this request: customer (body), lines (body), lines[].qty (body) and 8 more.* **See in Contract** opens the **Contract** tab.
+While a request has fields without a description, the tree of the body and the tree of the response end with a note such as *11 fields without a description in this request: customer (body), lines (body), lines[].qty (body) and 8 more.* **See in Docs** opens **Data** in the **Docs** tab.
 
-<Aside type="note">
-The descriptions of a JSON body and of the responses are saved in the request file, in `fieldDocs`. See [How a request is saved](/requests/files/).
-</Aside>
+## GraphQL, gRPC and WebSocket requests
+
+These requests do not generate a contract, so their **Docs** tab is simpler. It has **Read** and **Edit** too, the line *Saved with the request.*, and the notice *This kind of request does not generate a contract. Its documentation is saved with the request.*
+
+![The Docs tab of the GraphQL request Search products in Read: the notice, and the guide What is it for? and When not to use it? with Write](/media/en/request-docs-simple.webp)
+
+While it is empty, **Read** shows a guide with two questions, **What is it for?** and **When not to use it?**, and *Only a guide: it is not saved or published.* **Write** opens **Edit**, where the same questions show in grey until you start writing: *The grey questions are only a guide: they are not saved or published.*
+
+## Where it is saved
+
+Everything you write in **Docs** goes into the request file:
+
+| Key | What it keeps |
+|---|---|
+| `description` | **What it is for**. |
+| `whenNotToUse` | **When not to use it**. |
+| `responseDocs` | The text of each code in **What each response means**. |
+| `fieldDocs` | The descriptions of the fields of the JSON body and of the responses. |
+| `fieldTypes` | The types you chose, **Can be empty (null)**, the allowed values and the **Always present** marks you changed. |
+| `requiredFields` | The fields you marked as **Required**. |
+
+The descriptions of parameters, headers and form fields stay in their own rows. See [How a request is saved](/requests/files/).
 
 ## Related
 

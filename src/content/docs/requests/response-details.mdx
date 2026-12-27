@@ -1,6 +1,6 @@
 ---
 title: Read a response in detail
-description: "Everything in the response area of a request: below or beside the request, status, time and size with their details, the body views, headers, cookies, the request that was sent, and how to copy or save the response."
+description: "Everything in the response area of a request: below or beside the request, minimized, status, time and size with their details, the body views, search, the JSONPath filter, headers, cookies, the request that was sent, and how to copy or save the response."
 sidebar:
   order: 4
 ---
@@ -9,7 +9,7 @@ import { Steps, Tabs, TabItem, Aside, LinkCard, CardGrid } from '@astrojs/starli
 
 After you send a request, the response area shows what the API answered and how the call went. This page explains each part, in the order you see it. Use it when you need to know why a call was slow, what exactly came back or what Luvin really sent.
 
-![A single request with its method, URL, tabs and the response below](/media/en/request.webp)
+![List products with its response below: the first row with 200 OK, the time, the size, Below, Beside and Minimize, and the second row with the tabs and the body actions](/media/en/request-screen.webp)
 
 ## Example
 
@@ -17,7 +17,8 @@ You send `POST https://jsonplaceholder.typicode.com/posts` with a JSON body (see
 
 | Where | What you see |
 |---|---|
-| Bar above the response | `201 Created`, the time, the size and, on the right, **Copy** and **Save response**. |
+| First row of the response | `201 Created`, the time and the size. |
+| Second row | The tabs on the left and, on the right, **Pretty**, **Raw** and **Preview**, **Search**, **Filter**, **Copy** and **Save response**. |
 | **Body** tab | The JSON of the new post, ending with `"id": 101`. |
 | **Headers** tab | The headers of the answer, for example `content-type: application/json; charset=utf-8` and `location: https://jsonplaceholder.typicode.com/posts/101`. |
 | **Sent request** tab | `POST`, the final URL, and every header that went out, including `Content-Type: application/json`, which Luvin added because the body is JSON. |
@@ -36,32 +37,45 @@ When a call fails this way, a fold-out **Sent request** under the message shows 
 
 ## Below or beside
 
-The response goes below the request or beside it. Choose **Below** or **Beside** at the end of the response bar; before the first response, the buttons are already there. Luvin remembers your choice on this computer, for every request.
+The response goes below the request or beside it. Choose **Below** or **Beside** in the first row of the response; before the first response, the buttons are already there. Luvin remembers your choice on this computer, for every request.
 
-![Create order with the response beside the request: the Body tab on the left and 201 Created on the right, with Below and Beside](/media/en/request-response-beside.webp)
+![Create order with the response beside the request: the JSON body on the left with the hint line of the editor, and 201 Created on the right with its actions as icons](/media/en/request-beside.webp)
 
 | Layout | How to resize |
 |---|---|
 | **Below** | Drag the line between the request and the response up or down. |
 | **Beside** | Drag the line between them left or right, or click it and use ← and →. Double-click it to go back to the original width. |
 
-With the response beside, the tabs of the request may not fit: the row scrolls, and an arrow, **More tabs**, shows the rest.
+With the response beside, the tabs of the request may not fit: the row scrolls, and the arrows **More tabs** and **Previous tabs** show the rest. When the response is narrow, **Search**, **Filter**, **Copy** and **Save response** show only their icon; point at one to read its name.
 
 When the request area is narrower than 720 pixels, the response goes below even if you chose **Beside**. Its tooltip says *Not enough room for the response beside: it shows below until the window is wider (or you close a side panel).* It goes back beside as soon as there is room.
 
 The layout applies to HTTP, GraphQL and gRPC requests and to saved examples.
 
-## The bar above the response
+## Minimize the response
 
-When the API answers, a bar shows, from left to right:
+**Minimize**, at the end of the first row, keeps only that row: **Response**, the status, the time and the size. The request takes the rest of the space, which helps when you write a long body or a script. Before the first response, the row says **Response · No response yet**. With the response beside, it becomes a thin strip on the right.
+
+![List products with the response minimized: only the row with Response, 200 OK, the time and the size is left at the bottom, with Show](/media/en/request-response-minimized.webp)
+
+**Show**, in the same place, opens it again at the height it had.
+
+| When | What happens |
+|---|---|
+| You press **Send** (⌘/Ctrl + Enter) | The response always shows: you asked for one. |
+| You open the **Docs** tab | The response starts minimized, so the documentation has the room. When you leave **Docs**, it goes back to how it was. |
+| Any other time | Luvin remembers whether it is minimized, on this computer, for every request. |
+
+## The first row
+
+When the API answers, the first row shows, from left to right:
 
 - **The status**, for example `200 OK` or `404 Not Found`. Luvin colors it by family: 2xx, 3xx, 4xx and 5xx.
-- **The checks**, when the request has checks or saves variables: **✓ 9 of 9 checks** in green, or **✕ 2 of 9 checks failed** in red. A `200` in green does not say everything; this chip does. It also turns red when a variable could not be saved, and its tooltip names it: **Not saved: \{\{token\}\}**. Click it to open the **Checks** tab.
+- **The checks**, when the request has checks or saves values: **✓ 9 of 9 checks** in green, or **✕ 2 of 9 checks failed** in red. A `200` in green does not say everything; this chip does. It also turns red when a value could not be saved, and its tooltip names it: **Not saved: `{{token}}`**. Click it to open the **Checks** tab.
 - **The time**, for example `985 ms`.
 - **The size**, for example `1.26 KB`.
 - **A globe icon**, when Luvin knows the address of the server.
-- **Below** and **Beside**, which place the response. See [Below or beside](#below-or-beside).
-- **Copy** and **Save response**, on the right.
+- **Below** and **Beside**, which place the response, and **Minimize**. See [Below or beside](#below-or-beside).
 
 Move the mouse over the time, the size or the globe, or reach them with the keyboard, to open a card with the details.
 
@@ -95,7 +109,9 @@ The card **Response size** shows the total and its parts: **Headers** and **Body
 
 The globe shows **HTTP version**, **Remote address**, **Local address**, **TLS protocol**, **Cipher**, **Certificate issuer** and **Certificate valid until**. Rows Luvin does not know are left out. This is the first place to look when a call fails because of a certificate.
 
-## The tabs
+## The second row
+
+On the left, the tabs:
 
 | Tab | What it shows |
 |---|---|
@@ -103,11 +119,13 @@ The globe shows **HTTP version**, **Remote address**, **Local address**, **TLS p
 | **Headers** | A table with every header of the response. The number is how many there are. |
 | **Cookies** | The cookies the response set, with **Name**, **Value**, **Domain**, **Path**, **Expires** and **Attributes**. The number is how many there are. When there are none: **This response did not set cookies.** See [Cookies and saved examples](/requests/cookies-and-examples/). |
 | **Sent request** | What Luvin really sent. See below. |
-| **Checks** | Only when the request has checks or saves variables. Each check with ✓ or ✕ and, for a failed one, **Got:** with the value that came. Below, **Saved variables**. The number is how many checks failed, in red, or how many there are, in green, when all passed. See [Variables and checks](/requests/variables-and-checks/). |
+| **Checks** | Only when the request has checks or saves values. Each check with ✓ or ✕ and, for a failed one, **Got:** with the value that came. Below, **Saved variables**. The number is how many checks failed, in red, or how many there are, in green, when all passed. See [Variables and checks](/requests/variables-and-checks/). |
+
+On the right, in the **Body** tab, the actions on the body: **Pretty**, **Raw** and **Preview**, **Search**, **Filter** (only for JSON), **Copy** and **Save response**.
 
 ## The body
 
-Above the body, **Pretty**, **Raw** and **Preview** change how it is shown. A label says what Luvin detected: **JSON**, **HTML**, **XML** or **Text**. Luvin remembers your choice on this computer.
+**Pretty**, **Raw** and **Preview** change how the body is shown. Point at one to read what it shows and what Luvin detected, such as **JSON**, **HTML**, **XML** or **Text**. Luvin remembers your choice on this computer.
 
 | View | What you see |
 |---|---|
@@ -115,21 +133,64 @@ Above the body, **Pretty**, **Raw** and **Preview** change how it is shown. A la
 | **Raw** | Exactly as the server sent it. |
 | **Preview** | JSON as a table you can expand, or an HTML page already drawn. It is offered only for JSON and HTML. |
 
-If the response has no body, the area says **The response has no body.**
+If the response has no body, the area says **The response has no body.** A binary response, such as an image or a PDF, is not shown as text: **Download as file** saves it.
 
 ### Search in the body
 
-Click inside the body and press ⌘ + F (Ctrl + F). A search box opens. Use it to find a field or a value in a long response. It works in **Pretty** and **Raw**.
+<Steps>
+
+1. Click **Search**, or click inside the body and press ⌘ + F (Ctrl + F).
+2. Type what you look for. The search bar says where you are, such as **2 of 4**, or **No results**.
+3. Press Enter for the next match and ⇧ + Enter for the previous one, or use the arrows. Esc closes the bar.
+
+</Steps>
+
+![The body of List products in Pretty with the search bar open on fruit: 2 of 4, with Match case, Whole word and Regular expression](/media/en/request-search.webp)
+
+Three buttons change how it searches: **Aa** (**Match case**), **ab** (**Whole word**) and **.\*** (**Regular expression**). With a regular expression that cannot be read, the bar says **Invalid expression**.
+
+In **Preview**, the same bar searches the keys and the values of the table. Luvin opens the rows that hold a match, and a closed row says how many it hides, such as **2 match(es) inside**. On an HTML page drawn in **Preview** there is nothing to search, so **Search** is not there.
+
+![The same response in Preview with the search bar on berry: 1 of 4, and the rows that hold a match open](/media/en/request-search-preview.webp)
+
+The same search bar is in every editor of Luvin: the body of a request, the scripts, the contracts, the Arazzo files, mocks, examples and documentation. In the editors you can write in, **▸** (**Show or hide replace (⌥⌘F)**) adds **Replace with**, with **Replace** and **All**.
+
+### Filter a JSON response
+
+When a JSON response is long, **Filter** shows only the part you want. You write a path in JSONPath, the same syntax as the success criteria of a workflow.
+
+<Steps>
+
+1. Click **Filter**. The **JSONPath** field opens above the body.
+2. Type a path, such as `$.items[*].name`. While you type, Luvin suggests the paths of the response.
+3. The body shows only what matches, and the field says how many results there are, such as **10 result(s)**, or **No results**.
+
+</Steps>
+
+![List products filtered with $.items[*].name: the JSONPath field says 10 result(s), with Copy result, and the body shows only the ten names](/media/en/request-filter.webp)
+
+- **Copy result** puts what matches on the clipboard, as JSON.
+- The **×**, or Esc, closes the filter and shows the whole response again.
+- A path that does not start with `$` shows *The path is not valid: start with $ (for example, $.items[*].id).*
+- The filter works in **Pretty**, **Raw** and **Preview**. It only changes what you see: the response and what you save from it stay whole.
+
+In **Preview**, right-click a value and choose **Filter by this path** to filter by it straight away, or **Copy** to copy it.
 
 ### The expandable table
 
 In **Preview**, a JSON response is a table of **key** and **value**. Objects and lists have an arrow. Click a row to open it and see what it holds. The badge says how much it contains: `{3}` is an object with three fields and `[2]` is a list with two items. Empty ones say **empty**.
 
-In an HTTP request, each field also has **Describe**: what you write goes to the contract Luvin builds from your requests, as the description of that field of the response. See [Describe a request for its contract](/requests/contract/#describe-each-field).
+In an HTTP request, each field also has **Describe**: what you write goes to the documentation of the request and to the contract Luvin builds from your requests, as the description of that field of the response. See [Describe each field](/requests/contract/#describe-each-field).
 
 ### A page drawn
 
 For HTML, **Preview** draws the page in an isolated frame. Scripts do not run there. This is a way to read the page, not to test it.
+
+## Long tables
+
+When **Headers**, **Cookies** or **Sent request** has 6 rows or more, a **Filter** field appears above the table. Type part of a key or a value: the table keeps only the rows that have it, marks where, and says how many are left, such as **2 of 10**.
+
+![The Headers tab of List products filtered by rate: 2 of 10, with x-ratelimit-limit and x-ratelimit-remaining](/media/en/request-headers-filter.webp)
 
 ## Sent request
 

@@ -9,7 +9,7 @@ import { Steps, Tabs, TabItem, Aside, LinkCard, CardGrid } from '@astrojs/starli
 
 A reusable is an error route or a parameter that you define once and use in several steps. Change it in one place and every step that uses it changes. Use reusables for the things that repeat: "on a 401, end the workflow", or a header every call needs.
 
-In the Arazzo file, reusables live in a section called `components`. The PayPal example uses them. Its error actions `unauthorized` (end the workflow on a 401) and `notApproved` (end on a 422) are used by several steps. Its parameters `requestId` (the `PayPal-Request-Id` header) and `fullResponse` (the `Prefer` header) are used by the steps that create or capture an order.
+In the Arazzo file, reusables live in a section called `components`. The [PayPal file](/recipes/pokedex/#paypal) uses them. Its error actions `unauthorized` (end the workflow on a 401) and `notApproved` (end on a 422) are used by several steps. Its parameters `requestId` (the `PayPal-Request-Id` header) and `fullResponse` (the `Prefer` header) are used by the steps that create or capture an order.
 
 <Aside type="note">
 Reusables belong to the file, not to one workflow. A reusable saved in one workflow can be applied in any other workflow of the same file.
@@ -24,7 +24,7 @@ The PayPal file defines its reusables once, in `components`. **Create order** th
 
 On the card of `createOrder`, the parameters read ♻ `PayPal-Request-Id` and ♻ `Prefer`, and the routes under **On failure** start with ♻. In the step panel, the **Data** tab shows the two headers with a ♻ badge and **Detach**. The **Success and routes** tab shows the routes for **400** and **401** with ♻ `invalidRequest` and ♻ `unauthorized`.
 
-![The Data tab of createOrder in the PayPal example: its headers use the reusables PayPal-Request-Id and Prefer, marked with ♻](/media/en/reusables.webp)
+![The Data tab of createOrder of the PayPal workflows: its headers use the reusables PayPal-Request-Id and Prefer, marked with ♻](/media/en/reusables.webp)
 
   </TabItem>
   <TabItem label="In the YAML">
@@ -61,7 +61,7 @@ The reusables of the file are listed in the panel of **Start**.
 
 The section says **Defined once in the file. Click to edit them, or drag them onto a step to apply them.** Each row shows the name, what it does and how many steps use it, for example **3 uses**.
 
-![The Start panel of Create order in the PayPal example: the Reusables section with the error routes and the parameters of the file](/media/en/design-reusables-start.webp)
+![The Start panel of Create order, in the PayPal workflows: the Reusables section with the error routes and the parameters of the file](/media/en/design-reusables-start.webp)
 
 ## Save an error route as a reusable
 

@@ -15,7 +15,7 @@ Una llamada al método `SayHello` del servicio `helloworld.Greeter`, con el mens
 
 ```yaml title="requests/say-hello.request.yaml"
 kind: request
-version: 13
+version: 14
 name: Say hello
 protocol: grpc
 url: localhost:50051
@@ -66,14 +66,15 @@ Luvin necesita el `.proto` para conocer los servicios, los métodos y la forma d
 - Una vez importado, un `.proto` aparece en el selector **.proto** de todos los requests gRPC de la colección.
 - Si el archivo no se puede leer, el error aparece debajo de los selectores.
 
-## Mensaje y metadata
+## Las pestañas
 
 | Pestaña | Qué contiene |
 |---|---|
 | **Mensaje** | El mensaje del request, como JSON. Los nombres de los campos son los del `.proto`. |
 | **Metadata** | Una tabla de clave y valor, que se envía como metadata de gRPC. |
-
-Un request gRPC no tiene pestaña de autorización. Si el servicio necesita un token, agrégalo como metadata, por ejemplo la clave `authorization` con el valor `Bearer {{token}}`.
+| **Autorización** | **Basic Auth**, **Bearer Token**, **API Key** u **OAuth 2.0**, o la autorización de la colección. Va como metadata, así que una API key o un token solo pueden ir en un header, no en la query. |
+| **Guardar de la respuesta** y **Comprobaciones** | Lo mismo que en un request HTTP: guardar valores de la respuesta y comprobarla. Mira [Variables y comprobaciones](/es/requests/variables-and-checks/). |
+| **Docs** | Para qué sirve el request. Mira [Documentar un request](/es/requests/contract/#requests-graphql-grpc-y-websocket). |
 
 Las `{{variables}}` del ambiente funcionan en la dirección, el mensaje y la metadata.
 
@@ -84,6 +85,7 @@ La respuesta muestra:
 - El código de estado gRPC y su nombre, por ejemplo `0 OK` o `5 NOT_FOUND`, y el tiempo que tomó.
 - **Respuesta**: cada mensaje que devolvió el servidor, como JSON. Si hay varios, se numeran y el encabezado dice cuántos son.
 - **Metadata** y **Trailers**: lo que el servidor envió antes y después de los mensajes.
+- **Comprobaciones**, cuando el request tiene comprobaciones o guarda valores.
 
 Cuando el estado no es `0`, los detalles que dio el servidor aparecen debajo del estado. **Copiar** copia los mensajes.
 

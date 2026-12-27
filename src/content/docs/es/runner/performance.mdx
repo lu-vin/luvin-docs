@@ -10,7 +10,7 @@ import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components'
 Una prueba de rendimiento muestra cómo se comporta una API cuando mucha gente la usa a la vez. Los usuarios virtuales repiten tus requests, o tus workflows, al mismo tiempo durante el tiempo que definas. Cada request se mide: cuántos por segundo, cuánto tardan y cuántos fallan.
 
 <Aside type="caution" title="Solo contra tus propias APIs">
-Una prueba de rendimiento manda muchos requests. Ejecútala contra un ambiente tuyo, o contra un mock server, nunca contra una API pública ni contra una API que no es tuya. El ejemplo de la Pokédex usa una API pública: no lo uses para pruebas de rendimiento.
+Una prueba de rendimiento manda muchos requests. Ejecútala contra un ambiente tuyo, o contra un mock server, nunca contra una API pública ni contra una API que no es tuya. Los workflows de la Pokédex de esta documentación usan una API pública: no los uses para pruebas de rendimiento.
 </Aside>
 
 La carga sale de tu equipo. La configuración lo dice: *La carga sale de este equipo: sirve para decenas o un centenar de usuarios.*
@@ -45,6 +45,7 @@ Un usuario virtual es un ciclo que corre en tu equipo. Cada uno repite una vuelt
 
 - Después de cada vuelta, el usuario espera **Pausa entre vueltas (ms)** y empieza la siguiente.
 - En una prueba de requests, cada usuario tiene sus propias variables y cookies. Parten de las variables del ambiente y de las cookies de la colección. Lo que guarda un usuario lo usan sus requests siguientes, y nunca queda para la colección.
+- En una prueba de workflows, cada usuario también empieza con una copia de las cookies de la colección. Lo que reciben sus pasos lo usan sus pasos siguientes, y no queda para la colección.
 - Con un archivo de datos, las filas se reparten entre los usuarios. Mira [Archivos de datos](/es/runner/data-files/#en-una-prueba-de-rendimiento).
 - Cuántos usuarios están activos en cada momento depende de la forma de la carga. Mira [Formas de la carga](/es/runner/load-profiles/).
 

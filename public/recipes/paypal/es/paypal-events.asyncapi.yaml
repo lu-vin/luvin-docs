@@ -1,0 +1,89 @@
+asyncapi: 3.0.0
+info:
+  title: PayPal Webhooks
+  version: 1.0.0
+  description: >-
+    Los webhooks que PayPal envía a tu backend cuando algo pasa con un pedido
+    (https://developer.paypal.com/api/rest/webhooks/event-names/). Luvin los simula a partir
+    de este contrato para que el workflow pueda esperarlos.
+channels:
+  orderApproved:
+    address: paypal.webhook.checkout-order-approved
+    messages:
+      orderApproved:
+        $ref: '#/components/messages/OrderApproved'
+  captureCompleted:
+    address: paypal.webhook.payment-capture-completed
+    messages:
+      captureCompleted:
+        $ref: '#/components/messages/CaptureCompleted'
+operations:
+  onOrderApproved:
+    action: receive
+    summary: El comprador aprobó el pedido (CHECKOUT.ORDER.APPROVED)
+    channel:
+      $ref: '#/channels/orderApproved'
+  onCaptureCompleted:
+    action: receive
+    summary: El pago quedó capturado (PAYMENT.CAPTURE.COMPLETED)
+    channel:
+      $ref: '#/channels/captureCompleted'
+components:
+  messages:
+    OrderApproved:
+      correlationId:
+        description: El id del pedido, para esperar el evento de un pedido concreto.
+        location: '$message.payload#/resource/id'
+      payload:
+        type: object
+        required: [id, event_type, resource]
+        properties:
+          id: { type: string, example: WH-2WR32451HC0233532-67976317FL4543714 }
+          event_type: { type: string, enum: [CHECKOUT.ORDER.APPROVED] }
+          create_time: { type: string, format: date-time }
+          resource:
+            type: object
+            properties:
+              id: { type: string, example: 5O190127TN364715T }
+              status: { type: string, example: APPROVED }
+              payer:
+                type: object
+                properties:
+                  email_address: { type: string, example: buyer@example.com }
+      examples:
+        - name: approved
+          payload: { id: WH-2WR32451HC0233532-67976317FL4543714, event_type: CHECKOUT.ORDER.APPROVED, resource: { id: 5O190127TN364715T, status: APPROVED, payer: { email_address: buyer@example.com } } }
+    CaptureCompleted:
+      correlationId:
+        description: El id del pedido al que pertenece la captura.
+        location: '$message.payload#/resource/supplementary_data/related_ids/order_id'
+      payload:
+        type: object
+        required: [id, event_type, resource]
+        properties:
+          id: { type: string, example: WH-58D329510W468432D-8HN650336L201105X }
+          event_type: { type: string, enum: [PAYMENT.CAPTURE.COMPLETED] }
+          create_time: { type: string, format: date-time }
+          resource:
+            type: object
+            properties:
+              id: { type: string, example: 3C679366HH908993F }
+              status: { type: string, enum: [COMPLETED, DECLINED, PENDING] }
+              amount:
+                type: object
+                properties:
+                  currency_code: { type: string, example: USD }
+                  value: { type: string, example: '25.00' }
+              supplementary_data:
+                type: object
+                properties:
+                  related_ids:
+                    type: object
+                    properties:
+                      order_id: { type: string, example: 5O190127TN364715T }
+      examples:
+        - name: completed
+          payload:
+            id: WH-58D329510W468432D-8HN650336L201105X
+            event_type: PAYMENT.CAPTURE.COMPLETED
+            resource: { id: 3C679366HH908993F, status: COMPLETED, amount: { currency_code: USD, value: '25.00' }, supplementary_data: { related_ids: { order_id: 5O190127TN364715T } } }

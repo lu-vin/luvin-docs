@@ -7,7 +7,7 @@ sidebar:
 
 import { Steps, Tabs, TabItem, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-After a response arrives, a request can do two more things. It can **save values** from the response, such as a token or an id, to use them as `{{name}}` in the next requests. And it can **check** the response, so a `200` with the wrong data does not pass as a success. Both are tabs of the request, **Variables** and **Checks**, and neither needs code.
+After a response arrives, a request can do two more things. It can **save values** from the response, such as a token or an id, to use them as `{{name}}` in the next requests. And it can **check** the response, so a `200` with the wrong data does not pass as a success. Both are tabs of the request, **Save from response** and **Checks**, and neither needs code.
 
 Use them when one request feeds the next (log in, then call with the token) and when "it answered" is not enough to say "it worked".
 
@@ -19,13 +19,13 @@ For what these tabs cannot do, such as signing a request or a test that loops ov
 
 | Tab | What it does | When it runs | Where you see the result |
 |---|---|---|---|
-| **Variables** | Reads a value of the response and keeps it as `{{name}}` | After every response, or only with the responses you choose in **When** | **Saved variables**, in the **Checks** tab of the response, and **Saved now**, in the **Variables** tab |
+| **Save from response** | Reads a value of the response and keeps it as `{{name}}` | After every response, or only with the responses you choose in **When** | **Saved variables**, in the **Checks** tab of the response, and **Saved now**, in the **Save from response** tab |
 | **Checks** | Compares a value of the response with what you expect | After every response, in the runner and in load tests | A chip next to the status, such as **✓ 4 of 4 checks**, and the **Checks** tab of the response |
 
 They work in HTTP and GraphQL requests. gRPC and WebSocket requests do not have them.
 
 <Aside type="note" title="GraphQL has two Variables tabs">
-In a GraphQL request, the **Variables** tab next to **Query** holds the GraphQL variables of the query. The one that saves values from the response is the **Variables** tab next to **Checks**.
+In a GraphQL request, the **Variables** tab next to **Query** holds the GraphQL variables of the query. The one that saves values from the response is **Save from response**, next to **Checks**.
 </Aside>
 
 ## Example: Pikachu and its species
@@ -35,7 +35,7 @@ Two requests against the [PokéAPI](https://pokeapi.co). The first one reads a P
 <Steps>
 
 1. Create a request **Get pokemon**: `GET https://pokeapi.co/api/v2/pokemon/pikachu`.
-2. In its **Variables** tab, click **Variable** twice and fill the two rows. Leave **When** on **Always**:
+2. In its **Save from response** tab, click **Variable** twice and fill the two rows. Leave **When** on **Always**:
 
    | Name | From the response |
    |---|---|
@@ -75,13 +75,13 @@ To send both in order with one click, use the runner: see [Read the check result
 
 1. Luvin sends the request with every `{{name}}` replaced: the variables of the active environment and the values saved before.
 2. The response arrives. If there is no response (the API did not answer in time, the connection failed), nothing else happens: no variable is saved and no check runs.
-3. Each active row of **Variables** that has a name and an expression, and whose **When** the response meets, reads the response. What it finds is saved. A row that finds nothing is reported as not saved. A row whose **When** the response does not meet keeps the value it had.
+3. Each active row of **Save from response** that has a name and an expression, and whose **When** the response meets, reads the response. What it finds is saved. A row that finds nothing is reported as not saved. A row whose **When** the response does not meet keeps the value it had.
 4. Each active row of **Checks** reads the response and compares the value with its expected value. The `{{variables}}` of the expected value are replaced first, including the ones this same response just saved.
 5. The response shows the summary next to the status and the details in its **Checks** tab. The send goes to the history with the secret values masked.
 
 </Steps>
 
-If the request, its folder or its collection has [scripts](/requests/scripts/), the **Before request** scripts run before step 1, and the **After response** scripts run after step 4. They see what the **Variables** tab just saved.
+If the request, its folder or its collection has [scripts](/requests/scripts/), the **Before request** scripts run before step 1, and the **After response** scripts run after step 4. They see what the **Save from response** tab just saved.
 
 ## In the request file
 

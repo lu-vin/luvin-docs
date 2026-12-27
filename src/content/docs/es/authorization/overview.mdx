@@ -1,34 +1,36 @@
 ---
 title: Resumen de la autorización
-description: El mapa de todo lo que hay sobre autorización en Luvin - los cuatro lugares donde vive, cuál usar y qué gana cuando se superponen.
+description: El mapa de todo lo que hay sobre autorización en Luvin - dónde se elige, dónde se completan sus valores, qué tipo usar y qué termina mandando un request o un paso de un workflow.
 sidebar:
   order: 1
 ---
 
 import { CardGrid, LinkCard, Aside } from '@astrojs/starlight/components';
 
-La autorización es la forma en que Luvin demuestra quién es ante una API: una clave, una contraseña, un token o una firma. Luvin tiene doce maneras de hacerlo y cuatro lugares donde configurarla. Esta página es el mapa.
+La autorización es la forma en que Luvin demuestra quién es ante una API: una clave, una contraseña, un token o una firma. Luvin tiene diez tipos, más **Heredar de la colección** y **Sin autorización**. Se elige en un request, en la colección, en un workflow o en un solo paso, y sus valores se completan por ambiente. Esta página es el mapa.
 
-![La pestaña Autorización de un request, con el selector Tipo y sus campos](/media/es/request-auth.webp)
+![La pestaña Autorización del request Crear pedido: Tipo API Key, Nombre X-Shop-Key, Valor con el secreto shopKey y Enviar en Header](/media/es/auth-request-apikey.webp)
 
-## Ejemplo: el mismo token en dos lugares
+## Ejemplo: una tienda con login
 
-Supón que la API de tu tienda pide `Authorization: Bearer abc123`.
+La API de una tienda tiene tres llamadas, guardadas como requests en la colección **Shop**:
 
-- Para **un request**, abre su pestaña **Autorización**, elige **Bearer Token** y escribe `abc123` en **Token**.
-- Para **todos los requests de una colección**, configura **Bearer Token** una vez en el resumen de la colección y deja los requests en **Heredar de la colección**.
-- Para un **workflow**, configúralo una vez por API en la pestaña **Autorización** del workflow.
+- **Iniciar sesión** manda `Basic Auth` con `{{user}}` y `{{password}}` y responde un token.
+- **Listar productos** está en **Heredar de la colección**. La colección usa **Bearer Token** con `{{accessToken}}`.
+- **Crear pedido** tiene su propia **API Key** en el header `X-Shop-Key`.
 
-Los tres usan los mismos tipos y los mismos campos. Solo cambia el lugar.
+Cada request manda su autorización cuando pulsas **Enviar**. Cuando arrastras los tres a un workflow, cada paso manda lo que manda su request, sin configurar nada más. Luvin además nota que **Iniciar sesión** da un token y se lo pasa a los dos pasos que siguen.
 
-## Los cuatro lugares
+## Dónde se elige
 
-| Lugar | Qué cubre | Dónde se configura |
+| Lugar | Qué cubre | Dónde |
 |---|---|---|
-| Un request | Ese request | Pestaña **Autorización** del request |
-| La colección | Todos los requests con **Heredar de la colección** | Pestaña **Autorización** del resumen de la colección |
-| Un workflow | Los pasos de un workflow, API por API | Pestaña **Autorización** del workflow |
-| El ambiente | Las credenciales que pide el contrato, que los pasos de un workflow usan por defecto | Sección **Credenciales** del ambiente |
+| Un request | Ese request, solo y como paso de un workflow | Pestaña **Autorización** del request |
+| La colección | Todos los requests en **Heredar de la colección** | Pestaña **Autorización** del resumen de la colección |
+| Un paso | Solo ese paso: el token de un paso anterior, otro tipo o **Ninguna** | Pestaña **Autorización** del panel del paso, en **Diseño** |
+| Un workflow | Una tabla con lo que usa cada paso, y una tarjeta por API para los pasos que no tienen un request propio que seguir | Pestaña **Autorización** del workflow |
+
+Los valores que cambian según el ambiente, como `{{password}}`, viven en el ambiente. Su pestaña **Autorización** muestra todas las autorizaciones de la colección juntas y lo que cada una necesita ahí. Mira [La pestaña Autorización](/es/environments/credentials/).
 
 Detalles y recorrido de clics: [Dónde se aplica la autorización](/es/authorization/where-it-applies/).
 
@@ -36,7 +38,7 @@ Detalles y recorrido de clics: [Dónde se aplica la autorización](/es/authoriza
 
 | Quiero... | Uso | Página |
 |---|---|---|
-| Enviar una clave fija en un header o en la URL | **API Key** | [API Key](/es/authorization/api-key/) |
+| Enviar una clave fija en un header, en la URL o en una cookie | **API Key** | [API Key](/es/authorization/api-key/) |
 | Enviar usuario y contraseña | **Basic Auth** | [Basic Auth](/es/authorization/basic/) |
 | Enviar un token que ya tengo | **Bearer Token** | [Bearer Token](/es/authorization/bearer/) |
 | Obtener un token de un servidor de autorización y renovarlo | **OAuth 2.0** | [OAuth 2.0](/es/authorization/oauth2/) |
@@ -48,23 +50,28 @@ Detalles y recorrido de clics: [Dónde se aplica la autorización](/es/authoriza
 | Llamar a un servicio SOAP o legado | **WSSE Auth** | [WSSE Auth](/es/authorization/wsse/) |
 | Usar la misma autorización en todos los requests de una colección | **Heredar de la colección** | [Heredar y Sin autorización](/es/authorization/inherit-and-none/) |
 | Enviar un request sin credenciales | **Sin autorización** | [Heredar y Sin autorización](/es/authorization/inherit-and-none/) |
-| Que un workflow use lo que declara el contrato | **Del contrato** | [Credenciales del contrato](/es/authorization/contract-credentials/) |
+| Usar el token que devuelve un paso de login | **Token de un paso anterior** | [Pasa el token del login a los pasos siguientes](/es/authorization/token-from-login/) |
+| Que un paso use lo que declara el contrato | Las credenciales del contrato | [Credenciales del contrato](/es/authorization/contract-credentials/) |
 
-## Qué gana cuando se superponen
+## Qué manda un request
 
-**En un request**, de lo más específico a lo menos:
+De lo más específico a lo menos:
 
 1. Un header que escribiste tú en la pestaña **Headers**. En **Basic Auth**, **Bearer Token** y **OAuth 2.0**, tu header `Authorization` se respeta y Luvin no agrega nada. En **API Key** en un header, se respeta tu header del mismo nombre.
 2. El **Tipo** del request. Si es **Heredar de la colección**, se usa el tipo de la colección. Si la colección no tiene ninguno, el request va sin autorización.
 
-**En un paso de un workflow**, de lo más específico a lo menos:
+## Qué manda un paso de un workflow
 
-1. El paso mismo, en su pestaña **Autorización** de **Diseño**: el token de un paso anterior, como un login, o **Ninguna**. Mira [Pasa el token del login a los pasos siguientes](/es/authorization/token-from-login/).
-2. **Solo este workflow**, si lo configuraste para esa API.
-3. **Todos los workflows**, si lo configuraste para esa API. Si dice **Heredar de la colección**, se usa la autorización de la colección.
-4. Las credenciales del contrato, tomadas del ambiente activo.
+De lo más específico a lo menos:
 
-Un caso que prueba una llamada *sin credenciales* siempre va sin autorización, configures lo que configures.
+1. **Lo que eligió el paso**, en la pestaña **Autorización** de su panel: el token de un paso anterior, otro tipo o **Ninguna**.
+2. **La autorización de su request**, leída cuando corre el paso. Si cambias el request, el paso lo sigue. Un request en **Sin autorización** hace que el paso vaya sin autorización.
+3. Si el request está en **Heredar de la colección**: la autorización elegida para su API en el workflow (**Solo este workflow**, luego **Todos los workflows**) y, si no hay nada elegido, la de la colección.
+4. **Las credenciales del contrato**, del ambiente activo. Ahí terminan los pasos sin request, como los de un contrato que trajiste, cuando no hay nada elegido para su API.
+
+La pestaña **Autorización** del workflow muestra el resultado de cada paso, con de dónde sale. Mira [Autorización de un workflow](/es/authorization/workflow/) y [Autorización de un paso](/es/authorization/step/).
+
+El caso **Sin credenciales** de un paso manda siempre ese paso sin autorización, configures lo que configures. Mira [Casos](/es/test/cases/).
 
 <Aside type="note">
 Los tipos que firman (**AWS Sig v4**, **OAuth 1.0**, **WSSE Auth**, **Akamai EdgeGrid**) reemplazan un header `Authorization` que hayas escrito tú. La firma cubre el request final, así que Luvin la calcula al enviar.
@@ -77,6 +84,6 @@ Una contraseña, un token o una clave escritos tal cual se guardan cifrados en t
 ## Siguiente
 
 <CardGrid>
-  <LinkCard title="Dónde se aplica la autorización" href="/es/authorization/where-it-applies/" description="Request, colección, workflow y ambiente lado a lado." />
-  <LinkCard title="Solución de problemas" href="/es/authorization/troubleshooting/" description="401, 403, tokens vencidos y problemas al iniciar sesión." />
+  <LinkCard title="Dónde se aplica la autorización" href="/es/authorization/where-it-applies/" description="Request, colección, paso, workflow y ambiente lado a lado." />
+  <LinkCard title="Solución de problemas" href="/es/authorization/troubleshooting/" description="401, 403, tokens vencidos, un paso que no manda lo que manda su request." />
 </CardGrid>

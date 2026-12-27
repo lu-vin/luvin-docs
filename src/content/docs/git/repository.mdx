@@ -1,71 +1,130 @@
 ---
-title: The Repository tab
-description: The collection's history with the branch graph and its filters, each commit's details in words, and the branches, tags, stash and remotes with their actions.
+title: The Git window
+description: The Git window at the bottom of Luvin. Log has the history with its graph, filters and search, each commit's files and actions, and the branches, tags, stashes and remotes; Console has the git commands Luvin ran.
 sidebar:
   order: 4
 ---
 
 import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-The **Repository** tab is for looking and tidying up: the history with the branch graph, the branches, the tags, the stash and the remotes. Open it with **View the repository** in the **Commit** panel's **⋯**, with **Open the repository** in the branch menu, or with **⌘9** (**Ctrl+9**).
+The Git window opens at the bottom of Luvin, under what you are working on. It has two tabs: **Log**, with the collection's history, and **Console**, with the git commands Luvin ran.
 
-![The Repository tab of Pokédex: on the left HEAD, the branches, tags, stash and remotes; in the middle the history with the graph of a merge; on the right a commit's details with its new step in words](/media/en/git-repository.webp)
+## Open the Git window
 
-## The history
+<Steps>
 
-In the middle, the collection's commits, newest first, with the branch graph on the left:
+1. Open a collection that has a repository. A strip with **Git**, **Log**, **Console** and **⌘9** appears at the bottom.
+2. Click the strip, or press **⌘9** (**Ctrl+9**). **Open the Git window** in the branch menu does the same.
+3. Drag its top edge to change the height. **Maximize** gives it almost the whole window, and **Back to the previous height** returns it.
+4. **Hide (⌘9)** folds it back into the strip.
 
-- **↑** marks a commit that is not on the remote yet.
-- The colored labels are the branches (yours in green), the remote branches and the tags.
-- At the top are the filters: **All branches** or **Only** yours, **Author**, **Date** (the last days), **Workflow**, and a search by message, author or hash. With a filter on, the graph is hidden.
+</Steps>
 
-The **Workflow** filter keeps only the commits that changed that workflow, not every commit that touched its file.
+Luvin remembers whether it was open, its height and its tab. **History of this workflow**, **Compare with «main»** in the branch menu and **Show the commit** also open it, on **Log**.
 
-## A commit's details
+![The Git window open under Home: the branches, tags, stash and remote on the left, the history with its graph in the middle and the chosen commit on the right](/media/en/git-window.webp)
 
-Click a commit to see, on the right, its author, its date, its hash (with **Copy**) and **what changed, in words**, file by file, as in [See changes](/git/changes/).
+## Log
 
-**Compare with now** shows what changes between that commit and your files now. **Actions** has:
+**Log** has three parts: the references on the left, the history in the middle and what you chose on the right.
+
+![The Git window maximized: the references, the history and the chosen commit with its files, author, date and branches](/media/en/git-repository.webp)
+
+### The references
+
+On the left, **Search branches and tags** filters the list. Below are **HEAD**, the **Local** and **Remote** branches, the **Tags**, the **Stash** and the **Remotes**. The **＋** of **Local** creates a branch, the one of **Stash** saves your changes in a stash, and the one of **Remotes** adds a remote.
+
+Click one to see it on the right with its actions:
+
+- **A branch** has the same actions as in the [branch menu](/git/overview/#the-branch-menu). Right-click it to open them as a menu.
+- **A tag** shows the commit it points to, with **Checkout**, **Compare with now**, **Push to origin** and **Delete**.
+- **A stash** shows its files and what changed, with **Apply and remove from the stash**, **Apply**, **Create a branch…** and **Delete**.
+- **A remote** shows its address, when it was last fetched and which credentials it uses (the ones on your computer), with **Look for changes (fetch)**, **Edit** and **Remove**. When you add or edit a remote, Luvin tests the connection before saving it.
+
+### The history
+
+In the middle, each commit is a row with the graph of its branches, its subject, an arrow if it is not pushed, its branches and tags, its author and when it was made. Hover over the date to see the exact one. The history comes in pages of 200 commits, with **See more commits** at the end.
+
+Above it, **Text or hash** searches the subjects and authors, and the start of the hashes. **.\*** searches with a regular expression and **Aa** matches case. Next to it are the filters:
+
+| Filter | What it shows |
+|---|---|
+| **Branch** | **All branches**, **Only main** or one branch. |
+| **Author** | The commits of one author. |
+| **Date** | The last 1, 7, 30 or 90 days. |
+| **Paths** | The commits that changed a folder or a file, chosen in a tree. |
+| **Workflow** | The commits that changed one workflow, even if its file has others. |
+
+A filter in use turns green and says its value, for example «Author: Ana Rojas». While you search or use **Author**, **Date**, **Paths** or **Workflow**, the graph is hidden.
+
+To choose several commits, **⌘**-click (**Ctrl**-click) or **⇧**-click them. With the keyboard:
+
+| Key | What it does |
+|---|---|
+| **↑** **↓** | The commit above or below. |
+| **←** **→** | The child or parent commit. |
+| **F2** | Edit the commit's message. |
+| **⌥⇧⌘C** (**Ctrl+Alt+Shift+C**) | Copy the hash. |
+| **⌥⌘N** (**Ctrl+Alt+N**) | New branch from the commit. |
+
+### A commit's details
+
+On the right, at the top, are the commit's files by folder, each one with what changed in words («1 new step»). Click a file to open its diff in a tab, «pokemon.arazzo.yaml · commit 0474ea4». Above the files:
+
+| Button | What it does |
+|---|---|
+| **Show what changed (⌘D)** | Opens the diff of the file you are on in the tree. |
+| **Revert the chosen changes…** | Undoes in your files what the commit did in the files you chose. It does not commit: the changes stay in the **Commit** window. |
+| **File history** | Filters **Log** by the chosen file. |
+| **Group by folder** | Shows the files in their folders or in a list. |
+| **Expand all** / **Collapse all** | Opens or folds every folder. |
+
+Below the files is the message, the **Commit** with **Copy**, the **Author** with their email, the exact **Date**, the **Branches** that contain it and its **Tags**. **Actions** opens the commit menu and **Compare with now** compares that version with your files.
+
+With several commits chosen, the right side says «2 commits selected», lists them, and shows the files of all of them together.
+
+## The commit menu
+
+Right-click a commit, or click **Actions**, to open its menu. What cannot be done is greyed out with the reason on the right: «already in «main»», «not on the remote», «a merge comes after it», «only the last one».
+
+![The menu of a commit not pushed yet: copy the hash, create a patch, cherry-pick, checkout, browse the repository, compare, reset, revert, undo, edit the message, fixup, squash, drop, interactive rebase, push up to here, new branch, new tag, child and parent commit, and open in the browser](/media/en/git-commit-menu.webp)
 
 | Action | What it does |
 |---|---|
-| **Checkout this version** | Leaves your files as in that commit, without a branch, to look or test. |
-| **New branch from here…** | Creates a branch that starts at that commit and switches to it. |
-| **New tag here…** | Puts a tag (for example, `v1.0`) on that commit. |
-| **Revert** | Makes a new commit that undoes that one. History is not erased. |
-| **Cherry-pick into «your branch»** | Copies that commit as a new one on your branch. |
-| **Interactive rebase from here…** | Reorders, squashes or edits the commits from that one to the last. See [Rebase](/git/rebase/#interactive-rebase). |
-| **Reset «your branch» to this commit…** | Moves the branch to that commit, and you choose what happens to what came after: **Keep my changes** (soft), **Keep the files** (mixed) or **Discard everything** (hard). |
-| **Copy the hash** | Copies the full hash. |
+| **Copy the hash** | Copies the commit's hash. |
+| **Create a patch…** | Saves the commit as a `.patch` file. |
+| **Cherry-pick into «main»** | Copies the commit as a new commit on your branch. |
+| **Checkout this version** | Your files become that version, without a branch: good for looking or testing. |
+| **Browse the repository at this version** | Opens a read-only tab, «pokedex at 0474ea4», with the files as they were. |
+| **Compare with now** | Compares that version with your files. |
+| **Reset «main» to this commit…** | Takes the branch back to that commit. You choose **Keep my changes**, **Keep the files** or **Discard everything**, and click **Reset the branch**. |
+| **Revert** | Makes a new commit that undoes it. History is not erased. |
+| **Undo the commit** | Undoes the last commit, if it is not pushed: its changes go back to the **Commit** window. |
+| **Edit the message…** | Changes the message of a commit that is not pushed. |
+| **Fixup into another commit…** | Adds its changes to an earlier commit you choose, which keeps its message. |
+| **Squash into another commit…** | Joins it with an earlier commit you choose, with the message you write. |
+| **Drop the commit…** | Removes it from the branch and reapplies the ones after it. |
+| **Interactive rebase from here…** | Reorders, squashes or edits the commits from there. See [Interactive rebase](/git/rebase/#interactive-rebase). |
+| **Push up to here…** | Pushes up to that commit. The later ones stay unpushed. |
+| **New branch from here…** / **New tag here…** | Creates a branch or a tag at that commit. |
+| **Go to the child commit** / **Go to the parent commit** | Moves the selection along the history. |
+| **Open in the browser** | Opens the commit on the remote's page, if it has one. |
 
-## Branches
+With several commits chosen, the menu has **Copy the hashes**, **Create a patch…**, cherry-pick them from oldest to newest, **Compare with each other** (with two), **Revert the 2**, **Squash the 2 commits…**, **Drop the 2 commits…** and **Push up to here…**.
 
-Click a branch on the left to see its actions: **Checkout**, **Compare** with yours, **Merge into «your branch»**, **Rebase «your branch» onto this one**, **New branch from here**, **Rename** and **Delete**.
+## Console
 
-- **Checkout** of a remote branch creates the local branch that tracks it.
-- **Deleting** a branch with commits that are on no other branch asks again, because those commits are lost.
-- The **+** next to **Local** creates a new branch from where you are.
+**Console** lists the git commands Luvin ran in this session, newest first, without passwords or tokens. Everyday reads (status, history) only show up when they fail.
 
-## Tags
+![The Console tab with the command git fetch --prune origin, its time and how long it took](/media/en/git-console.webp)
 
-A tag shows which commit it points to. From there you can check it out, compare, **push it** to the remote or delete it.
-
-## Stash
-
-What you set aside with **Save the changes in a stash**. Click one to see its changes in words, and choose:
-
-- **Apply and remove from the stash**: brings the changes to your files and deletes the stash.
-- **Apply**: brings the changes and keeps the stash.
-- **Create a branch…**: a new branch with those changes.
-- **Delete**: asks first, because it cannot be recovered from Luvin.
-
-## Remotes
-
-A remote shows its address and when it was fetched. **Look for changes (fetch)** checks for anything new without changing your files. **Edit** and the **+** next to **Remotes** test the connection with your computer's credentials before saving. **Remove** asks first: the remote branches are no longer shown, but the repository on the server is not touched.
+Each entry shows the command, when it ran and how long it took. If it failed, it says **Failed** or the code it exited with. Click **Output** to see what git answered. **Read again** updates the list.
 
 ## Next
 
 <CardGrid>
+  <LinkCard title="Rebase and rewrite history" href="/git/rebase/" />
   <LinkCard title="Step-by-step conflicts" href="/git/conflicts/" />
-  <LinkCard title="Rebase and interactive rebase" href="/git/rebase/" />
+  <LinkCard title="See changes in words" href="/git/changes/" />
+  <LinkCard title="Commit and push" href="/git/commit-and-push/" />
 </CardGrid>

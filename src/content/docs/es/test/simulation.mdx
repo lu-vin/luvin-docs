@@ -73,7 +73,7 @@ Mientras mejores sean los ejemplos de tus contratos, más útil es la simulació
 
 - **Comprobar el diseño.** ¿Los outputs de un paso llegan al siguiente? ¿Se cumplen los criterios de éxito? ¿El workflow termina donde esperas?
 - **Caminos de error.** Los casos por respuesta hacen que un paso responda 404, 422 o 500 para que veas qué acción se activa. Mira [Casos](/es/test/cases/).
-- **Trabajar sin acceso.** La API está caída, no tienes credenciales o estás sin conexión. El ejemplo de PayPal se ejecuta en simulación sin credenciales.
+- **Trabajar sin acceso.** La API está caída, no tienes credenciales o estás sin conexión. Los [workflows de PayPal](/es/recipes/pokedex/#paypal) se ejecutan en simulación sin credenciales.
 - **Demos y pruebas rápidas.** No se crea, cambia ni elimina nada en ninguna parte.
 
 ## Qué no puede decirte
@@ -81,16 +81,16 @@ Mientras mejores sean los ejemplos de tus contratos, más útil es la simulació
 La simulación demuestra que el workflow es coherente con su contrato. No demuestra que la API se comporte como dice el contrato.
 
 - **No valida lo que Luvin envía.** El request se arma, pero nadie lo lee. Un valor incorrecto no hace fallar el paso simulado.
-- **No puede rechazar nada.** Por eso los casos de **Validación de datos** y de **Seguridad**, y los **Casos con datos propios**, no se ejecutan en simulación. Muestran **No se ejecutará** con el motivo. Cambia la barra de ejecución a **API real** para ejecutarlos. Mira [Casos](/es/test/cases/).
+- **No puede rechazar nada.** Por eso los casos de **Validación de datos** y de **Seguridad** no se ejecutan en simulación, ni los casos personalizados que no cambian nada en un paso. Dicen **No se ejecutará:** con el motivo. Un caso personalizado que cambia lo que envía un paso se ejecuta, muestra lo que enviaría el paso y termina **No concluyente**. Cambia la barra de ejecución a **API real** para ejecutarlos. Mira [Casos](/es/test/cases/).
 - **Sus datos son inventados.** Los ejemplos pueden no parecerse a los datos que devuelve tu API.
 
-![Un workflow de tienda con la barra de ejecución en Simulación: 3 casos simulados y 6 que no se ejecutarán, cada uno con su razón](/media/es/test-wont-run.webp)
+![Un workflow de tienda con la barra de ejecución en Simulación: los casos que necesitan la API real dicen No se ejecutará, con Usar la API real](/media/es/test-wont-run.webp)
 
 Ejecuta contra la **API real** antes de confiar en un workflow.
 
 ## Casos por respuesta y de mensaje
 
-Un **caso por respuesta** simula que un paso responde la respuesta que activa una de sus acciones, por ejemplo `getPokemon responde 404 → pokemonNotFound` en **Pokemon card**. Los demás pasos responden con éxito.
+Un **caso por respuesta** simula que un paso responde la respuesta que activa una de sus acciones, por ejemplo **Responde 404** en **Pokemon card**, donde `getPokemon` responde 404 y se activa la acción `pokemonNotFound`. Los demás pasos responden con éxito.
 
 La respuesta simulada se arma como arriba, con los valores que pide la condición de la acción. Se entrega **una sola vez**: la primera vez que ese paso se ejecuta. Si el workflow vuelve al paso, por ejemplo después de un reintento, el paso responde con éxito.
 

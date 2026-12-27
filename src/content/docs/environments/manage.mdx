@@ -1,6 +1,6 @@
 ---
 title: Create, rename, color and delete
-description: Add an environment that starts as a copy of the active one, rename it, give it a label color, and delete it, with what each action changes on disk and on this computer.
+description: Add an environment that starts as a copy of the active one, rename it, give it a color, and delete it, with what each action changes on disk and on this computer.
 sidebar:
   order: 2
 ---
@@ -13,25 +13,27 @@ This page is about the environments of a collection. Global environments, which 
 
 ## Example: add staging to the shop
 
-The shop collection has `local`, with the base URL `shop` set to `http://localhost:8080`, the variable `clientId` and the secret `clientSecret`.
+The shop collection has `local`, with the variable `baseUrl` set to `http://localhost:8080`, the variable `clientId` and the secret `clientSecret`.
 
 <Steps>
 
 1. Make `local` the active environment and open it: click it in the **Environments** panel.
-2. In the row of environments at the top of the tab, click **+ New**.
+2. In the row of environments at the top of the page, click **+ New**. Its tooltip says *Creates an environment with this one's variables. From the secrets it copies only the name.*
 3. A new environment called **New environment** appears and becomes active. Its name is ready to edit. Type `staging` and press **Enter**.
-4. In **Base URLs**, change `shop` to `https://staging.api.shop.test`.
-5. In **Secrets**, type the value of `clientSecret` for staging. The name is already there.
-6. Next to **Label color**, click **Yellow**.
+4. In the **Variables** tab, change `baseUrl` to `https://staging.api.shop.test`.
+5. In the **Secrets** tab, paste the value of `clientSecret` for staging. The name is already there.
+6. Next to **Color**, click the yellow one.
 
 </Steps>
 
 `staging` now has the same variables as `local` and its own server and secret. Luvin writes it to `environments/staging.yaml`.
 
+![The new environment qa, active: the same variables as local, its secrets without a value and no color](/media/en/env-new.webp)
+
 ## Create an environment
 
 <Tabs>
-<TabItem label="From the environment tab">
+<TabItem label="From the environment page">
 
 <Steps>
 
@@ -47,7 +49,7 @@ The shop collection has `local`, with the base URL `shop` set to `http://localho
 <Steps>
 
 1. Open the **Environments** panel of the sidebar.
-2. Click **+** in its header (**New environment**).
+2. Click **+** in the header of the collection's environments (**New environment**).
 3. The new environment is added to the list, becomes active and opens in its tab, as with **+ New**. Rename it there.
 
 </Steps>
@@ -57,7 +59,7 @@ The shop collection has `local`, with the base URL `shop` set to `http://localho
 
 If **New environment** is taken, the new one is called **New environment 2**, and so on.
 
-As with any switch, creating an environment clears the values saved by requests, the OAuth 2.0 tokens and the cookies of single requests. See [What changes when you switch](/environments/overview/).
+As with any switch, creating an environment clears the values saved by requests, the OAuth 2.0 tokens and the cookies of single requests. See [What changes when you switch](/environments/overview/#what-changes-when-you-switch).
 
 ### What the new environment copies
 
@@ -65,12 +67,11 @@ It always copies the environment that was active when you created it.
 
 | Part | In the new environment |
 |---|---|
-| Base URLs of the contracts | Copied with their values. |
-| Your own base URLs, such as `baseUrl` | Copied with their values. |
-| Variables | Copied with their values. |
+| The API URLs of the contracts | Copied with their values. |
+| Variables, your base URLs included | Copied with their values. |
 | Secrets | Only the names. The values are empty, because a secret is usually different in each environment. |
-| Credentials | Not copied. Fill them in again. |
-| Label color | Not copied. The new environment has no color. |
+| The values of the contract credentials, in the **Authorization** tab | Not copied. Fill them in again. |
+| Color | Not copied. The new environment has no color. |
 
 <Aside type="tip" title="Start from the right one">
 Make active the environment closest to the one you need before you click **+ New**. A copy of `staging` is a better start for `production` than a copy of `local`.
@@ -81,10 +82,12 @@ Make active the environment closest to the one you need before you click **+ New
 <Steps>
 
 1. Open the environment.
-2. Double-click its name in the row of environments at the top, or click **Rename** on the right of that row. The tooltip of each name says **Double-click to rename**.
+2. Double-click its name in the row of environments at the top, or click **Rename** on the right of that row. You can also right-click its name and choose **Rename**. The tooltip of each name says **Double-click to rename**.
 3. Type the new name and press **Enter**. Clicking elsewhere also keeps it. Press **Esc** to cancel.
 
 </Steps>
+
+In the **Environments** panel, the row menu (**⋯**, or a right-click) has **Rename** too.
 
 | Detail | What happens |
 |---|---|
@@ -98,12 +101,12 @@ Make active the environment closest to the one you need before you click **+ New
 <Steps>
 
 1. Open the environment.
-2. Next to **Label color**, click a color: **Gray**, **Green**, **Blue**, **Purple**, **Yellow**, **Orange** or **Red**.
-3. To remove it, click the first option, **No color (Luvin green at the top)**.
+2. Next to **Color**, click one: **Gray**, **Green**, **Blue**, **Purple**, **Yellow**, **Orange** or **Red**. Point at a color to read its name.
+3. To remove it, click the first one, **No color (Luvin green at the top)**.
 
 </Steps>
 
-Next to the colors, the tab suggests: *For example: local in green, intg in yellow, prod in red.*
+The ⓘ next to **Color** suggests: *For example: local in green, intg in yellow, prod in red.* A right-click on the name of the environment, in the row at the top, opens **Color** with the same list.
 
 The color shows wherever the environment does:
 
@@ -111,9 +114,9 @@ The color shows wherever the environment does:
 |---|---|
 | The pill at the top right | Its left half, the collection environment, takes the color. Without one, it is Luvin green. |
 | The **Environments** panel | The dot of the row. |
-| The environment tab | The dot in the title and in the row of environments. |
+| The environment page | The dot in the title, in its tab and in the row of environments. |
 | The **Environment** list of the Runner | The list takes the color of the active one. |
-| Search (⌘K) and **Try it out** | A dot with the color. |
+| Search (⌘K) and **Try** | A dot with the color. |
 
 A mock environment is purple when Luvin creates it. You can change it like any other. See [Mock environments](/environments/mock-environments/).
 
@@ -124,19 +127,19 @@ A mock environment is purple when Luvin creates it. You can change it like any o
 
 <Steps>
 
-1. In the **Environments** panel, hover the environment and open its **⋯** menu.
+1. In the **Environments** panel, hover the environment and open its **⋯** menu, or right-click it.
 2. Choose **Delete environment…**.
 3. Confirm with **Delete**.
 
 </Steps>
 
 </TabItem>
-<TabItem label="From the environment">
+<TabItem label="From the environment page">
 
 <Steps>
 
 1. Open the environment.
-2. Click **Delete**, on the right of the row of environments.
+2. Click **Delete**, on the right of the row of environments, or right-click its name and choose **Delete**.
 3. Confirm with **Delete**, or click **Cancel**.
 
 </Steps>
@@ -154,14 +157,14 @@ The confirmation says *Delete “staging” and its credentials?*
 If you delete the active environment, the first one of the list becomes active, and the values saved by requests, the OAuth 2.0 tokens and the cookies of single requests are cleared. There is no undo. If the workspace is in git you can restore the file, but the secret values are gone from this computer: type them again.
 
 <Aside type="note" title="There is always one environment">
-If you delete the only environment, the confirmation says *“local” is the only environment: deleting it leaves a new, empty one. Delete its variables and credentials?* Luvin then creates **My environment**, with the base URLs of the contracts and nothing else.
+If you delete the only environment, the confirmation says *“local” is the only environment: deleting it leaves a new, empty one. Delete its variables and credentials?* Luvin then creates **My environment**, with the API URLs of the contracts and nothing else.
 </Aside>
 
 ## Troubleshooting
 
-**The new environment has empty secrets.** That is on purpose: only secret names are copied. Type each value in **Secrets**.
+**The new environment has empty secrets.** That is on purpose: only secret names are copied. The **Secrets** tab counts them, for example **3 without a value**. Paste each value.
 
-**Calls that worked now answer 401.** Credentials are not copied to a new environment. Fill them in under **Credentials**. See [Credentials](/environments/credentials/).
+**Calls that worked now answer 401.** The values of the contract credentials are not copied to a new environment. Fill them in the **Authorization** tab. See [The Authorization tab](/environments/credentials/).
 
 **My new name became `qa 2`.** Another environment already uses `qa`. Rename or delete that one first.
 

@@ -31,4 +31,4 @@ Luvin works with **Arazzo 1.0 and 1.1**, **OpenAPI 3.x** and **AsyncAPI 2.x and 
 ## Related
 
 - [Known limitations](/reference/limitations/)
-- [The bundled examples](/reference/examples/)
+- [Example collections](/reference/examples/)

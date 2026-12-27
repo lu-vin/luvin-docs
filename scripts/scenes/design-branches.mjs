@@ -4,9 +4,11 @@
 // Ejecutar desactivado y la marca en la barra lateral). Usan un catálogo de prueba propio contra la
 // API local de capture.mjs, con un segundo contrato (soporte) para mandar el 404 a otra API.
 import { helpers } from './design.mjs'
+import { openExample } from './open-example.mjs'
 
 export default (ctx) => {
-  const { ES, API, V, tmp, path, writeFileSync, freshPage, moveTo, go, say, saveClip, shot, settle, tab, done, openPokedex } = ctx
+  const { ES, API, V, tmp, path, writeFileSync, freshPage, moveTo, go, say, saveClip, shot, settle, tab, done } = ctx
+  const openPokedex = (page) => openExample(ctx, page, 'pokemon')
   const h = helpers(ctx)
   const { L, openStore, design, node, bring, deselect, zoom, showTitle, hideTitle, failRow, routeDialog } = h
 

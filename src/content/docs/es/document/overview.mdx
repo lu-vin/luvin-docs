@@ -18,34 +18,35 @@ La documentación se guarda en el campo que ya tiene cada archivo para eso. Viaj
 | Qué documentas | Dónde lo abres | Dónde se guarda |
 |---|---|---|
 | Un archivo Arazzo | Haz clic en el archivo en el árbol → pestaña **Docs** | `info.description` del archivo (Arazzo estándar) |
-| Un workflow | Pestaña **Docs** del workflow | La `description` del workflow (Arazzo estándar) |
-| Un request | Pestaña **Docs** del request | La `description` del archivo `.request.yaml` |
+| Un workflow | Pestaña **Docs** del workflow | La `description` del workflow, de cada paso y de cada input (Arazzo estándar); las pantallas y los ejemplos reales, en `workflows/<nombre>.luvin.yaml` |
+| Un request | Pestaña **Docs** del request | Su archivo `.request.yaml`: la `description` y, en un request HTTP, `whenNotToUse`, `responseDocs`, `fieldDocs` y `fieldTypes` |
 | Una carpeta de requests | Menú **⋯** de la carpeta → **Docs** | La `description` de su `_folder.yaml` |
 | Una colección | Panel **Documentación** del [resumen de la colección](/es/workspaces/collection-overview/) | `README.md` en la carpeta de la colección |
 | El workspace | Panel **Documentación** del **Inicio** | `README.md` en la carpeta del workspace |
 
 Lo que ya traía una colección importada de Postman o de Bruno (la descripción de un request o de una carpeta) aparece en su pestaña **Docs**.
 
-## Las pestañas Docs y Referencia
+Un request se documenta con una plantilla en vez de texto libre. Un request HTTP tiene **Leer** y **Editar**, con para qué sirve, cuándo no usarlo, qué significa cada respuesta y sus datos, y cuenta lo que queda pendiente. Un request GraphQL, gRPC o WebSocket tiene una guía con dos preguntas. Mira [Documentar un request](/es/requests/contract/).
 
-En un workflow, las pestañas de diseñar y probar van primero (**Diseño**, **Inputs**, **Casos**, **Autorización**, **YAML**, **Resumen**). Después de una línea van las de leer:
+![La pestaña Docs del request Crear pedido en Leer: para qué sirve, cuándo no usarlo y la tabla Entrada](/media/es/request-docs-read.webp)
 
-- **Docs**: la documentación que escribe tu equipo. Un punto verde junto al nombre dice que tiene texto.
-- **Referencia**: el workflow como una referencia, armada sola con lo que ejecuta Luvin. Mira [La referencia del workflow](/es/document/workflow-reference/).
+## La pestaña Docs de un workflow
 
-![La pestaña Docs del workflow «Pokemon card»: el texto, el lienzo como imagen y la lista de pasos](/media/es/docs-workflow.webp)
+En un workflow, las pestañas de diseñar y probar van primero (**Diseño**, **Inputs**, **Casos**, **Autorización**, **YAML**, **Resumen**). Después de una línea va **Docs**, con **Leer** y **Editar**: Luvin arma el recorrido, las APIs, los pasos, qué puede salir mal y los outputs, y tu equipo escribe para qué sirve y cuándo no usarlo, y si quiere una pantalla por paso. La pestaña muestra cuántos textos quedan pendientes. Mira [Documentar un workflow](/es/document/workflow-reference/).
+
+![La pestaña Docs del workflow «Pokemon card» en Leer: el índice, el encabezado, la línea que dice que se probó y «Cuándo no usarlo» pendiente](/media/es/workflow-docs-read.webp)
 
 En el árbol, un ícono de documento al lado de un archivo Arazzo, un workflow, un request o una carpeta dice que tiene documentación.
 
 ## Leer la documentación
 
-La pestaña **Docs** muestra el texto con formato. Arriba dice qué es (**Docs del workflow**, **Docs del request**…) y en qué campo y archivo se guarda.
-
-![La pestaña Docs de un request: el texto y la pantalla de la app que usa](/media/es/docs-request.webp)
+La pestaña **Docs** muestra el texto con formato. Arriba dice qué es (**Docs del archivo**, **Docs de la carpeta**…) y en qué campo y archivo se guarda.
 
 Se ven títulos, listas, tablas, citas, bloques de código, enlaces e imágenes. El HTML que tenga el texto no se ejecuta.
 
 ## Escribirla
+
+En un archivo Arazzo o una carpeta:
 
 <Steps>
 
@@ -58,11 +59,13 @@ Se ven títulos, listas, tablas, citas, bloques de código, enlaces e imágenes.
 
 Mientras escribes, Luvin guarda solo. El editor nunca reescribe lo que no tocaste: el resto del archivo queda igual, byte a byte.
 
+Un workflow y un request se escriben en su plantilla, en **Editar**: mira [Documentar un workflow](/es/document/workflow-reference/) y [Documentar un request](/es/requests/contract/).
+
 ## Siguiente
 
 <CardGrid>
   <LinkCard title="El editor con formato" href="/es/document/editor/" />
   <LinkCard title="Imágenes en la documentación" href="/es/document/images/" />
-  <LinkCard title="La referencia del workflow" href="/es/document/workflow-reference/" />
+  <LinkCard title="Documentar un workflow" href="/es/document/workflow-reference/" />
   <LinkCard title="El README del workspace y de la colección" href="/es/workspaces/documentation/" />
 </CardGrid>

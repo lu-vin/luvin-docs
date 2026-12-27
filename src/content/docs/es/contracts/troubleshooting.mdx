@@ -45,7 +45,7 @@ Si `pokeapi` hubiera mostrado un ícono tenue, el problema habría estado en el 
 | La fila muestra el tipo `schemas` | El archivo no empieza con `openapi:` ni con `asyncapi:`. Muchas veces es un archivo de schemas compartidos, y está bien. A veces es un error de tipeo como `openApi:`. | Si es un contrato, corrige la primera clave. |
 | Sus operaciones no están en **＋ Paso** | El contrato no cargó, o la búsqueda las filtra. | Revisa la marca en la lista y limpia la búsqueda. Mira [Dónde se listan las operaciones](/es/contracts/operations-and-steps/#dónde-se-listan-las-operaciones). |
 | **＋ Paso** dice *La colección no tiene contratos OpenAPI ni AsyncAPI. Agrega uno para ver sus operaciones aquí.* | No cargó ningún contrato OpenAPI ni AsyncAPI de la colección. | Agrega uno, o corrige el que no carga. |
-| Las **Credenciales** del ambiente no listan un esquema del contrato | Solo se listan credenciales para los esquemas que usa un paso de algún workflow. | Agrega un paso que llame a una operación protegida. Mira [Servidores y credenciales](/es/contracts/servers-and-credentials/#de-security-a-credenciales). |
+| La pestaña **Autorización** del ambiente no tiene tarjeta para un esquema del contrato | Solo se listan credenciales para los esquemas que usa un paso de algún workflow. | Agrega un paso que llame a una operación protegida. Mira [Servidores y credenciales](/es/contracts/servers-and-credentials/#de-security-a-credenciales). |
 
 ## Al editar el contrato
 
@@ -53,8 +53,10 @@ Si `pokeapi` hubiera mostrado un ícono tenue, el problema habría estado en el 
 |---|---|---|
 | No puedes escribir, y la barra superior dice *remoto, solo lectura* | El contrato se descargó o se adjuntó. | **Hacer copia local**. Mira [Editar un contrato](/es/contracts/edit/#hacer-una-copia-local). |
 | La vista deja de cambiar mientras escribes | El YAML no se puede leer. La vista conserva la última versión legible. | Corrige el error marcado en su línea del código. |
-| *No se pudo cargar Swagger UI:* | La vista no pudo arrancar. | Cierra la pestaña del contrato y vuelve a abrirla. Mientras tanto, el editor y sus errores siguen funcionando. |
-| **Servidor**, en la vista del contrato, no lista el ambiente | Ningún archivo de workflow lista el contrato, o el ambiente no tiene URL base para él. | Lista el contrato en un archivo de workflow, y revisa las **URLs base** del ambiente. |
+| *No se puede mostrar la documentación de este archivo.* | El archivo no es un contrato que Luvin pueda mostrar. | Revisa que empiece con `openapi:`, `swagger:` o `asyncapi:`, y corrige los errores marcados en el código. |
+| **Servidor**, en **Probar con**, no lista el ambiente | Ningún archivo de workflow lista el contrato, o el ambiente no tiene URL de la API para él. | Lista el contrato en un archivo de workflow, y revisa la fila **URL de la API** en la pestaña **Variables** del ambiente. |
+| **Servidor** dice **Sin servidor** y **Enviar** no se puede pulsar | Ni los ambientes ni el contrato tienen una URL para él. | Pon la URL de la API en el ambiente, o agrega `servers` al contrato. Mira [Probar una operación](/es/contracts/try-it-out/#servidor). |
+| Una autorización dice **Sin valor en «local»**, y la API responde 401 | El ambiente no tiene valor para ella. | Haz clic en **Autorizar** y escríbelo, o usa el token que trae una respuesta. Mira [Probar una operación](/es/contracts/try-it-out/#usar-el-token-que-trae-una-respuesta). |
 | La barra dice *sin problemas nuevos*, pero un workflow muestra errores | El workflow ya tenía esos problemas cuando abriste el contrato por primera vez, antes de tus cambios. Solo son nuevos los problemas que agregan tus cambios. | Mira el workflow mismo. Mira [Cuando un cambio rompe un workflow](/es/contracts/impact/#qué-cuenta-como-problema-nuevo). |
 | Un mensaje apunta a una línea que se ve bien | Una sangría equivocada más arriba mueve todo lo que está debajo. | Mira una o dos líneas más arriba. Mira [Errores y advertencias del contrato](/es/contracts/lint-errors/). |
 
@@ -74,10 +76,10 @@ Si `pokeapi` hubiera mostrado un ícono tenue, el problema habría estado en el 
 
 | Síntoma | Causa | Solución |
 |---|---|---|
-| Las llamadas siguen yendo al servidor viejo después de cambiar `servers` | Los ambientes conservan la URL base que ya tienen. | Cambia la URL base en cada ambiente. Mira [Servidores y credenciales](/es/contracts/servers-and-credentials/#de-servers-a-urls-base). |
+| Las llamadas siguen yendo al servidor viejo después de cambiar `servers` | Los ambientes conservan la URL base que ya tienen. | Cambia la URL base en cada ambiente. Mira [Servidores y credenciales](/es/contracts/servers-and-credentials/#de-servers-a-la-url-de-la-api). |
 | *No hay URL de servidor para la fuente "x". Defínela en la pantalla de parámetros.* | El ambiente no tiene URL base y el contrato no tiene `servers`. | Define la URL base en el ambiente. |
 | Una operación ignora el ambiente | La operación, o su ruta, declara sus propios `servers` con una dirección completa. | Quítalos de la operación, o hazlos relativos. |
-| La API responde `401` | Las credenciales del ambiente están vacías, o la API espera otro esquema. | Completa las **Credenciales** del ambiente. Mira [Credenciales del contrato](/es/authorization/contract-credentials/). |
+| La API responde `401` | Las credenciales del ambiente están vacías, o la API espera otro esquema. | Completa la tarjeta del contrato en la pestaña **Autorización** del ambiente. Mira [Credenciales del contrato](/es/authorization/contract-credentials/). |
 | Un paso termina **Exitoso con advertencias**, *Respuesta fuera de contrato* | La respuesta difiere del schema. | Lee la pestaña **Contrato** del paso. Mira [¿La respuesta cumple el contrato?](/es/contracts/response-check/) |
 | *El código N no está documentado en el contrato de …* | La API respondió un status que la operación no lista. | Documéntalo, con su schema y un ejemplo. |
 | *No se pudo validar contra el schema del contrato:* | Faltan archivos que el schema referencia, o el schema tiene algo que Luvin no puede compilar. | Agrega los archivos `$ref` que faltan y después revisa el schema. |

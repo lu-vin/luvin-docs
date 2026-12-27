@@ -18,34 +18,35 @@ Documentation is saved in the field each file already has for it. It travels wit
 | What you document | Where you open it | Where it is saved |
 |---|---|---|
 | An Arazzo file | Click the file in the tree → **Docs** tab | The file's `info.description` (standard Arazzo) |
-| A workflow | The workflow's **Docs** tab | The workflow's `description` (standard Arazzo) |
-| A request | The request's **Docs** tab | The `description` of its `.request.yaml` file |
+| A workflow | The workflow's **Docs** tab | The `description` of the workflow, of each step and of each input (standard Arazzo); screens and real examples, in `workflows/<name>.luvin.yaml` |
+| A request | The request's **Docs** tab | Its `.request.yaml` file: the `description` and, in an HTTP request, `whenNotToUse`, `responseDocs`, `fieldDocs` and `fieldTypes` |
 | A request folder | The folder's **⋯** menu → **Docs** | The `description` of its `_folder.yaml` |
 | A collection | The **Documentation** panel of the [collection overview](/workspaces/collection-overview/) | `README.md` in the collection's folder |
 | The workspace | The **Documentation** panel of **Home** | `README.md` in the workspace's folder |
 
 What a collection imported from Postman or Bruno already had (the description of a request or a folder) shows in its **Docs** tab.
 
-## The Docs and Reference tabs
+A request is documented with a template instead of free text. An HTTP request has **Read** and **Edit**, with what it is for, when not to use it, what each response means and its data, and it counts what is still pending. A GraphQL, gRPC or WebSocket request has a guide with two questions. See [Document a request](/requests/contract/).
 
-In a workflow, the tabs for designing and testing come first (**Design**, **Inputs**, **Cases**, **Authorization**, **YAML**, **Overview**). After a line come the ones for reading:
+![The Docs tab of the request Create order in Read: what it is for, when not to use it and the Input table](/media/en/request-docs-read.webp)
 
-- **Docs**: the documentation your team writes. A green dot next to the name says it has text.
-- **Reference**: the workflow as a reference, built by itself from what Luvin runs. See [The workflow reference](/document/workflow-reference/).
+## The Docs tab of a workflow
 
-![The Docs tab of the «Pokemon card» workflow: the text, the canvas as an image and the list of steps](/media/en/docs-workflow.webp)
+In a workflow, the tabs for designing and testing come first (**Design**, **Inputs**, **Cases**, **Authorization**, **YAML**, **Overview**). After a line comes **Docs**, with **Read** and **Edit**: Luvin builds the flow, the APIs, the steps, what can go wrong and the outputs, and your team writes what it is for and when not to use it, plus a screen per step if you want. The tab shows how many texts are pending. See [Document a workflow](/document/workflow-reference/).
+
+![The Docs tab of the «Pokemon card» workflow in Read: the index, the header, the line that says it was tested and «When not to use it» pending](/media/en/workflow-docs-read.webp)
 
 In the tree, a document icon next to an Arazzo file, a workflow, a request or a folder says it has documentation.
 
 ## Read the documentation
 
-The **Docs** tab shows the text with formatting. At the top it says what it is (**Workflow docs**, **Request docs**…) and in which field and file it is saved.
-
-![The Docs tab of a request: the text and the app screen it is used for](/media/en/docs-request.webp)
+The **Docs** tab shows the text with formatting. At the top it says what it is (**File docs**, **Folder docs**…) and in which field and file it is saved.
 
 Headings, lists, tables, quotes, code blocks, links and images show. Any HTML in the text does not run.
 
 ## Write it
+
+On an Arazzo file or a folder:
 
 <Steps>
 
@@ -58,11 +59,13 @@ Headings, lists, tables, quotes, code blocks, links and images show. Any HTML in
 
 While you write, Luvin saves by itself. The editor never rewrites what you did not touch: the rest of the file stays the same, byte for byte.
 
+A workflow and a request are written in their template, in **Edit**: see [Document a workflow](/document/workflow-reference/) and [Document a request](/requests/contract/).
+
 ## Next
 
 <CardGrid>
   <LinkCard title="The formatted editor" href="/document/editor/" />
   <LinkCard title="Images in documentation" href="/document/images/" />
-  <LinkCard title="The workflow reference" href="/document/workflow-reference/" />
+  <LinkCard title="Document a workflow" href="/document/workflow-reference/" />
   <LinkCard title="The workspace and collection README" href="/workspaces/documentation/" />
 </CardGrid>

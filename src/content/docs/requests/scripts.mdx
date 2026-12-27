@@ -7,7 +7,7 @@ sidebar:
 
 import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-A script is JavaScript that runs **before a request** is sent or **after its response** arrives. Use one when the **Variables** and **Checks** tabs are not enough: sign a request, build a value from several fields, call another endpoint first, or write a test with logic.
+A script is JavaScript that runs **before a request** is sent or **after its response** arrives. Use one when the **Save from response** and **Checks** tabs are not enough: sign a request, build a value from several fields, call another endpoint first, or write a test with logic.
 
 A script uses `lu`, Luvin's script API: variables and their levels, the request, the response, checks and sending another request. Every name is in [The script API](/requests/scripts-api/). The scripts of a collection you import keep running as they are, with [the compatibility API](/requests/compatibility-api/).
 
@@ -53,7 +53,7 @@ Each level has two scripts, **Before request** and **After response**. A dot nex
 
 | Level | Where you write it | It runs for |
 |---|---|---|
-| Request | The **Scripts** tab of the request, next to **Variables** and **Checks** | That request |
+| Request | The **Scripts** tab of the request, next to **Save from response** and **Checks** | That request |
 | Folder | In the sidebar, the menu of the folder, **Scripts…** (it says **Scripts • …** when the folder has some). A dialog **Scripts of the folder “Customers”** opens | Every request in that folder and its subfolders |
 | Collection | Open the collection (click its name in the sidebar), then its **Scripts** tab | Every request in the collection |
 
@@ -79,8 +79,8 @@ When you press **Send**:
 
 1. The **Before request** scripts run: the collection's, then each folder's from the outside in, then the request's. Each one can change the request, and the next one sees the change.
 2. Luvin replaces the `{{variables}}`, adds the authorization and the automatic headers, and sends the request.
-3. The response arrives. The **Variables** tab saves its values and the **Checks** tab compares its values.
-4. The **After response** scripts run in the same order: collection, folders, request. They already see what the **Variables** tab just saved.
+3. The response arrives. The **Save from response** tab saves its values and the **Checks** tab compares its values.
+4. The **After response** scripts run in the same order: collection, folders, request. They already see what the **Save from response** tab just saved.
 5. The response shows the status, the checks, and the **Tests** and **Console** tabs.
 
 </Steps>
@@ -219,7 +219,7 @@ Scripts are saved in the YAML files of the collection, so they travel with it in
 
 ```yaml title="requests/get-pokemon.request.yaml"
 kind: request
-version: 13
+version: 14
 name: Get pokemon
 protocol: http
 method: GET
@@ -233,11 +233,11 @@ scripts:
 
 ## Scripts or the Variables and Checks tabs?
 
-Both work together on the same request. The **Variables** and **Checks** tabs need no code and are easier to read and review. Scripts handle what those tabs cannot.
+Both work together on the same request. The **Save from response** and **Checks** tabs need no code and are easier to read and review. Scripts handle what those tabs cannot.
 
 | You want to | Use |
 |---|---|
-| Save a token or an id from the response, also only when it responds 200 | The **Variables** tab, with **When** |
+| Save a token or an id from the response, also only when it responds 200 | The **Save from response** tab, with **When** |
 | Check the status, a field, a header or the time | The **Checks** tab |
 | Sign the request, add a computed header or a timestamp | A **Before request** script |
 | Call a login endpoint before the request | A **Before request** script with `lu.send` |

@@ -1,66 +1,165 @@
 ---
 title: Try one operation
-description: How to call a single operation of a contract on its own, from the contract view or from a step, with the server and authorization of the active environment, and where the call shows up in Dev Tools.
+description: How to call a single operation of a contract on its own, from the contract view or from a step, with the server and authorization of an environment, how to use the token a response returns, and where the call shows up in Dev Tools.
 sidebar:
   order: 7
 ---
 
 import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-You do not need a workflow to check an operation. Luvin lets you call one operation of a contract on its own, with the data you write, and shows whether the answer matches the contract. Use it to see that an API is up, to learn what it answers, or to prepare the data for a workflow.
+You do not need a workflow to check an operation. Luvin lets you call one operation of a contract on its own, with the data you write, and tells you whether the answer is one the contract describes. Use it to see that an API is up, to learn what it answers, or to get the token the other operations need.
 
 There are two ways: **Try** in the view of the contract, and **Try alone** on a step of a workflow.
 
-## Example: call `getPokemon` on its own
+## Example: log in, then create an order
 
-With the PokéAPI contract and the `local` environment:
+The `orders` contract has two authorizations: **Basic** for `POST /login`, and **Token** (a bearer token) for the other three operations. The token is what `POST /login` returns.
 
 | You do | Luvin does |
 |---|---|
-| Expand `GET /pokemon/{idOrName}`, click **Try**, type `pikachu` in `idOrName` and click **Send** | Sends `GET https://pokeapi.co/api/v2/pokemon/pikachu` to the server chosen in **Server** |
-| Read the response under the operation | Shows the status `200` and the JSON body |
-| Open **Dev Tools**, **Network** | Records the call: **Case** *Try it out*, **Step** `/api/v2/pokemon/pikachu`, labelled **Swagger UI** |
+| Open the contract. In **Try with**, click **Authorize** and type the username and password of **Basic** | Sends them with **Log in** only. The **Token** row still says *No value in «local»*. |
+| Open **Log in**, click **Try**, then **Send** | Shows **Answered** `200` and *It returns a token in `access_token`: it’s the one **Token***. |
+| Click **Use it to try** | The 3 operations that need **Token** send it from now on, while Luvin is open. |
+| Open **Create order**, click **Try**, then **Send** | The call goes out with the token. The answer is checked against the contract. |
 
-## Try it from the contract
+Nothing of this is written to a file, unless you choose **Save in “local”**.
+
+## Try with: the server and the authorization
+
+The **Try with** card sits under the header of the contract. Everything **Try** sends comes from here, for every operation of the contract.
+
+![The Try with card of the orders contract: the server of the local environment, and the Authorization table with Basic, the one you typed here, for Only Log in, and Token, no value in local, for the other 3. Under it: The token comes from the response of Log in](/media/en/contract-try-with.webp)
+
+### Server
+
+The list has one entry per environment that has a URL for the contract, labelled *“local” environment*, followed by the servers of the contract, labelled with their description or *From the contract*. The active environment comes first.
+
+- Picking another environment only changes **Try**. The tooltip says *Try uses the URL and authorization of “dev”. Your workflows stay on “local”.* The URL and the authorization always come from the same environment.
+- A server of the contract takes the defaults of its variables. One whose URL still has a `{variable}` after that is left out, and so is one with the same URL as an entry above.
+- With a single option, the list cannot be opened. With none, it says **No server** and **Send** cannot be clicked: set the URL in the environment (see [Servers and credentials](/contracts/servers-and-credentials/)).
+- In a Swagger 2.0 contract, a note says *Comes from the contract's host, basePath and schemes.*
+
+### Authorization
+
+Under **Authorization**, a table lists the authorizations the contract declares (its `securitySchemes`). A contract that declares none says **Asks for no authorization**.
+
+| Column | What it shows |
+|---|---|
+| **Which** | The kind of authorization, with a lock: **API Key**, **Token** (a bearer token), **Basic**, **Digest**, **OAuth 2.0**, **OpenID Connect** or **Client certificate** (mutual TLS). |
+| **Where it goes** | Where the value goes when sending, for example `Header Authorization: Bearer …`, or `Cookie session`. |
+| **Value** | Where the value comes from. See the table below. |
+| **For** | Which operations use it: **All**, **Only Log in**, or **The other 3**. |
+
+| The Value column says | Meaning |
+|---|---|
+| *`{{token}}` from «local»*, or *Username and password from «local»* | **Try** sends the value the environment has for it. |
+| **The one you typed here** | You typed a value in **Authorize**. |
+| **from the “Log in” response** | You chose **Use it to try** on the answer of that operation. |
+| **Valid token** · *expires in 12 min* | An OAuth 2.0 token Luvin already got. |
+| **Luvin gets the token when sending** | OAuth 2.0 with what it needs to ask for the token on its own. |
+| **Sign in first** | OAuth 2.0 with the authorization code flow, or OpenID Connect: sign in in **Authorize**. |
+| *Username and password from «local» · sent as Digest* | Digest: Luvin answers the challenge of the server. |
+| **Certificate “name” from Preferences**, **The one in Preferences for this server** or **Set it up in Preferences** | Client certificate: the one for that server, or none yet. |
+| **No value in «local»** | Nothing to send. The API will probably answer 401. |
+
+When an operation of the contract returns the token another authorization needs, a line under the table says so: *The token comes from the response of **Log in**.* **Try “Log in”** opens that operation to try it.
+
+When you scroll down, a line stays at the top with the same summary: *Try with*, the server and its URL, and each authorization with ✓ or **value missing**. **Change** takes you back to the card.
+
+### Authorize
+
+Click **Authorize** to set the values. The dialog is **Authorization to try** and says: *The one the contract asks for, for “local”. Kept while Luvin is open, in every tab; never written to a file.*
+
+![The Authorization to try dialog of the orders contract: Basic with the username ana.rojas and a hidden password, and the Token authorization below](/media/en/contract-try-authorize.webp)
+
+Each authorization asks for what its type needs:
+
+| Type | What you fill in |
+|---|---|
+| **API Key** | The value. In a cookie, a note says *Goes in the Cookie header, next to the cookies Luvin already keeps for this server.* |
+| **Token** | The token. |
+| **Basic** | **Username** and **Password**. |
+| **Digest** | **Username** and **Password**. *Luvin answers the server’s challenge, as in a request.* |
+| **OAuth 2.0** | Pick the flow (**Client credentials**, **Password**, **Authorization code**, **Implicit**), then the client ID, the client secret and, for **Password**, the username and password. **Authorization code** shows the **Callback URL**. **Scopes · from the contract** lists the scopes. **Get token** asks for it (*Requests the token from the URL of the contract, like a request with OAuth 2.0.*), **Sign in in the browser** opens the sign-in page, and **Renew the token** asks again. **or paste a token** takes one you already have. With **Implicit**: *Luvin can’t request the implicit flow: paste a token you have.* |
+| **OpenID Connect** | **Configuration:** shows the address of the configuration. **Sign in in the browser** gets the token. If it cannot be read: *Couldn’t read the OpenID Connect configuration (it answered 404).* |
+| **Client certificate** | Nothing to type: *Luvin uses the client certificate from Preferences for the host, as in a request.* **Set up in Preferences** opens it. |
+
+The buttons at the bottom of each authorization:
+
+- **Use the one from “local”** goes back to the value of the environment.
+- **Save in “local”** writes the value in the environment, as a secret, so requests and workflows can use it too. It uses the variable the environment already names for it, or creates one named after the authorization. If that name is taken, Luvin adds `_2`.
+- **Done** closes the dialog.
+
+The values you type last while Luvin is open, for this contract and this environment. Switch to another environment and you start from its values.
+
+## Try an operation
 
 <Steps>
 
 1. Open an OpenAPI contract from the **Contracts** list, in the **Split** or **Visual** mode.
-2. In the **Server** card, check the server and the authorization. See [Authorization](#authorization).
-3. Click an operation to open it, and click **Try**. Its tooltip says *Sends this operation to the server chosen above, with the authorization from “Authorize”*.
-4. Fill the parameters and the body, and click **Send**.
+2. Check **Try with**: the server and the authorization.
+3. Open an operation and click **Try**. Its tooltip says *Sends this operation to the server chosen above, with the authorization from “Authorize”*.
+4. Fill the **Value** column of the parameters and the body.
+5. Click **Send**, or press ⌘/Ctrl + Enter.
 
 </Steps>
 
-The response shows under the operation: **Server response**, with its code, its body and its headers, and a **cURL** of the call. **Clear** removes it, and **Cancel** closes the form. The texts are in the language of the app.
+![The Create order operation, ready to try: Goes to the local environment with the URL of orders, with Token from the Log in response; the parameters with their Value column; and the Headers table](/media/en/contract-try-form.webp)
 
-What Luvin does for you:
+While you try:
 
-- **The server comes from the active environment.** In the **Server** card, the base URL of the environment is the first one, labelled *“local” environment*, followed by the servers of the contract, labelled *From the contract*. Change the active environment, or pick another server, and the call goes there.
-- **The authorization comes from the environment too.** The card shows the authorization the contract asks for, and **Try** sends the value you set in the environment, so you do not type it. See [Variables and secrets](/environments/variables-and-secrets/).
-- **The call goes out from Luvin, not from the view.** It uses the proxy and certificates of [Preferences → Network](/get-started/network/).
-- **Secrets are hidden.** The cURL command hides the values of the environment secrets with `••••`.
+- **Goes to** shows the server and the full URL, with the parameters you filled, and the authorization the operation sends: *Goes to **“local” environment** `http://…/orders` · with **Token** ✓*. *Change it in «Try with», above.*
+- **Parameters** gets a **Value** column. It starts from the example of each parameter. A header or cookie with the same name as an authorization is not typed here: its row says *Set by “Try with”: it’s the Token*.
+- **Headers** lists every header the call will carry: the ones you typed, the authorization (*Set by «Try with» · Bearer*), and the ones Luvin adds as in any request (`User-Agent`, `Accept`, `Accept-Encoding`, `Cache-Control`, `Host`, `Connection`, `Content-Type`, `Content-Length`, and `Cookie` with the cookies Luvin keeps for the server). Rows with a checkbox, such as `Cache-Control` and `Cookie`, can be left out. **Hide auto-generated headers** shows only yours.
+- **Body** becomes an editor with the example. **Back to the example** puts it back. A form body (`multipart/form-data` or `application/x-www-form-urlencoded`) shows one row per field, with **Choose file** for files.
+- **Stop trying** closes the form and its answer.
 
-This call is always against the real API. Nothing is simulated here.
+The call goes out from Luvin, not from the view, so it uses the proxy and the certificates of [Preferences → Network](/get-started/network/), and the cookies Luvin keeps, as a request does. Nothing is saved: not the values, not the answer.
 
-### Authorization
+## The answer
 
-Under **Authorization it asks for**, each security scheme of the contract is a chip, such as **API Key** `header X-Api-Key`. Click **Authorize** to see where each value comes from:
+The answer shows under **Send**: **Answered**, the status, the time and the size, with three tabs: **Body**, **Headers** and **cURL**. In the cURL command, secrets show as `••••`.
 
-| The popup says | Meaning |
+Above the body, Luvin compares the answer with the contract:
+
+| The line says | Meaning |
 |---|---|
-| **ready**, *from* `{{api_key}}` *in “local”* | **Try** sends the value of that variable of the environment. |
-| **value missing**, *no value in “local”* | The environment has no value for it. The API will probably answer 401. |
+| ✓ *It is one of the contract's responses: 200 · The session. The body has the fields of its schema.* | The status is in the contract and the body fits its schema. |
+| **Does not match the contract**, and a line per problem | The status is in the contract, but the body does not fit, for example a required field that is missing. |
+| *The contract says nothing about 200: it only has 204. If it is a real response, add it to the contract.* | The status is not in the contract. |
 
-**Use another value** lets you type a value only for this view. **Use the one from “local”** goes back to the value of the environment. Press **Done** to close it. While you use your own value, the note says *“Try” here uses the value you chose in “Authorize”.*
+![The answer of Get order: 200, Does not match the contract, with one line per field that is missing or has another type](/media/en/contract-try-mismatch.webp)
 
-What you choose in **Authorize** only applies to **Try** in this view. Workflows use the authorization of each request. See [Where authorization applies](/authorization/where-it-applies/).
+![The answer of Cancel order: 200, and the contract says nothing about 200, it only has 204](/media/en/contract-try-undocumented.webp)
+
+If the call cannot go out, the card says *Could not send:* and the reason. For the full check of an answer, see [Does the response match the contract?](/contracts/response-check/)
+
+## Use the token a response returns
+
+When an answer in the 2xx range carries the value an authorization of the contract needs, Luvin offers it:
+
+<Steps>
+
+1. Try the operation that returns the token, for example **Log in**.
+2. Under the verdict, read *It returns a token in `access_token`: it’s the one **Token** (Header Authorization: Bearer …).*
+3. Click **Use it to try**. If the value fits several authorizations, there is one button per authorization: **For “Token”**.
+
+</Steps>
+
+![The answer of Log in: 200, one of the contract's responses, and the line It returns a token in access_token, it's the one Token, with the Use it to try button](/media/en/contract-try-token.webp)
+
+The line then says *The 3 operations that need “Token” use it while Luvin is open.* In **Try with**, the **Value** of **Token** becomes **from the “Log in” response**.
+
+- **Save in “local”** keeps it in the environment, as a secret, for requests and workflows. The line then says *Saved in “local”*.
+- **Undo** goes back to the value you had before.
+
+![After Use it to try: the 3 operations that need Token use it while Luvin is open, with the Save in local and Undo buttons](/media/en/contract-try-token-used.webp)
+
+If the answer sets a cookie that an authorization in a cookie needs, there is nothing to click: *It set the cookie session: it’s in the cookies and the operations that need “session” use it.*
 
 <Aside type="note" title="A contract that no workflow uses">
-The server and the credentials of the environment are stored under the name a workflow file gives the contract. A contract you added that no workflow file names yet has no such name, so **Server** lists only the servers of the contract, and **Authorize** starts without a value. Add the contract to a workflow file to get them. See [Add a contract](/contracts/add/#a-contract-added-after-the-workflow-file). A contract built from your requests always takes its server and its authorization from its requests.
+The URL and the credentials of an environment are stored under the name a workflow file gives the contract. A contract that no workflow file names yet has no such name, so **Server** lists only the servers of the contract, and the authorizations start without a value. Add the contract to a workflow file to get them. See [Add a contract](/contracts/add/#a-contract-added-after-the-workflow-file). A contract built from your requests always takes its server and its authorization from its requests.
 </Aside>
-
-![The Authorization to try popup of the orders contract: API Key in the X-Api-Key header, ready, from the api_key variable of the local environment](/media/en/contract-authorize.webp)
 
 ## Try it from a step
 
@@ -93,7 +192,7 @@ Luvin remembers what you typed for each operation while the app is open, so you 
 
 | Message | What to do |
 |---|---|
-| *The environment has no URL for “name” and the contract defines no servers: set it in the environment or use simulation.* | Add the base URL to the environment, or choose **Simulated**. |
+| *The environment has no URL for “name” and the contract defines no servers: set it in the environment or use simulation.* | Add the URL to the environment, or choose **Simulated**. |
 | *Credentials are missing in “env”: the API will probably answer 401.* | Click **Configure** and fill the credentials. |
 | *The environment credentials are sent (names).* | Nothing: the credentials were found. |
 | *No value (required): names. You can still send it to see what the API answers.* | Optional. You can send anyway. |
@@ -110,17 +209,15 @@ Every call from **Try** and **Try alone** is recorded in **Dev Tools**, in the *
 
 | Where you tried it | In the Network row |
 |---|---|
-| **Try** in the contract | **Case**: *Try it out*. **Step**: the path of the URL that was called. The call is labelled **Swagger UI**. |
-| **Try alone** in a step | **Case**: the method and the path, for example `GET /pokemon/{idOrName}`. **Step**: the `operationId` (or `request` when it has none). The call is labelled **Try operation**. |
+| **Try** in the contract | **Step**: the path of the URL that was called, next to the file name of the contract, for example `/orders · orders.openapi.yaml`. The case is *Try*. |
+| **Try alone** in a step | **Step**: the `operationId` (or `request` when it has none), next to *Try operation*. The case is the method and the path, for example `GET /orders/{id}`. |
 
 Open the row to see the headers, the body and the response. See [Network](/dev-tools/network/).
-
-![Dev Tools: the Network tab with a request selected](/media/en/devtools-network.webp)
 
 ## Related
 
 <CardGrid>
-  <LinkCard title="Edit a contract" href="/contracts/edit/" />
+  <LinkCard title="Read a contract" href="/contracts/view/" />
   <LinkCard title="Servers and credentials" href="/contracts/servers-and-credentials/" />
   <LinkCard title="Environments" href="/environments/overview/" />
   <LinkCard title="Simulation" href="/test/simulation/" />

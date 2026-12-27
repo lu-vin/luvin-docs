@@ -17,11 +17,11 @@ The header is the first thing whoever gets your contract sees: what the API does
 
 ## Example: a new contract
 
-When Luvin has just built a contract, its header has only the name of the folder and the version `1.0.0`. The view says *No description or contact yet.* and *It’s the first thing whoever gets this contract sees: what this API does, who it’s for and who to ask.*, with a **No image** box and **Edit header** as the main button.
+When Luvin has just built a contract, its header has only the name of the folder and the version, **v1.0.0**, next to the standard, such as **OpenAPI 3.2.1**. Under them it says *No description or contact yet: it is the first thing whoever receives the contract reads.* **Edit header** is in the top right corner of the card.
 
 After you fill it in, the view shows:
 
-![The orders contract in the Visual mode: its header with title, version, OAS 3.0, two paragraphs and the contact, the Server and Authorization card, and the operations of the orders folder](/media/en/contract-visual.webp)
+![The orders contract in the Visual mode: its header with title, v1.0.0, OpenAPI 3.2.1, two paragraphs and the contact, then the Try with card and the operations of the orders folder](/media/en/contract-visual.webp)
 
 And the YAML says:
 
@@ -48,7 +48,7 @@ info:
 
 <Steps>
 
-1. Open the contract and click **Edit header**, under its header. You can also choose **Edit header** in the **⋯** menu of the contract in the sidebar.
+1. Open the contract and click **Edit header**, in the top right corner of its header. You can also choose **Edit header** in the **⋯** menu of the contract in the sidebar.
 2. Change the **Title** and the **Version**. The title starts with the name of the contract.
 3. Write the **Description**. Leave a blank line between paragraphs.
 4. Click **Insert image or logo** to choose an image, or drag one onto the box. With an image, **Change** replaces it and **Remove** takes it out.
@@ -91,7 +91,7 @@ If you write the description in the YAML with a format the header cannot show, s
 
 ## The header of a contract you added
 
-A contract you imported or wrote shows its header with the same layout, read-only, with its license if it has one. The note says *It’s your contract: Luvin doesn’t change it.*, and **Edit in the code** takes you to its `info` in the YAML.
+A contract you imported or wrote shows its header with the same layout, read-only, with **License:** and **Docs:** when it has them. The grey line at the foot of the card says *It’s your contract: Luvin doesn’t change it.*, and **Edit in the code**, in the top right corner, switches to the **Split** mode with its `info` in view. See [Read a contract](/contracts/view/#the-header).
 
 ## Related
 

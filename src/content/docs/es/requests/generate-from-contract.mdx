@@ -11,11 +11,11 @@ Si tienes el contrato OpenAPI de una API, no necesitas escribir sus requests a m
 
 ## Ejemplo
 
-El archivo incluido `pokeapi.openapi.yaml` describe la operación `listPokemon`. Luvin la convierte en este request, en la carpeta de su tag `pokemon`:
+Supón que agregaste a tu colección un contrato `pokeapi.openapi.yaml` que describe la operación `listPokemon`. Luvin la convierte en este request, en la carpeta de su tag `pokemon`:
 
 ```yaml
 kind: request
-version: 13
+version: 14
 name: Lista Pokémon (paginado)
 protocol: http
 description: Lista Pokémon (paginado)
@@ -100,7 +100,7 @@ Luvin guarda esta información en el request. Cuando más tarde arrastres el req
 
 ## Cada request recuerda su operación
 
-El pie del diálogo lo dice: *Cada request recuerda de qué operación salió. Luvin no cambia tu contrato.* Cada request guarda en su archivo el contrato, la operación y la versión de la que salió. Así, un workflow que lo usa llama a esa operación del contrato, y la pestaña **Contrato** del request avisa cuando el contrato cambia. Mira [Requests que salen del contrato del equipo](/es/contracts/team-contract/).
+El pie del diálogo lo dice: *Cada request recuerda de qué operación salió. Luvin no cambia tu contrato.* Cada request guarda en su archivo el contrato, la operación y la versión de la que salió. Así, un workflow que lo usa llama a esa operación del contrato, y la pestaña **Docs** del request muestra un punto cuando el request y su operación en el contrato difieren. Mira [Requests que salen del contrato del equipo](/es/contracts/team-contract/).
 
 ## Requests que ya existen
 

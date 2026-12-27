@@ -9,7 +9,7 @@ import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components'
 
 When you add saved requests to a workflow, the workflow file needs a contract to point to. If your collection has no OpenAPI for those calls, Luvin builds one for you, from your requests. It builds **one contract per folder of requests**, with the name of the folder, so the contract follows the order you already gave your requests.
 
-The contract is a real OpenAPI 3.0 file that you can share with another team or another tool: it validates against the official OpenAPI 3.0 schema, declares the authorization your requests send, and never holds a secret.
+The contract is a real OpenAPI file (3.2.1 in a new workspace) that you can share with another team or another tool: it validates against the official schema of its version, declares the authorization your requests send, and never holds a secret.
 
 ## Example: a shop with two folders
 
@@ -35,15 +35,13 @@ You build a workflow with the three requests. Luvin writes two contracts in the 
 The file `contracts/generated/orders.openapi.yaml` starts like this:
 
 ```yaml title="contracts/generated/orders.openapi.yaml"
-openapi: 3.0.3
+openapi: 3.2.1
 info:
   title: orders
   version: 1.0.0
 servers:
-  - url: "{api_url}"
-    variables:
-      api_url:
-        default: https://example.invalid
+  - url: http://127.0.0.1:8080
+    description: local
 tags:
   - name: orders
     description: "The orders of the shop: create them and look them up."
@@ -80,15 +78,26 @@ The workflow's **Authorization** tab shows one card per base URL, not per folder
 
 ## The server
 
-The server of a generated contract is a valid OpenAPI template. A request URL such as `{{api_url}}/orders` becomes the server `{api_url}`, with a `default` value:
+The servers of a generated contract come from your environments. For a request URL such as `{{api_url}}/orders`, the contract lists one server per environment that has a value for `api_url`, with the names of the environments as its description:
 
-| The active environment has | `default` of the server |
+```yaml
+servers:
+  - url: http://127.0.0.1:8080
+    description: local, dev
+  - url: https://api.example.com
+    description: prod
+```
+
+| The environments have | In `servers` |
 |---|---|
-| A public URL in `api_url`, such as `https://api.example.com` | That URL. |
-| A local URL: `localhost`, `127.x`, a private network or a `.local` name | `https://example.invalid`, so your local address is not published. |
-| A secret value | `https://example.invalid`. |
+| A URL that starts with `http://` or `https://` | One server with that URL. Two environments with the same URL share it: `local, dev`. |
+| A secret, a value from a `.env` file, or a value that is not a URL | Nothing for that environment. |
+| No value in any environment | No `servers` at all. |
+| A URL written in the request, such as `https://api.example.com/orders` | That URL as the only server. |
 
-This only changes what the contract says to others. When you run a workflow, Luvin still uses the value of `{{api_url}}` in the active environment.
+An OAuth 2.0 token URL that changes between environments is written relative, such as `/oauth/token`.
+
+This only changes what the contract says to others. When you run a workflow, or **Try** an operation, Luvin uses the value of `{{api_url}}` in the environment. See [Try one operation](/contracts/try-it-out/#server).
 
 ## Authorization is declared
 
@@ -98,7 +107,7 @@ The authorization of each request becomes a security scheme of the contract, and
 |---|---|
 | Basic Auth | `http` with `scheme: basic` |
 | A Bearer token | `http` with `scheme: bearer` |
-| An API key | `apiKey`, in its header or its query, with its name, for example `X-Api-Key` |
+| An API key | `apiKey`, in its header, its query or its cookie, with its name, for example `X-Api-Key` |
 | OAuth 2.0 of the collection | `oauth2`, with its flow and its token URL |
 
 A request that inherits the authorization of the collection declares it too. This does not change how a step sends its authorization: each step still sends the one of its request. See [Where authorization applies](/authorization/where-it-applies/).

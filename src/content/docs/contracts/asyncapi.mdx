@@ -13,7 +13,7 @@ Messaging steps are always **simulated**. Luvin builds each message from the exa
 
 ## Example: Register sighting
 
-The bundled `pokedex-events.asyncapi.yaml` describes two fictional events of a Pokédex. The workflow **Register sighting** calls the real PokéAPI, then publishes a sighting and waits for its confirmation.
+A contract `pokedex-events.asyncapi.yaml` describes two fictional events of a Pokédex. A workflow **Register sighting** calls an HTTP API, then publishes a sighting and waits for its confirmation.
 
 <Tabs>
 <TabItem label="Contract">
@@ -139,29 +139,43 @@ Each action of a receive step whose criteria check the message becomes a case: `
 
 HTTP steps of the same workflow call the real API, and messaging steps stay simulated. Before you run, the app says *Luvin does not connect to brokers yet: these N messaging step(s) will be simulated from the AsyncAPI examples, even though the rest runs against the real API.* Each messaging step then ends with the warning *Simulated: Luvin does not connect to brokers yet, so this step uses the AsyncAPI examples.* In **Simulation** they end as a success.
 
-## The preview
+## The view
 
-The preview of an AsyncAPI contract is Luvin's own. It is not Swagger UI, which only exists for OpenAPI. It follows the YAML as you type.
+The view of an AsyncAPI contract is the same as for OpenAPI, with the pieces of a messaging contract. It follows the YAML as you type. See [Read a contract](/contracts/view/).
+
+![The order-events contract in the Visual mode: its header with AsyncAPI 3.0.0, the Servers card with the local kafka server, and the SEND operation Notify order created open with Review a message](/media/en/contract-asyncapi.webp)
+
+- **The header**: the title, **v1.0.0**, the AsyncAPI version, such as **AsyncAPI 3.0.0**, and the description, with the grey line of who uses it.
+- **Servers**, instead of **Try with**. It says *Luvin does not connect to the broker: in workflows these messages are simulated, and here they are reviewed against the contract.* Its table has **Name**, **Protocol**, **Address** and **Security**, such as *Username and password (SASL)*.
+- **Operations**: each row starts with **SEND** or **RECEIVE**, then the name and the channel address, such as **Notify order created** `orders.created`. The search box says *Search by name, channel or id*.
+- **An open operation**: its **operation id**, **Review a message**, **Channel parameters** when the address has any, and the **Message** with its name, its content type and its bindings, such as *application/json · Kafka · key: orderId*. Then its **Headers** and its **Payload**, each with **Example** | **Schema**. An operation whose message the contract does not describe says *The contract does not describe this operation's message.*
+- **Data schemas**, at the end, as in any contract.
+
+### Review a message
+
+Luvin does not send messages to a broker, but it can check that a message fits the contract:
 
 <Steps>
 
-1. At the top you see the title, the version of the contract and the AsyncAPI version, such as *AsyncAPI 3.0.0*, and the description.
-2. **Servers** lists each server as `name: host (protocol)`.
-3. **Operations** lists the operations. Each row starts with **SEND** or **RECEIVE**, then the channel and the summary.
-4. Click a row to open it. You see the id of the operation, its description and, for each **Message**, its payload as a schema tree and its examples.
-5. Click **Show in YAML** to jump to that operation in the editor.
+1. Open an operation and click **Review a message**.
+2. Edit the payload. It starts from the example of the message, *Example «created»*. **Back to the example** puts it back.
+3. Click **Review**, or press ⌘/Ctrl + Enter.
 
 </Steps>
 
-Errors and warnings appear above the preview, as in any contract. See [Edit a contract](/contracts/edit/).
+The **Review** card says **Matches the contract**, or **Does not match the contract** with one line per problem, and the line number when there is one: *“total” must be integer; got a text. (line 4)*. Next to it: *Reviewed against «OrderCreated» · not sent to the broker*. **Stop reviewing** closes it.
+
+![The review of an OrderCreated message: Does not match the contract, createdAt is missing, and total must be integer, line 4](/media/en/contract-asyncapi-review.webp)
+
+Errors and warnings of the YAML appear in the editor, as in any contract. See [Edit a contract](/contracts/edit/).
 
 ## What AsyncAPI does not offer
 
 | Feature | Why |
 |---|---|
-| **Try it out**, **Try alone** | Luvin does not connect to a broker. |
+| **Try**, **Try alone** | Luvin does not connect to a broker. **Review a message** checks a message without sending it. |
 | **Generate requests** and mock servers | They are for HTTP operations. |
-| Base URLs from `servers` | AsyncAPI servers are brokers. They are shown in the preview only. |
+| An API URL from `servers` | AsyncAPI servers are brokers. They are shown in the **Servers** card only. |
 
 ## Related
 
@@ -169,5 +183,4 @@ Errors and warnings appear above the preview, as in any contract. See [Edit a co
   <LinkCard title="Messaging steps" href="/design/messaging/" />
   <LinkCard title="Examples, simulation and mocks" href="/contracts/examples/" />
   <LinkCard title="Simulation" href="/test/simulation/" />
-  <LinkCard title="The bundled examples" href="/reference/examples/" />
 </CardGrid>

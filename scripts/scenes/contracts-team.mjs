@@ -164,7 +164,10 @@ paths:
   }
   async function contractTab(page, name) {
     await page.locator('.tree-request', { hasText: name }).first().click()
-    await page.locator('[data-tab="contract"]').click()
+    // Desde app 0026 la operación del contrato del equipo vive en Docs → Editar, en la columna de la derecha.
+    await page.locator('[role="tab"][data-tab="docs"]').first().click()
+    await page.locator('[data-testid="rdocs-mode-edit"]').click()
+    await page.locator('[data-testid="rdocs-edit-purpose"]').waitFor()
     await settle(page, 500)
   }
   async function addSteps(page, names) {

@@ -180,7 +180,7 @@ Each of these steps ends the workflow when it passes, so one never runs into the
 1. Look at the panel of the new step. Each required parameter has a source.
 2. Check where each value comes from. Luvin may take data from any step above the new one, including steps the route skips. In the example, `getWeakness` and `getAbility` never run when `getSpecies` answers 404, so their outputs are empty on that path.
 3. If a value comes from a skipped step, its chip turns amber with ⚠, and [To review](/design/review/) says which route skips it. Change its source to a step that runs before the route, or to an input. See [Connect data between steps](/design/wire-data/).
-4. Open the **Cases** tab. The generated case **getSpecies responds 404 → on404** simulates the 404 and checks that the run goes to `listPokemon`. To follow the path on the canvas without calling the API, use **▷ Probe** on the route: see [Probe routes and coverage](/test/probe-routes/).
+4. Open the **Cases** tab. In **Cases by response**, the generated case **Responds 404** of `getSpecies` simulates the 404 and checks that the run goes to `listPokemon`. To follow the path on the canvas without calling the API, use **▷ Probe** on the route: see [Probe routes and coverage](/test/probe-routes/).
 </Steps>
 
 ## Undo

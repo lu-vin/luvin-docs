@@ -1,0 +1,139 @@
+---
+title: Authorization of a step
+description: The Authorization tab of a workflow step - what the step sends and why, the token of an earlier step and where it goes, a type of its own, None, and the notices for a missing value or a step that doesn't follow its request.
+sidebar:
+  order: 23
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+Each step that calls an HTTP API has an **Authorization** tab in its panel. It says in one sentence what the step sends and why, and lets you change it for that step only. By default, a step built from a request sends its request's authorization, so you usually only look here to check it.
+
+![The Authorization tab of the step Create order: Sends the token from «Log in» in the X-Shop-Key header, like its request, In use Token from «Log in», Type Token from an earlier step and Step and value](/media/en/auth-step-request.webp)
+
+## Example: the step Create order
+
+The request **Create order** sends an **API Key** in `X-Shop-Key`. In the workflow, the login step gives its token to the steps after it. Click the step **Create order** and open **Authorization**:
+
+- *Sends the token from «Log in» in the X-Shop-Key header, like its request*
+- **In use: Token from «Log in» · this step’s own**
+- **Type**: **Token from an earlier step**, and **Step and value**: **Token from «Log in»**.
+- *Uses the token from «Log in» as an API key in «X-Shop-Key».*
+
+The token goes where the request puts its key, and replaces the key there: the step does not send both. On the canvas, the card shows the chip **token from 1 · header X-Shop-Key** and a 🔑 next to `X-Shop-Key` in **Parameters**.
+
+## Open the tab
+
+<Steps>
+
+1. Open a workflow and stay in **Design**.
+2. Click a step on the canvas.
+3. In the panel, click **Authorization**. The tabs are **Data**, **Success and routes**, **Authorization** and **Response**.
+
+</Steps>
+
+From the workflow's **Authorization** tab, **Open** on the row of the step goes to the same place.
+
+## What the tab shows
+
+From top to bottom:
+
+1. **Token for the next steps**, only on a step that gives a token, such as a login. See [Pass the login token to the next steps](/authorization/token-from-login/#give-the-token-to-the-next-steps-in-one-action).
+2. Under **Authorization**, a sentence in bold with what the step sends and why, for example *Sends Basic Auth: its request «Log in»’s* or *Sends no authorization*.
+3. A notice, if something needs your attention. See [The notices](#the-notices).
+4. **In use**, with the type and its origin: *its request’s*, *this step’s own*, *set in this workflow*, *set for every workflow*, *inherited from the collection* or *environment credentials*.
+5. **Type**, and the fields of the type you chose.
+
+## The options of Type
+
+| Option | What the step sends |
+|---|---|
+| **Token from an earlier step** | The output of an earlier step, such as the login's token. It is written in the step's Arazzo. |
+| **Fixed value (written in the YAML)** | Shown only when someone wrote the value by hand in the YAML. Luvin shows it and does not overwrite it. Pick another option to change it. |
+| **Same as the request** | The default for a step built from a request. *Uses its request’s authorization: API Key.*, with **Open the request**. |
+| **Inherit from the workflow** | The default for a step without a request. It uses what the workflow chose for its API, or the credentials of the contract. **Configure in the workflow** goes there. |
+| **AWS Sig v4**, **Basic Auth**, **Bearer Token**, **Digest Auth**, **NTLM Auth**, **OAuth 1.0**, **OAuth 2.0**, **WSSE Auth**, **API Key**, **Akamai EdgeGrid** | A type of its own, for this step only. Same fields as in a request. |
+| **None** | Nothing: neither its request's authorization, nor the workflow's, nor the contract credentials. |
+
+A step follows its request when it runs, not when you built it. If you change the request's authorization later, the step sends the new one.
+
+## The token of an earlier step
+
+<Steps>
+
+1. In **Type**, choose **Token from an earlier step**.
+2. In **Step and value**, choose the step and its output, for example **Token from «Log in»**. A field of the response that is not an output yet is listed too: choosing it declares the output.
+
+</Steps>
+
+The tab says it in plain words, for example *Uses the token from «Log in» as Bearer in Authorization.*, and adds *Written in this step’s Arazzo, so it runs the same in another tool. It wins over the workflow’s authorization.* **See how it looks in the Arazzo** opens the parameter, with **Copy**.
+
+![The Authorization tab of the step List products: Sends the token from «Log in» in Authorization (Bearer) (chosen in this step), Type Token from an earlier step and Step and value Token from «Log in»](/media/en/auth-step-from-login.webp)
+
+### Where it goes
+
+The token goes where the step's request puts its authorization: `Authorization` with `Bearer ` for a **Bearer Token**, the header or query parameter of an **API Key**, with no prefix. **Where it goes** changes it for this step:
+
+| Field | What it sets |
+|---|---|
+| **Where it goes** | **Header**, **Query** or **Authorization (Bearer)**. |
+| **Name** | The name of the header or query parameter. With **Authorization (Bearer)** it is always `Authorization`. |
+| **Prefix** | The text before the token, such as `Bearer`. Empty means *no prefix*. |
+
+Below, a sentence says where it goes, for example *Goes in the X-Shop-Key header, as in the request «Create order».* or *(chosen in this step)* when you changed it.
+
+## A type of its own
+
+Choose a type, such as **Basic Auth**, and fill its fields as in a request. Use variables such as `{{password}}`: a secret typed as-is is stored encrypted on your computer, not in the files. It is saved in the workflow's `.luvin.yaml`, under `steps`. See [Where it is saved](/authorization/workflow/#where-it-is-saved).
+
+A step with a type of its own that is not its request's shows the notice of the next section.
+
+## None
+
+**None** sends the step with no authorization. The tab says *This step goes without authorization: neither the workflow’s nor the contract credentials. Arazzo can’t say this, so it is saved next to the workflow, in its .luvin.yaml file.* It is kept under `noAuth`.
+
+Use it for a public call. To check that the API rejects a call without credentials, you do not need it: the case **Without credentials** does that. See [Cases](/test/cases/).
+
+## The notices
+
+### A value is missing in the environment
+
+When the authorization of the step uses a variable with no value in the active environment, the tab says, for example:
+
+*`{{password}}` is missing in the «local» environment: without it, this step goes out without its authorization.*
+
+**Fill it in** opens the environment so you can give it a value.
+
+![The Authorization tab of the step Log in: Token for the next steps, Sends Basic Auth: its request «Log in»’s, and the notice that the variable password is missing in the local environment with Fill it in](/media/en/auth-step-login.webp)
+
+### The step doesn't use its request's authorization
+
+When a step sends something other than its request, for example after choosing **None**, the tab says:
+
+*This step doesn’t use its request’s authorization. It goes without authorization and its request uses API Key.*
+
+| Button | What it does |
+|---|---|
+| **Use the request’s** | Takes the step's own choice out. It follows its request again. |
+| **Keep it** | Keeps the step as it is. The notice does not come back. |
+
+The card on the canvas shows **no authorization**, and the workflow's **Authorization** tab marks the row in amber.
+
+![The Authorization tab of the step Create order on None: Sends no authorization, the notice This step doesn’t use its request’s authorization with Use the request’s and Keep it, and the card with no authorization](/media/en/auth-step-mismatch.webp)
+
+## On the canvas
+
+The card of each step summarizes its authorization:
+
+| What you see | Meaning |
+|---|---|
+| The type, such as **Basic Auth** | It sends that type. |
+| **token from 1 · header Authorization (Bearer)** | It sends the token of step 1, in that place. |
+| **🔑 signs in** | It gives its token to later steps. |
+| **no authorization** | Its API asks for authorization and the step sends none. |
+
+## Related
+
+- [Authorization of a workflow](/authorization/workflow/)
+- [Pass the login token to the next steps](/authorization/token-from-login/)
+- [Authorization overview](/authorization/overview/)

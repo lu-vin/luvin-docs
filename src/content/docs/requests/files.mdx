@@ -15,7 +15,7 @@ This is the file that Luvin writes for a request named **Create post**: a POST w
 
 ```yaml title="requests/create-post.request.yaml"
 kind: request
-version: 13
+version: 14
 name: Create post
 protocol: http
 method: POST
@@ -85,24 +85,28 @@ Luvin leaves out every key that is empty, so a file only has what the request us
 
 | Key | What it holds |
 |---|---|
-| `kind`, `version` | Always `kind: request` and `version: 13`. A file without them is not read as a request: Luvin warns about it, as with a broken file. |
+| `kind`, `version` | Always `kind: request` and `version: 14`. A file without them is not read as a request: Luvin warns about it, as with a broken file. |
 | `name`, `protocol` | The name, and the type: `http`, `graphql`, `grpc` or `websocket`. |
 | `id` | The stable id of the request. Workflows and other files point to the request by this id, so renaming or moving the file does not break them. Do not change it. |
 | `seq` | The place of the request in its folder, when you have reordered it. |
-| `description` | The text of the request, when it has one. |
+| `description` | What the request is for: the description under its title, the same as **What it is for** in the **Docs** tab. |
+| `whenNotToUse`, `responseDocs` | HTTP: **When not to use it** and the text of each code in **What each response means**, from the **Docs** tab. See [Document a request](/requests/contract/). |
 | `method`, `url` | The method (HTTP and GraphQL) and the address. For gRPC the `url` is `host:port`; for WebSocket it starts with `ws://` or `wss://`. |
 | `params`, `headers` | A list of rows (see below). In gRPC the headers are saved as `metadata`. |
+| `pathParams` | HTTP: the path variables, one row per `:name` of the URL, with `key`, `value` and `description`. |
 | `auth` | The authorization. Not written when the type is **No Auth**. |
 | `body` | HTTP only: `mode` and then `text`, `form` or `file` for that mode. Not written with **No Body**. |
 | `query`, `variables` | GraphQL: the query, and the variables when they are not `{}`. |
 | `proto`, `service`, `rpc`, `message`, `tls` | gRPC. |
 | `messages` | WebSocket: the saved messages, each with a `name` and a `text`. |
 | `autoHeadersOff` | The automatic headers you unticked, in lowercase. |
-| `requiredFields` | The fields you marked as required, such as `query:bank` or `body:title`. |
+| `requiredFields` | The fields you marked as required, such as `query:bank`, `header:x-country` or `body:title`. |
+| `fieldDocs` | HTTP: the descriptions of the fields of the JSON body and of the responses (see below). |
+| `fieldTypes` | HTTP: what you changed in the type of a field (see below). |
 | `examples` | The responses saved as examples. |
 | `requestVariables` | The variables of the request itself. See [Where a variable lives](/environments/variable-levels/). |
 | `contract` | HTTP: the operation of the team contract the request comes from. See [Requests from your team's contract](/contracts/team-contract/). |
-| `vars`, `asserts` | HTTP and GraphQL: the rows of the **Variables** and **Checks** tabs. See [Variables and checks](/requests/variables-and-checks/#in-the-request-file). |
+| `vars`, `asserts` | HTTP and GraphQL: the rows of the **Save from response** and **Checks** tabs. See [Variables and checks](/requests/variables-and-checks/#in-the-request-file). |
 | `scripts` | HTTP and GraphQL: the code of the **Scripts** tab, in `before` (**Before request**) and `after` (**After response**). See [Scripts](/requests/scripts/#how-scripts-are-saved). |
 
 ### Rows
@@ -121,6 +125,30 @@ params:
 
 `enabled: false` appears only on unticked rows.
 
+### Field descriptions and types
+
+The descriptions you write for the fields of a JSON body or of a response, and the types you choose for them in **Data**, are saved by path. A list item is `[]`, and `*` means every response:
+
+```yaml title="requests/orders/create-order.request.yaml"
+fieldDocs:
+  body:/customer: Who places the order
+  body:/lines/[]/sku: The product code, as the catalog gives it
+  response:201:/id: The id of the new order
+fieldTypes:
+  body:/lines/[]/qty:
+    type: integer
+  query:status:
+    type: string
+    enum:
+      - open
+      - paid
+  response:201:/note:
+    nullable: true
+    required: false
+```
+
+`fieldTypes` only keeps what you changed: `type` is one of `string`, `integer`, `number`, `boolean`, `date`, `date-time` or `uuid`; `nullable` is **Can be empty (null)**; `enum` is the **Allowed values**; and `required`, in a response field, is the **Always present** mark you changed. Its keys are the paths above or a row, such as `query:status`, `path:sku`, `header:x-country` or `form:name`. Luvin never changes them by itself.
+
 ### Body types
 
 `mode` is one of `json`, `text`, `xml`, `sparql`, `urlencoded`, `formdata` or `file`. The first four write the text in `text`. `urlencoded` and `formdata` write a `form` list. `file` writes a `file`.
@@ -129,7 +157,7 @@ A file field of a **Multipart Form** keeps the path of the file, not its content
 
 ```yaml title="requests/uploads/upload-avatar.request.yaml"
 kind: request
-version: 13
+version: 14
 name: Upload avatar
 protocol: http
 method: POST

@@ -25,11 +25,12 @@ import { readFileSync, readdirSync, statSync, existsSync, writeFileSync } from '
 import path from 'node:path'
 import { it } from 'vitest'
 import { analyzeProject } from '../core/analyze'
-import { fetchExecutor } from '../core/http'
-import { buildCollection, parseFile } from '../core/loader'
-import { runDependencies, runWorkflow } from '../core/runner'
-import { defaultInputs } from '../core/testcases'
-import { loadFaker } from '../core/dynamicVars'
+import { fetchExecutor } from '../adapters/browser/fetchHttp'
+import { buildCollection } from '../core/domain/contracts/project'
+import { parseFile } from '../core/application/contracts/project'
+import { runDependencies, runWorkflow } from '../core/domain/execution/runner'
+import { defaultInputs } from '../core/domain/cases/testcases'
+import { loadFaker } from '../core/domain/environment/dynamicVars'
 
 const ROOT = ${JSON.stringify(recipes)}
 const ONLY = ${JSON.stringify(only)}
@@ -44,6 +45,8 @@ it('recetas', async () => {
     const inputs = read('inputs.json')
     const expect = read('expect.json')
     const files = readdirSync(dir).filter((f) => /\\.ya?ml$/.test(f)).map((f) => parseFile({ name: f, text: readFileSync(path.join(dir, f), 'utf8') }))
+    // Las descargas de la Pokédex y PayPal (public/recipes/pokedex|paypal) van por idioma, en subcarpetas: no son recetas.
+    if (!files.length) continue
     const { projects, errors } = buildCollection(files)
     if (!projects.length) { out.push({ recipe: name, error: errors.join('; ') || 'sin Arazzo' }); continue }
     const byFile = new Map(projects.map((p) => [p.arazzoFileName, analyzeProject(p)]))

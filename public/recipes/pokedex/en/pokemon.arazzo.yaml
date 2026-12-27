@@ -1,0 +1,256 @@
+arazzo: 1.1.0
+info:
+  title: Pokédex
+  version: 1.0.0
+  description: >-
+    Workflows on the public PokéAPI (https://pokeapi.co): they need no credentials, so you can try them against the real API from the start. Each step uses what the previous one returned.
+sourceDescriptions:
+  - name: pokeapi
+    url: ./pokeapi.openapi.yaml
+    type: openapi
+  - name: pokedexEvents
+    url: ./pokedex-events.asyncapi.yaml
+    type: asyncapi
+workflows:
+  - workflowId: pokemonCard
+    summary: Pokémon card
+    description: >-
+      Gets a Pokémon and, with its data, its species, the type it is weak to and what its ability does.
+    inputs:
+      type: object
+      required: [ pokemon ]
+      properties:
+        pokemon:
+          type: string
+          description: Lowercase name or Pokédex number.
+          example: pikachu
+    steps:
+      - stepId: getPokemon
+        description: Gets the Pokémon by name or number.
+        operationId: $sourceDescriptions.pokeapi.getPokemon
+        parameters:
+          - name: idOrName
+            in: path
+            value: $inputs.pokemon
+        successCriteria:
+          - condition: $statusCode == 200
+          # It has at least one ability that is not hidden.
+          - context: $response.body
+            condition: $.abilities[?(@.is_hidden == false)]
+            type: jsonpath
+        onFailure:
+          - name: pokemonNotFound
+            type: end
+            criteria:
+              - condition: $statusCode == 404
+        outputs:
+          id: $response.body#/id
+          name: $response.body#/name
+          mainType: $response.body#/types/0/type/name
+          firstAbility: $response.body#/abilities/0/ability/name
+          baseExperience: $response.body#/base_experience
+      - stepId: getSpecies
+        description: Gets its species (legendary, capture rate, generation).
+        operationId: $sourceDescriptions.pokeapi.getPokemonSpecies
+        parameters:
+          - name: idOrName
+            in: path
+            value: $steps.getPokemon.outputs.id
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/capture_rate >= 0
+        outputs:
+          isLegendary: $response.body#/is_legendary
+          captureRate: $response.body#/capture_rate
+          generation: $response.body#/generation/name
+          evolutionChain: $response.body#/evolution_chain/url
+      - stepId: getWeakness
+        description: Gets its main type to learn what it is weak to.
+        operationId: $sourceDescriptions.pokeapi.getType
+        parameters:
+          - name: idOrName
+            in: path
+            value: $steps.getPokemon.outputs.mainType
+        successCriteria:
+          - condition: $statusCode == 200
+          # It deals double damage to at least one type.
+          - context: $response.body
+            condition: $.damage_relations.double_damage_to[0]
+            type: jsonpath
+        outputs:
+          weakTo: $response.body#/damage_relations/double_damage_from/0/name
+          strongAgainst: $response.body#/damage_relations/double_damage_to/0/name
+      - stepId: getAbility
+        description: Gets what its first ability does.
+        operationId: $sourceDescriptions.pokeapi.getAbility
+        parameters:
+          - name: idOrName
+            in: path
+            value: $steps.getPokemon.outputs.firstAbility
+        successCriteria:
+          - condition: $statusCode == 200
+        outputs:
+          effect:
+            context: $response.body
+            selector: $.effect_entries[?(@.language.name == 'en')].short_effect
+            type: jsonpath
+    outputs:
+      name: $steps.getPokemon.outputs.name
+      mainType: $steps.getPokemon.outputs.mainType
+      weakTo: $steps.getWeakness.outputs.weakTo
+      isLegendary: $steps.getSpecies.outputs.isLegendary
+      captureRate: $steps.getSpecies.outputs.captureRate
+      abilityEffect: $steps.getAbility.outputs.effect
+
+  - workflowId: typeExplorer
+    summary: Explore a type
+    description: >-
+      Starts from a type, takes the first Pokémon that has it and gets its card and its species.
+    inputs:
+      type: object
+      required: [ type ]
+      properties:
+        type:
+          type: string
+          description: Type name in English.
+          enum: [ normal, fire, water, grass, electric, ice, fighting, poison, ground, flying, psychic, bug, rock, ghost, dragon, dark, steel, fairy ]
+          example: fire
+    steps:
+      - stepId: getType
+        description: Gets the type.
+        operationId: $sourceDescriptions.pokeapi.getType
+        parameters:
+          - name: idOrName
+            in: path
+            value: $inputs.type
+        successCriteria:
+          - condition: $statusCode == 200
+          # There is at least one Pokémon of that type.
+          - context: $response.body
+            condition: $.pokemon[0].pokemon.name
+            type: jsonpath
+        outputs:
+          firstPokemon: $response.body#/pokemon/0/pokemon/name
+          strongAgainst: $response.body#/damage_relations/double_damage_to/0/name
+      - stepId: getFirstPokemon
+        description: Gets the first Pokémon of that type.
+        operationId: $sourceDescriptions.pokeapi.getPokemon
+        parameters:
+          - name: idOrName
+            in: path
+            value: $steps.getType.outputs.firstPokemon
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/weight > 0
+        outputs:
+          id: $response.body#/id
+          height: $response.body#/height
+          weight: $response.body#/weight
+      - stepId: getFirstSpecies
+        description: Gets its species.
+        operationId: $sourceDescriptions.pokeapi.getPokemonSpecies
+        parameters:
+          - name: idOrName
+            in: path
+            value: $steps.getFirstPokemon.outputs.id
+        successCriteria:
+          - condition: $statusCode == 200
+        outputs:
+          isLegendary: $response.body#/is_legendary
+          captureRate: $response.body#/capture_rate
+    outputs:
+      pokemon: $steps.getType.outputs.firstPokemon
+      strongAgainst: $steps.getType.outputs.strongAgainst
+      isLegendary: $steps.getFirstSpecies.outputs.isLegendary
+
+  - workflowId: battleMatchup
+    summary: Prepare a battle
+    description: >-
+      Depends on "Explore a type" (dependsOn): uses the type that workflow deals double damage to, to find a rival and get its card.
+    dependsOn: [ typeExplorer ]
+    steps:
+      - stepId: getRivalType
+        description: Gets the type the first one deals double damage to.
+        operationId: $sourceDescriptions.pokeapi.getType
+        parameters:
+          - name: idOrName
+            in: path
+            value: $workflows.typeExplorer.outputs.strongAgainst
+        successCriteria:
+          - condition: $statusCode == 200
+          - context: $response.body
+            condition: $.pokemon[0].pokemon.name
+            type: jsonpath
+        outputs:
+          rival: $response.body#/pokemon/0/pokemon/name
+      - stepId: getRival
+        description: Gets the rival's card.
+        operationId: $sourceDescriptions.pokeapi.getPokemon
+        parameters:
+          - name: idOrName
+            in: path
+            value: $steps.getRivalType.outputs.rival
+        successCriteria:
+          - condition: $statusCode == 200
+        outputs:
+          rivalType: $response.body#/types/0/type/name
+    outputs:
+      challenger: $workflows.typeExplorer.outputs.pokemon
+      rival: $steps.getRivalType.outputs.rival
+      rivalType: $steps.getRival.outputs.rivalType
+
+  - workflowId: registerSighting
+    summary: Record a sighting
+    description: >-
+      Mixes a real HTTP call with events (AsyncAPI): gets the Pokémon, publishes the sighting and waits for the Pokédex to confirm it. The events are made up and simulated.
+    inputs:
+      type: object
+      required: [ pokemon, trainer, correlationId ]
+      properties:
+        pokemon: { type: string, example: pikachu }
+        trainer: { type: string, example: '{{$randomFirstName}}' }
+        correlationId: { type: string, example: '{{$guid}}' }
+    steps:
+      - stepId: getPokemon
+        description: Gets the Pokémon (real API).
+        operationId: $sourceDescriptions.pokeapi.getPokemon
+        parameters:
+          - name: idOrName
+            in: path
+            value: $inputs.pokemon
+        successCriteria:
+          - condition: $statusCode == 200
+        outputs:
+          id: $response.body#/id
+          name: $response.body#/name
+      - stepId: publishSighting
+        description: Publishes the sighting.
+        operationId: $sourceDescriptions.pokedexEvents.registerSighting
+        action: send
+        parameters:
+          - name: correlationId
+            in: header
+            value: $inputs.correlationId
+        requestBody:
+          payload:
+            trainer: $inputs.trainer
+            pokemonId: $steps.getPokemon.outputs.id
+            pokemon: $steps.getPokemon.outputs.name
+      - stepId: awaitConfirmation
+        description: Waits for the Pokédex to confirm the record.
+        channelPath: '{$sourceDescriptions.pokedexEvents.url}#/channels/sightingConfirmed'
+        action: receive
+        correlationId: $inputs.correlationId
+        timeout: 5000
+        dependsOn: [ publishSighting ]
+        successCriteria:
+          - condition: $message.payload#/status == 'CONFIRMED'
+        onFailure:
+          - name: sightingRejected
+            type: end
+            criteria:
+              - condition: $message.payload#/status == 'REJECTED'
+        outputs:
+          entryNumber: $message.payload#/entryNumber
+    outputs:
+      entryNumber: $steps.awaitConfirmation.outputs.entryNumber

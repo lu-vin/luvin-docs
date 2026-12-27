@@ -152,7 +152,7 @@ If the proxy inspects HTTPS traffic with its own certificate, add that certifica
 
 | Part of Luvin | Proxy it uses |
 |---|---|
-| HTTP and GraphQL requests, the runner, workflow runs, **Try it out**, the OAuth 2.0 token requests | Everything on this page |
+| HTTP and GraphQL requests, the runner, workflow runs, **Try** in a contract, the OAuth 2.0 token requests | Everything on this page |
 | gRPC requests | The proxy chosen for an `https` address with the same host and port, only if it is an `http` proxy. With an `https` proxy, gRPC connects directly. |
 | WebSocket requests and the OAuth 2.0 login window | The custom proxy with its **Bypass** (local addresses always direct), or else the system proxy if **Use system proxy** is on, or else none. They do not use the environment variables. They use the username and password of **Proxy authentication** when the custom proxy asks for them. |
 

@@ -1,109 +1,189 @@
 ---
-title: La pestaña Contrato del request y la descripción de cada dato
-description: La descripción bajo el título del request, la pestaña Contrato del request, y cómo describir cada parámetro, header y dato JSON para que llegue al contrato que arma Luvin.
+title: "Documentar un request: la pestaña Docs"
+description: "La pestaña Docs de un request HTTP, en Leer y Editar: para qué sirve, cuándo no usarlo, qué significa cada respuesta, los datos con sus tipos y campos obligatorios, lo pendiente, y cómo llega al contrato que arma Luvin desde tus requests."
 sidebar:
   order: 7
 ---
 
 import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Cuando un workflow usa tus requests, Luvin arma un contrato con ellos (ver [Contratos desde tus requests](/es/contracts/from-requests/)). Todo lo que describes en un request llega a ese contrato: la descripción del request es la descripción de su operación, y cada dato que describes es la descripción de ese dato.
+La pestaña **Docs** guarda la documentación de un request: para qué sirve, cuándo no usarlo, qué significa cada respuesta y qué es cada dato. Luvin ya sabe mucho sin que lo escribas, como el método, la ruta, la autorización y las respuestas que vio. Tú solo escribes lo que nadie más puede saber.
 
-Describes todo donde lo ves, en el request. Nunca escribes YAML para eso.
+Lo que escribes se guarda en el archivo del request. Cuando Luvin arma un contrato con los requests de una carpeta (mira [Contratos desde tus requests](/es/contracts/from-requests/)), también va a ese contrato: para qué sirve el request pasa a ser la descripción de su operación, y cada dato que describes pasa a ser la descripción de ese dato. Nunca escribes YAML para eso.
 
 ## Ejemplo: Crear pedido
 
-El request **Crear pedido**, en la carpeta `pedidos`, manda un body JSON con un cliente y sus líneas. Para documentarlo:
+El request **Crear pedido**, en la carpeta **Tienda**, envía un body JSON con un cliente y sus líneas, y responde **201** o **400**. Para documentarlo:
 
 <Steps>
 
-1. Bajo su título, escribe qué hace: *Crea un pedido para un cliente con una o más líneas. Responde **201** con el id del pedido, o **400** si falta el cliente.*
-2. En la pestaña **Body**, elige **Describir datos** y describe `customer`: *Quien hace el pedido*.
-3. Abre la pestaña **Contrato**: muestra qué datos siguen sin descripción, y lo que el contrato ya sabe de la operación.
+1. Abre el request y haz clic en la pestaña **Docs**. La pestaña dice cuánto falta escribir, como **3 pendientes**, y la respuesta de abajo queda minimizada para que la documentación tenga espacio.
+2. Haz clic en **Editar**. En **1. Para qué sirve**, escribe *Crea un pedido para un cliente con una o más líneas.* En **2. Cuándo no usarlo**, escribe *No cobra: el pago va aparte.*
+3. En **3. Qué significa cada respuesta**, escribe qué significa el **201**: *El pedido quedó creado. Guarda su `id` para consultarlo después.*
+4. Abre **Datos**, marca **Obligatorio** junto a `customer` y descríbelo: *Quien hace el pedido*.
+5. Haz clic en **Leer** para ver la documentación como la leen los demás.
 
 </Steps>
 
-![La pestaña Contrato de Crear pedido: Operación en el contrato pedidos, su id de operación y su resumen, Descripción de los datos con 11 datos sin descripción, y Lo que el contrato sabe de esta operación](/media/es/request-contract-tab.webp)
+![La pestaña Docs de Crear pedido en Leer: POST /orders con su id de operación, Para qué sirve, Cuándo no usarlo, la tabla Entrada con customer obligatorio, y a la derecha las definiciones de la carpeta y Dónde se ve](/media/es/request-docs-read.webp)
 
-## La descripción bajo el título
+## Leer y Editar
 
-La descripción de un request va justo bajo su título. Muestra hasta dos líneas; cuando es más larga, **Ver más** abre la pestaña **Docs** con el texto completo.
+Arriba en la pestaña, **Leer** y **Editar** cambian entre la documentación como la leen los demás y el formulario donde la escribes. Al lado, una línea dice dónde se guarda:
+
+| La línea dice | Cuándo |
+|---|---|
+| *Se publica en el contrato «shop» y se guarda en el archivo del request.* **Ver lo que se publica** | La carpeta del request tiene contrato. **Ver lo que se publica** abre ese contrato en la operación de este request. |
+| *Se guarda en el archivo del request. La carpeta todavía no tiene contrato («shop»).* **Crear contrato** | La carpeta todavía no tiene contrato. **Crear contrato** lo crea en el acto: mira [Crear el contrato desde Docs](#crear-el-contrato-desde-docs). |
+| *Se guarda en el archivo del request.* | El request todavía no puede ser parte de un contrato. |
+
+A la derecha, **3 pendientes · quien lee no los ve** cuenta lo que falta escribir. La pestaña **Docs** muestra la misma cuenta, como **3 pendientes**, así que la ves desde cualquier pestaña.
+
+![La pestaña Docs de Ver producto en Leer con 3 pendientes: Para qué sirve y Cuándo no usarlo como cajas pendientes con Escribir, y la tabla Entrada con sku en la ruta](/media/es/request-docs-pending.webp)
+
+Lo pendiente es:
+
+- **Para qué sirve**, cuando está vacío;
+- **Cuándo no usarlo**, cuando está vacío;
+- cada respuesta conocida sin texto;
+- uno más cuando Luvin todavía no conoce ninguna respuesta.
+
+Un dato sin descripción no cuenta como pendiente: **Datos** muestra cuántos no la tienen.
+
+## Qué muestra Leer
+
+De arriba hacia abajo:
+
+- **La operación**: el método, la ruta, el id de la operación y, cuando el request tiene, su autorización con de dónde sale, **del request** o **de la colección**.
+- **Para qué sirve** y **Cuándo no usarlo.** Cuando uno está vacío, una caja dice **Pendiente** con la pregunta que hay que responder, y *Quien lee la documentación no lo ve hasta que lo escribas.* **Escribir** abre **Editar** justo ahí.
+- **Entrada**, *lo que envías*: los parámetros, en una tabla con **Nombre**, **Dónde**, **Tipo**, **Obligatorio** y **Descripción**, y el body, en una tabla con **Campo**, **Tipo**, **Obligatorio** y **Descripción**. Sobre cada tabla, cuántos campos hay y cuántos son obligatorios. Cuando algunos no tienen descripción, **Describirlos** los abre en **Datos**. Un request sin parámetros ni body dice *No envía parámetros ni body.*
+- **Salida**, *lo que responde la API · qué significa cada respuesta y qué trae*: un bloque por código de respuesta, con su texto, o una caja **Pendiente** cuando no tiene. La primera respuesta exitosa viene abierta; **Ver** abre las demás y **Plegar** las cierra.
+- **Casos de uso**: tus ejemplos guardados, con su nombre, cada uno marcado **se publica** o **no se publica**. Sin ejemplos: *Todavía no hay ejemplos guardados. Al guardar una respuesta como ejemplo, aparece aquí con su nombre.*
+
+![La Salida de Crear pedido: 201 Created con su texto, el ejemplo JSON con un punto junto a cada dato sin descripción, JSON y Esquema, Copiar, y 400 Bad Request todavía pendiente](/media/es/request-docs-output.webp)
+
+Cada bloque de respuesta muestra su body:
+
+- **JSON** muestra el ejemplo, y **Esquema** la forma del body con el tipo de cada dato. Un body que no es JSON muestra **Texto** en vez de **JSON**.
+- Cuando el request tiene varios ejemplos con ese código, **Ejemplo** elige cuál mostrar.
+- El tipo de contenido, como `application/json`, y **Copiar**. Los secretos se muestran y se copian ocultos.
+- Apunta a un dato para leer su tipo, su descripción y si siempre trae valor. Un punto junto a un dato quiere decir que no tiene descripción: haz clic en el punto para describirlo.
+- Sin ejemplo: *Ejecuta el request y guarda la respuesta para ver el ejemplo.* Una respuesta sin body dice *Esta respuesta no trae body.*
+
+A la derecha:
+
+- **Definiciones de «Tienda»**: la descripción de la carpeta. Se escribe una vez en la carpeta y vale para todos sus requests. **Editar en la carpeta** la abre.
+- **Dónde se ve**: quién lee esta documentación. Lo pendiente no se muestra en ningún lado.
+
+## Qué tiene Editar
+
+![La pestaña Docs de Crear pedido en Editar: 1. Para qué sirve con su editor Markdown, 2. Cuándo no usarlo, y a la derecha Operación en el contrato shop y Casos de uso que se publican](/media/es/request-docs-edit.webp)
+
+Cada sección hace una pregunta en gris, como guía:
+
+1. **Para qué sirve**: *¿Qué resuelve este request y quién lo usa? Una o dos frases.* Es el mismo texto de la descripción bajo el título del request.
+2. **Cuándo no usarlo**: *¿En qué casos conviene otro request, o no llamarlo?*
+3. **Qué significa cada respuesta**: *Una entrada por cada respuesta conocida: ¿qué la provoca y qué hace quien llama?*
+
+Las dos primeras tienen el mismo editor que el resto de la documentación de Luvin, con su barra de herramientas y **Markdown**.
+
+![La sección 3 de Crear pedido: 201 Created de tu ejemplo «201 - Pedido creado» con su texto, 400 Bad Request vacío, Agregar un código, y a la derecha Lo que ya se sabe, sin escribirlo](/media/es/request-docs-codes.webp)
+
+En **3. Qué significa cada respuesta**, Luvin lista cada código que conoce, con dónde lo aprendió: **de tu ejemplo «201 - Pedido creado»**, **de tus ejemplos**, **de lo que respondió al ejecutar** o **agregado a mano**. Escribe en el campo de cada código; queda vacío con *¿Qué devuelve?* hasta que lo hagas.
+
+Para documentar un código que Luvin todavía no vio:
 
 <Steps>
 
-1. Haz clic en la descripción, o en el lápiz junto a ella. Un request sin descripción muestra **Agregar una descripción…** en su lugar. Su tooltip dice *Va al contrato como la descripción de la operación*.
+1. Haz clic en **+ Agregar un código**.
+2. Escribe el código, de 100 a 599, que todavía no esté en la lista.
+3. Pulsa **Agregar**.
+
+</Steps>
+
+Un código agregado a mano tiene **Quitar**. Cuando Luvin no conoce ninguna respuesta, la sección dice *Todavía no se conoce ninguna respuesta. Aparecen al pulsar Enviar o al guardar un ejemplo; también puedes agregar un código a mano.*
+
+### La columna de la derecha
+
+| Tarjeta | Qué tiene |
+|---|---|
+| **Operación en el contrato** | El contrato del request, como **shop**: haz clic en su nombre para abrirlo. **Id de la operación** es el `operationId`, como `crearPedido`: escribe uno nuevo, como `hacerPedido`, y pulsa **Cambiar**: el contrato y los workflows que lo usan cambian en un solo paso, y un aviso dice *Listo: el contrato y los workflows que la usan ya la nombran «hacerPedido».* Debajo, cuántos workflows la usan, o *Ningún workflow la usa todavía.* **Resumen** es el nombre del request, con *(el nombre del request)*: para cambiarlo, renombra el request. |
+| **Casos de uso que se publican** | Cada ejemplo guardado con lo que tiene, como *body y respuesta 201*, y un interruptor. Apágalo y el ejemplo sale del contrato; préndelo y vuelve. Antes de publicar, Luvin oculta tokens, contraseñas y valores secretos, y la tarjeta dice cuáles. Mira [Sin secretos en el contrato](/es/contracts/from-requests/#sin-secretos-en-el-contrato). |
+| **Lo que ya se sabe, sin escribirlo** | Lo que Luvin aprendió del request, cada cosa con su origen: el método y la ruta, la autorización (o *Sin autorización declarada*), los parámetros y el body, y cada código de respuesta con de dónde salió. |
+
+Un id tiene que empezar con una letra y usar solo letras, números, `_`, `.` y `-`, y ninguna otra operación del contrato puede tenerlo. Un request que todavía no está en un contrato dice *Este request todavía no está en un contrato. Su id será crearPedido.*
+
+Un request que salió del contrato de tu equipo muestra en cambio su operación en ese contrato, con las diferencias si las hay; la pestaña **Docs** tiene entonces un punto que dice cuántas. Mira [Requests que salen del contrato del equipo](/es/contracts/team-contract/).
+
+## Tipos de datos y campos obligatorios
+
+Al final de **Editar**, **Datos** lista cada dato del request, plegado. Su resumen dice cuántos hay, como *12 campos: 4 de entrada, 8 de salida*, y **10 sin descripción**. Haz clic para abrirlo.
+
+![Datos de Crear pedido abierto: la tabla Entrada con customer obligatorio y descrito, y la Salida del 201 con Siempre viene](/media/es/request-docs-data.webp)
+
+| Tabla | Columnas |
+|---|---|
+| **Entrada** · *lo que envías* | **Campo**, **Tipo**, **Obligatorio** y **Descripción**. Cada dato dice dónde va, como *body* o *body · lines[]*. |
+| **Salida** · *lo que responde · 201*, una por código | **Campo**, **Tipo**, **Siempre viene** y **Descripción**. |
+
+- **Obligatorio** marca los datos que la API necesita. Es la misma lista de **Marcar campos obligatorios** en el panel del paso de un workflow, así que Luvin la usa para saber qué datos necesita un workflow y qué casos negativos generar. Un dato de la ruta siempre es obligatorio, y su casilla no se puede desmarcar: *Un dato de la ruta siempre es obligatorio: sin él la URL apunta a otra cosa.*
+- **Siempre viene** lo marca Luvin cuando el dato viene en todas las respuestas guardadas con ese código. Su **ⓘ** lo explica. Si sabes que a veces no viene, desmárcalo: tu marca queda guardada y gana.
+- **Descripción** es el mismo texto de la columna **Descripción** de la pestaña **Params** y de los árboles del body y de la respuesta: se escribe una sola vez. Vacía, pregunta *¿Qué es y en qué unidad?*
+
+### El tipo de un dato
+
+Haz clic en el tipo de un dato para cambiarlo.
+
+![El menú del tipo de qty: Automático · entero (del valor 2), número, Puede venir vacío (null), Valores permitidos · opcional, Llegó hasta ahora: 2, y la nota sobre los tipos que calzan](/media/es/request-docs-type.webp)
+
+- **Automático** es el tipo que deduce Luvin, con el valor que vio, como **Automático · entero** *(del valor 2)*.
+- Debajo van los otros tipos que calzan con ese valor, como **número** para `2`. *Solo los tipos que calzan con el valor del JSON. Un objeto o una lista salen del JSON: se cambian ahí.* En un parámetro, la nota dice *En la URL todo viaja como texto: el tipo dice qué espera la API.*
+- **Puede venir vacío (null)** dice que el dato puede venir vacío.
+- **Valores permitidos** · *opcional*: escribe un valor y pulsa Enter para agregarlo. *Llegó hasta ahora* lista los valores que llegaron. Sin valores, vale cualquier valor de ese tipo.
+
+Un tipo que cambiaste dice **cambiado (era …)**. Cuando el ejemplo ya no calza con el tipo, el dato dice **no calza con el valor …**, para que corrijas uno u otro.
+
+Una descripción cuyo dato ya no está en el request ni en sus respuestas aparece bajo **Sin campo**. Luvin la guarda por si el dato vuelve; **Quitar** la borra.
+
+## Crear el contrato desde Docs
+
+Cuando la carpeta todavía no tiene contrato, no tienes que esperar a que un workflow use el request.
+
+<Steps>
+
+1. En la línea de arriba de **Docs**, haz clic en **Crear contrato**.
+2. Luvin crea el contrato de la carpeta y dice qué incluye, por ejemplo *Contrato creado: shop. Se incluyen 3 requests REST. 1 no genera contrato: 1 GraphQL.* **Deshacer** lo revierte.
+3. La línea ahora dice *Se publica en el contrato «shop» y se guarda en el archivo del request.*, con **Ver lo que se publica**.
+
+</Steps>
+
+## La descripción bajo el título
+
+La descripción de un request va justo bajo su título. Es el mismo texto de **Para qué sirve**: cámbiala en un lugar y cambia en el otro. Muestra hasta dos líneas; cuando es más larga, **Ver más** abre la pestaña **Docs** con el texto completo.
+
+<Steps>
+
+1. Haz clic en la descripción, o en el lápiz de al lado. Un request HTTP sin descripción muestra **Agregar para qué sirve**, que abre **Docs** en **Editar** en esa sección.
 2. Escribe el texto. Admite Markdown: **negrita**, `código`, listas y enlaces.
 3. Pulsa **Guardar**, o ⌘+Enter (Ctrl+Enter).
 
 </Steps>
 
-Pulsa Esc, o **Cancelar**, para dejarla como estaba. Mientras escribes, a la derecha del título dice **Sin guardar** en vez de **Guardado automáticamente**.
-
-![La descripción de Crear pedido en modo edición, bajo el título del request, con Guardar y la nota de que es la misma descripción de la pestaña Docs](/media/es/request-description-edit.webp)
-
-Es la misma descripción de la pestaña **Docs**: cámbiala en un lugar y cambia en el otro. En el contrato, es la `description` de la operación.
-
-## La pestaña Contrato
-
-La pestaña **Contrato** está en los requests HTTP, después de **Docs**. Dice qué publica el contrato de este request y de dónde sale cada parte.
-
-Esto vale para los requests que Luvin describe en el contrato que arma con tus requests. Un request que salió del contrato del equipo muestra su operación en ese contrato, con las diferencias si las hay: mira [Requests que salen del contrato del equipo](/es/contracts/team-contract/).
-
-### Operación en el contrato
-
-La tarjeta muestra el contrato del request, como **pedidos**. Haz clic en su nombre para abrirlo.
-
-| Campo | Qué es |
-|---|---|
-| **Id de la operación** | El `operationId` de la operación, como `crearPedido`. Escribe uno nuevo, como `hacerPedido`, y pulsa **Cambiar**: el contrato y los workflows que lo usan cambian en un solo paso. Un aviso dice *Listo: el contrato y los workflows que la usan ya la nombran «hacerPedido».* |
-| **Resumen** | El nombre del request, con *(el nombre del request)*. Para cambiarlo, renombra el request. Si cambiaste el `summary` en el YAML, la tarjeta dice *En el contrato dice «…»: se editó en el YAML y se respeta.* |
-
-Un id debe empezar con una letra y usar solo letras, números, `_`, `.` y `-`, y ninguna otra operación del contrato puede tenerlo.
-
-Un request que ningún workflow usa todavía no tiene contrato. La pestaña dice entonces *Este request todavía no está en un contrato: Luvin arma el contrato de su carpeta («pedidos») cuando un workflow lo usa. Su id será crearPedido.*
-
-### Descripción de los datos
-
-Esta tarjeta muestra cada dato del request que todavía no tiene descripción, con dónde está: `customer (body)`, `orderId (path)`, `id (respuesta 201)`. Haz clic en uno para ir a él y describirlo.
-
-Cuando no queda ninguno, dice *Todos los datos de este request tienen descripción.*
-
-Una descripción cuyo dato ya no está en el request ni en sus respuestas aparece bajo **Sin campo**. Luvin la guarda por si el dato vuelve. **Quitar** la borra.
-
-### Ejemplos que se publican
-
-Cada ejemplo que guardaste en el request aparece con lo que tiene, como *body y respuesta 201*, y un interruptor. Apágalo y el ejemplo sale del contrato; enciéndelo y vuelve. La elección se guarda en `contract`, dentro del `_folder.yaml` de la carpeta de la que sale el contrato.
-
-Antes de publicar, Luvin oculta tokens, contraseñas y valores secretos. La tarjeta dice cuáles, por ejemplo *Los tokens, contraseñas y valores secretos se ocultan antes de publicar: access_token.* Ver [Sin secretos en el contrato](/es/contracts/from-requests/#sin-secretos-en-el-contrato).
-
-Sin ejemplos guardados, dice *Este request no tiene ejemplos guardados. Guarda una respuesta como ejemplo y aparece aquí.*
-
-### Lo que el contrato sabe de esta operación
-
-Una lista de lo que Luvin aprendió del request, cada cosa con su origen:
-
-| Línea | Origen |
-|---|---|
-| *Autorización: API Key en el header X-Api-Key* | **del request**, o **de la colección** cuando el request la hereda |
-| *201 Created* | **de tu ejemplo guardado «201 - Pedido creado»** |
-| *200 OK* | **respondido al ejecutar**: lo que respondió el request cuando lo enviaste, suelto o como paso de un workflow |
-
-Sin respuestas, dice *Todavía no conoce ninguna respuesta: envía el request o guarda un ejemplo.*
+Pulsa Esc, o **Cancelar**, para dejarla como estaba. Mientras escribes, a la derecha del título dice **Sin guardar** en vez de **Guardado automáticamente**. En el contrato, es la `description` de la operación.
 
 ## Describir cada dato
 
-Cada lugar donde ves un dato te deja describirlo. Cada descripción va al contrato.
+Todo lugar donde ves un dato te deja describirlo, y cada descripción es la misma que ves en **Datos**.
 
 | Dónde | Cómo |
 |---|---|
-| Pestaña **Params**, **Variables de ruta** | La columna **Descripción** de cada variable, como `orderId`. |
+| Pestaña **Params**, **Variables de ruta** | La columna **Descripción** de cada variable, como `sku`. |
 | Pestaña **Params**, **Query params**, y la pestaña **Headers** | La columna **Descripción** de cada fila. |
 | Pestaña **Body**, campos de formulario | La columna **Descripción** de cada campo. |
 | Pestaña **Body**, body JSON | Elige **Describir datos** en vez de **Editar**. El body se muestra como un árbol. |
 | La respuesta, en **Preview** | El JSON de la respuesta se muestra como un árbol, con el mismo **Describir** en cada dato. |
 | Un ejemplo guardado | Su respuesta también se muestra como un árbol. |
-
-![La pestaña Body de Crear pedido en Describir datos: el dato customer con su descripción Quien hace el pedido, Guardar y la nota de que va al esquema del body](/media/es/request-describe-fields.webp)
+| Pestaña **Docs**, **Editar**, **Datos** | La columna **Descripción** de cada dato. |
 
 Para describir un dato de un árbol:
 
@@ -119,11 +199,30 @@ La línea bajo el dato dice adónde va la descripción, por ejemplo *Lo que desc
 
 Los elementos de una lista se describen una vez: `lines[].qty` describe el `qty` de cada línea.
 
-Mientras un request tiene datos sin descripción, el árbol del body y el árbol de la respuesta terminan con una nota como *11 datos sin descripción en este request: customer (body), lines (body), lines[].qty (body) y 8 más.* **Ver en Contrato** abre la pestaña **Contrato**.
+Mientras un request tiene datos sin descripción, el árbol del body y el de la respuesta terminan con una nota como *11 datos sin descripción en este request: customer (body), lines (body), lines[].qty (body) y 8 más.* **Ver en Docs** abre **Datos** en la pestaña **Docs**.
 
-<Aside type="note">
-Las descripciones de un body JSON y de las respuestas se guardan en el archivo del request, en `fieldDocs`. Ver [Cómo se guarda un request](/es/requests/files/).
-</Aside>
+## Requests GraphQL, gRPC y WebSocket
+
+Estos requests no generan contrato, así que su pestaña **Docs** es más simple. También tiene **Leer** y **Editar**, la línea *Se guarda con el request.* y el aviso *Este tipo de request no genera contrato. Su documentación se guarda con el request.*
+
+![La pestaña Docs del request GraphQL Buscar productos en Leer: el aviso, y la guía ¿Para qué sirve? y ¿Cuándo no usarlo? con Escribir](/media/es/request-docs-simple.webp)
+
+Mientras está vacía, **Leer** muestra una guía con dos preguntas, **¿Para qué sirve?** y **¿Cuándo no usarlo?**, y *Es solo una guía: no se guarda ni se publica.* **Escribir** abre **Editar**, donde las mismas preguntas se ven en gris hasta que empiezas a escribir: *Las preguntas en gris son solo una guía: no se guardan ni se publican.*
+
+## Dónde se guarda
+
+Todo lo que escribes en **Docs** va al archivo del request:
+
+| Clave | Qué guarda |
+|---|---|
+| `description` | **Para qué sirve**. |
+| `whenNotToUse` | **Cuándo no usarlo**. |
+| `responseDocs` | El texto de cada código en **Qué significa cada respuesta**. |
+| `fieldDocs` | Las descripciones de los datos del body JSON y de las respuestas. |
+| `fieldTypes` | Los tipos que elegiste, **Puede venir vacío (null)**, los valores permitidos y las marcas de **Siempre viene** que cambiaste. |
+| `requiredFields` | Los datos que marcaste como **Obligatorio**. |
+
+Las descripciones de los parámetros, los headers y los campos de formulario quedan en sus propias filas. Mira [Cómo se guarda un request](/es/requests/files/).
 
 ## Relacionado
 

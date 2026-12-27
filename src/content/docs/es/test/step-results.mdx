@@ -50,7 +50,7 @@ Bajo el encabezado, unas notas dicen por qué falló el paso, qué acción se ac
 | Pestaña | Qué muestra |
 |---|---|
 | **Criterios** | Cada criterio de éxito en palabras simples, con la expresión técnica debajo, si **Se cumple** o **No se cumple**, y el detalle. |
-| **Petición** | El método, la URL, los headers y el body que se enviaron, en **Línea y headers** y **Body**. **Copiar como cURL** copia el request para tu terminal. |
+| **Petición** | El método, la URL, los headers y el body que se enviaron, en **Línea y headers** y **Body**, con los headers que agregó Luvin y las cookies. **Copiar como cURL** copia el request para tu terminal. Mira [Lo que envía un paso](/es/test/what-a-step-sends/). |
 | **Respuesta** | El body, con una caja de búsqueda, y **Status y headers**. Para un paso de mensajería la pestaña es **Mensaje**. |
 | **Contrato** | **La respuesta cumple el contrato**, o la lista de diferencias. |
 | **Outputs** | Los valores que el paso expone a los pasos siguientes. **No vino en la respuesta** marca uno que no se encontró. |
@@ -92,7 +92,7 @@ Una diferencia no hace fallar el paso. Termina como **Exitoso con advertencias**
 
 ## Un paso que responde el error esperado
 
-Algunos casos esperan un error: un caso de rechazo, un caso por respuesta, o un caso con datos propios que espera un 404. El paso que responde ese error es lo que el caso prueba, así que se muestra como aprobado:
+Algunos casos esperan un error: un caso de rechazo, un caso por respuesta, o un caso personalizado que espera un 404. El paso que responde ese error es lo que el caso prueba, así que se muestra como aprobado:
 
 - Una etiqueta, **Respondió 404 (esperado)**.
 - Una nota, **Es lo que prueba el caso**, con lo que el caso hizo a propósito y, después de **La API dijo:**, el mensaje de la API.

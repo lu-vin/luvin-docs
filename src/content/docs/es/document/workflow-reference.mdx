@@ -1,52 +1,152 @@
 ---
-title: La referencia del workflow
-description: El workflow como una referencia, armada con lo que ejecuta Luvin; las versiones, las APIs que usa, inputs, pasos y outputs; contraer y expandir todo, y verla junto al lienzo.
+title: Documentar un workflow
+description: La pestaña Docs de un workflow, con Leer y Editar; lo que Luvin arma solo y lo que escribes tú; pantallas, ejemplos reales, lo pendiente y dónde se guarda cada cosa.
 sidebar:
   order: 4
 ---
 
 import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-La pestaña **Referencia** muestra un workflow como se lee la referencia de una API: sus versiones, las APIs que usa, sus inputs, cada paso con su operación y de dónde viene cada dato, y sus outputs. No hay que escribirla: Luvin la arma con lo mismo que usa para ejecutar el workflow, así que nunca dice algo distinto de lo que pasa al ejecutarlo.
+Un workflow se documenta en su pestaña **Docs**. Tiene dos modos: **Leer** muestra el workflow como lo lee alguien, y **Editar** es la plantilla donde escribes lo que solo sabe tu equipo. Casi todo no lo escribes: Luvin lo arma con el workflow, sus requests y sus casos, así que nunca dice algo distinto de lo que pasa al ejecutarlo.
 
-![La referencia del workflow «Pokemon card»: el índice a la izquierda, las versiones v1.0.0 y Arazzo 1.1.0, las APIs que usa, los inputs y el primer paso](/media/es/reference.webp)
+![La pestaña Docs del workflow «Pokemon card» en Leer: el índice a la izquierda, el encabezado, la línea que dice que se probó, «Para qué sirve» y «Cuándo no usarlo» pendiente](/media/es/workflow-docs-read.webp)
 
-## Qué muestra
+## Leer
 
-- **El encabezado:** el nombre del workflow con dos insignias. **v1.0.0** es la versión del archivo (`info.version`) y **Arazzo 1.1.0** es la versión del estándar. Debajo: el `workflowId`, el archivo y cuántos pasos tiene.
-- **APIs que usa:** cada fuente del archivo con su tipo y versión (**OpenAPI 3.0**, **AsyncAPI 3.0**), su archivo y cuántos pasos de este workflow la usan. Una fuente que este workflow no usa se ve atenuada: «en el archivo; este workflow no la usa».
-- **Inputs:** nombre, tipo, descripción y ejemplo. Un `*` marca los obligatorios.
-- **Pasos**, en una línea de tiempo con su número. Cada paso dice su método, su ruta, su título y la operación que usa («Usa la operación `getPokemon` de `pokeapi`»), o el workflow que llama. Sus secciones dicen cuántos elementos tienen:
-  - **Parámetros**, con de dónde viene cada dato, con las mismas palabras de los chips del lienzo: **← pokemon · Inicio** o **← id · de 1**.
-  - **Body**, **Es éxito si**, **Si funciona**, **Si falla** (cada acción en palabras: «termina el workflow, si `$statusCode == 404`») y **Outputs**.
+<Steps>
+
+1. Abre el workflow y haz clic en la pestaña **Docs**, después de la línea que la separa de **Diseño**, **Inputs**, **Casos**, **Autorización**, **YAML** y **Resumen**.
+2. Haz clic en **Leer** si no está activo.
+
+</Steps>
+
+Arriba, una línea dice dónde se guarda: «Se guarda en `workflows/pokemon.arazzo.yaml`: la descripción del workflow y la de cada paso (Arazzo estándar). Las pantallas y los ejemplos, en el archivo de Luvin.»
+
+El **índice** de la izquierda lleva a cada parte. Leer muestra, en este orden:
+
+- **El encabezado:** el resumen del workflow con dos insignias. **v1.0.0** es la versión del archivo (`info.version`) y **Arazzo 1.1.0** es la versión del estándar. Debajo: el `workflowId`, el archivo y cuántos pasos tiene.
+- **La última prueba:** «Probado hoy, 15:06, contra la API real: **2 de 2 casos pasan**», con **Ver los casos**. El punto tiene el color del peor resultado. Si no se ha ejecutado, dice «Todavía no se ejecuta: cuando lo ejecutes, aquí dirá qué casos pasan.», con **Ejecutar N casos**.
+- **Para qué sirve** y **Cuándo no usarlo:** lo que escribió tu equipo.
+- **El recorrido:** el diagrama del workflow, dibujado con el workflow mismo, con sus rutas de falla («404 → termina el workflow (Fin) como fallido»). **Abrir en Diseño** te lleva al lienzo.
+- **Las pantallas del recorrido:** la pantalla de cada paso, en el orden del workflow, de lado a lado. Solo aparece si algún paso tiene pantalla.
+- **APIs que usa:** cada fuente del archivo con su tipo y versión (**OpenAPI 3.0**, **AsyncAPI 3.0**), su archivo y cuántos pasos la usan. Una fuente que este workflow no usa se ve atenuada: «en el archivo; este workflow no la usa».
+- **Inputs:** nombre, tipo, **Qué es** y ejemplo. Un `*` marca los obligatorios. Pasa el puntero sobre la descripción para ver de dónde sale: «Escrito en la Docs de este workflow», «Lo dice la Docs del request «…»» o «Lo dice el contrato «…»».
+- **Pasos**, en una línea de tiempo (ver abajo).
+- **Qué puede salir mal:** una fila por grupo de la [pestaña Casos](/es/test/cases/), con las columnas **Si…**, **La API responde** (el status y el paso), **El workflow** (**Termina** o **Sigue**) y **Último resultado**. **Abrir Casos** te lleva allí.
 - **Outputs del workflow**, con el paso de donde sale cada uno.
 
-La documentación del workflow no aparece aquí: se lee en la pestaña **Docs**. Si el Arazzo tiene un problema, un aviso arriba lo dice y la referencia muestra lo que se pudo leer.
+![La pestaña Docs en Leer, más abajo: «El recorrido» con el diagrama del workflow, el inicio y el paso 1 con su ruta del 404](/media/es/workflow-docs-flow.webp)
 
-## Recorrerla
+Si el Arazzo tiene un problema, un aviso arriba lo dice y Leer muestra lo que se pudo leer.
 
-- El **índice** de la izquierda lleva al resumen, a las APIs, a los inputs, a cada paso o a los outputs.
-- Cada paso y cada sección se contrae con un clic en su título.
-- **Contraer todo** y **Expandir todo** los cambian a la vez. Luvin recuerda cómo la dejaste en cada workflow mientras la app está abierta.
+### Cada paso
 
-![La referencia con todos los pasos contraídos: cada uno en una línea, con su número, su método, su ruta y su título](/media/es/reference-collapsed.webp)
+Cada paso dice su método, su ruta, su título y la operación que usa («Usa la operación `getPokemon` de `pokeapi`»), o el workflow que llama. Debajo van lo que hace en este workflow, su pantalla y sus secciones con cuántos elementos tiene cada una:
+
+- **Parámetros**, con de dónde viene cada dato, con las mismas palabras de los chips del lienzo: **← pokemon · Inicio** o **← id · de 1**.
+- **Body**, **Es éxito si**, **Si funciona**, **Si falla** (cada acción en palabras: «termina el workflow, si `$statusCode == 404`») y **Outputs**.
+- **Ejemplo real**: el status, la URL y el body de una ejecución real de ese paso. Muestra el que guardaste («de la ejecución de … · se publica») o, si no guardaste ninguno, el de una ejecución de esta sesión.
+
+![Un paso en Leer: su pantalla con la ficha del Pokémon y, debajo, sus parámetros](/media/es/reference.webp)
+
+Cada paso y cada sección se contrae con un clic en su título. **Expandir todo** y **Contraer todo** cambian todos los pasos a la vez. Luvin recuerda cómo lo dejaste en cada workflow mientras la app está abierta.
+
+![Los pasos del workflow contraídos: cada uno en una línea, con su número, su método, su ruta y su título](/media/es/reference-collapsed.webp)
+
+### Lo pendiente
+
+Solo dos textos son pendientes: **Para qué sirve** y **Cuándo no usarlo**, mientras estén vacíos.
+
+- En Leer, cada uno es un recuadro amarillo con su pregunta y **Escribir**: «Pendiente · ¿En qué casos conviene otro workflow, o no usarlo? Quien lee la documentación no lo ve hasta que lo escribas.»
+- La pestaña dice **Docs 1** (o **Docs 2**) y la línea de arriba «1 pendiente · quien lee no lo ve».
+- La nota de un paso, su pantalla, su ejemplo y la descripción de un input nunca son pendientes.
+
+Si **Para qué sirve** está vacío, Luvin ofrece un borrador armado con los títulos de los pasos («Borrador de Luvin, armado con los títulos de los pasos»). **Usar este borrador** lo escribe; **Editarlo antes** abre Editar con el borrador en el campo. No se escribe nada hasta que eliges.
+
+### Cuando el workflow cambia
+
+Cada vez que el workflow cambia, Luvin revisa lo que escribió tu equipo (la descripción del workflow, las notas de los pasos y las descripciones de los inputs). Si un texto nombra un paso, un input o un output que ya no está, un aviso arriba de Leer lo dice, por ejemplo: «Para qué sirve» nombra el paso «…», que ya no está en este workflow. La palabra se subraya en el texto.
+
+**Revisar en Editar** te lleva a ese texto y, si el cambio vino de git, **Ver el cambio en Git** lo abre. El aviso se va cuando el texto ya no la nombra. Luvin nunca cambia el texto solo.
+
+## Editar
+
+<Steps>
+
+1. En la pestaña **Docs**, haz clic en **Editar**.
+2. Escribe en las secciones que quieras. Cada una hace su pregunta.
+3. Vuelve a **Leer** para verlo como lo leen los demás.
+
+</Steps>
+
+Todo se guarda solo mientras escribes; **Guardado** lo dice.
+
+![La pestaña Docs en Editar: «1. Para qué sirve» con el editor con formato y, a la derecha, el recuadro «Falta describir en los requests»](/media/es/workflow-docs-edit.webp)
+
+Las secciones son:
+
+1. **Para qué sirve**: «¿Qué resuelve este workflow y quién lo usa? Una o dos frases.»
+2. **Cuándo no usarlo**: «¿En qué casos conviene otro workflow, o no usarlo?»
+3. **Inputs** (si el workflow tiene inputs): la descripción de cada uno ya sale de sus requests. Escribe otra solo si en este workflow significa algo distinto. Si los inputs están en `components`, Editar dice que la descripción se escribe allí.
+4. **Las pantallas del recorrido** · se arman solas: con la pantalla de cada paso, en el orden del recorrido. Se agregan en cada paso.
+5. **Cada paso** · todo opcional:
+   - **Título · la primera línea de la descripción del paso**.
+   - **Qué hace en este workflow · opcional**. Vacío, Leer muestra lo que dice su request.
+   - **Su pantalla · opcional**: **Agregar su pantalla**, y luego pégala, arrástrala o elígela. Se guarda en `docs/images/`. Con imagen, **Cambiar** y **Quitar**.
+   - **Publicar su ejemplo real** · sin secretos (ver abajo).
+   - **De su request «…»**, con **Abrir su Docs** (o **Abrir el contrato**): lo que el request ya dice.
+
+![Un paso en Editar: su pantalla agregada, con su ruta en docs/images/ y los botones Cambiar y Quitar](/media/es/workflow-docs-edit-step.webp)
+
+Los parámetros, las respuestas y los outputs no se escriben aquí: salen del paso y de su request. Lo que un request todavía no describe está en el recuadro **Falta describir en los requests**: por request o contrato, los parámetros, campos y status que no describe, con **Abrir su Docs** o **Abrir el contrato**. Se describe una vez, en el request, y aparece en el workflow, en la Docs del request y en el contrato. Lo que falte no cuenta como pendiente del workflow. Ver [Documentar un request](/es/requests/contract/).
+
+A la derecha hay dos recuadros más: **Lo que ya se sabe, sin escribirlo** (el recorrido, las APIs, los pasos, los outputs, qué es cada dato y cada respuesta, qué puede salir mal y los ejemplos reales, con de dónde sale cada cosa) y **Así quedan los archivos**, con el texto como queda en el Arazzo y en el archivo de Luvin.
+
+### El ejemplo real de un paso
+
+<Steps>
+
+1. Ejecuta el workflow contra la API real.
+2. En **Editar**, en el paso, activa **Publicar su ejemplo real**.
+
+</Steps>
+
+Luvin guarda la última ejecución real de ese paso: la fecha, el método y la URL, el status y el body de la respuesta. Ni los headers, ni las cookies, ni la autorización. Los secretos conocidos y los campos con nombre de secreto se tapan con `••••••` antes de escribirlo.
+
+- Una ejecución en **Simulación** no cuenta. Sin ejecución real, dice «Ejecuta el workflow contra la API real para tener un ejemplo.»
+- Un body de más de 32 KB no se guarda: «La respuesta es muy larga para publicarla (más de 32 KB).»
+- Ejecutar otra vez no cambia el archivo. Si hay una ejecución real más nueva, Editar ofrece **Usar la ejecución de …**.
+- Desactivarlo borra el ejemplo del archivo.
+
+## Dónde se guarda cada cosa
+
+| Qué | Dónde |
+|---|---|
+| **Para qué sirve** y **Cuándo no usarlo** | La `description` del workflow, en el Arazzo. **Cuándo no usarlo** va después de un título `## Cuándo no usarlo` |
+| El título y la nota de un paso | La `description` del paso: el título es la primera línea, la nota lo que sigue |
+| La descripción de un input | La `description` del input en los `inputs` del workflow |
+| Pantallas y ejemplos reales | El bloque `docs` de `workflows/<nombre>.luvin.yaml`, por workflow y por paso. Las imágenes, en `docs/images/` |
+
+El Arazzo guarda solo texto, en los campos que el estándar tiene para eso: ni imágenes, ni ejemplos, ni extensiones `x-`. Un archivo que nadie edita no se escribe, y una edición cambia solo su campo.
 
 ## Junto al lienzo
 
-A la derecha de las pestañas, **Sola** y **Junto al lienzo** cambian cómo se ve. Luvin recuerda tu elección.
+A la derecha de las pestañas, **Sola** y **Junto al lienzo** cambian cómo se ve Leer. Luvin recuerda lo que elijas.
 
-**Junto al lienzo** pone el lienzo del workflow a la izquierda y la referencia a la derecha, sin el índice:
+**Junto al lienzo** pone el lienzo del workflow a la izquierda y los pasos a la derecha:
 
-- **Elige un paso en el lienzo:** la referencia salta a ese paso, lo abre si estaba contraído y lo marca en verde.
-- **Toca un paso en la referencia:** queda elegido en el lienzo, que lo trae a la vista.
+- **Elige un paso en el lienzo:** Leer salta a ese paso, lo abre si estaba contraído y lo marca en verde.
+- **Toca un paso en Leer:** queda elegido en el lienzo, que lo trae a la vista.
 
-![El lienzo a la izquierda con el paso 2 elegido y la referencia a la derecha, en el paso 2 marcado en verde](/media/es/reference-beside.webp)
+![El lienzo a la izquierda con la ejecución del workflow, y a la derecha el paso 2 marcado en verde, con sus parámetros, «Es éxito si» y sus outputs](/media/es/reference-beside.webp)
 
-Es la misma selección del panel del paso: si vuelves a **Diseño**, ese paso sigue elegido, y al revés. Junto al lienzo, el panel del paso no se abre, porque la referencia ya lo muestra.
+Es la misma selección del panel del paso: si vuelves a **Diseño**, ese paso sigue elegido, y al revés. Junto al lienzo el panel del paso no se abre, porque Leer ya muestra el paso. Tampoco hay **Editar**: **Escribir** y **Revisar en Editar** abren la pestaña Docs en Editar.
 
 ## Siguiente
 
 <CardGrid>
   <LinkCard title="Documentar workflows y requests" href="/es/document/overview/" />
-  <LinkCard title="El lienzo" href="/es/design/canvas/" />
+  <LinkCard title="Documentar un request" href="/es/requests/contract/" />
+  <LinkCard title="Casos" href="/es/test/cases/" />
+  <LinkCard title="Imágenes en la documentación" href="/es/document/images/" />
 </CardGrid>

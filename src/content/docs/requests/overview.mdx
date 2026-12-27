@@ -32,7 +32,7 @@ Luvin saves it as this file, so it is there next time:
 
 ```yaml title="requests/get-post.request.yaml"
 kind: request
-version: 13
+version: 14
 name: Get post
 protocol: http
 method: GET
@@ -77,19 +77,24 @@ A request has no cases and no verdict: you send it and read the response.
 
 ## The request screen
 
-![A single request with its method, URL, tabs and the response below](/media/en/request.webp)
+![The request List products: its name, the buttons of the title row, the method and URL, the three groups of tabs and the response below with its two rows](/media/en/request-screen.webp)
 
 From top to bottom:
 
-- **Name.** Click it to rename the request. To its right you see the save state. The active environment is at the top right of the window.
-- **Description.** Under the name, up to two lines of what the request does. Click it to edit it in place, or **Add a description…** when it has none. It is the same text as the **Docs** tab, and it goes to the contract Luvin builds from your requests. See [Describe a request for its contract](/requests/contract/).
+- **Name and description.** Click the name to rename the request. Under it, up to two lines of what the request is for; click it, or the pencil, to edit it in place. In an HTTP request without it, **Add what it is for** opens the **Docs** tab ready to write it. When the text is longer, **See more** opens the **Docs** tab. See [Document a request](/requests/contract/).
+- **Title row, on the right.** **Request variables** opens the Variables panel on the variables this request uses, with how many there are (see [Params, headers and body](/requests/params-headers-body/#request-variables)). **Cookies** opens the cookie jar, **Copy as cURL** shows the request as a terminal command, and last comes the save state. The active environment is at the top right of the window.
 - **Method, URL and Send.** Choose the method, write the URL and press **Send** (⌘/Ctrl + Enter). While the request is on its way, the button becomes **Cancel**.
-- **Request tabs.** **Params**, **Authorization**, **Headers**, **Body**, **Variables**, **Checks** and **Scripts**, then **Docs** and, in HTTP requests, **Contract**. When they do not fit, the row scrolls and **More tabs** lists the rest. On the right of the tabs, **Variables in request** opens the Variables panel on the variables this request uses (see [Params, headers and body](/requests/params-headers-body/#variables-in-request)), **Cookies** opens the cookie jar and **Copy as cURL** shows the request as a terminal command.
-- **Response.** The status, the time and the size, then the tabs **Body**, **Headers**, **Cookies** and **Sent request**, plus **Checks** when the request has checks or saves variables, and **Tests** and **Console** when [scripts](/requests/scripts/) ran. **Sent request** shows what Luvin really sent: the final URL, every header and the body. See [Variables and checks](/requests/variables-and-checks/).
+- **Request tabs**, in three groups split by a thin line:
+  - what you send: **Params**, **Authorization**, **Headers** and **Body**;
+  - what happens with the answer: **Save from response**, **Checks** and **Scripts**;
+  - **Docs**, the documentation of the request. In an HTTP request it says how much is still pending, such as **3 pending**.
 
-In the **Body** tab of the response, **Pretty** formats and colours the answer, **Raw** shows it exactly as the server sent it, and **Preview** shows JSON as a table you can expand or renders an HTML page.
+  When the tabs do not fit, the row scrolls: use the arrows **More tabs** and **Previous tabs** at its ends.
+- **Response**, in two rows. The first one has the status, the time, the size, then **Below** and **Beside** and **Minimize**. The second one has the tabs **Body**, **Headers**, **Cookies** and **Sent request** on the left (plus **Checks** when the request has checks or saves values, and **Tests** and **Console** when [scripts](/requests/scripts/) ran) and the body actions on the right: **Pretty**, **Raw** and **Preview**, **Search**, **Filter**, **Copy** and **Save response**. **Sent request** shows what Luvin really sent: the final URL, every header and the body. See [Read a response in detail](/requests/response-details/).
 
-The response goes below the request or beside it: choose **Below** or **Beside** at the end of the response bar. Drag the line between the request and the response to resize them. The body and script editors grow to fill the space. Double-click the line to go back to the original size. You can also click it and use the arrow keys. Luvin remembers the layout and the size on this computer, for every request. See [Read a response in detail](/requests/response-details/#below-or-beside).
+Point at the **ⓘ** next to a title, such as **Query params** or **Saved values**, to read what it is for. Click it to keep it open; Esc closes it.
+
+The response goes below the request or beside it. Drag the line between the request and the response to resize them, and use **Minimize** to give all the room to the request. Luvin remembers the layout and the size on this computer, for every request. See [Read a response in detail](/requests/response-details/#below-or-beside).
 
 :::note
 If the request cannot be completed, the response area says **The request couldn’t complete** and gives the reason. See [Connection help](/dev-tools/connection-help/).
@@ -125,6 +130,8 @@ Folders are real subfolders of `requests/`, so they look the same on disk and in
 | Copy or move a request or a folder to another collection | **⋯** → **Copy to another collection** or **Move to another collection**, or drag it onto the other collection. See [Copy or move to another collection](/workspaces/move-between-collections/). |
 | Rename a folder | **⋯** → **Rename**. |
 | Delete a folder | **⋯** → **Delete**. Luvin asks first, because the requests inside are deleted too. |
+
+To move, copy or delete several requests and folders at once, select them with ⌘-click or ⇧-click. See [Select several requests and folders](/workspaces/organize-requests/).
 
 ## Rename, duplicate or delete a request
 

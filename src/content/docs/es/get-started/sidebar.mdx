@@ -1,6 +1,6 @@
 ---
 title: La barra lateral
-description: Cambia la barra lateral entre colecciones, ambientes, historial y mock servers, lee su árbol, busca en él, abre un workflow o uno de sus pasos, y administra contratos y ambientes.
+description: Cambia la barra lateral entre colecciones, ambientes, historial y mock servers, lee su árbol y los colores de los métodos, renombra ahí mismo, usa los menús, busca, abre un paso, y administra contratos y ambientes.
 sidebar:
   order: 8
 ---
@@ -11,14 +11,15 @@ La barra lateral es el mapa de la colección abierta: sus archivos Arazzo, workf
 
 ## Cambia de panel
 
-Arriba de la barra lateral hay cuatro íconos. Cada uno muestra un panel que usa todo el alto de la barra lateral. Apunta a un ícono para leer su nombre.
+Arriba de la barra lateral hay cuatro íconos, y en un workspace un quinto, **Git**. Cada uno muestra un panel que usa todo el alto de la barra lateral. Apunta a un ícono para leer su nombre.
 
 | Ícono | El panel muestra |
 |---|---|
-| **Colecciones** | El árbol de tus colecciones: archivos Arazzo, workflows, pasos, requests, **+ Nuevo workflow**, **+ Nuevo request** y **Agregar archivos a la colección**. Debajo, la sección **Contratos**. |
+| **Colecciones** | El árbol de tus colecciones: archivos Arazzo, workflows, pasos, carpetas, requests, **+ Nuevo workflow**, **+ Nuevo archivo Arazzo**, **+ Nuevo request** y **+ Agregar archivos a la colección**. Debajo, la sección **Contratos**. |
 | **Ambientes** | Los ambientes globales del workspace y los ambientes de la colección abierta. Consulta [El panel Ambientes](#el-panel-ambientes). |
 | **Historial** | Las últimas 50 entradas del historial de la colección. **Ver todo** abre la pestaña **Historial**. Consulta [Historial](/es/workspaces/history/). |
 | **Mock servers** | Los mock servers de la colección, cada uno con su estado y su puerto. **+** crea uno. Consulta [Mock servers](/es/mocks/overview/). |
+| **Git** | La ventana Commit, con los cambios del repositorio de la colección. El número en el ícono es cuántos cambios sin commit tiene. Consulta [Dónde está git en Luvin](/es/git/overview/#dónde-está-git-en-luvin). |
 
 - Luvin recuerda en este equipo el panel que elegiste.
 - Un punto verde en el ícono **Mock servers** indica que hay un mock encendido, aunque esté abierto otro panel.
@@ -29,17 +30,46 @@ Los ambientes activos, además, siempre se ven arriba a la derecha de la ventana
 
 ## Lee el árbol
 
-En el panel **Colecciones**, dentro de una colección, de arriba hacia abajo:
+En el panel **Colecciones**, la colección abierta tiene dos secciones, **WORKFLOWS** y **REQUESTS**, cada una con su conteo. Haz clic en el título de una sección para plegarla.
 
-| Fila | Qué es | Un clic hace |
+![El árbol de la colección Tienda: WORKFLOWS con el archivo Arazzo Tienda (shop.arazzo.yaml) y su workflow Ver producto, y REQUESTS con las carpetas Clientes, Pedidos y Productos, cuyos requests muestran PUT, PATCH, POST, GET y DEL en sus colores; el request Actualizar producto está abierto en una pestaña con PUT sobre un fondo amarillo suave](/media/es/tree-requests.webp)
+
+El árbol se dibuja sobre una sola grilla, así que ves qué está dentro de qué sin leer:
+
+- Cada nivel entra lo mismo, y los nombres de un mismo nivel empiezan en la misma columna.
+- Una línea fina baja por cada nivel abierto.
+- La flecha siempre tiene su lugar al comienzo de la fila. En una fila que no se pliega, como un request sin ejemplos guardados o un paso, el lugar queda vacío.
+- Todo lo que no es el nombre va en una columna gris a la derecha: la marca de documentación (**Tiene documentación**), el punto de diferencias con el contrato del equipo, un **!** para los errores y el conteo. Apunta a un conteo para leer qué cuenta, como **9 requests**, **3 ejemplos guardados** o **2 workflows**.
+
+| Fila | Qué muestra | Un clic hace |
 |---|---|---|
-| El archivo Arazzo | El archivo que contiene workflows. Con varios archivos, muestra el título del archivo y, debajo, el nombre del archivo. | Abre la [vista del archivo](/es/design/arazzo-file/) y despliega el archivo. |
-| Un workflow | Un workflow del archivo, con un punto de color. | Abre el workflow. |
-| Un paso | Una llamada del workflow, con su método (`GET`, `POST`…). | Abre una pestaña con ese paso. |
-| **Requests** | Los requests guardados de la colección y sus carpetas. | Abre el request. Consulta [Requests](/es/requests/overview/). |
-| **Contratos** | Los archivos OpenAPI y AsyncAPI, en una sección debajo de las colecciones. | Abre el contrato. Consulta [Contratos](/es/contracts/overview/). |
+| Una colección | El ícono del cubo y su nombre. La abierta está en verde. | Abre el [resumen de la colección](/es/workspaces/collection-overview/) y la despliega. |
+| Un archivo Arazzo | Un ícono de documento con la marca de Arazzo. Arriba, el título del archivo (su `info.title`, o el nombre del archivo cuando no tiene); debajo, en gris, el nombre del archivo, como `shop.arazzo.yaml`. A la derecha, cuántos workflows tiene. | Abre la [vista del archivo](/es/design/arazzo-file/) y despliega el archivo. Su flecha solo lo pliega o despliega. |
+| Un workflow | El ícono del flujo y su nombre. A la derecha, un punto con el resultado de su última ejecución. | Abre el workflow. Su flecha, **Mostrar u ocultar los pasos**, pliega o despliega los pasos sin abrirlo. |
+| Un paso | Su número sobre una línea, como en el lienzo, su nombre y, a la derecha, su método. | Abre el paso. Consulta [Abre un paso](#abre-un-paso). |
+| Una carpeta de requests | El ícono de la carpeta, su nombre y cuántos requests tiene. | La pliega o despliega. |
+| Un request | Su método, en su color, su nombre y, a la derecha, cuántos ejemplos guardados tiene. La flecha los muestra u oculta. | Abre el request. Consulta [Requests](/es/requests/overview/). |
+| Un ejemplo guardado | La insignia **e.g.** y su nombre. | Abre el ejemplo. |
 
-La flecha antes del nombre de un workflow tiene el tooltip **Mostrar u ocultar los pasos**. Haz clic en ella para plegar o desplegar los pasos sin abrir el workflow.
+El título que ves en el archivo Arazzo es el mismo que muestran la vista del archivo y la colección. Cuando lo cambias, cambia en todas partes. Un archivo que no se puede leer conserva su propia fila, con su nombre de archivo y un aviso.
+
+**+ Nuevo workflow**, **+ Nuevo archivo Arazzo**, **+ Nuevo request** y **+ Agregar archivos a la colección** están en gris, y se ponen verdes cuando los apuntas. La sección **Contratos** está debajo de las colecciones: consulta [Contratos en la barra lateral](#los-contratos-en-la-barra-lateral).
+
+### Los colores de los métodos
+
+Cada método tiene su propio color, el mismo en toda la app:
+
+| Método | Color |
+|---|---|
+| `GET` | Azul |
+| `POST` | Verde |
+| `PUT` | Amarillo |
+| `PATCH` | Verde azulado |
+| `DELETE` | Rojo. El árbol lo muestra como `DEL`. |
+| `HEAD` | Violeta |
+| `OPTIONS` | Rosado |
+
+En el árbol, en la lista de métodos y en la barra de la URL de un request, el método es la palabra en su color. En las pestañas, el runner, el historial, el lienzo, los mock servers y las vistas de contrato además tiene un fondo suave del mismo color.
 
 ### El punto de un workflow
 
@@ -54,7 +84,60 @@ El punto muestra cómo salió la última ejecución de ese workflow. Apúntalo p
 | Rojo | **No pasaron** | Al menos un caso falló. |
 | Rojo, antes de ejecutar | **1 error(es)** | El workflow tiene un error que corregir antes de poder ejecutarse. El número dice cuántos. |
 
-Un paso en rojo tiene un error. Un **!** junto al nombre de un archivo significa que el archivo tiene errores. Abre la pestaña **Resumen** del workflow para verlos.
+El punto va a la derecha del nombre del workflow. Un paso cuyo nombre está en rojo tiene un error. Un **!** a la derecha de un archivo Arazzo significa que el archivo tiene errores. Abre la pestaña **Resumen** del workflow para verlos.
+
+## Renombra ahí mismo
+
+Todo lo que tiene nombre en el árbol se renombra en su propia fila: la colección, el archivo Arazzo (su título), el workflow, la carpeta, el request y el ejemplo guardado.
+
+<Steps>
+
+1. Haz doble clic en el nombre, o haz clic en la fila y pulsa **F2**. **Renombrar** en el **⋯** de la fila hace lo mismo.
+2. El nombre se vuelve un campo en la misma fila. Escribe el nuevo nombre.
+3. Pulsa Enter, o haz clic en **Renombrar**, para guardarlo. Escape, o **Cancelar**, deja el nombre anterior.
+
+</Steps>
+
+![El título del archivo Arazzo Tienda abierto para editar en su propia fila, con Renombrar y Cancelar](/media/es/tree-rename-title.webp)
+
+- Un solo clic sigue abriendo la fila. Un doble clic además deja abierta su pestaña de vista previa.
+- Los pasos no se renombran desde el árbol: cambia el nombre de un paso en el lienzo.
+- Los ambientes globales mantienen su propia forma: doble clic en la fila del panel **Ambientes**.
+
+### El título y el nombre de archivo de un archivo Arazzo
+
+La fila de un archivo Arazzo tiene dos nombres, y su **⋯** tiene una acción para cada uno:
+
+| Acción | Qué cambia |
+|---|---|
+| **Cambiar título** | El título, la primera línea de la fila (`info.title` en el archivo). Es lo que edita un doble clic. El título no puede quedar vacío: el campo dice **El título no puede quedar vacío** y sigue abierto. |
+| **Renombrar archivo** | El nombre del archivo, la segunda línea. Si no escribes la extensión, el archivo conserva la suya (`.arazzo.yaml`). Los otros archivos Arazzo que usan este como fuente apuntan al nuevo nombre. |
+
+### Renombrar un workflow
+
+Renombra un workflow desde su fila, o desde **Renombrar** en su **⋯**. Es lo mismo que cambiar su nombre sobre el lienzo: cambia su `workflowId`, y también los lugares que apuntan a él (`$workflows.…`, `workflowId` y `dependsOn`), sus casos, sus ejecuciones y la selección. Un nombre vacío dice *Escribe un nombre con al menos una letra o número.* Un nombre que ya tiene otro workflow del archivo dice *Ya hay un workflow «…» en este archivo.*
+
+## Menús en el árbol
+
+El **⋯** de una fila y un clic derecho sobre ella abren el mismo menú, con los mismos elementos en el mismo orden. También puedes pulsar **⇧F10** (Mayús+F10) con la fila enfocada. Consulta [Menús y clic derecho](/es/get-started/interface/#menús-y-clic-derecho).
+
+![El menú del clic derecho del request Detalle del producto: Renombrar, Duplicar, Copiar como cURL, Cortar, Copiar, Sacar de la carpeta, Mover a «Clientes», Mover a «Pedidos» y Eliminar](/media/es/tree-context-menu.webp)
+
+| Fila | Su menú |
+|---|---|
+| Una colección | Consulta [El menú ⋯ de una colección](/es/workspaces/collections/#el-menú--de-una-colección). |
+| **WORKFLOWS** | **Nuevo workflow** y **Nuevo archivo Arazzo**. |
+| Un archivo Arazzo | **Ejecutar workflows (runner)**; **Cambiar título**, **Renombrar archivo** y **Mostrar en Finder**; **Copiar a otra colección** y **Mover a otra colección** cuando el workspace tiene más colecciones; el cambio de versión del estándar, cuando lo hay; **Eliminar archivo…**. |
+| Un workflow | **Abrir**, **Ejecutar solo este workflow**, **Renombrar** y **Eliminar workflow…**. |
+| Un paso | El menú del paso, el mismo que en el lienzo y en el **⋯** de su panel. Un clic derecho abre el workflow, selecciona el paso y muestra el menú. Consulta [Ordenar un workflow](/es/design/organize/). |
+| **REQUESTS** | **Pegar … aquí** mientras tienes algo cortado o copiado; **Nuevo request**, **Importar desde cURL** y **Nueva carpeta**; **Ejecutar requests (runner)**. |
+| Una carpeta | **Pegar … aquí** mientras tienes algo cortado o copiado; **Nuevo request**, **Importar desde cURL** y **Nueva carpeta**; **Crear contrato** (o **Abrir contrato**); **Ejecutar carpeta (runner)**, **Scripts…** y **Docs**; **Renombrar**, **Cortar** y **Copiar**; **Mover a ›** y los movimientos a otra colección; **Eliminar**. |
+| Un request | **Ver ejemplos (3)** u **Ocultar ejemplos**, cuando tiene ejemplos guardados; **Renombrar**, **Duplicar** y **Copiar como cURL**; **Cortar** y **Copiar**; **Sacar de la carpeta** y **Mover a «…»** para cada carpeta; los movimientos a otra colección; **Eliminar**. |
+| Un ejemplo guardado | **Renombrar**, **Usar en el request** y **Eliminar**. |
+
+Con dos o más filas elegidas, un clic derecho en una de ellas abre el menú de la selección. Consulta [Elegir varios requests y carpetas](/es/workspaces/organize-requests/).
+
+Las filas **+ Nuevo…** no tienen menú: un clic derecho ahí no hace nada.
 
 ## Busca en la barra lateral
 

@@ -1,41 +1,43 @@
 ---
 title: Crear, renombrar, colorear y eliminar
-description: Agrega un ambiente que empieza como copia del activo, renómbralo, ponle un color de etiqueta y elimínalo, con lo que cambia cada acción en el disco y en este equipo.
+description: Agrega un ambiente que empieza como copia del activo, renómbralo, ponle un color y elimínalo, con lo que cambia cada acción en el disco y en este equipo.
 sidebar:
   order: 2
 ---
 
 import { Steps, Tabs, TabItem, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Casi siempre necesitas más de un ambiente: tu equipo, un servidor de pruebas compartido, producción. Un ambiente nuevo empieza como copia del activo, así que solo cambias lo que difiere.
+Casi siempre necesitas más de un ambiente: tu máquina, un servidor de pruebas compartido, producción. Un ambiente nuevo empieza como copia del activo, así que solo cambias lo que es distinto.
 
-Esta página trata de los ambientes de una colección. Los ambientes globales, que comparten todas las colecciones del workspace, se crean, se renombran y se eliminan en el panel **Ambientes**, en **Ambientes globales**: mira [Ambientes globales](/es/environments/variable-levels/#ambientes-globales).
+Esta página trata de los ambientes de una colección. Los ambientes globales, que comparten todas las colecciones del workspace, se crean, renombran y eliminan en el panel **Ambientes**, bajo **Ambientes globales**: mira [Ambientes globales](/es/environments/variable-levels/#ambientes-globales).
 
 ## Ejemplo: agrega staging a la tienda
 
-La colección de la tienda tiene `local`, con la URL base `shop` en `http://localhost:8080`, la variable `clientId` y el secreto `clientSecret`.
+La colección de la tienda tiene `local`, con la variable `baseUrl` en `http://localhost:8080`, la variable `clientId` y el secreto `clientSecret`.
 
 <Steps>
 
 1. Deja `local` como ambiente activo y ábrelo: haz clic en él en el panel **Ambientes**.
-2. En la fila de ambientes de arriba de la pestaña, haz clic en **+ Nuevo**.
-3. Aparece un ambiente nuevo llamado **Nuevo ambiente**, que queda activo. Su nombre está listo para editar. Escribe `staging` y pulsa **Enter**.
-4. En **URLs base**, cambia `shop` a `https://staging.api.shop.test`.
-5. En **Secretos**, escribe el valor de `clientSecret` para staging. El nombre ya está.
-6. Junto a **Color de la etiqueta**, haz clic en **Amarillo**.
+2. En la fila de ambientes de arriba de la página, haz clic en **+ Nuevo**. Su texto de ayuda dice *Crea un ambiente con las variables de este. De los secretos copia solo el nombre.*
+3. Aparece un ambiente llamado **Nuevo ambiente** y queda activo. Su nombre está listo para editar. Escribe `staging` y pulsa **Enter**.
+4. En la pestaña **Variables**, cambia `baseUrl` a `https://staging.api.shop.test`.
+5. En la pestaña **Secretos**, pega el valor de `clientSecret` para staging. El nombre ya está.
+6. Junto a **Color**, haz clic en el amarillo.
 
 </Steps>
 
-`staging` tiene ahora las mismas variables que `local`, y su propio servidor y su propio secreto. Luvin lo escribe en `environments/staging.yaml`.
+Ahora `staging` tiene las mismas variables que `local`, y su propio servidor y secreto. Luvin lo escribe en `environments/staging.yaml`.
+
+![El ambiente nuevo qa, activo: las mismas variables que local, sus secretos sin valor y sin color](/media/es/env-new.webp)
 
 ## Crea un ambiente
 
 <Tabs>
-<TabItem label="Desde la pestaña del ambiente">
+<TabItem label="Desde la página del ambiente">
 
 <Steps>
 
-1. Abre el ambiente activo: haz clic en la mitad izquierda de la pastilla de arriba a la derecha (el ambiente de la colección, con el ícono de base de datos) y elige **Configurar ambiente…**.
+1. Abre el ambiente activo: haz clic en la mitad izquierda de la pastilla de arriba a la derecha (el ambiente de la colección, con un ícono de base de datos) y elige **Configurar ambiente…**.
 2. Haz clic en **+ Nuevo**, al final de la fila de ambientes.
 3. Escribe el nombre y pulsa **Enter**.
 
@@ -47,17 +49,17 @@ La colección de la tienda tiene `local`, con la URL base `shop` en `http://loca
 <Steps>
 
 1. Abre el panel **Ambientes** de la barra lateral.
-2. Haz clic en **+** en su encabezado (**Nuevo ambiente**).
-3. El ambiente nuevo se agrega a la lista, queda activo y se abre en su pestaña, como con **+ Nuevo**. Renómbralo ahí.
+2. Haz clic en **+** en el encabezado de los ambientes de la colección (**Nuevo ambiente**).
+3. El ambiente nuevo se agrega a la lista, queda activo y se abre en su pestaña, igual que con **+ Nuevo**. Renómbralo ahí.
 
 </Steps>
 
 </TabItem>
 </Tabs>
 
-Si **Nuevo ambiente** ya existe, el nuevo se llama **Nuevo ambiente 2**, y así sucesivamente.
+Si **Nuevo ambiente** ya existe, el nuevo se llama **Nuevo ambiente 2**, y así.
 
-Como en cualquier cambio de ambiente, crear uno borra los valores guardados por los requests, los tokens de OAuth 2.0 y las cookies de los requests sueltos. Mira [Qué cambia cuando cambias de ambiente](/es/environments/overview/).
+Como en cualquier cambio de ambiente, crear uno borra los valores guardados por los requests, los tokens de OAuth 2.0 y las cookies de los requests sueltos. Mira [Qué cambia cuando cambias de ambiente](/es/environments/overview/#qué-cambia-cuando-cambias-de-ambiente).
 
 ### Qué copia el ambiente nuevo
 
@@ -65,15 +67,14 @@ Siempre copia el ambiente que estaba activo cuando lo creaste.
 
 | Parte | En el ambiente nuevo |
 |---|---|
-| URLs base de los contratos | Se copian con sus valores. |
-| Tus propias URLs base, como `baseUrl` | Se copian con sus valores. |
-| Variables | Se copian con sus valores. |
-| Secretos | Solo los nombres. Los valores quedan vacíos, porque un secreto suele ser distinto en cada ambiente. |
-| Credenciales | No se copian. Complétalas de nuevo. |
-| Color de la etiqueta | No se copia. El ambiente nuevo no tiene color. |
+| Las URLs de las APIs de los contratos | Se copian con sus valores. |
+| Las variables, tus URLs base incluidas | Se copian con sus valores. |
+| Los secretos | Solo los nombres. Los valores quedan vacíos, porque un secreto suele ser distinto en cada ambiente. |
+| Los valores de las credenciales de los contratos, en la pestaña **Autorización** | No se copian. Complétalos de nuevo. |
+| El color | No se copia. El ambiente nuevo no tiene color. |
 
 <Aside type="tip" title="Parte del correcto">
-Antes de hacer clic en **+ Nuevo**, deja activo el ambiente más parecido al que necesitas. Una copia de `staging` es mejor punto de partida para `production` que una copia de `local`.
+Deja activo el ambiente más parecido al que necesitas antes de hacer clic en **+ Nuevo**. Una copia de `staging` es mejor punto de partida para `production` que una copia de `local`.
 </Aside>
 
 ## Renombra un ambiente
@@ -81,41 +82,43 @@ Antes de hacer clic en **+ Nuevo**, deja activo el ambiente más parecido al que
 <Steps>
 
 1. Abre el ambiente.
-2. Haz doble clic en su nombre, en la fila de ambientes de arriba, o haz clic en **Renombrar** a la derecha de esa fila. El texto de ayuda de cada nombre dice **Doble clic para renombrar**.
-3. Escribe el nombre nuevo y pulsa **Enter**. Hacer clic en otro lugar también lo guarda. Pulsa **Esc** para cancelar.
+2. Haz doble clic en su nombre en la fila de ambientes de arriba, o haz clic en **Renombrar** a la derecha de esa fila. También puedes hacer clic derecho en su nombre y elegir **Renombrar**. El texto de ayuda de cada nombre dice **Doble clic para renombrar**.
+3. Escribe el nombre nuevo y pulsa **Enter**. Hacer clic en otro lado también lo guarda. Pulsa **Esc** para cancelar.
 
 </Steps>
+
+En el panel **Ambientes**, el menú de la fila (**⋯**, o clic derecho) también tiene **Renombrar**.
 
 | Detalle | Qué pasa |
 |---|---|
 | Un nombre vacío | Se ignora. Queda el nombre anterior. |
-| Un nombre que ya tiene otro ambiente | Luvin le agrega un número: `staging 2`. Dos ambientes nunca comparten nombre. |
+| Un nombre que ya tiene otro ambiente | Luvin agrega un número: `staging 2`. Dos ambientes nunca comparten nombre. |
 | El archivo | Sigue al nombre nuevo: `staging` se guarda en `environments/staging.yaml`, y el archivo anterior se borra. |
-| Secretos y credenciales | Siguen con el ambiente. Luvin los guarda por un `id` fijo, no por el nombre. |
+| Los secretos y las credenciales | Siguen con el ambiente. Luvin los guarda por un `id` fijo, no por el nombre. |
 
 ## Ponle un color
 
 <Steps>
 
 1. Abre el ambiente.
-2. Junto a **Color de la etiqueta**, haz clic en un color: **Gris**, **Verde**, **Azul**, **Morado**, **Amarillo**, **Naranja** o **Rojo**.
-3. Para quitarlo, haz clic en la primera opción, **Sin color (verde de Luvin arriba)**.
+2. Junto a **Color**, haz clic en uno: **Gris**, **Verde**, **Azul**, **Morado**, **Amarillo**, **Naranja** o **Rojo**. Apunta a un color para leer su nombre.
+3. Para quitarlo, haz clic en el primero, **Sin color (verde de Luvin arriba)**.
 
 </Steps>
 
-Junto a los colores, la pestaña sugiere: *Por ejemplo: local en verde, intg en amarillo, prod en rojo.*
+El ⓘ junto a **Color** sugiere: *Por ejemplo: local en verde, intg en amarillo, prod en rojo.* Un clic derecho en el nombre del ambiente, en la fila de arriba, abre **Color** con la misma lista.
 
-El color se ve en todos los lugares donde aparece el ambiente:
+El color aparece donde aparece el ambiente:
 
 | Lugar | Cómo |
 |---|---|
-| La pastilla de arriba a la derecha | Su mitad izquierda, la del ambiente de la colección, toma el color. Sin color, es verde de Luvin. |
+| La pastilla de arriba a la derecha | Su mitad izquierda, el ambiente de la colección, toma el color. Sin color, es el verde de Luvin. |
 | El panel **Ambientes** | El punto de la fila. |
-| La pestaña del ambiente | El punto del título y el de la fila de ambientes. |
-| La lista **Ambiente** del runner | La lista toma el color del activo. |
-| Búsqueda (⌘K) y **Try it out** | Un punto con el color. |
+| La página del ambiente | El punto del título, de su pestaña y de la fila de ambientes. |
+| La lista **Ambiente** del Runner | La lista toma el color del activo. |
+| La búsqueda (⌘K) y **Probar** | Un punto con el color. |
 
-Un ambiente de mock es morado cuando Luvin lo crea. Puedes cambiarlo como cualquier otro. Mira [Ambientes de mock](/es/environments/mock-environments/).
+Un ambiente de mock es morado cuando Luvin lo crea. Lo puedes cambiar como cualquier otro. Mira [Ambientes de mock](/es/environments/mock-environments/).
 
 ## Elimina un ambiente
 
@@ -124,19 +127,19 @@ Un ambiente de mock es morado cuando Luvin lo crea. Puedes cambiarlo como cualqu
 
 <Steps>
 
-1. En el panel **Ambientes**, pasa el mouse sobre el ambiente y abre su menú **⋯**.
+1. En el panel **Ambientes**, pasa el mouse sobre el ambiente y abre su menú **⋯**, o haz clic derecho en él.
 2. Elige **Eliminar ambiente…**.
 3. Confirma con **Eliminar**.
 
 </Steps>
 
 </TabItem>
-<TabItem label="Desde el ambiente">
+<TabItem label="Desde la página del ambiente">
 
 <Steps>
 
 1. Abre el ambiente.
-2. Haz clic en **Eliminar**, a la derecha de la fila de ambientes.
+2. Haz clic en **Eliminar**, a la derecha de la fila de ambientes, o haz clic derecho en su nombre y elige **Eliminar**.
 3. Confirma con **Eliminar**, o haz clic en **Cancelar**.
 
 </Steps>
@@ -151,17 +154,17 @@ La confirmación dice *¿Eliminar «staging» y sus credenciales?*
 | El archivo del ambiente, como `environments/staging.yaml` | En la carpeta del workspace. |
 | Los valores de sus secretos y sus credenciales | El almacenamiento cifrado de este equipo. |
 
-Si eliminas el ambiente activo, queda activo el primero de la lista, y se borran los valores guardados por los requests, los tokens de OAuth 2.0 y las cookies de los requests sueltos. No se puede deshacer. Si el workspace está en git puedes recuperar el archivo, pero los valores de los secretos ya no están en este equipo: escríbelos otra vez.
+Si eliminas el ambiente activo, el primero de la lista queda activo, y se borran los valores guardados por los requests, los tokens de OAuth 2.0 y las cookies de los requests sueltos. No se puede deshacer. Si el workspace está en git puedes recuperar el archivo, pero los valores de los secretos ya no están en este equipo: escríbelos de nuevo.
 
 <Aside type="note" title="Siempre hay un ambiente">
-Si eliminas el único ambiente, la confirmación dice *«local» es el único ambiente: al eliminarlo queda uno nuevo, vacío. ¿Eliminar sus variables y credenciales?* Luvin crea entonces **Mi ambiente**, con las URLs base de los contratos y nada más.
+Si eliminas el único ambiente, la confirmación dice *«local» es el único ambiente: al eliminarlo queda uno nuevo, vacío. ¿Eliminar sus variables y credenciales?* Luvin crea entonces **Mi ambiente**, con las URLs de las APIs de los contratos y nada más.
 </Aside>
 
 ## Solución de problemas
 
-**El ambiente nuevo tiene los secretos vacíos.** Es a propósito: solo se copian los nombres de los secretos. Escribe cada valor en **Secretos**.
+**El ambiente nuevo tiene los secretos vacíos.** Es a propósito: solo se copian los nombres de los secretos. La pestaña **Secretos** los cuenta, por ejemplo **3 sin valor**. Pega cada valor.
 
-**Llamadas que funcionaban ahora responden 401.** Las credenciales no se copian a un ambiente nuevo. Complétalas en **Credenciales**. Mira [Credenciales](/es/environments/credentials/).
+**Llamadas que funcionaban ahora responden 401.** Los valores de las credenciales de los contratos no se copian a un ambiente nuevo. Complétalos en la pestaña **Autorización**. Mira [La pestaña Autorización](/es/environments/credentials/).
 
 **Mi nombre nuevo quedó como `qa 2`.** Otro ambiente ya usa `qa`. Renombra o elimina ese primero.
 

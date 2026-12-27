@@ -106,16 +106,16 @@ There is no “close” for one collection inside a workspace. Open another coll
 ![The sidebar with the Shop collection open: WORKFLOWS with its numbered steps and REQUESTS](/media/en/sidebar-tree.webp)
 
 - A collection has the **cube** icon, as on **Home**. The open one is green. Folders of requests have the folder icon.
-- Inside the open collection there are two sections, **WORKFLOWS** and **REQUESTS**, each with its count and its **+ New workflow** or **+ New request** at the end. Click a section title to collapse it.
-- An Arazzo file has the workflow icon. Under each workflow, its steps are numbered on a line, as on the canvas, with the method in a small label at the end.
-- A request keeps its colored method badge: the colored badge means a request, the number means a step of a workflow.
+- Inside the open collection there are two sections, **WORKFLOWS** and **REQUESTS**, each with its count and its **+ New workflow** (and **+ New Arazzo file**) or **+ New request** at the end. Click a section title to collapse it.
+- An Arazzo file has a document icon, with its title on top and its file name below. Each workflow has the flow icon. Under each workflow, its steps are numbered on a line, as on the canvas, with the method at the end.
+- A request starts with its method, in its color: the method first means a request, the number means a step of a workflow.
 
-To copy or move a request, a folder or an Arazzo file to another collection, see [Copy or move to another collection](/workspaces/move-between-collections/).
+Every row of the tree is explained in [Read the tree](/get-started/sidebar/#read-the-tree). To select several requests and folders, move them, or cut, copy and paste them, see [Select several requests and folders](/workspaces/organize-requests/). To copy or move them, or an Arazzo file, to another collection, see [Copy or move to another collection](/workspaces/move-between-collections/).
 
 ## Rename a collection
 
-1. Open the **⋯** menu of the collection, on **Home** or in the sidebar, and choose **Rename**.
-2. Type the new name and press Enter.
+1. Open the **⋯** menu of the collection, on **Home** or in the sidebar, and choose **Rename**. In the sidebar you can also double-click its name, or press **F2** with its row focused.
+2. Type the new name and press Enter. Escape cancels.
 
 The folder on disk takes the new name too, so the workspace folder (and git) shows what the app shows. Renaming **test** to **Eloyfall cobrand** moves `test/` to `eloyfall-cobrand/`, with everything inside it.
 
@@ -140,7 +140,7 @@ Close other programs that are using files of the collection, such as an editor w
 
 ![The ⋯ menu of a row in the sidebar](/media/en/sidebar-menu.webp)
 
-The menu of a collection in the sidebar also creates things inside it:
+The menu of a collection in the sidebar, which also opens with a right-click on its row, creates things inside it too:
 
 | Item | What it does |
 |---|---|
@@ -149,12 +149,13 @@ The menu of a collection in the sidebar also creates things inside it:
 | **New Arazzo file**, **New OpenAPI contract**, **New AsyncAPI contract** | Create a file in the collection. |
 | **Add files to the collection** | Adds files from your disk. |
 | **Rename** | Changes the name and moves the folder to it. |
+| **Export collection…** | Saves the collection in one file to take it to another workspace. See [Export and import a collection](/workspaces/export-import/). |
 | **Show in Finder** (**Show in file explorer**) | Opens the folder in your file manager. |
 | **Open in Terminal** | Opens a terminal in the folder. |
 | **Remove from workspace** | Takes it out of the workspace. The files stay. |
 | **Delete folder…** | Deletes the folder and its files. |
 
-The menu on **Home** has **Open**, **Rename**, **Show in Finder**, **Remove from workspace** and **Delete folder…**.
+The menu on **Home**, also with a right-click on the collection, has **Open**, **Rename**, **Show in Finder**, **Remove from workspace** and **Delete folder…**.
 
 ## Remove or delete a collection
 

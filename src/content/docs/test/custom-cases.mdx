@@ -1,71 +1,106 @@
 ---
-title: Custom data cases
-description: Add your own cases with a combination of inputs and an expected result, and use generators to get fresh data on every run.
+title: Custom cases
+description: Add your own case in three questions (the step, the data it sends and what you expect it to respond), edit it later, and use generators to get fresh data on every run.
 sidebar:
   order: 4
 ---
 
 import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-A **custom data case** runs the workflow with your own combination of inputs and checks that one step answers what you expect. Use it for situations Luvin cannot work out from the contract: a customer that already exists, an account with no balance, a Pokémon that does not exist.
+A **custom case** tests whatever you want in one step, without changing the workflow: you choose the step, change what it sends, and say what it must respond. Use it for situations Luvin cannot work out from the contract: a customer that already exists, an account with no balance, a Pokémon that does not exist.
 
-Custom data cases always run against the real API. With the run bar on **Simulation** they show **Will not run**.
+What the case changes lives only in the case. The workflow and its Arazzo file stay the same.
 
 ## Example: Unknown Pokémon in Pokemon card
 
-This case checks that `getPokemon` answers 404 for a name that does not exist.
+This case checks that **Gets the Pokémon by name or number.** (step 1, `getPokemon`) answers 404 for a name that does not exist.
 
-| Field | Value |
+| Question | Answer |
 |---|---|
+| **1 · THE STEP YOU WANT TO TEST** | **1** GET Gets the Pokémon by name or number. |
+| **2 · THE DATA «…» SENDS** | `idOrName`, in the path, today **← pokemon · Start**: **Other value**, `missingno` |
+| **3 · WHAT YOU EXPECT IT TO RESPOND** | **404** |
 | **Case name** | Unknown Pokémon |
-| **Step to check** | `getPokemon` |
-| **Expected action (optional)** | `pokemonNotFound (end)` |
-| **Expected status** | `404` |
-| **Case inputs** | `pokemon` = `missingno` |
 
 <video controls muted playsinline preload="metadata" poster="/media/en/test-data-case.webp" src="/media/en/test-data-case.mp4"></video>
 
-![The form of the new data case, filled in as in the table](/media/en/test-new-data-case.webp)
+![The New custom case editor filled in as in the table, with its summary sentence under the name](/media/en/test-new-data-case.webp)
 
 ## Create a case
 
 <Steps>
 1. Open the workflow and click the **Cases** tab.
-2. In the **Custom data cases** group, press **+ New data case**. A form opens.
-3. In **Case name**, type a name that says what the case tests.
-4. In **Step to check**, choose the step whose response you want to check. Luvin proposes the last step.
-5. Fill in the expected result. See the next section.
-6. Under **Case inputs**, change the values that make this situation happen.
+2. In the **Custom cases** group, press **+ New case**. The **New custom case** editor opens under it.
+3. Under **1 · THE STEP YOU WANT TO TEST**, click the step whose response you want to check. Each one shows its number, its method and its title. Luvin proposes the last step.
+4. Under **2 · THE DATA «…» SENDS**, change what that step sends in this case. See the next section.
+5. Under **3 · WHAT YOU EXPECT IT TO RESPOND**, choose the status. See [What you expect](#what-you-expect).
+6. Check the **Case name**. Luvin writes one from what you changed; type another if you want.
 7. Press **Add case**. The case appears in the group, ticked and ready to run.
 </Steps>
 
-**Add case** is available once the case has a name, a step and at least one expectation: a status, a code or an action.
+**Add case** is available once the case has a step, a name and at least one expectation: a status, a code or a route. **Cancel** closes the editor without adding anything.
 
-## The expected result
+## The data the step sends
+
+The table lists all the data the step sends, wherever it comes from, with four columns:
+
+| Column | What it shows |
+|---|---|
+| **DATA** | The name of the value, such as `idOrName` or `lines/qty`. |
+| **GOES IN** | Where it travels: **header**, **query**, **path**, **cookie** or **body**. |
+| **RECEIVES TODAY** | Where its value comes from in the workflow: **← pokemon · Start** (an input), **← id · from 1** (an output of step 1), **← the API authorization**, **fixed: …** or **not sent**. |
+| **IN THIS CASE** | What the case does with it: **Same**, **Don't send** or **Other value**. For a value the step does not send, **Send a value**. |
+
+With **Other value** or **Send a value**, a field **Value in this case** appears. It accepts generators: type «`{{$`» to see them.
+
+- **More data from the contract (N)**, folded at the end, lists what the contract documents and this step does not send. Open it to send one of those values in this case.
+- A value that comes from an input you already changed in the case's inputs says **(changed in the workflow inputs)** and is not changed again here.
+- A step that builds its body as text says so: its fields cannot be changed one by one.
+
+## What you expect
+
+The status uses the same control as the rest of the **Cases** tab. It starts with the first error status the contract documents for that step, or else the first status it documents. Click it to choose: the statuses documented for that step with their description, **Others** and **Other status…**. Next to it, the meaning of the status from the contract, for example *Not found · documented in the contract*. See [Choose the status](/test/adjust-cases/#choose-the-status-a-rejection-case-must-return).
+
+In a custom case the status is always yours: if the step answers something else, the case fails.
+
+**More options** adds:
 
 | Field | What it checks |
 |---|---|
-| **Expected status** | The status the step must answer. It starts with the success status of the step: change it if the case expects an error. For several, separate them with commas: `200, 201`. The label lists the statuses documented in the contract. |
-| **Expected code in the body (optional)** | The `code` field of the response body must be exactly this value, for example `ACCOUNT_ALREADY_EXISTS`. |
-| **Expected action (optional)** | The success or failure action of the step that must fire. The list shows the named actions of the step. |
+| **Code in the body (optional)** | The `code` field of the response body must be exactly this value, for example `USER_REQUIRED`. |
+| **And then the workflow…** | **Ends through whichever route applies**, or **Takes the «…» route**: that route of the step must fire. The list shows the named routes of the step. |
+| **The workflow inputs** | **The usual ones** or **N changed**. **Change…** opens the case's inputs. See [Give it inputs](#give-it-inputs). |
 
-A case **passes** when everything you filled in matches: *"getPokemon" responded 404 and triggered "pokemonNotFound", as expected.*
+## The name and the summary
+
+The name Luvin writes says only what the case changes, because the step and the status have their own columns in the list: **As usual**, **Without «userId»**, **«quantity» with 0**. If you type a name, Luvin keeps it.
+
+Under the name, one sentence says everything the case does: *It runs step 1 as usual; in step 2, it sends quantity = 0, and expects it to respond 400. The workflow does not change: this lives only in this case.*
+
+In the list, rest the pointer on the case name to read what it changes in the step, even if you renamed it.
+
+## Run it
+
+A custom case runs against the real API. With the run bar on **Simulation**:
+
+- a case that changes what a step sends still runs: it shows what the step would send and what the contract says, and ends **Inconclusive**, because without the API there is no way to know what it responds;
+- a case that changes nothing in a step says **Won't run:** *Custom data cases only make sense against the real API.*, with **Use the real API**.
+
+A case **passes** when everything you set matches: *"getPokemon" responded 404, as expected.*
 
 ![Unknown Pokémon passed against the PokéAPI: getPokemon Responded 404 (expected), The API said: Not Found](/media/en/test-data-case-result.webp)
 
-If not, it **fails** and says what was different, for example *"getProduct" responded 200 and 404 was expected; did not trigger "productNotFound".* In this shop, the API answers 200 with an empty product for a code that does not exist.
+If not, it **fails** and says what was different. The step that did not answer what the case expects says it, for example **Did not respond what the case expects:** *this case changes the data and expects 404, but «getProduct» responded 200.* In this shop, the API answers 200 with an empty product for a code that does not exist.
 
 ![Unknown product failed: getProduct responded 200, and the step says Did not respond what the case expects](/media/en/test-verdict-mismatch.webp)
 
 If the workflow stops before reaching the step, the case is **inconclusive**: *No response was reached for "createOrder": the workflow stopped at "getProduct" (…)*. See [Read the results](/test/results/#verdicts).
 
-When the expected status is an error, the normal success criteria of that step do not apply in this case. The **Criteria** tab shows **Responds 404 (what this case expects)** and, folded, *The step’s normal criteria (2): they do not apply in this case*.
-
-When the expected status is an error, the step that answers it is shown as passed in the results. See [Read a step result](/test/step-results/).
+When the expected status is an error, the normal success criteria of that step do not apply in this case. The **Criteria** tab shows **Responds 404 (what this case expects)** and, folded, *The step’s normal criteria (2): they do not apply in this case*. The step that answers it is shown as passed in the results. See [Read a step result](/test/step-results/).
 
 ## Give it inputs
 
-The editor is the same one every case has:
+Besides what the step sends, a case can change the workflow inputs. In the editor, open **More options** and press **Change…** next to **The workflow inputs**. In the list, press **Edit** on the case and do the same.
 
 - Type a value to change an input. The row goes from **Default** to **Changed**.
 - Press **Omit** to leave an input out.
@@ -88,7 +123,7 @@ A value can contain a generator: a name between double braces that Luvin replace
 
 You can mix a generator with text: `QA-{{number:6}}`.
 
-Type `{{` in a field to see the suggestions, or `{{$` to see the 47 dynamic variables, which have the same names as in Postman. Variables of the active environment work the same way: `{{partnerCode}}`. The full list is in [Dynamic variables](/environments/dynamic-variables/).
+Type `{{` in a field to see the suggestions, or `{{$` to see the 47 dynamic variables. Variables of the active environment work the same way: `{{partnerCode}}`. The full list is in [Dynamic variables](/environments/dynamic-variables/).
 
 <Aside type="tip">
 After a run, **Show values sent** in the case detail shows the value each generator produced.
@@ -96,12 +131,12 @@ After a run, **Show values sent** in the case detail shows the value each genera
 
 ## Edit and delete
 
-- To change the inputs, press **Inputs** on the case.
-- The name and the expected result cannot be changed once the case exists. Delete the case and add it again.
-- **Delete** removes the case at once, with no confirmation. Only custom data cases have this button.
+- To change a case, press **Edit** on its row. The same editor opens as **Edit custom case**, with everything you set. Press **Save changes**.
+- The status can also be changed right in the list, in its **Status** column. It is the same as changing it in the editor.
+- The bin on the row removes the case at once, with no confirmation.
 - To keep a case without running it, untick it.
 
-In a workspace, custom data cases are saved with the collection. To move them elsewhere, see [Import and export cases](/test/adjust-cases/#import-and-export-cases).
+In a workspace, custom cases are saved with the collection, in the `.luvin.yaml` next to the workflow file. To move them elsewhere, see [Import and export cases](/test/adjust-cases/#import-and-export-cases).
 
 ## Next
 

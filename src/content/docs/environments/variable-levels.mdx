@@ -39,7 +39,7 @@ When a name is in several places, the most specific one wins. From the one that 
 |---|---|---|
 | 1 | Values saved from a response (a request's **Variables** tab) | Until you switch environments |
 | 2 | Request variables | Only in that request |
-| 3 | The active collection environment (its variables, secrets and base URLs) | Always |
+| 3 | The active collection environment: its variables and secrets, then the API URLs of its contracts | Always |
 | 4 | Collection variables | Always |
 | 5 | The active global environment | Always |
 
@@ -65,7 +65,7 @@ Outside a request, for example in a workflow, press **Enter** to create it in th
 Click `{ }` in the tab bar to open the **Variables** panel on the right of any view.
 
 - **Request variables**, on top, are the ones of the open request. Type in the empty row to add one, and point at a row to see **−** and remove it.
-- **All variables**, below, shows each level with its letter, from the one that wins to the one that loses: saved values, the collection environment (with its base URLs and secrets), the collection variables and the global environment.
+- **All variables**, below, shows each level with its letter, from the one that wins to the one that loses: saved values, the collection environment (with its secrets and the API URLs of the contracts), the collection variables and the global environment.
 - Every value is edited right there. Secrets are masked; the eye shows them.
 - A variable hidden by a higher level is dimmed and crossed out. Point at it to read, for example, *hidden by: Collection environment (intg)*.
 - With no global environment, the panel says **No global environment. Create one**.

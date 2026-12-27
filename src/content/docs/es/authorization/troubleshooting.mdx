@@ -20,8 +20,21 @@ Empieza por mirar qué se envió de verdad: abre **Request enviado** en la respu
 | Una variable está vacía o no existe | Revisa el valor en el ambiente activo. Un `{{nombre}}` en rojo no existe. |
 | Escribiste un header `Authorization` | El tuyo gana sobre Basic, Bearer y OAuth 2.0. Borra la fila en **Headers**. |
 | Ambiente equivocado | Las credenciales son por ambiente. Revisa cuál está activo. |
-| En un workflow | Abre la pestaña **Autorización**: **Se usa** dice de dónde viene. Con **Del contrato**, revisa **Credenciales** en el ambiente. |
-| En un paso de un workflow, pero el request solo funciona | En **Diseño**, haz clic en el paso y abre su pestaña **Autorización**: dice qué usa el paso. Una tarjeta con **🔑 sin autorización** no tiene ninguna. Si la API tiene un login, dale su token a los pasos siguientes. Mira [Pasa el token del login a los pasos siguientes](/es/authorization/token-from-login/). |
+| En un workflow | Abre la pestaña **Autorización** del workflow: cada fila dice qué usa el paso, de dónde sale y dónde va. Mira [Autorización de un workflow](/es/authorization/workflow/). |
+| En un paso de un workflow, pero el request solo funciona | Mira [Un paso no manda lo que manda su request](#un-paso-no-manda-lo-que-manda-su-request). |
+
+## Un paso no manda lo que manda su request
+
+Un paso armado con un request manda la autorización de su request, sin configurar nada. Si el request solo funciona y el paso recibe `401`:
+
+| Revisa | Qué hacer |
+|---|---|
+| La fila del paso está en ámbar | El paso tiene una elección propia, como **Ninguna**. La fila dice por qué. Pulsa **Usar la del request** en el aviso, o en la pestaña **Autorización** del paso. |
+| El paso dice que falta un valor | *Falta … en el ambiente «local»: sin eso, este paso sale sin su autorización.* Pulsa **Completar** y dale un valor a la variable en el ambiente activo. |
+| El token de un paso anterior va en el lugar equivocado | Abre la pestaña **Autorización** del paso y cambia **Dónde va**, **Nombre** o **Prefijo**. Mira [Autorización de un paso](/es/authorization/step/#dónde-va). |
+| El login falla | Si va sin autorización porque da el token, pero la API pide credenciales para darlo, vuelve a elegir su tipo en su pestaña **Autorización**. Mira [Qué manda el login](/es/authorization/token-from-login/#qué-manda-el-login). |
+| La tarjeta muestra **sin autorización** | Su API pide autorización y el paso no manda ninguna. Si la API tiene un login, dale su token a los pasos siguientes. Mira [Pasa el token del login a los pasos siguientes](/es/authorization/token-from-login/). |
+| El paso viene de un contrato que trajiste | Usa la tarjeta de su API o las credenciales del contrato. Revisa la pestaña **Autorización** del ambiente. Mira [Credenciales del contrato](/es/authorization/contract-credentials/). |
 
 ## La API responde 403
 

@@ -9,7 +9,7 @@ import { Steps, Tabs, TabItem, Aside, LinkCard, CardGrid } from '@astrojs/starli
 
 Un reutilizable es una ruta de error o un parámetro que defines una vez y usas en varios pasos. Lo cambias en un solo lugar y cambian todos los pasos que lo usan. Úsalos para lo que se repite: «si responde 401, terminar el workflow», o un header que necesita cada llamada.
 
-En el archivo Arazzo, los reutilizables viven en una sección llamada `components`. El ejemplo de PayPal los usa. Sus acciones de error `unauthorized` (terminar el workflow con un 401) y `notApproved` (terminar con un 422) las usan varios pasos. Sus parámetros `requestId` (el header `PayPal-Request-Id`) y `fullResponse` (el header `Prefer`) los usan los pasos que crean o capturan un pedido.
+En el archivo Arazzo, los reutilizables viven en una sección llamada `components`. El [archivo de PayPal](/es/recipes/pokedex/#paypal) los usa. Sus acciones de error `unauthorized` (terminar el workflow con un 401) y `notApproved` (terminar con un 422) las usan varios pasos. Sus parámetros `requestId` (el header `PayPal-Request-Id`) y `fullResponse` (el header `Prefer`) los usan los pasos que crean o capturan un pedido.
 
 <Aside type="note">
 Los reutilizables son del archivo, no de un workflow. Un reutilizable guardado en un workflow se puede aplicar en cualquier otro workflow del mismo archivo.
@@ -24,7 +24,7 @@ El archivo de PayPal define sus reutilizables una vez, en `components`. Luego **
 
 En la tarjeta de `createOrder`, los parámetros dicen ♻ `PayPal-Request-Id` y ♻ `Prefer`, y las rutas de **Si falla** empiezan con ♻. En el panel del paso, la pestaña **Datos** muestra los dos headers con una marca ♻ y **Desvincular**. La pestaña **Éxito y rutas** muestra las rutas de **400** y **401** con ♻ `invalidRequest` y ♻ `unauthorized`.
 
-![La pestaña Datos de createOrder en el ejemplo de PayPal: sus headers usan los reutilizables PayPal-Request-Id y Prefer, marcados con ♻](/media/es/reusables.webp)
+![La pestaña Datos de createOrder en los workflows de PayPal: sus headers usan los reutilizables PayPal-Request-Id y Prefer, marcados con ♻](/media/es/reusables.webp)
 
   </TabItem>
   <TabItem label="En el YAML">
@@ -61,7 +61,7 @@ Los reutilizables del archivo están en el panel de **Inicio**.
 
 La sección dice **Definidos una vez en el archivo. Haz clic para editarlos o arrástralos a un paso para aplicarlos.** Cada fila muestra el nombre, qué hace y cuántos pasos lo usan, por ejemplo **3 usos**.
 
-![El panel de Inicio de Create order en el ejemplo de PayPal: la sección Reutilizables con las rutas de error y los parámetros del archivo](/media/es/design-reusables-start.webp)
+![El panel de Inicio de Create order, en los workflows de PayPal: la sección Reutilizables con las rutas de error y los parámetros del archivo](/media/es/design-reusables-start.webp)
 
 ## Guardar una ruta de error como reutilizable
 

@@ -62,7 +62,7 @@ O haz clic en **Elegir .json** y elige el archivo que exporta Bruno. Sus ambient
 
 El resumen dice adónde va cada variable, por ejemplo *1 variable(s) de la colección: valen en todos sus ambientes*. Las colecciones que importaste antes conservan sus variables donde estaban.
 
-Una variable llamada `baseUrl` sigue siendo una variable, no una [URL base](/es/environments/base-urls/). Funciona igual en `{{baseUrl}}/customers`. Los ambientes importados no tienen color: ponles uno si quieres. Mira [Crear, renombrar, colorear y eliminar](/es/environments/manage/).
+Una variable llamada `baseUrl` sigue siendo una variable. Así funcionan las URLs base en Luvin: mira [URLs base](/es/environments/base-urls/). Los ambientes importados no tienen color: ponles uno si quieres. Mira [Crear, renombrar, colorear y eliminar](/es/environments/manage/).
 
 <Aside type="note" title="Las variables dinámicas vienen incluidas">
 Los requests que usan `{{$guid}}`, `{{$randomEmail}}` u otra variable dinámica de Postman siguen funcionando, porque Luvin usa los mismos nombres. Un nombre con `$` que Luvin no tiene se pinta de rojo. Mira [Variables compatibles con Postman](/es/environments/postman-variables/).
@@ -73,9 +73,9 @@ Los requests que usan `{{$guid}}`, `{{$randomEmail}}` u otra variable dinámica 
 <Steps>
 
 1. Abre el panel **Ambientes**. El primer ambiente importado queda activo.
-2. Abre cada ambiente y revisa **Secretos**. Completa cada valor vacío, como lo están siempre los secretos de Bruno.
+2. Abre cada ambiente y revisa **Secretos**: la pestaña cuenta los vacíos, como **2 sin valor**. Complétalos, porque los secretos de Bruno siempre llegan vacíos.
 3. Abre un request y revisa que ningún `{{nombre}}` esté en rojo. Uno en rojo se omitió o nunca existió en ese ambiente.
-4. Si después agregas un contrato y workflows, completa las **Credenciales** que piden sus esquemas de seguridad. Mira [Credenciales](/es/environments/credentials/).
+4. Revisa la pestaña **Autorización** de cada ambiente: lista lo que necesitan las autorizaciones importadas. Si después agregas un contrato y workflows, sus tarjetas también piden las credenciales de sus esquemas de seguridad. Mira [La pestaña Autorización](/es/environments/credentials/).
 
 </Steps>
 

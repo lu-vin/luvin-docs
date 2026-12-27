@@ -5,14 +5,17 @@
 // La Pokédex va en simulación (sin red), salvo la falla de "missingno", contra la PokéAPI real (como el
 // tutorial). La tienda va SOLO contra un servidor local propio (127.0.0.1, puerto libre).
 import { createServer as createHttp } from 'node:http'
+import { openExample } from './open-example.mjs'
 
 export default (ctx) => {
-  const { ES, T, tmp, V, path, writeFileSync, freshPage, go, say, saveClip, shot, settle, tab, openPokedex, focusStep } = ctx
+  const { ES, T, tmp, V, path, writeFileSync, freshPage, go, say, saveClip, shot, settle, tab, focusStep } = ctx
+  const openPokedex = (page) => openExample(ctx, page, 'pokemon')
   const L = (es, en) => (ES ? es : en)
 
   // Textos de la interfaz (src/i18n/locales/{en,es}/ui.ts).
   const U = {
     happy: L('Camino feliz', 'Happy path'),
+    whole: L('Recorrido completo', 'Whole workflow'),
     none: L('Ninguno', 'None'),
     resp: L('Respuesta', 'Response'),
     datos: L('Datos', 'Data'),
@@ -278,7 +281,7 @@ workflows:
     // Solo el camino feliz.
     await tab(page, 'cases').click()
     await page.getByRole('button', { name: U.none, exact: true }).first().click()
-    await page.locator('.case-row', { has: page.locator('strong', { hasText: U.happy }) }).first().locator('input[type="checkbox"]').first().check()
+    await page.locator('.case-row', { has: page.locator('strong', { hasText: U.whole }) }).first().locator('input[type="checkbox"]').first().check()
     await tab(page, 'design').click()
     await page.locator('.builder .step-node').first().waitFor()
     await runCanvas(page, 0)

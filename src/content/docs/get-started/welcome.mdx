@@ -31,7 +31,7 @@ Luvin removes those manual calls. You describe the chain once, as a **workflow**
 
 ## Example: the Pokémon card
 
-The bundled Pokédex workflow chains four calls to the public PokéAPI. Each arrow is data that Luvin wires for you:
+A Pokédex workflow chains four calls to the public PokéAPI. Each arrow is data that Luvin wires for you:
 
 ```text
 getPokemon ── id ─────────────▶ getSpecies
@@ -39,7 +39,7 @@ getPokemon ── id ─────────────▶ getSpecies
            ── firstAbility ───▶ getAbility
 ```
 
-You enter one value, `pokemon: pikachu`. Luvin runs the four steps, passes each result to the next and tells you whether the chain worked. Try it in the [quick start](/get-started/quick-start/).
+You enter one value, `pokemon: pikachu`. Luvin runs the four steps, passes each result to the next and tells you whether the chain worked.
 
 ## How it works
 
@@ -83,7 +83,7 @@ See every [known limitation](/reference/limitations/).
 ## Next
 
 <CardGrid>
-  <LinkCard title="Quick start" description="run the bundled example in a few minutes" href="/get-started/quick-start/" />
+  <LinkCard title="Quick start" description="your first run of a workflow, in a few minutes" href="/get-started/quick-start/" />
   <LinkCard title="What you can test" description="business scenarios and the example for each one" href="/get-started/use-cases/" />
   <LinkCard title="Glossary" description="the words Luvin uses, one per concept" href="/reference/glossary/" />
 </CardGrid>

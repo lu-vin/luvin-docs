@@ -9,16 +9,16 @@ import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components'
 
 Fields that accept variables help you write them. Type `{{` and Luvin suggests every name it knows. Once a name is in the field, its color tells you whether it will be replaced, and a card shows its value.
 
-## Example: the PayPal authorization
+## Example: the authorization of Log in
 
-Open the PayPal example, then a workflow, and its **Authorization** tab. The fields **Client ID** and **Client Secret** already hold `{{clientId}}` and `{{clientSecret}}`.
+The request Log in of the shop uses **Basic Auth**. In its **Authorization** tab, **Username** holds `{{clientId}}` and **Password** holds `{{clientSecret}}`. The environment `staging` is active.
 
 <Steps>
 
-1. Look at the two fields. Until you fill them in the environment, both names are amber: they exist in `Sandbox` but are empty.
+1. Look at the two fields. Until you fill them in the environment, both names are amber: they exist in `staging` but are empty.
 2. Point at `{{clientId}}`. A card opens with the name, **E Environment** at the top right (it lives in the environment), and an empty value field.
-3. Paste your client ID in the card's field. The name turns green, and the value is saved in `Sandbox`, as if you had typed it in the environment.
-4. Clear **Client ID** and type `{{cl`. The list shows `clientId` with its value, and `clientSecret` marked **secret**, with its value hidden as `••••••`.
+3. Paste your client ID in the card's field. The name turns green, and the value is saved in `staging`, as if you had typed it in the environment.
+4. Clear **Username** and type `{{cl`. The list shows `clientId` with its value, and `clientSecret` marked **secret**, with its value hidden as `••••••`.
 5. Press **Enter**. `{{clientId}}` is back in the field.
 
 </Steps>
@@ -43,7 +43,8 @@ Each row has a kind, the name, and a detail:
 |---|---|---|
 | **variable** | A variable of this request, of the active environment, of the collection or of the global environment, or a value saved by a request | Its value, cut at 40 characters, or *(empty)* |
 | **secret** | A secret of the active environment or of the global environment, or a saved value marked secret | `••••••`, or *(empty)* |
-| **base URL** | A base URL of the active environment, from a contract or your own | The address |
+| **API URL** | The API URL of a contract in the active environment | The address |
+| **.env** | A value of your `.env` files, inserted as `{{process.env.NAME}}` | Its value and the file it comes from |
 | **dynamic** | A Postman-compatible dynamic variable, such as `$randomEmail` | What it produces, and an example: *Email · e.g. Daniela.Rojas42@yahoo.com* |
 | **generator** | One of Luvin's own generators, such as `email` or `number:8` | What it produces |
 
@@ -60,7 +61,7 @@ Each `{{name}}` in a field gets a color:
 | Green | The variable exists and has a value. | Replaced by the value. |
 | Amber | The variable exists but is empty. | Replaced by nothing. |
 | Purple | A generator or a dynamic variable. | Replaced by a new value. |
-| Red, with a dashed border | No variable, base URL or generator has that name: not in the request, the active environment, the collection or the global environment. | Sent as written, `{{name}}` included. |
+| Red, with a dashed border | No variable, API URL or generator has that name: not in the request, the active environment, the collection or the global environment. | Sent as written, `{{name}}` included. |
 
 The color follows the active environment. A name that is green in `staging` can be red in `local` if `local` does not have it. Switch environments and the colors change at once.
 
@@ -76,7 +77,7 @@ At the top right, the card says where the variable lives, with a letter as in th
 
 | The name is | The card shows |
 |---|---|
-| A variable or a base URL | Its value, in a field you can edit. Below, a link to where it lives: **Open environment** or **Open the collection**. |
+| A variable or an API URL | Its value, in a field you can edit. Below, a link to where it lives: **Open environment** or **Open the collection**. |
 | A secret | The same, with the value hidden. |
 | A value saved from a response | Its value, which the card does not edit. If no response has filled it yet: *Filled when you send “Log in”.*, with **Open “Log in”**. |
 | A generator or a dynamic variable | *⚡ is generated when running*. |
@@ -98,7 +99,7 @@ The card of an unknown name has an empty value field:
 - **Elsewhere**, for example in a workflow, the field says **Value in “staging” (Enter to create it)**. Press **Enter** to create it in the active environment. A name that looks like a credential, such as `clientSecret`, is created as a secret.
 - **Add to** creates it, with the value you typed, in the level you choose: the collection environment, as a variable or a secret, the collection, or the global environment. If a variable with that name is already there, its value changes instead. In a workspace whose folder is the collection, which has no global environments, the global level is not offered.
 
-![The card of {{loginEmail}}, a name that does not exist yet, in the body of a request: the field Value (kept in this request) and Add to](/media/en/var-card-missing.webp)
+![The card of loginEmail, a name that does not exist yet, in the body of a request: the field Value (kept in this request) and Add to](/media/en/var-card-missing.webp)
 
 Where to put each value is in [Where a variable lives](/environments/variable-levels/).
 
@@ -111,8 +112,8 @@ Suggestions, colors and the card work in:
 - Every field of the **Authorization** tab, of a request, of the collection or of a workflow.
 - **Inputs** and the data of each case.
 - The value of a parameter of a step, in the **Design** tab.
-- The fields of **Try it out**.
-- The base URLs and credentials of the environment.
+- The fields of **Try**, in a contract.
+- The values of the **Variables** tab of the environment, and the **Value** of the contract cards in its **Authorization** tab.
 
 The YAML editor of an Arazzo file and the message of a gRPC request do not suggest or color names. A `{{name}}` you write in the YAML is still replaced when it goes out. The gRPC message is sent as written.
 

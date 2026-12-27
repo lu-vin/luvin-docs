@@ -1,15 +1,17 @@
 ---
 title: Crear y abrir un workspace
-description: Crea un workspace en una carpeta, abre uno existente, vuelve al último y renómbralo, cámbialo o ciérralo.
+description: Crea un workspace en una carpeta, abre uno existente, vuelve a cualquier workspace que abriste en este equipo y cámbialo, renómbralo o ciérralo.
 sidebar:
   order: 2
 ---
 
 import { Steps, Tabs, TabItem, Aside, Badge, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Cada sesión empieza en la pantalla de bienvenida: creas un workspace, abres uno o pruebas un ejemplo. Esta página trata del workspace en sí. Para agregarle colecciones, mira [Colecciones](/es/workspaces/collections/).
+Cada sesión empieza en la pantalla de bienvenida: vuelves a un workspace que ya tienes, creas uno, clonas el repositorio de tu equipo o abres una carpeta. Esta página trata del workspace en sí. Para agregarle colecciones, mira [Colecciones](/es/workspaces/collections/).
 
-![La pantalla de bienvenida con las opciones para probar el ejemplo, crear un workspace y hacer el tour guiado](/media/es/welcome.webp)
+![La pantalla de bienvenida la primera vez: Bienvenido a Luvin, la línea Todavía no tienes workspaces en este equipo y las tarjetas Crear un workspace (destacada), Clonar un repositorio y Abrir un workspace](/media/es/welcome.webp)
+
+Para clonar un repositorio, mira [Clonar un repositorio](/es/git/clone/). **Abrir archivos sin workspace**, abajo, abre archivos sueltos: mira [Sin workspace](/es/workspaces/without-workspace/).
 
 ## Dónde vive un workspace
 
@@ -45,7 +47,7 @@ collections: []
 
 <Steps>
 
-1. En la pantalla de bienvenida, haz clic en **Abrir un workspace**.
+1. En la pantalla de bienvenida, haz clic en **Abrir un workspace** (**Abrir otro workspace** cuando ya abriste uno en este equipo).
 2. Se abre un diálogo de carpetas. Elige la carpeta del workspace, la que tiene un `luvin.yaml`.
 
 </Steps>
@@ -68,30 +70,59 @@ Cuando Luvin pregunta, también puedes hacer clic en **Crear un workspace en «p
 
 El aviso se cierra con su botón **×**.
 
-## Abrir el último workspace
+## Volver a un workspace
 
-Luvin recuerda el último workspace que abriste. La pantalla de bienvenida lo muestra primero, como **Abrir «Pruebas de la tienda»**, con su ubicación debajo. Un clic lo abre.
+Luvin recuerda los workspaces que abres, creas, clonas o renombras en este equipo, hasta 20. La pantalla de bienvenida los muestra, así vuelves a cualquiera con un clic.
 
-<Aside type="note">
-Luvin recuerda solo el último. Para volver a uno más antiguo, usa **Abrir un workspace**.
-</Aside>
+![La pantalla de bienvenida con Abrir «Pruebas de la tienda» como último workspace, Otros workspaces en este equipo con Pagos QA, Demo antigua marcada No está en ~/Desktop/demo-antigua con Buscar… y Quitar de la lista, y Portal de partners, y las tarjetas Crear un workspace, Clonar un repositorio y Abrir otro workspace](/media/es/welcome-recent.webp)
+
+- **El último va primero**, como **Abrir «Pruebas de la tienda»**, con **Tu último workspace**, su carpeta y cuándo lo abriste. Tiene el foco: presiona Enter para abrirlo.
+- **Otros workspaces**, con **en este equipo** al lado, muestra los tres que abriste más recientemente después de ese. Cada fila tiene el nombre, la carpeta y cuándo lo abriste. Haz clic en una fila para abrir ese workspace.
+- **Ver los 4** (con el número) muestra la lista entera, con el cuadro **Buscar por nombre o carpeta**. La búsqueda no distingue tildes ni mayúsculas: `clinica` encuentra **Clínica veterinaria**. **Ver menos** vuelve a tres. Si nada coincide, dice *Ningún workspace coincide con «…»*.
+- Una carpeta dentro de tu carpeta personal empieza con `~`, como `~/Documents/Luvin/tienda`. Una carpeta larga se corta por la izquierda, así siempre ves su última parte. Pasa el mouse para leer la ruta completa.
+- En los últimos 7 días, el momento se lee como **hace 2 horas** o **ayer**. Antes, muestra el día, como **18 dic**, con el año solo si no es el de este año. Pasa el mouse para ver la fecha exacta.
+
+El **⋯** de una fila, o el clic derecho sobre ella, ofrece **Mostrar en Finder** (**Mostrar en el explorador** en Windows) y **Quitar de la lista**.
+
+La lista se queda en este equipo. Nunca va al workspace, a una colección, a git ni a nada que publiques. Un workspace que nunca abriste aquí no está en la lista: ábrelo una vez con **Abrir otro workspace**, o clónalo.
+
+### Un workspace que ya no está
+
+Si una carpeta se movió o se borró, su fila se pone ámbar y dice, por ejemplo, *No está en ~/Desktop/demo-antigua: ¿se movió o se borró?* Un clic no la abre. En cambio, tiene dos botones:
+
+| Botón | Qué hace |
+|---|---|
+| **Buscar…** | Abre el diálogo de carpetas. Si eliges el mismo workspace en su lugar nuevo, se abre y su fila pasa a la carpeta nueva. Si eliges otro workspace, se abre ese y la fila que no está se queda en la lista. |
+| **Quitar de la lista** | Saca la fila de la lista. Luvin deja de leer esa carpeta. No se borra nada del disco. |
+
+Si el que no está es el último, la tarjeta destacada de arriba dice lo mismo y tiene los mismos dos botones. La lista se muestra enseguida y Luvin revisa las carpetas mientras la miras: si haces clic en una fila antes de eso y su carpeta ya no está, la fila se marca y la pantalla de bienvenida dice *No se encontró el workspace en …: ¿se movió o se borró? Usa «Buscar…» en su fila para elegir su carpeta nueva.*
+
+### La primera vez
+
+Sin workspaces en este equipo, no hay lista. La pantalla de bienvenida dice *Todavía no tienes workspaces en este equipo. Crea uno, clona el de tu equipo o abre una carpeta que ya tengas.* **Crear un workspace** va destacado y tiene el foco, así Enter lo empieza. La tercera tarjeta dice **Abrir un workspace**; cuando la lista ya tiene un workspace, dice **Abrir otro workspace**.
 
 ## Cambiar, renombrar y cerrar
 
-El nombre del workspace está arriba a la izquierda de la ventana. Haz clic en él para abrir el menú **Opciones del workspace**. Debajo del nombre ves dónde está.
+El nombre del workspace está arriba a la izquierda de la ventana. Haz clic en él para abrir el menú **Opciones del workspace**. Arriba del menú ves el nombre y dónde está, empezando con `~` cuando está dentro de tu carpeta personal.
+
+![El menú Opciones del workspace de Pruebas de la tienda: Renombrar workspace, Mostrar en Finder, Cambiar a con Pagos QA, Demo antigua y Portal de partners, Ver todos los workspaces (5)…, Cerrar y cambiar de workspace y Eliminar workspace…](/media/es/workspace-switch-menu.webp)
 
 | Opción del menú | Qué hace |
 |---|---|
 | **Renombrar workspace** | El nombre se vuelve un cuadro de texto. Escribe el nuevo nombre y presiona Enter. Escape cancela. La carpeta del disco también cambia de nombre. Mira [Renombrar un workspace](#renombrar-un-workspace). |
 | **Mostrar en Finder** (**Mostrar en el explorador** en Windows) | Abre la carpeta en tu explorador de archivos. |
+| **Cambiar a** | Los tres workspaces que abriste más recientemente, sin el abierto, cada uno con su carpeta y cuándo lo abriste. Al elegir uno, Luvin guarda, cierra este workspace y abre ese, sin pasar por la pantalla de bienvenida. Una carpeta que no está muestra *No está en …* en ámbar y no se puede elegir: búscala o quítala en la pantalla de bienvenida. Sin otro workspace en este equipo, esta sección no aparece. |
+| **Ver todos los workspaces (5)…** | El número cuenta todos los workspaces de la lista, también el abierto. Cierra el workspace y abre la pantalla de bienvenida con la lista entera y su buscador. |
 | **Cerrar y cambiar de workspace** | Guarda, cierra el workspace y vuelve a la pantalla de bienvenida. Ahí abres o creas otro. |
 | **Eliminar workspace…** | Elimina todo el workspace. Pide confirmación. |
+
+Para ir a otro workspace:
 
 <Steps>
 
 1. Haz clic en el nombre del workspace, arriba a la izquierda.
-2. Elige **Cerrar y cambiar de workspace**. Todo ya está guardado en sus archivos.
-3. En la pantalla de bienvenida, abre o crea el otro workspace.
+2. En **Cambiar a**, haz clic en el workspace. Todo ya está guardado en sus archivos.
+3. Si no está entre los tres, elige **Ver todos los workspaces (5)…** y elígelo en la pantalla de bienvenida, o usa ahí **Abrir otro workspace**.
 
 </Steps>
 
@@ -105,11 +136,10 @@ Al renombrar un workspace cambia su nombre en `luvin.yaml` y también el de su c
 - Los secretos y el historial que guarda este equipo se mueven con él, y la colección abierta se vuelve a abrir desde la carpeta nueva.
 - Si junto al workspace ya hay una carpeta con ese nombre, no cambia nada: el estado de guardado de arriba dice **Error al guardar**, y al pasar el mouse sobre él ves *No se pudo renombrar el workspace:* con el motivo. Luvin nunca escribe encima de otra carpeta.
 - Un workspace cuya carpeta todavía tiene el nombre viejo, porque se renombró con una versión anterior, se arregla confirmando el mismo nombre otra vez: abre **Renombrar workspace** y presiona Enter.
-- Los workspaces que vienen con la app, como los ejemplos y el del tour, conservan su carpeta.
 
 ### Qué hace Eliminar workspace
 
-La carpeta va a la Papelera (**Mover a la Papelera**) con todas sus colecciones. Puedes recuperarla desde ahí. Se borran sus secretos de este equipo.
+La carpeta va a la Papelera (**Mover a la Papelera**) con todas sus colecciones. Puedes recuperarla desde ahí. Se borran sus secretos de este equipo, y sale de la lista de workspaces de la pantalla de bienvenida.
 
 ## Relacionado
 

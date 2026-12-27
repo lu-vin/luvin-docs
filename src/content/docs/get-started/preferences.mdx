@@ -29,11 +29,11 @@ Luvin remembers every setting on this computer. It does not save them in your wo
 | Section | What it holds |
 |---|---|
 | **General** | **Requests**, **Application**, **Workspaces** and **History** (see below). |
-| **Theme** | **System**, **Light** or **Dark**. **System** follows the macOS or Windows appearance and switches on its own. |
-| **Shortcuts** | The keyboard shortcuts, in groups: **General**, **Tabs** and **Workflow canvas**. The full list is in [Keyboard shortcuts](/reference/shortcuts/). |
+| **Appearance** | The theme: **System**, **Light** or **Dark**. **System** follows the macOS or Windows appearance and switches on its own. |
+| **Shortcuts** | The keyboard shortcuts, in groups: **General**, **Tabs**, **Workflow canvas**, **Tree** and **Git**. The full list is in [Keyboard shortcuts](/reference/shortcuts/). |
 | **Certificates** | CA certificates and client certificates. |
 | **Proxy** | System proxy, environment variables and a custom proxy. |
-| **About** | The version of Luvin, **Privacy** and the **Guided tour**, with **Start the tour**. |
+| **About** | The version of Luvin and **Privacy**. |
 
 ## General
 
@@ -83,17 +83,17 @@ The sun or moon icon next to the gear, in the status bar, changes the theme in o
 
 ## About
 
-**Privacy** says where your data lives: *Everything runs on your computer. Requests go out from the app, never through a server of ours. Your session is saved without credentials.* With a workspace open: *Every change is saved in the workspace files automatically. Secrets and credentials are encrypted on this computer, never in the files.* See [The guided tour](/get-started/guided-tour/) for **Start the tour**.
+**Privacy** says where your data lives: *Everything runs on your computer. Requests go out from the app, never through a server of ours. Your session is saved without credentials.* With a workspace open: *Every change is saved in the workspace files automatically. Secrets and credentials are encrypted on this computer, never in the files.*
 
-## Example: a product manager opens Pokemon card
+## Example: a product manager opens a workflow
 
-Open the Pokédex example with each interface and compare the same workflow.
+Open the same workflow with each interface and compare. Here its steps are `listProducts` and `getProduct`.
 
 <Tabs>
   <TabItem label="Full (development)">
 
   - The workflow opens on **Design**. **Overview** is the last tab.
-  - Steps are called `getPokemon`, `getSpecies`, and each one shows its method, for example `GET`.
+  - Steps are called `listProducts`, `getProduct`, and each one shows its method, for example `GET`.
   - A step panel lists `onSuccess`, `onFailure` and `Outputs`.
   - **Dev Tools** is in the status bar.
 
@@ -101,7 +101,7 @@ Open the Pokédex example with each interface and compare the same workflow.
   <TabItem label="Simple (product)">
 
   - The workflow opens on **Overview**, now the first tab. **Design** comes next.
-  - Steps are called **Get pokemon**, **Get species**, with no method.
+  - Steps are called **List products**, **Get product**, with no method.
   - A step panel says **If it goes well**, **If it goes wrong** and **Data obtained**.
   - The criterion `$statusCode == 200` reads **The API responds 200 (OK)**.
   - **Dev Tools** is gone.
@@ -118,12 +118,11 @@ It changes how things are shown. It does not change what Luvin does: the same ca
 | Status bar | The **Dev Tools** button disappears, and the panel stays hidden even if it was open. See [Dev Tools](/dev-tools/overview/). |
 | Terminal | **Open in Terminal** is off, with the hint **not in simple mode**. |
 | Tabs of a workflow | **Overview** goes first. The workflow opens on it. |
-| Sidebar and tabs | Steps use a readable name (`getPokemon` becomes **Get pokemon**) and have no method badge. |
+| Sidebar and tabs | Steps use a readable name (`getProduct` becomes **Get product**) and have no method badge. |
 | The canvas (**Design**) | Step cards show readable names, the description of the step and the criteria in words. |
 | The step tab | No technical line (operationId, timeout, dependsOn). Values show in words, and the expression appears when you point at them. The titles are **If it goes well**, **If it goes wrong** and **Data obtained**. |
 | Results | Step names are readable and the request line is hidden. Criteria are in words, and a passed one shows **—** instead of detail. The outputs tab is **Data obtained**. |
 | Dialog to choose from a list | Step names are readable. See [Lists](/test/lists/). |
-| Guided tour | Skips the **Dev Tools** stop. |
 
 <Aside type="note">
 The YAML, the inputs, the cases, the environments and the contracts are the same in both interfaces. Switch to **Full (development)** whenever you need the technical detail.

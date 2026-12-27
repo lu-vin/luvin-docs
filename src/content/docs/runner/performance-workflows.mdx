@@ -16,7 +16,7 @@ A performance test of workflows repeats whole chains of calls under load, not si
 <Steps>
 1. Open the **⋯** menu of `shop.arazzo.yaml` and choose **Run workflows (runner)**.
 2. Under **Run type**, choose **Performance**. Under **Against**, **Real API** is chosen and **Simulated** cannot be pressed.
-3. The row of **Place order** says **Load: Happy path**. Click it: the happy path has the tag **Repeated in the load test**.
+3. The row of **Place order** says **Load: Whole workflow**. Click it: **Whole workflow**, the case of the happy path, has the tag **Repeated in the load test**.
 4. Set 10 **Virtual users** for 30 **sec**. The sentence says *10 virtual users for 30 s, each executing the happy path of the selected workflows.*
 5. Read the box above the button: **Place order** creates orders, so it adds *1 of the selection creates, changes or deletes data: it will be repeated many times.* Tick it.
 6. Press **Start performance test**.
@@ -31,7 +31,7 @@ The table shows `Place order · getProduct`, `Place order · createOrder` and `P
 | Part | With **Performance** |
 |---|---|
 | **Against** | Always **Real API**. **Simulated** cannot be chosen. Its tooltip, and the hint under it, say *Performance measures the real API of the "…" environment: there is nothing to measure in simulation. To test without the API, point the environment at a mock server.* |
-| The row of each workflow | Says which case is repeated, for example **Load: Happy path**, instead of how many cases run. |
+| The row of each workflow | Says which case is repeated, for example **Load: Whole workflow**, instead of how many cases run. |
 | The cases of a workflow | Show where they would go against the real API. The repeated one has the tag **Repeated in the load test**. |
 | **Iterations** and **Settings** | Not shown. |
 | **Lists in the responses** | Shown, with its own hint: *Nobody chooses in a load test: every user, on every iteration, goes on with this item of the list the step returns. To change it, run the workflow and save a rule from the pause.* See [Lists in the Runner](/runner/workflows-lists/#the-lists-in-the-responses-section). |
@@ -43,13 +43,13 @@ When you open the cases of a workflow, a hint says: *The performance test repeat
 
 Each workflow repeats one case. Luvin takes the ticked cases that can run against the real API and are not simulated, and chooses:
 
-1. The **Happy path**, if it is one of them.
+1. **Whole workflow**, the case of the happy path, if it is one of them.
 2. If not, the first of them, in the order they have in the list under the workflow.
 
 | Ticked cases of **Place order** | Repeated case | The row says |
 |---|---|---|
-| All | **Happy path** | **Load: Happy path** |
-| All except the happy path | The first data validation case, for example **Without the required input "quantity"** | **Load: Without the required input "quantity"** |
+| All | **Whole workflow** | **Load: Whole workflow** |
+| All except the happy path | The first data validation case, for example **Without «quantity»** | **Load: Without «quantity»** |
 | Only the two response cases | None | **no checked case against the real API** |
 
 A workflow with no case to repeat turns grey and is left out of the test. To change the repeated case, tick or untick cases in the list or in the **Cases** tab.
@@ -95,7 +95,7 @@ Each workflow also has a row for the whole run: `Place order · whole workflow`.
 
 | What you see | Why | What to do |
 |---|---|---|
-| The row says **no checked case against the real API**. | Only simulated cases are ticked, or none. | Tick the **Happy path**, or another case that goes to the real API. |
+| The row says **no checked case against the real API**. | Only simulated cases are ticked, or none. | Tick **Whole workflow**, or another case that goes to the real API. |
 | **Start performance test** stays off. | No workflow has a case to repeat, or the confirmation is missing. | See [Confirm before sending load](/runner/safety/#when-the-start-button-stays-off). |
 | An error at the top, after the name of a workflow. | Its OAuth 2.0 sign-in failed. | Fix the sign-in and start again. See [OAuth 2.0](/authorization/oauth2/). |
 | Every step fails with `401`. | Credentials are missing in the environment. | Press **Fill in** in the notice and complete them. |

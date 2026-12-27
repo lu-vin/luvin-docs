@@ -15,7 +15,7 @@ Cuando ejecutas desde la pestaña **Diseño**, el lienzo muestra lo que pasó. L
 1. Abre **Pokemon card**. Se abre en la pestaña **Diseño**.
 2. En la barra de ejecución, elige **Simulación** y pulsa **Ejecutar 2 casos**.
 3. El lienzo pasa de **Diseño** a **Ejecución**, arriba a la izquierda. Mientras un paso corre, su tarjeta dice **↻ ejecutando…**.
-4. Al terminar, la barra de abajo dice **✓ 2 de 2 casos pasaron**, con un chip por caso: **Camino feliz ✓** y **getPokemon responde 404 → pokemonNotFound ✓**.
+4. Al terminar, la barra de abajo dice **✓ 2 de 2 casos pasaron**, con un chip por caso: **Recorrido completo ✓** y **Responde 404 ✓**.
 5. Haz clic en el chip del caso 404. La tarjeta de `getPokemon` dice **✕ 404 → termina**, su ruta del 404 dice **tomada** y los demás pasos dicen **no se ejecutó**. El panel del paso se abre en ese paso, en la pestaña **Respuesta**.
 </Steps>
 
@@ -57,6 +57,23 @@ Las filas de la tarjeta también cambian:
 - Cada chip de dato muestra el valor que recibió el paso, por ejemplo `← id = 25`. Pasa el puntero sobre un chip para ver de dónde sale el valor y su último valor.
 - Un valor que cambiaste en una pausa lleva **✎**.
 
+### El color de una tarjeta
+
+Cada tarjeta que se ejecutó tiene un solo color, el de su resultado:
+
+| Color | Cuándo |
+|---|---|
+| Verde | El paso pasó. |
+| Ámbar | El paso falló, pero una ruta lo manejó y el workflow siguió a otro paso u otro workflow. |
+| Rojo | El paso falló, también cuando una ruta terminó el workflow ahí. |
+
+Ese color va en tres lugares: un borde parejo en los cuatro lados, un tinte suave en la cabecera de la tarjeta (método, ruta y título) y el chip del resultado, que es sólido, por ejemplo **✓ 200 · simulado** o **✕ 404 → termina**.
+
+- Las secciones de las rutas no se pintan. Sus títulos mantienen su color: **Si pasa y se cumple** en verde y **Si falla** en rojo.
+- La ruta que tomó el caso ocupa su fila entera con un fondo suave del color del resultado, y dice **tomada** en ese color.
+- Una ruta que probaste dice **✓ probada** en gris, con un check verde. Mira [Probar rutas y cobertura](/es/test/probe-routes/).
+- El paso que se está ejecutando es violeta y late. Un paso en pausa tiene un borde punteado ámbar. Un paso que no se ejecutó tiene un borde punteado y se ve atenuado.
+
 ## La barra de resultado
 
 La barra flota abajo del lienzo. De izquierda a derecha:
@@ -65,7 +82,7 @@ La barra flota abajo del lienzo. De izquierda a derecha:
 
 | Elemento | Qué hace |
 |---|---|
-| **✓ 2 de 2 casos pasaron** o **✕ 1 de 3 caso falló** | Cómo terminó la ejecución. Mientras corre: **Ejecutando «Camino feliz»…**. En pausa: **⏸ En pausa antes del paso 2** y **▷ Continuar**. |
+| **✓ 2 de 2 casos pasaron** o **✕ 1 de 3 caso falló** | Cómo terminó la ejecución. Mientras corre: **Ejecutando «Recorrido completo»…**. En pausa: **⏸ En pausa antes del paso 2** y **▷ Continuar**. |
 | Un chip por caso | Su nombre y una marca: ✓ pasó, ✕ falló, ! advertencia o no concluyente, … sin terminar. Haz clic en un chip para ver el recorrido de ese caso en el lienzo. Pasa el puntero encima para leer por qué no pasó. |
 | **⇄ Comparar** | Marca lo que cambió respecto de la ejecución anterior de ese caso. Mira más abajo. |
 | **↻ Repetir** | Vuelve a ejecutar los casos seleccionados, igual que **Ejecutar**. |
@@ -89,7 +106,7 @@ Mientras la ejecución avanza, el lienzo sigue al caso que está corriendo. Al t
 
 ## La pestaña Respuesta de un paso
 
-Elige un paso y abre **Respuesta** en su panel. Dice qué respondió el paso en el caso elegido: **Caso «Camino feliz»**, el status, el tiempo (o **simulado**) y la cantidad de intentos.
+Elige un paso y abre **Respuesta** en su panel. Dice qué respondió el paso en el caso elegido: **Caso «Recorrido completo»**, el status, el tiempo (o **simulado**) y la cantidad de intentos.
 
 ![La pestaña Respuesta de getPokemon después de responder 404 a missingno: Por qué falló, con $statusCode == 200 que fue 404, Lo que recibió y el Cuerpo con Copiar como cURL](/media/es/test-canvas-failed-response.webp)
 
@@ -102,7 +119,7 @@ Cuando el paso falló, agrega:
 | **Cuerpo** | El cuerpo de la respuesta, con **Copiar como cURL**. |
 | **Qué hacer** | **▷ Ejecutar desde este paso**, para repetir desde ahí. **Reintentar más (×5, cada 5 s)** cuando se tomó una ruta de reintento: cambia esa ruta en el Arazzo para que reintente cada 5 s, hasta 5 veces. **＋ Ruta si responde 404…** cuando ninguna ruta maneja ese status: abre el editor de rutas para ese status. |
 
-Cuando una ruta manejó el fallo, la pestaña dice **Lo manejó la ruta «…». No cuenta como fallo.**
+Cuando una ruta manejó el fallo y el workflow siguió, la pestaña dice **Lo manejó la ruta «…». No cuenta como fallo.** Cuando una ruta terminó el workflow ahí, dice **La ruta «…» terminó el workflow aquí (Fin). Cuenta como fallido.**
 
 **Ver la petición y la respuesta completas**, plegado al final, abre la misma tarjeta del paso que en los resultados completos: criterios, request, respuesta, contrato y outputs. Mira [Lee el resultado de un paso](/es/test/step-results/).
 

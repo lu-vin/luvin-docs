@@ -1,0 +1,335 @@
+openapi: 3.0.3
+info:
+  title: PayPal Orders API (sandbox)
+  version: '2'
+  description: >-
+    Recorte del Orders API v2 y del Payments API v2 de PayPal (https://developer.paypal.com/docs/api/orders/v2/):
+    crear un pedido, consultarlo, actualizarlo, capturar el pago y reembolsarlo. Apunta al sandbox.
+    Para probar contra PayPal de verdad hacen falta el client id
+    y el secret de una app del sandbox (https://developer.paypal.com/dashboard/, gratis).
+servers:
+  - url: https://api-m.sandbox.paypal.com
+    description: Sandbox
+tags:
+  - name: orders
+  - name: payments
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      description: Token de acceso (client credentials). Luvin lo pide y lo renueva solo.
+      flows:
+        clientCredentials:
+          tokenUrl: https://api-m.sandbox.paypal.com/v1/oauth2/token
+          scopes: {}
+  parameters:
+    orderId:
+      name: id
+      in: path
+      required: true
+      description: Id del pedido (lo devuelve crear pedido).
+      schema: { type: string, example: 5O190127TN364715T }
+    requestId:
+      name: PayPal-Request-Id
+      in: header
+      required: false
+      description: 'Id de idempotencia: repetir la llamada con el mismo id no crea otro pedido.'
+      schema: { type: string, example: '{{$randomUUID}}' }
+    prefer:
+      name: Prefer
+      in: header
+      required: false
+      description: Con `return=representation` la respuesta trae el pedido completo.
+      schema: { type: string, enum: [return=minimal, return=representation], default: return=representation }
+  schemas:
+    Money:
+      type: object
+      required: [currency_code, value]
+      properties:
+        currency_code: { type: string, example: USD, description: Código ISO 4217. }
+        value: { type: string, example: '25.00', description: 'Monto con punto decimal, como texto.' }
+    PurchaseUnitRequest:
+      type: object
+      required: [amount]
+      properties:
+        reference_id: { type: string, example: default }
+        description: { type: string, example: Suscripción mensual }
+        custom_id: { type: string }
+        amount: { $ref: '#/components/schemas/Money' }
+    OrderRequest:
+      type: object
+      required: [intent, purchase_units]
+      properties:
+        intent:
+          type: string
+          enum: [CAPTURE, AUTHORIZE]
+          example: CAPTURE
+          description: CAPTURE cobra al capturar; AUTHORIZE solo reserva el monto.
+        purchase_units:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/PurchaseUnitRequest' }
+    LinkDescription:
+      type: object
+      properties:
+        href: { type: string, example: https://www.sandbox.paypal.com/checkoutnow?token=5O190127TN364715T }
+        rel: { type: string, enum: [self, approve, update, capture, authorize, up] }
+        method: { type: string, enum: [GET, POST, PATCH, DELETE] }
+    Payer:
+      type: object
+      properties:
+        email_address: { type: string, format: email, example: buyer@example.com }
+        payer_id: { type: string, example: QYR5Z8XDVJNXQ }
+        name:
+          type: object
+          properties:
+            given_name: { type: string, example: John }
+            surname: { type: string, example: Doe }
+    Capture:
+      type: object
+      properties:
+        id: { type: string, example: 3C679366HH908993F }
+        status: { type: string, enum: [COMPLETED, DECLINED, PARTIALLY_REFUNDED, PENDING, REFUNDED, FAILED], example: COMPLETED }
+        amount: { $ref: '#/components/schemas/Money' }
+        final_capture: { type: boolean, example: true }
+        create_time: { type: string, format: date-time }
+    PurchaseUnit:
+      type: object
+      properties:
+        reference_id: { type: string, example: default }
+        description: { type: string }
+        amount: { $ref: '#/components/schemas/Money' }
+        payments:
+          type: object
+          properties:
+            captures:
+              type: array
+              items: { $ref: '#/components/schemas/Capture' }
+    Order:
+      type: object
+      required: [id, status]
+      properties:
+        id: { type: string, example: 5O190127TN364715T }
+        status:
+          type: string
+          enum: [CREATED, SAVED, APPROVED, VOIDED, COMPLETED, PAYER_ACTION_REQUIRED]
+          example: CREATED
+          description: CREATED al crear; APPROVED cuando el comprador aprueba; COMPLETED al capturar.
+        intent: { type: string, enum: [CAPTURE, AUTHORIZE], example: CAPTURE }
+        payer: { $ref: '#/components/schemas/Payer' }
+        purchase_units:
+          type: array
+          items: { $ref: '#/components/schemas/PurchaseUnit' }
+        create_time: { type: string, format: date-time, example: '2026-11-15T19:00:00Z' }
+        update_time: { type: string, format: date-time }
+        links:
+          type: array
+          items: { $ref: '#/components/schemas/LinkDescription' }
+    Refund:
+      type: object
+      properties:
+        id: { type: string, example: 1JU08902781691411 }
+        status: { type: string, enum: [CANCELLED, PENDING, COMPLETED], example: COMPLETED }
+        amount: { $ref: '#/components/schemas/Money' }
+    Patch:
+      type: object
+      required: [op, path]
+      properties:
+        op: { type: string, enum: [add, remove, replace, move, copy, test], example: replace }
+        path: { type: string, example: /purchase_units/@reference_id=='default'/amount }
+        value: {}
+    Error:
+      type: object
+      properties:
+        name: { type: string, example: UNPROCESSABLE_ENTITY }
+        message: { type: string, example: "The requested action could not be performed, semantically incorrect, or failed business validation." }
+        debug_id: { type: string, example: b6b9a374802ea }
+        details:
+          type: array
+          items:
+            type: object
+            properties:
+              issue: { type: string, example: ORDER_NOT_APPROVED }
+              description: { type: string, example: Payer has not yet approved the Order for payment. }
+  responses:
+    Unauthorized:
+      description: Token ausente, vencido o inválido.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { name: UNAUTHORIZED, message: Authorization failed due to insufficient permissions., debug_id: 9d7d4b1e2c3a1 }
+    NotFound:
+      description: El pedido no existe.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { name: RESOURCE_NOT_FOUND, message: The specified resource does not exist., debug_id: 1f2e3d4c5b6a7, details: [{ issue: INVALID_RESOURCE_ID, description: Specified resource ID does not exist. }] }
+security:
+  - oauth2: []
+paths:
+  /v2/checkout/orders:
+    post:
+      tags: [orders]
+      operationId: createOrder
+      summary: Crea un pedido
+      description: Crea un pedido con el monto a cobrar. El comprador tiene que aprobarlo en el enlace `approve` antes de capturarlo.
+      parameters:
+        - $ref: '#/components/parameters/requestId'
+        - $ref: '#/components/parameters/prefer'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OrderRequest' }
+      responses:
+        '201':
+          description: Pedido creado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+              example:
+                id: 5O190127TN364715T
+                status: CREATED
+                intent: CAPTURE
+                purchase_units:
+                  - reference_id: default
+                    amount: { currency_code: USD, value: '25.00' }
+                create_time: '2026-11-15T19:00:00Z'
+                links:
+                  - { href: https://api-m.sandbox.paypal.com/v2/checkout/orders/5O190127TN364715T, rel: self, method: GET }
+                  - { href: https://www.sandbox.paypal.com/checkoutnow?token=5O190127TN364715T, rel: approve, method: GET }
+                  - { href: https://api-m.sandbox.paypal.com/v2/checkout/orders/5O190127TN364715T, rel: update, method: PATCH }
+                  - { href: https://api-m.sandbox.paypal.com/v2/checkout/orders/5O190127TN364715T/capture, rel: capture, method: POST }
+        '400':
+          description: Petición inválida (por ejemplo, un monto mal formado).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { name: INVALID_REQUEST, message: Request is not well-formed, syntactically incorrect, or violates schema., debug_id: 2a1b3c4d5e6f7, details: [{ issue: INVALID_PARAMETER_SYNTAX, description: The value of a field does not conform to the expected format. }] }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422':
+          description: La petición es correcta pero PayPal no la acepta (moneda no admitida, monto fuera de rango…).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { name: UNPROCESSABLE_ENTITY, message: The requested action could not be performed, semantically incorrect, or failed business validation., debug_id: 3b2c1d0e9f8a7, details: [{ issue: CURRENCY_NOT_SUPPORTED, description: Currency code not supported for direct REST API integrations. }] }
+  /v2/checkout/orders/{id}:
+    parameters:
+      - $ref: '#/components/parameters/orderId'
+    get:
+      tags: [orders]
+      operationId: showOrderDetails
+      summary: Consulta un pedido
+      description: Devuelve el pedido con su estado actual (CREATED, APPROVED, COMPLETED…).
+      responses:
+        '200':
+          description: El pedido.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+              example:
+                id: 5O190127TN364715T
+                status: APPROVED
+                intent: CAPTURE
+                payer: { email_address: buyer@example.com, payer_id: QYR5Z8XDVJNXQ, name: { given_name: John, surname: Doe } }
+                purchase_units:
+                  - reference_id: default
+                    amount: { currency_code: USD, value: '25.00' }
+                create_time: '2026-11-15T19:00:00Z'
+                links:
+                  - { href: https://api-m.sandbox.paypal.com/v2/checkout/orders/5O190127TN364715T, rel: self, method: GET }
+                  - { href: https://api-m.sandbox.paypal.com/v2/checkout/orders/5O190127TN364715T/capture, rel: capture, method: POST }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [orders]
+      operationId: updateOrder
+      summary: Actualiza un pedido
+      description: Cambia el monto o la descripción antes de que el comprador apruebe (JSON Patch).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items: { $ref: '#/components/schemas/Patch' }
+      responses:
+        '204': { description: Pedido actualizado. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422':
+          description: El pedido ya no se puede modificar (por ejemplo, ya fue aprobado o capturado).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /v2/checkout/orders/{id}/capture:
+    parameters:
+      - $ref: '#/components/parameters/orderId'
+    post:
+      tags: [orders]
+      operationId: captureOrder
+      summary: Captura el pago de un pedido
+      description: Cobra un pedido que el comprador ya aprobó. Si no lo aprobó, PayPal responde 422 con ORDER_NOT_APPROVED.
+      parameters:
+        - $ref: '#/components/parameters/requestId'
+        - $ref: '#/components/parameters/prefer'
+      responses:
+        '201':
+          description: Pago capturado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+              example:
+                id: 5O190127TN364715T
+                status: COMPLETED
+                intent: CAPTURE
+                payer: { email_address: buyer@example.com, payer_id: QYR5Z8XDVJNXQ }
+                purchase_units:
+                  - reference_id: default
+                    amount: { currency_code: USD, value: '25.00' }
+                    payments:
+                      captures:
+                        - { id: 3C679366HH908993F, status: COMPLETED, amount: { currency_code: USD, value: '25.00' }, final_capture: true, create_time: '2026-11-15T19:05:00Z' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422':
+          description: El pedido no está aprobado por el comprador (ORDER_NOT_APPROVED) o ya fue capturado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { name: UNPROCESSABLE_ENTITY, message: The requested action could not be performed, semantically incorrect, or failed business validation., debug_id: b6b9a374802ea, details: [{ issue: ORDER_NOT_APPROVED, description: Payer has not yet approved the Order for payment. }] }
+  /v2/payments/captures/{capture_id}/refund:
+    post:
+      tags: [payments]
+      operationId: refundCapturedPayment
+      summary: Reembolsa un pago capturado
+      description: Devuelve todo o parte de un pago ya capturado.
+      parameters:
+        - name: capture_id
+          in: path
+          required: true
+          schema: { type: string, example: 3C679366HH908993F }
+        - $ref: '#/components/parameters/requestId'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amount: { $ref: '#/components/schemas/Money' }
+                note_to_payer: { type: string, example: Reembolso por cancelación }
+      responses:
+        '201':
+          description: Reembolso creado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Refund' }
+              example: { id: 1JU08902781691411, status: COMPLETED, amount: { currency_code: USD, value: '25.00' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422':
+          description: No se puede reembolsar (ya reembolsado, monto mayor al capturado…).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }

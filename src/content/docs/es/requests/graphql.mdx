@@ -78,7 +78,7 @@ Y sus variables:
 }
 ```
 
-La pantalla del request tiene cuatro pestañas:
+La pantalla del request tiene estas pestañas:
 
 | Pestaña | Qué contiene |
 |---|---|
@@ -86,6 +86,8 @@ La pantalla del request tiene cuatro pestañas:
 | **Variables** | Un objeto JSON con las variables de la consulta. Un request nuevo empieza con `{}`. |
 | **Headers** | La misma tabla que en un request HTTP, con los headers automáticos. |
 | **Autorización** | Las mismas opciones que en un request HTTP. Un request GraphQL nuevo hereda la autorización de la colección. |
+| **Guardar de la respuesta**, **Comprobaciones** y **Scripts** | Lo mismo que en un request HTTP. Mira [Variables y comprobaciones](/es/requests/variables-and-checks/) y [Scripts](/es/requests/scripts/). |
+| **Docs** | Para qué sirve el request. Un request GraphQL no genera contrato. Mira [Documentar un request](/es/requests/contract/#requests-graphql-grpc-y-websocket). |
 
 No hay pestaña **Params** ni pestaña **Body**: el body se arma a partir de la consulta y las variables.
 

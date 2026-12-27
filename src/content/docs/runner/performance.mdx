@@ -10,7 +10,7 @@ import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components'
 A performance test shows how an API behaves when many people use it at once. Virtual users repeat your requests, or your workflows, at the same time for as long as you set. Each request is measured: how many per second, how long they take and how many fail.
 
 <Aside type="caution" title="Only against your own APIs">
-A performance test sends a lot of requests. Run it against an environment of your own, or against a mock server, never against a public API or an API you do not own. The Pokédex example uses a public API: do not use it for performance tests.
+A performance test sends a lot of requests. Run it against an environment of your own, or against a mock server, never against a public API or an API you do not own. The Pokédex workflows of these docs use a public API: do not use them for performance tests.
 </Aside>
 
 The load comes from your computer. The setup says so: *The load comes from this computer: it is meant for tens or about a hundred users.*
@@ -45,6 +45,7 @@ A virtual user is a loop that runs on your computer. Each one repeats an iterati
 
 - After each iteration, the user waits for **Pause between iterations (ms)**, then starts the next one.
 - In a test of requests, each user has its own variables and cookies. They start from the variables of the environment and the cookies of the collection. What a user saves is used by its next requests, and is never kept for the collection.
+- In a test of workflows, each user starts with a copy of the cookies of the collection too. What its steps receive is used by its next steps, and is not kept for the collection.
 - With a data file, the rows are spread across the users. See [Data files](/runner/data-files/#in-a-performance-test).
 - How many users are active at each moment depends on the load profile. See [Load profiles](/runner/load-profiles/).
 

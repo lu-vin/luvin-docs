@@ -59,7 +59,7 @@ In the collection, **No Auth** reads *Requests that inherit from the collection 
 Choose **Inherit from collection** to go back.
 
 <Aside type="note">
-In a workflow, **Inherit from collection** is also an option for each API, and it means the same: use the collection's authorization. If the collection has none, the calls go without authorization. See [Authorization of a workflow](/authorization/workflow/).
+In a workflow, a step whose request is on **Inherit from collection** uses the collection's authorization too, unless the workflow chooses one for its API. A step whose request is on **No Auth** goes without authorization. **Inherit from collection** is also an option on each API card of the workflow, and it means the same. See [Authorization of a workflow](/authorization/workflow/).
 </Aside>
 
 ## Related

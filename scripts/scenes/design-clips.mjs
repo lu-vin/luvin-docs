@@ -2,9 +2,11 @@
 // Cada uno empieza a contar después de preparar (abrir el ejemplo o crear el workspace).
 // clip-design-workflow reemplaza al de capture.mjs (mismo nombre): el lienzo cambió y ese ya no corre.
 import { helpers } from './design.mjs'
+import { openExample } from './open-example.mjs'
 
 export default (ctx) => {
-  const { ES, V, freshPage, settle, tab, go, say, saveClip, moveTo, openPokedex } = ctx
+  const { ES, V, freshPage, settle, tab, go, say, saveClip, moveTo } = ctx
+  const openPokedex = (page) => openExample(ctx, page, 'pokemon')
   const h = helpers(ctx)
   const { L, closeNotice, openStore, design, node, start, end, side, panelTab, bring, deselect, panelScroll, zoom, pick, yamlLine, failRow, routeDialog, undoBtn } = h
 

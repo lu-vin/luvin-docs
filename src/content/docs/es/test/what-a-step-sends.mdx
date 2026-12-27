@@ -1,0 +1,77 @@
+---
+title: Lo que envía un paso
+description: Cada paso de un workflow envía su llamada igual que un request, con los headers que agrega Luvin, las cookies de la colección y cualquier tipo de autorización.
+sidebar:
+  order: 6
+---
+
+import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Cada paso de un workflow envía su llamada igual que Luvin envía un request desde su pestaña. Una API que exige un header, una cookie o un tipo de autorización le responde a un paso lo mismo que al request.
+
+Vale cuando ejecutas desde la pestaña **Casos**, **Inputs** o **Diseño**, y cuando el runner ejecuta workflows.
+
+## Ejemplo: el primer paso de Place order
+
+Ejecuta **Place order** contra la API real, abre un caso en los resultados y abre el paso **Product detail**. Su pestaña **Petición**, en **Línea y headers**, muestra:
+
+```text title="Línea y headers"
+GET http://127.0.0.1:52501/products/SKU-999
+Cache-Control: no-cache
+User-Agent: Luvin/0.2.0-beta.23
+Accept: */*
+Accept-Encoding: gzip, deflate, br
+```
+
+El workflow no escribe ninguno de esos cuatro headers: los agrega Luvin, como en un request. La versión de `User-Agent` es la versión de tu Luvin.
+
+![La pestaña Petición del paso Product detail: la línea y los cuatro headers que agregó Luvin, el body vacío de un GET y Copiar como cURL](/media/es/test-step-request.webp)
+
+## Los headers que agrega Luvin
+
+| Header | Valor | Cuándo |
+|---|---|---|
+| `Cache-Control` | `no-cache` | Siempre, salvo que esté apagado en el request del paso. |
+| `User-Agent` | `Luvin/` y la versión | Siempre. |
+| `Accept` | `*/*` | Siempre. |
+| `Accept-Encoding` | `gzip, deflate, br` | Siempre. |
+| `Content-Type` | El tipo del body | Cuando el paso envía un body. |
+| `Cookie` | Las cookies guardadas para ese servidor | Cuando hay. Mira la sección siguiente. |
+
+- Un header que escribe el paso gana: si el paso escribe su propio `Accept`, sale ese y Luvin no agrega el suyo.
+- Cuando el paso sale de un request, los headers automáticos apagados en ese request (`Cache-Control` o `Cookie`) tampoco los envía el paso. Mira [Los headers que agrega Luvin](/es/requests/auto-headers/).
+
+## Cookies
+
+Un workflow usa las cookies de la colección, las mismas de los requests:
+
+- Cada paso envía las cookies guardadas para su servidor, y las cookies que pone su respuesta quedan guardadas para los pasos y requests siguientes. Una sesión que una API guarda en una cookie funciona sin que la copies.
+- Una ejecución en **Simulación** no envía ni guarda cookies.
+- No se envía ninguna cookie cuando el paso escribe su propio header `Cookie`, cuando `Cookie` está apagado en el request del paso, o cuando **Cookies automáticas** está apagado en Preferencias.
+- En una prueba de rendimiento, cada usuario virtual empieza con una copia de las cookies de la colección. Lo que recibe un usuario no se guarda.
+
+Como una ejecución usa las cookies guardadas, su resultado puede depender de lo que probaste antes. Para empezar limpio, abre **Cookies** y pulsa **Limpiar todas**. Mira [El almacén de cookies](/es/requests/cookies-and-examples/#el-almacén-de-cookies).
+
+## Autorización
+
+La autorización de un paso se envía como la de un request:
+
+- **La autorización de su request, o la de la pestaña Autorización del workflow.** Sale como en el request, también los tipos que Luvin resuelve al enviar: responde el desafío Digest o NTLM del servidor, y pide el token de OAuth 2.0 y lo renueva cuando vence. Mira [Autorización de un workflow](/es/authorization/workflow/).
+- **Las credenciales del contrato.** Cada tipo va donde dice el contrato: Bearer, una API key en un header, en la query o en una cookie, Basic, y Digest, con el usuario y la clave que completas. Para OAuth 2.0 y OpenID Connect, el token que pegas va como Bearer. Un certificado de cliente (mutual TLS) va en la conexión: el certificado puesto en Preferencias para ese servidor. Mira [Credenciales del contrato](/es/authorization/contract-credentials/) y [Certificados](/es/get-started/network-certificates/).
+
+Lo que el paso escribe a propósito gana. Una API key en una cookie se envía una sola vez, aunque la misma cookie también esté guardada para ese servidor.
+
+En la pestaña **Petición**, el valor de `Authorization` va tapado. Un tipo que se resuelve al enviar muestra `•••• (Digest: se calcula al enviar)`.
+
+## Lo que ves es lo que se envió
+
+La pestaña **Petición** de un paso, su **Copiar como cURL** y su código muestran el mensaje que salió, con los headers que agregó Luvin y las cookies. **Copiar como cURL** escribe los secretos como `<secret>`. Mira [Lee el resultado de un paso](/es/test/step-results/).
+
+## Relacionado
+
+<CardGrid>
+  <LinkCard title="Ejecutar" href="/es/test/run/" />
+  <LinkCard title="Lee el resultado de un paso" href="/es/test/step-results/" />
+  <LinkCard title="Los headers que agrega Luvin" href="/es/requests/auto-headers/" />
+  <LinkCard title="Autorización de un workflow" href="/es/authorization/workflow/" />
+</CardGrid>

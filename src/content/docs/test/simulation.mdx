@@ -74,7 +74,7 @@ The better the examples in your contracts, the more useful the simulation. A con
 
 - **Checking the design.** Do the outputs of one step reach the next one? Do the success criteria hold? Does the workflow end where you expect?
 - **Error paths.** Response cases make a step answer 404, 422 or 500 so you see which action fires. See [Cases](/test/cases/).
-- **Working without access.** The API is down, you have no credentials or you are offline. The PayPal example runs in simulation with no credentials.
+- **Working without access.** The API is down, you have no credentials or you are offline. The [PayPal workflows](/recipes/pokedex/#paypal) run in simulation with no credentials.
 - **Demos and quick tries.** Nothing is created, changed or deleted anywhere.
 
 ## What it cannot tell you
@@ -82,16 +82,16 @@ The better the examples in your contracts, the more useful the simulation. A con
 Simulation proves that the workflow is consistent with its contract. It does not prove that the API behaves as the contract says.
 
 - **It does not validate what Luvin sends.** The request is built, but nothing reads it. A wrong value does not make the simulated step fail.
-- **It cannot reject anything.** For that reason **Data validation** and **Security** cases, and **Custom data cases**, do not run in simulation. They show **Will not run** with the reason. Switch the run bar to **Real API** to run them. See [Cases](/test/cases/).
+- **It cannot reject anything.** For that reason **Data validation** and **Security** cases do not run in simulation, and neither do custom cases that change nothing in a step. They say **Won't run:** with the reason. A custom case that changes what a step sends runs, shows what the step would send, and ends **Inconclusive**. Switch the run bar to **Real API** to run them. See [Cases](/test/cases/).
 - **Its data is invented.** The examples may not look like the data your API returns.
 
-![A shop workflow with the run bar on Simulation: 3 simulated cases and 6 that will not run, each with its reason](/media/en/test-wont-run.webp)
+![A shop workflow with the run bar on Simulation: the cases that need the real API say Won't run, with Use the real API](/media/en/test-wont-run.webp)
 
 Run against the **Real API** before you trust a workflow.
 
 ## Response and message cases
 
-A **response case** simulates that one step answers the response that triggers one of its actions, for example `getPokemon responds 404 → pokemonNotFound` in **Pokemon card**. The other steps answer as successes.
+A **response case** simulates that one step answers the response that triggers one of its actions, for example **Responds 404** in **Pokemon card**, where `getPokemon` answers 404 and the action `pokemonNotFound` fires. The other steps answer as successes.
 
 The simulated response is built as above, with the values that the action's condition asks for. It is served **once**: the first time that step runs. If the workflow goes back to the step, for example after a retry, the step answers as a success.
 

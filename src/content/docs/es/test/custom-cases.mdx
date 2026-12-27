@@ -1,71 +1,106 @@
 ---
-title: Casos con datos propios
-description: Agrega tus propios casos con una combinación de inputs y un resultado esperado, y usa generadores para tener datos nuevos en cada ejecución.
+title: Casos personalizados
+description: Agrega tu propio caso en tres preguntas (el paso, los datos que envía y lo que esperas que responda), edítalo después y usa generadores para tener datos nuevos en cada ejecución.
 sidebar:
   order: 4
 ---
 
 import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Un **caso con datos propios** ejecuta el workflow con tu propia combinación de inputs y comprueba que un paso responde lo que esperas. Úsalo para situaciones que Luvin no puede deducir del contrato: un cliente que ya existe, una cuenta sin saldo, un Pokémon que no existe.
+Un **caso personalizado** prueba lo que quieras de un paso, sin cambiar el workflow: eliges el paso, cambias lo que envía y dices lo que debe responder. Úsalo para situaciones que Luvin no puede deducir del contrato: un cliente que ya existe, una cuenta sin saldo, un Pokémon que no existe.
 
-Los casos con datos propios siempre se ejecutan contra la API real. Con la barra de ejecución en **Simulación** muestran **No se ejecutará**.
+Lo que cambia el caso vive solo en el caso. El workflow y su archivo Arazzo quedan igual.
 
-## Ejemplo: un Pokémon que no existe en Pokemon card
+## Ejemplo: Pokémon que no existe en Pokemon card
 
-Este caso comprueba que `getPokemon` responde 404 para un nombre que no existe.
+Este caso comprueba que **Consulta el Pokémon por nombre o número.** (paso 1, `getPokemon`) responde 404 a un nombre que no existe.
 
-| Campo | Valor |
+| Pregunta | Respuesta |
 |---|---|
+| **1 · EL PASO QUE QUIERES PROBAR** | **1** GET Consulta el Pokémon por nombre o número. |
+| **2 · LOS DATOS QUE ENVÍA «…»** | `idOrName`, en la ruta, hoy **← pokemon · Inicio**: **Otro valor**, `missingno` |
+| **3 · LO QUE ESPERAS QUE RESPONDA** | **404** |
 | **Nombre del caso** | Pokémon que no existe |
-| **Paso que se verifica** | `getPokemon` |
-| **Acción esperada (opcional)** | `pokemonNotFound (end)` |
-| **Status esperado** | `404` |
-| **Inputs del caso** | `pokemon` = `missingno` |
 
 <video controls muted playsinline preload="metadata" poster="/media/es/test-data-case.webp" src="/media/es/test-data-case.mp4"></video>
 
-![El formulario del caso nuevo, completo como en la tabla](/media/es/test-new-data-case.webp)
+![El editor Nuevo caso personalizado completo como en la tabla, con su frase de resumen debajo del nombre](/media/es/test-new-data-case.webp)
 
 ## Crea un caso
 
 <Steps>
 1. Abre el workflow y haz clic en la pestaña **Casos**.
-2. En el grupo **Casos con datos propios**, pulsa **+ Nuevo caso con datos**. Se abre un formulario.
-3. En **Nombre del caso**, escribe un nombre que diga qué prueba el caso.
-4. En **Paso que se verifica**, elige el paso cuya respuesta quieres comprobar. Luvin propone el último paso.
-5. Completa el resultado esperado. Mira la sección siguiente.
-6. Bajo **Inputs del caso**, cambia los valores que provocan esa situación.
+2. En el grupo **Casos personalizados**, pulsa **+ Nuevo caso**. Debajo se abre el editor **Nuevo caso personalizado**.
+3. En **1 · EL PASO QUE QUIERES PROBAR**, haz clic en el paso cuya respuesta quieres revisar. Cada uno muestra su número, su método y su título. Luvin propone el último paso.
+4. En **2 · LOS DATOS QUE ENVÍA «…»**, cambia lo que envía ese paso en este caso. Mira la sección siguiente.
+5. En **3 · LO QUE ESPERAS QUE RESPONDA**, elige el status. Mira [Lo que esperas](#lo-que-esperas).
+6. Revisa el **Nombre del caso**. Luvin arma uno con lo que cambiaste; escribe otro si quieres.
 7. Pulsa **Agregar caso**. El caso aparece en el grupo, marcado y listo para ejecutar.
 </Steps>
 
-**Agregar caso** está disponible cuando el caso tiene un nombre, un paso y al menos una expectativa: un status, un code o una acción.
+**Agregar caso** se activa cuando el caso tiene un paso, un nombre y al menos una expectativa: un status, un código o una ruta. **Cancelar** cierra el editor sin agregar nada.
 
-## El resultado esperado
+## Los datos que envía el paso
 
-| Campo | Qué comprueba |
+La tabla lista todos los datos que envía el paso, vengan de donde vengan, en cuatro columnas:
+
+| Columna | Qué muestra |
 |---|---|
-| **Status esperado** | El status que debe responder el paso. Empieza con el status de éxito del paso: cámbialo si el caso espera un error. Para varios, sepáralos con comas: `200, 201`. La etiqueta lista los status documentados en el contrato. |
-| **Code esperado en el body (opcional)** | El campo `code` del body de la respuesta debe ser exactamente este valor, por ejemplo `ACCOUNT_ALREADY_EXISTS`. |
-| **Acción esperada (opcional)** | La acción de éxito o de falla del paso que debe activarse. La lista muestra las acciones con nombre del paso. |
+| **DATO** | El nombre del valor, como `idOrName` o `lines/qty`. |
+| **VA EN** | Por dónde viaja: **header**, **query**, **ruta**, **cookie** o **body**. |
+| **HOY RECIBE** | De dónde sale su valor en el workflow: **← pokemon · Inicio** (un input), **← id · de 1** (un output del paso 1), **← la autorización de la API**, **fijo: …** o **no lo envía**. |
+| **EN ESTE CASO** | Qué hace el caso con él: **Igual**, **No enviar** u **Otro valor**. Para un valor que el paso no envía, **Enviar un valor**. |
 
-Un caso **pasa** cuando todo lo que completaste coincide: *"getPokemon" respondió 404 y activó "pokemonNotFound", como se esperaba.*
+Con **Otro valor** o **Enviar un valor** aparece el campo **Valor en este caso**. Acepta generadores: escribe «`{{$`» para verlos.
+
+- **Más datos del contrato (N)**, plegado al final, lista lo que documenta el contrato y este paso no envía. Ábrelo para enviar uno de esos valores en este caso.
+- Un valor que sale de un input que ya cambiaste en los inputs del caso dice **(cambiado en los inputs del workflow)** y no se cambia otra vez aquí.
+- Un paso que arma su body como texto lo dice: sus campos no se pueden cambiar uno por uno.
+
+## Lo que esperas
+
+El status usa el mismo control que el resto de la pestaña **Casos**. Parte con el primer status de error que documenta el contrato para ese paso, o si no, con el primero que documenta. Haz clic en él para elegir: los status documentados para ese paso con su descripción, **Otros** y **Otro status…**. Al lado, lo que significa el status según el contrato, por ejemplo *No existe · documentado en el contrato*. Mira [Elige el status](/es/test/adjust-cases/#elige-el-status-que-debe-devolver-un-caso-de-rechazo).
+
+En un caso personalizado el status siempre es tuyo: si el paso responde otra cosa, el caso falla.
+
+**Más opciones** suma:
+
+| Campo | Qué revisa |
+|---|---|
+| **Código en el body (opcional)** | El campo `code` del body de la respuesta debe ser exactamente este valor, por ejemplo `USER_REQUIRED`. |
+| **Y después el workflow…** | **Termina por la ruta que corresponda**, o **Sigue la ruta «…»**: esa ruta del paso debe activarse. La lista muestra las rutas con nombre del paso. |
+| **Los inputs del workflow** | **Los de siempre** o **N cambiados**. **Cambiar…** abre los inputs del caso. Mira [Dale inputs](#dale-inputs). |
+
+## El nombre y el resumen
+
+El nombre que arma Luvin dice solo lo que cambia el caso, porque el paso y el status tienen sus columnas en la lista: **Como siempre**, **Sin «userId»**, **«quantity» con 0**. Si escribes un nombre, Luvin lo respeta.
+
+Debajo del nombre, una frase dice todo lo que hace el caso: *Ejecuta el paso 1 como siempre; en el paso 2, envía quantity = 0, y espera que responda 400. El workflow no cambia: esto vive solo en este caso.*
+
+En la lista, pasa el puntero por el nombre del caso para leer lo que cambia en el paso, aunque le hayas cambiado el nombre.
+
+## Ejecútalo
+
+Un caso personalizado se ejecuta contra la API real. Con la barra de ejecución en **Simulación**:
+
+- un caso que cambia lo que envía un paso se ejecuta igual: muestra lo que enviaría el paso y lo que dice el contrato, y termina **No concluyente**, porque sin la API no se sabe qué responde;
+- un caso que no cambia nada en un paso dice **No se ejecutará:** *Los casos con datos propios solo tienen sentido contra la API real.*, con **Usar la API real**.
+
+Un caso **pasa** cuando coincide todo lo que pusiste: *"getPokemon" respondió 404, como se esperaba.*
 
 ![Pokémon que no existe pasó contra la PokéAPI: getPokemon Respondió 404 (esperado), La API dijo: Not Found](/media/es/test-data-case-result.webp)
 
-Si no, **no pasa** y dice qué fue distinto, por ejemplo *"getProduct" respondió 200 y se esperaba 404; no se activó "productNotFound".* En esta tienda, la API responde 200 con un producto vacío a un código que no existe.
+Si no, **no pasa** y dice qué fue distinto. El paso que no respondió lo que espera el caso lo dice, por ejemplo **No respondió lo que espera el caso:** *este caso cambia los datos y espera 404, pero «getProduct» respondió 200.* En esta tienda, la API responde 200 con un producto vacío para un código que no existe.
 
 ![Producto que no existe no pasó: getProduct respondió 200, y el paso dice No respondió lo que espera el caso](/media/es/test-verdict-mismatch.webp)
 
 Si el workflow se detiene antes de llegar al paso, el caso es **no concluyente**: *No se llegó a una respuesta de "createOrder": el workflow se detuvo en "getProduct" (…)*. Mira [Lee los resultados](/es/test/results/#veredictos).
 
-Cuando el status esperado es un error, los criterios de éxito normales de ese paso no aplican en este caso. La pestaña **Criterios** muestra **Responde 404 (lo que espera este caso)** y, plegado, *Criterios normales del paso (2): no aplican en este caso*.
-
-Cuando el status esperado es un error, el paso que lo responde se muestra como aprobado en los resultados. Mira [Lee el resultado de un paso](/es/test/step-results/).
+Cuando el status esperado es un error, los criterios de éxito normales de ese paso no aplican en este caso. La pestaña **Criterios** muestra **Responde 404 (lo que espera este caso)** y, plegado, *Criterios normales del paso (2): no aplican en este caso*. El paso que lo responde aparece como pasado en los resultados. Mira [Lee el resultado de un paso](/es/test/step-results/).
 
 ## Dale inputs
 
-El editor es el mismo que tiene cada caso:
+Además de lo que envía el paso, un caso puede cambiar los inputs del workflow. En el editor, abre **Más opciones** y pulsa **Cambiar…** al lado de **Los inputs del workflow**. En la lista, pulsa **Editar** en el caso y haz lo mismo.
 
 - Escribe un valor para cambiar un input. La fila pasa de **Por defecto** a **Cambiado**.
 - Pulsa **Omitir** para dejar un input fuera.
@@ -88,7 +123,7 @@ Un valor puede contener un generador: un nombre entre llaves dobles que Luvin re
 
 Puedes mezclar un generador con texto: `QA-{{number:6}}`.
 
-Escribe `{{` en un campo para ver las sugerencias, o `{{$` para ver las 47 variables dinámicas, que tienen los mismos nombres que en Postman. Las variables del ambiente activo funcionan igual: `{{partnerCode}}`. La lista completa está en [Variables dinámicas](/es/environments/dynamic-variables/).
+Escribe `{{` en un campo para ver las sugerencias, o `{{$` para ver las 47 variables dinámicas. Las variables del ambiente activo funcionan igual: `{{partnerCode}}`. La lista completa está en [Variables dinámicas](/es/environments/dynamic-variables/).
 
 <Aside type="tip">
 Después de una ejecución, **Ver valores enviados** en el detalle del caso muestra el valor que produjo cada generador.
@@ -96,12 +131,12 @@ Después de una ejecución, **Ver valores enviados** en el detalle del caso mues
 
 ## Edita y elimina
 
-- Para cambiar los inputs, pulsa **Inputs** en el caso.
-- El nombre y el resultado esperado no se pueden cambiar una vez creado el caso. Elimina el caso y agrégalo de nuevo.
-- **Eliminar** quita el caso de inmediato, sin confirmación. Solo los casos con datos propios tienen este botón.
+- Para cambiar un caso, pulsa **Editar** en su fila. Se abre el mismo editor como **Editar caso personalizado**, con todo lo que pusiste. Pulsa **Guardar cambios**.
+- El status también se cambia directo en la lista, en su columna **Status**. Es lo mismo que cambiarlo en el editor.
+- La papelera de la fila borra el caso de inmediato, sin confirmación.
 - Para conservar un caso sin ejecutarlo, desmárcalo.
 
-En un workspace, los casos con datos propios se guardan con la colección. Para llevarlos a otro lugar, mira [Importa y exporta casos](/es/test/adjust-cases/#importa-y-exporta-casos).
+En un workspace, los casos personalizados se guardan con la colección, en el `.luvin.yaml` junto al archivo del workflow. Para llevarlos a otro lado, mira [Importa y exporta casos](/es/test/adjust-cases/#importa-y-exporta-casos).
 
 ## Siguiente
 

@@ -10,10 +10,10 @@ import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components'
 A contract you add to the collection, like the `partners.openapi.yaml` the API team maintains, is **the team contract**. When you generate requests from it, each request remembers which operation it came from. From then on:
 
 - A workflow that uses those requests calls the operations of the team contract, not a copy.
-- The request's **Contract** tab shows the operation and warns you when the request and the contract no longer say the same thing.
+- The request's **Docs** tab, in **Edit**, shows the operation and warns you when the request and the contract no longer say the same thing.
 - **Luvin never writes the team contract.** It reads it to compare and to build the workflow. If the contract is what is wrong, it changes in its repository.
 
-![The Contract tab of a request that came from the team contract](/media/en/team-request-contract.webp)
+![The Docs tab of a request that came from the team contract, in Edit, with Operation in the contract on the right](/media/en/team-request-contract.webp)
 
 ## Generate requests that remember their operation
 
@@ -87,9 +87,9 @@ Click **Undo** in the notice to leave the workflow and the built contract as the
 
 When you unlink a request, the step that uses it goes back to the contract Luvin builds from the requests in its folder, and the notice says that too.
 
-## The request's Contract tab
+## In the request's Docs tab
 
-Open the request and choose the **Contract** tab. For a linked request it shows:
+Open the request, choose the **Docs** tab and then **Edit**. For a linked request, the right column shows:
 
 | Part | What it shows |
 |---|---|
@@ -104,8 +104,8 @@ From here you can also **Link to another operation…** or **Unlink**.
 The team updates its contract and you get it with a `git pull`, or you edit the request. Luvin compares the request with its operation again and marks the differences:
 
 - A dot next to the request in the tree, with a tooltip that says how many differences it has.
-- A dot on the request's **Contract** tab.
-- On top of the tab, the **Differences with the contract** card, with the version that changed: *The contract changed in partners.openapi.yaml (version 2.3.0 → 2.4.0).*
+- A mark on the request's **Docs** tab.
+- On top of the right column, the **Differences with the contract** card, with the version that changed: *The contract changed in partners.openapi.yaml (version 2.3.0 → 2.4.0).*
 
 ![The differences between a request and its contract, with Use the contract and It is on purpose](/media/en/team-differences.webp)
 
@@ -138,13 +138,13 @@ If the contract no longer has the request's operation, the tab says so: *The con
 
 ## Link or unlink by hand
 
-A request Luvin did not link on its own, for example one written by hand with another variable like `{{partnersQa}}`, looks the same as before. Its **Contract** tab offers **Link to an operation of a team contract…**.
+A request Luvin did not link on its own, for example one written by hand with another variable like `{{partnersQa}}`, looks the same as before. Its **Docs** tab, in **Edit**, offers **Link to an operation of a team contract…**.
 
 ![A request without a link, with the button to link it to an operation](/media/en/team-unlinked.webp)
 
 <Steps>
 
-1. Open the request and choose the **Contract** tab.
+1. Open the request, choose the **Docs** tab and then **Edit**.
 2. Click **Link to an operation of a team contract…** (or **Link to another operation…** if it is already linked).
 3. Choose the **Contract**. The operation that matches the method and path shows first, with *Matches method and path*. Use **Search by path or name** to find another one.
 4. Click **Link**.
@@ -165,7 +165,7 @@ No Luvin action writes an OpenAPI or AsyncAPI contract it did not build (the one
 
 <CardGrid>
   <LinkCard title="Generate requests from a contract" href="/requests/generate-from-contract/" />
-  <LinkCard title="The request's Contract tab" href="/requests/contract/" />
+  <LinkCard title="Document a request: the Docs tab" href="/requests/contract/" />
   <LinkCard title="Contracts from your requests" href="/contracts/from-requests/" />
   <LinkCard title="Operations and steps" href="/contracts/operations-and-steps/" />
   <LinkCard title="When the request or the contract changes" href="/design/step-follows/" />

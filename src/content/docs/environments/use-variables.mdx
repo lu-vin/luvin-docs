@@ -27,7 +27,7 @@ Headers  X-Shop-Key: {{apiKey}}
 
 | Name | Kind | Value |
 |---|---|---|
-| `baseUrl` | Base URL | `https://staging.api.shop.test` |
+| `baseUrl` | Variable | `https://staging.api.shop.test` |
 | `customerId` | Variable | `42` |
 | `apiKey` | Secret | `k-7Hq2…` |
 
@@ -68,9 +68,9 @@ A value you already wrote by hand, such as a server or a token, becomes a variab
 | Single requests | URL, path variables, params, headers, body (also in the body editor), form fields, and every field of the **Authorization** tab. Also the expected values in the **Checks** tab. |
 | Steps of a workflow | The value of a parameter or of a body field, in the **Design** tab or written in the YAML. |
 | **Inputs** and the data of each case | Replaced once per case, before the first step. |
-| The environment itself | Base URLs and credentials. |
+| The environment itself | The values of variables, the API URLs of the contracts, and the **Value** of each contract card in the **Authorization** tab. |
 | The **Authorization** tab of a workflow | Client ID, Client Secret, token URL, user, password and the other fields. |
-| **Try it out** | The fields of the operation. |
+| **Try**, in a contract | The fields of the operation. |
 
 Mock servers are the exception: their routes answer with their own templates, such as `{{request.path.id}}`, and do not read the environment. See [Values from the request](/mocks/templates/).
 
@@ -97,10 +97,12 @@ The same name can exist in several places. When it does, the one higher in this 
 | Values saved by requests (**Saved now**) | `{{token}}` saved from a login response | Until you switch environments, open another collection or click **Clear all** |
 | Request variables | `{{orderId}}` in the request **Create order** | Only in that request |
 | Variables and secrets of the active collection environment | `{{clientId}}` | While the environment is active |
-| Base URLs of the active collection environment | `{{baseUrl}}`, `{{pokeapi}}` | While the environment is active |
+| API URLs of the contracts, in the active collection environment | `{{shop}}` | While the environment is active |
 | Collection variables | `{{apiVersion}}` | Always |
 | The active global environment | `{{authHost}}` | While it is active |
 | Luvin's generators | `{{email}}`, `{{uuid}}` | Always available |
+
+Values of `.env` files are not in this table: you write them with their own prefix, `{{process.env.NAME}}`, so they never clash with a variable. See [.env files](/environments/dotenv-files/).
 
 The levels and how to create a variable in each one are in [Where a variable lives](/environments/variable-levels/).
 
@@ -117,7 +119,7 @@ An input of a workflow can hold a variable. Luvin replaces it at the start of ea
 
 In the **Inputs** tab, set `customerId` to `{{testCustomer}}`. With `testCustomer` set to `42` in `staging` and to `7` in `local`, the cases use the test customer of each environment.
 
-- A dynamic variable in an input, such as `{{$guid}}`, is generated once per case, and every step of that case shares it. The Pokédex example does this with its `correlationId` input.
+- A dynamic variable in an input, such as `{{$guid}}`, is generated once per case, and every step of that case shares it. For example, a `correlationId` input set to `{{$guid}}`.
 - What goes to the workflow's `.luvin.yaml` file is `{{testCustomer}}` as you wrote it, not its value. A secret written as `{{clientSecret}}` stays out of git.
 - When you edit the data of a case in the **Cases** tab, a note below lists *Generators (a new value on every run):* and, under *Environment variables:*, the names of the active environment.
 
@@ -125,17 +127,17 @@ See [Inputs](/test/inputs/) and [Custom data cases](/test/custom-cases/).
 
 ## In the Arazzo YAML
 
-In YAML, an unquoted `{` starts a mapping. Put the value in quotes. A real fragment from the PayPal example, which sends a new idempotency key on every run:
+In YAML, an unquoted `{` starts a mapping. Put the value in quotes. This parameter sends a new idempotency key on every run:
 
-```yaml title="paypal.arazzo.yaml"
+```yaml title="shop.arazzo.yaml"
 requestId:
-  name: PayPal-Request-Id
+  name: Idempotency-Key
   in: header
   value: '{{$randomUUID}}'
 ```
 
 <Aside type="note" title="Variables and runtime expressions">
-`{{name}}` comes from the environment, or from a generator. `$inputs.name`, `$steps.getPokemon.outputs.id` and the other runtime expressions of Arazzo come from the workflow while it runs. Use expressions to pass data between steps. See [Connect data between steps](/design/wire-data/).
+`{{name}}` comes from the environment, or from a generator. `$inputs.name`, `$steps.login.outputs.token` and the other runtime expressions of Arazzo come from the workflow while it runs. Use expressions to pass data between steps. See [Connect data between steps](/design/wire-data/).
 </Aside>
 
 ## Related

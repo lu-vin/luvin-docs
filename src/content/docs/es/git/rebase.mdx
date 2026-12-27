@@ -1,62 +1,79 @@
 ---
-title: Rebase y rebase interactivo
-description: Lleva tu rama sobre otra, reordena, junta o edita commits, sigue un rebase que se detuvo en un conflicto y sube la historia nueva con protección.
+title: Rebase y reescribir la historia
+description: Lleva tu rama sobre otra, sigue un rebase que se detuvo en un conflicto, reordena, junta o edita commits y sube la historia nueva con protección.
 sidebar:
   order: 6
 ---
 
 import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Un **rebase** vuelve a aplicar tus commits, uno por uno, encima de otra rama, y deja una historia en línea, sin commits de merge. Un **rebase interactivo** además te deja reordenar, juntar, cambiar el mensaje o quitar commits.
+Un **rebase** vuelve a aplicar tus commits, uno por uno, encima de otra rama, y deja una historia recta sin commits de merge. Un **rebase interactivo** además te deja reordenar, juntar, cambiar el mensaje o quitar commits.
 
-Los dos **reescriben la historia**: si la rama ya estaba en el remoto, después hay que subir forzando. Luvin lo hace siempre **con protección** (`--force-with-lease`), que se detiene si alguien subió algo nuevo mientras tanto.
+Los dos **reescriben la historia**: si la rama ya estaba en el remoto, después hay que subir forzando. Luvin siempre lo hace **con protección** (`--force-with-lease`), que se detiene si alguien subió algo nuevo mientras tanto.
 
 ## Rebase de tu rama sobre otra
 
 <Steps>
 
-1. En la [pestaña Repositorio](/es/git/repository/), haz clic en la rama de destino (por ejemplo, `main`). También está en el menú de ramas de arriba, en las acciones de cada rama.
-2. Haz clic en **Rebase de «tu rama» sobre «main»** y confirma.
-3. Si ningún commit choca, Luvin avisa que tu rama ahora sale de `main`.
+1. Haz clic en tu rama en el widget de la rama, arriba a la izquierda, y luego en la rama de destino (por ejemplo, `main`). También está en **Locales** y **Remotas** en [Log](/es/git/repository/#las-referencias).
+2. Haz clic en **Rebase de «feature/battle-tests» sobre «main»**.
+3. Luvin explica qué pasa: tus commits se vuelven a aplicar encima de `main`, uno por uno, y si alguno choca, se detiene y te muestra el conflicto. Haz clic en **Hacer el rebase**.
+4. Si ningún commit choca, Luvin dice que «feature/battle-tests» ahora sale de «main».
 
 </Steps>
 
 ## Un rebase que se detuvo
 
-Si un commit choca, el rebase se detiene en él y se abre su conflicto, que se resuelve [paso por paso](/es/git/conflicts/). Mientras tanto:
+Si un commit choca, el rebase se detiene ahí y se abre su conflicto, que se resuelve [paso por paso](/es/git/conflicts/). Mientras tanto:
 
-- arriba, la rama dice «tu-rama · rebase»;
-- la franja dice qué commit chocó: «Rebase en curso: el commit 2 de 3 tiene un conflicto en «Pokemon card»»;
-- el panel **Commit** dice «Rebase de «tu rama» sobre «main»: commit 2 de 3» con su mensaje, y tiene **Continuar**, **Saltar este commit** y **Cancelar el rebase**.
+- el widget de la rama dice `feature/battle-tests · rebase`;
+- la franja dice qué commit chocó: «Rebase en curso: el commit 2 de 3 tiene un conflicto en «Pokemon card».»;
+- la ventana **Commit** se titula **Rebase en curso**, dice «Rebase de «feature/battle-tests» sobre «main»: Commit 2 de 3.» con su mensaje, y tiene **Cancelar el rebase**, **Saltar este commit** y **Continuar**.
 
-**Continuar** sigue con el commit siguiente, y si ese también choca, abre su conflicto. **Cancelar** deja todo como estaba antes del rebase.
+**Continuar** sigue con el commit siguiente, y si ese también choca, abre su conflicto. **Saltar este commit** deja ese commit fuera. **Cancelar el rebase** deja todo como estaba antes del rebase.
 
 ## Rebase interactivo
 
 <Steps>
 
-1. En la pestaña **Repositorio**, haz clic en el commit desde el que quieres empezar y luego en **Acciones** → **Rebase interactivo desde aquí…**.
-2. Los commits se listan del más viejo al más nuevo. Usa ↑ y ↓ para cambiar el orden y elige qué hacer con cada uno:
+1. En [Log](/es/git/repository/#el-menú-de-un-commit), haz clic derecho en el commit desde el que quieres empezar y elige **Rebase interactivo desde aquí…**. Tiene que ser un commit de la rama en la que estás.
+2. Los commits se listan del más viejo al más nuevo, y se aplican de arriba hacia abajo. Usa las flechas (**Subir** y **Bajar**) para cambiar el orden, y elige qué hacer con cada uno:
    - **Usar**: queda como está.
    - **Cambiar el mensaje**: escribe el nuevo.
-   - **Juntar con el anterior**: se suma al commit de arriba. Si dejas el mensaje vacío, se unen los dos mensajes.
-   - **Juntar sin su mensaje**: se suma al de arriba y queda solo el mensaje de ese.
+   - **Juntar con el anterior**: se une al commit de arriba. Si dejas el mensaje vacío, se unen los dos mensajes.
+   - **Juntar sin su mensaje**: se une al de arriba y queda solo el mensaje de ese.
    - **Quitar**: el commit desaparece.
-3. Revisa cuántos commits quedan («2 commits en lugar de 3») y el aviso si alguno ya está en el remoto.
+3. Revisa el resultado («Resultado: 2 commits en lugar de 3.») y el aviso si alguno ya está en el remoto.
 4. Haz clic en **Empezar el rebase**.
 
 </Steps>
 
-![El diálogo Reordenar, juntar o editar commits: tres commits de feature/battle-tests, el tercero con Juntar con el anterior y el resultado de 2 commits en lugar de 3](/media/es/git-interactive-rebase.webp)
+![El diálogo Reordenar, juntar o editar commits: tres commits de feature/battle-tests, el tercero con Juntar con el anterior y un resultado de 2 commits en lugar de 3](/media/es/git-interactive-rebase.webp)
 
-El primer commit de la lista no se puede juntar con uno anterior. Si entre ese commit y el último hay merges, Luvin no deja empezar, porque el rebase los aplanaría.
+El primer commit de la lista no se puede juntar con uno anterior. Si hay merges entre ese commit y el último, Luvin no te deja empezar, porque el rebase los aplanaría.
+
+## Otras formas de reescribir la historia
+
+El [menú de un commit](/es/git/repository/#el-menú-de-un-commit) en **Log** hace las reescrituras más comunes en un paso, sin abrir el rebase interactivo:
+
+| Acción | Qué hace |
+|---|---|
+| **Editar el mensaje…** (**F2**) | Cambia el mensaje de un commit. |
+| **Fixup en otro commit…** | Suma sus cambios a un commit anterior que eliges en **Con qué commit**, que conserva su mensaje. |
+| **Juntar con otro commit…** | Lo junta con un commit anterior que elijas, con el mensaje que escribas. |
+| **Quitar el commit…** | Lo quita de la rama y vuelve a aplicar los que vienen después. |
+| **Volver «main» a este commit…** | Lleva la rama de vuelta: **Conservar mis cambios**, **Conservar los archivos** o **Descartar todo**. |
+
+Con varios commits elegidos, **Juntar los 2 commits…** y **Quitar los 2 commits…** hacen lo mismo con todos. Editar el mensaje, fixup, juntar y quitar funcionan con commits que no están en el remoto y no tienen un merge después: si no, el menú dice por qué.
 
 ## Subir después de reescribir la historia
 
-Después de un rebase, de modificar el último commit o de volver la rama atrás, **Subir** ofrece **Subir forzando (con protección)**. Si reescribiste la historia fuera de Luvin, en la terminal, marca **Reescribí la historia** en el diálogo de subir. Si no lo marcas, Luvin trae primero lo del remoto, como siempre.
+Después de un rebase, de modificar un commit ya subido o de volver la rama a un commit en Luvin, el diálogo de subir ya viene listo para forzar: explica por qué y el botón está en rojo, **Subir forzando**.
+
+Si reescribiste la historia fuera de Luvin, en la terminal, abre la flecha junto a **Subir** y elige **Subir forzando, con protección…**. Si no lo haces, Luvin trae primero del remoto, como siempre. **Subir sin forzar** lo devuelve.
 
 <Aside type="caution" title="En una rama compartida">
-Reescribir la historia de una rama que otras personas usan les obliga a traer de nuevo. Úsalo en tus ramas de trabajo, antes del pull request.
+Reescribir la historia de una rama que otras personas usan las obliga a traer de nuevo. Úsalo en tus ramas de trabajo, antes del pull request.
 </Aside>
 
 ## Siguiente
@@ -64,4 +81,5 @@ Reescribir la historia de una rama que otras personas usan les obliga a traer de
 <CardGrid>
   <LinkCard title="Conflictos paso por paso" href="/es/git/conflicts/" />
   <LinkCard title="Commit y subir" href="/es/git/commit-and-push/" />
+  <LinkCard title="La ventana Git" href="/es/git/repository/" />
 </CardGrid>

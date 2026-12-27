@@ -62,6 +62,8 @@ El paso siguiente, `getSpecies`, lee `id` y llama a `/pokemon-species/25`, que r
 | Casos por respuesta, como `getPokemon responde 404 → pokemonNotFound` | El ejemplo del `404`, para que la acción vea un body de error realista. |
 | Pasos de mensajería (AsyncAPI) | Los ejemplos del mensaje. Mira [Contratos AsyncAPI](/es/contracts/asyncapi/). |
 | Mock servers creados desde un contrato | Una ruta por cada status documentado de cada operación, cada una con su ejemplo. Mira [Crea un mock server](/es/mocks/create/). |
+| La vista del contrato | El **Ejemplo** de cada body, respuesta y mensaje. Si no hay, el que arma Luvin, con la línea *El contrato no trae un ejemplo: **Luvin lo armó a partir del esquema**.* Mira [Leer un contrato](/es/contracts/view/#cuando-el-contrato-no-trae-un-ejemplo). |
+| **Probar** en el contrato | Los ejemplos de los parámetros y del body, como valores de partida. **Volver al ejemplo** vuelve a poner el body. Mira [Probar una operación](/es/contracts/try-it-out/). |
 | **Probar sola**, en **Simulado** | La misma respuesta que en simulación. |
 | El formulario de **Probar sola** | Los ejemplos de los parámetros y del body del request, como valores de partida. **Ejemplo del contrato** vuelve a poner el body. |
 | **Generar requests** | Los ejemplos de los parámetros y del body, escritos en cada request. |
@@ -104,6 +106,8 @@ examples:
 
 El paso `awaitConfirmation` espera `status == 'CONFIRMED'`, así que el camino feliz recibe `confirmed`. El caso armado para su acción `REJECTED` recibe `rejected`. Con un solo ejemplo, los valores se escriben encima de él.
 
+<a id="cuando-no-hay-ejemplo"></a>
+
 ### Datos armados desde un schema
 
 Sin ningún ejemplo, Luvin arma uno desde el schema, campo por campo:
@@ -117,10 +121,27 @@ Sin ningún ejemplo, Luvin arma uno desde el schema, campo por campo:
 | `integer` o `number` | El `minimum`, o `1`. |
 | `boolean` | `true` |
 | `string` con `format: date-time` / `date` | `2026-01-01T00:00:00Z` / `2026-01-01` |
-| `string` con `format: email` / `uri` / `uuid` | `demo@example.com` / `https://example.com/` / `00000000-0000-4000-8000-000000000000` |
-| Cualquier otro `string` | Un texto de relleno, `ejemplo`. |
+| `string` con `format: email` / `uri` o `url` / `uuid` | `ana.rojas@example.com` / `https://example.com/` / `00000000-0000-4000-8000-000000000000` |
+| Cualquier otro `string` | Un texto elegido por el nombre del campo. Mira la tabla de abajo. |
 
-Funciona, pero los datos son planos: cada id es `1` y cada nombre es el mismo texto. Dos pasos que deberían pasarse un id entre sí verán `1` los dos.
+El nombre del campo se compara en minúsculas, sin tildes y sin `_`, `-` ni espacios, así que `first_Name` cuenta como `firstname`:
+
+| Nombre del campo | Valor |
+|---|---|
+| `email`, `correo`, `mail` | `ana.rojas@example.com` |
+| `name`, `nombre`, `fullname`, `nombrecompleto` | `Ana Rojas` |
+| `firstname`, `givenname`, `nombres` | `Ana` |
+| `lastname`, `surname`, `familyname`, `apellido`, `apellidos` | `Rojas` |
+| `username`, `usuario`, `user`, `login` | `ana.rojas` |
+| `password`, `contrasena`, `clave` | `Secreta-123` |
+| `phone`, `telefono`, `celular`, `mobile` | `+1 202 555 0143` |
+| `url`, `website`, `web`, `link` | `https://example.com/` |
+| `id` | `id-001` |
+| `uuid`, `guid` | `00000000-0000-4000-8000-000000000000` |
+| Termina en `Id`, `_id` o `-id`, como `productId` | La primera parte y `-001`: `product-001` |
+| Cualquier otro nombre | `ejemplo`, igual en todos los idiomas de la app |
+
+Funciona, pero los datos son los mismos en cada llamada. Dos pasos que deberían pasarse un id entre sí ven `order-001` los dos, cree lo que cree el primero.
 
 ## Escribir ejemplos que ayuden
 

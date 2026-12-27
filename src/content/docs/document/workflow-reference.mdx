@@ -1,52 +1,152 @@
 ---
-title: The workflow reference
-description: The workflow as a reference, built from what Luvin runs; the versions, the APIs it uses, inputs, steps and outputs; collapse and expand all, and seeing it beside the canvas.
+title: Document a workflow
+description: The Docs tab of a workflow, with Read and Edit; what Luvin builds by itself and what you write; screens, real examples, what is pending and where each thing is saved.
 sidebar:
   order: 4
 ---
 
 import { Steps, Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-The **Reference** tab shows a workflow the way an API reference reads: its versions, the APIs it uses, its inputs, each step with its operation and where each value comes from, and its outputs. You do not write it: Luvin builds it from the same things it uses to run the workflow, so it never says something different from what happens when it runs.
+A workflow is documented in its **Docs** tab. It has two modes: **Read** shows the workflow as someone reads it, and **Edit** is the template where you write what only your team knows. Most of it you do not write: Luvin builds it from the workflow, its requests and its cases, so it never says something different from what happens when it runs.
 
-![The reference of the «Pokemon card» workflow: the index on the left, the versions v1.0.0 and Arazzo 1.1.0, the APIs it uses, the inputs and the first step](/media/en/reference.webp)
+![The Docs tab of the «Pokemon card» workflow in Read: the index on the left, the header, the line that says it was tested, «What it is for» and «When not to use it» pending](/media/en/workflow-docs-read.webp)
 
-## What it shows
+## Read
 
-- **The header:** the workflow's name with two badges. **v1.0.0** is the file's version (`info.version`) and **Arazzo 1.1.0** is the standard's version. Below: the `workflowId`, the file and how many steps it has.
-- **APIs it uses:** each source of the file with its type and version (**OpenAPI 3.0**, **AsyncAPI 3.0**), its file and how many steps of this workflow use it. A source this workflow does not use is dimmed: «in the file; this workflow does not use it».
-- **Inputs:** name, type, description and example. A `*` marks the required ones.
-- **Steps**, on a timeline with their numbers. Each step says its method, its path, its title and the operation it uses («Uses the operation `getPokemon` of `pokeapi`»), or the workflow it calls. Its sections say how many items they have:
-  - **Parameters**, with where each value comes from, in the same words as the canvas chips: **← pokemon · Start** or **← id · from 1**.
-  - **Body**, **Succeeds if**, **On success**, **On failure** (each action in words: «ends the workflow, if `$statusCode == 404`») and **Outputs**.
+<Steps>
+
+1. Open the workflow and click the **Docs** tab, after the line that separates it from **Design**, **Inputs**, **Cases**, **Authorization**, **YAML** and **Overview**.
+2. Click **Read** if it is not already on.
+
+</Steps>
+
+At the top, a line says where it is saved: «Saved in `workflows/pokemon.arazzo.yaml`: the workflow description and each step's (standard Arazzo). Screens and examples, in the Luvin file.»
+
+The **index** on the left goes to each part. Read shows, in this order:
+
+- **The header:** the summary of the workflow with two badges. **v1.0.0** is the file's version (`info.version`) and **Arazzo 1.1.0** is the standard's version. Below: the `workflowId`, the file and how many steps it has.
+- **The last test:** «Tested today, 03:06 PM, against the real API: **2 of 2 cases pass**», with **See the cases**. The dot has the color of the worst result. If it has not run, it says «Not run yet: when you run it, this line will say which cases pass.», with **Run N cases**.
+- **What it is for** and **When not to use it:** what your team wrote.
+- **The flow:** the workflow's diagram, drawn from the workflow itself, with its failure routes («404 → ends the workflow (End) as failed»). **Open in Design** takes you to the canvas.
+- **The screens of the flow:** the screen of each step, in the order of the workflow, side by side. It only shows if a step has a screen.
+- **APIs it uses:** each source of the file with its type and version (**OpenAPI 3.0**, **AsyncAPI 3.0**), its file and how many steps use it. A source this workflow does not use is dimmed: «in the file; this workflow does not use it».
+- **Inputs:** name, type, **What it is** and example. A `*` marks the required ones. Hover over the description to see where it comes from: «Written in this workflow's Docs», «From the Docs of the request «…»» or «From the contract «…»».
+- **Steps**, on a timeline (see below).
+- **What can go wrong:** one row per group of the [Cases tab](/test/cases/), with the columns **If…**, **The API answers** (the status and the step), **The workflow** (**Ends** or **Continues**) and **Last result**. **Open Cases** takes you there.
 - **Workflow outputs**, with the step each one comes from.
 
-The workflow's documentation does not show here: it reads in the **Docs** tab. If the Arazzo has a problem, a note at the top says so and the reference shows what could be read.
+![The Docs tab in Read, further down: «The flow» with the diagram of the workflow, the start and step 1 with its 404 route](/media/en/workflow-docs-flow.webp)
 
-## Get around
+If the Arazzo has a problem, a note at the top says so and Read shows what could be read.
 
-- The **index** on the left goes to the summary, the APIs, the inputs, each step or the outputs.
-- Each step and each section collapses with a click on its title.
-- **Collapse all** and **Expand all** change them all at once. Luvin remembers how you left it in each workflow while the app is open.
+### Each step
 
-![The reference with every step collapsed: each one on a line, with its number, its method, its path and its title](/media/en/reference-collapsed.webp)
+Each step says its method, its path, its title and the operation it uses («Uses the operation `getPokemon` of `pokeapi`»), or the workflow it calls. Below come what it does in this workflow, its screen, and its sections with how many items each one has:
+
+- **Parameters**, with where each value comes from, in the same words as the canvas chips: **← pokemon · Start** or **← id · from 1**.
+- **Body**, **Succeeds if**, **On success**, **On failure** (each action in words: «ends the workflow, if `$statusCode == 404`») and **Outputs**.
+- **Real example**: the status, the URL and the body of a real run of that step. It shows the one you saved («from the run … · published») or, if you saved none, the one from a run in this session.
+
+![A step in Read: its screen with the Pokémon card and, below, its parameters](/media/en/reference.webp)
+
+Each step and each section collapses with a click on its title. **Expand all** and **Collapse all** change every step at once. Luvin remembers how you left it in each workflow while the app is open.
+
+![The steps of the workflow collapsed: each one on a line, with its number, its method, its path and its title](/media/en/reference-collapsed.webp)
+
+### What is pending
+
+Only two texts are pending: **What it is for** and **When not to use it**, while they are empty.
+
+- In Read, each one is a yellow box with its question and **Write**: «Pending · When is another workflow better, or not using it at all? Readers of the documentation won't see it until you write it.»
+- The tab says **Docs 1** (or **Docs 2**) and the top line «1 pending · readers don't see it».
+- A step's note, its screen, its example and the description of an input are never pending.
+
+If **What it is for** is empty, Luvin offers a draft built from the step titles («Luvin draft, built from the step titles»). **Use this draft** writes it; **Edit it first** opens Edit with the draft in the field. Nothing is written until you choose.
+
+### When the workflow changes
+
+Each time the workflow changes, Luvin checks what your team wrote (the workflow description, the step notes and the input descriptions). If a text names a step, an input or an output that is no longer there, a note at the top of Read says so, for example: «What it is for» names the step «…», which is no longer in this workflow. The word is underlined in the text.
+
+**Review in Edit** takes you to that text and, if the change came from git, **See the change in Git** opens it. The note goes away when the text no longer names it. Luvin never changes the text by itself.
+
+## Edit
+
+<Steps>
+
+1. In the **Docs** tab, click **Edit**.
+2. Write in the sections you want. Each one asks its question.
+3. Go back to **Read** to see it as others read it.
+
+</Steps>
+
+Everything saves by itself while you write; **Saved** says so.
+
+![The Docs tab in Edit: «1. What it is for» with the formatted editor and, on the right, the «Missing in the requests» box](/media/en/workflow-docs-edit.webp)
+
+The sections are:
+
+1. **What it is for**: «What does this workflow solve and who uses it? One or two sentences.»
+2. **When not to use it**: «When is another workflow better, or not using it at all?»
+3. **Inputs** (if the workflow has inputs): the description of each one already comes from its requests. Write another one only if it means something different in this workflow. If the inputs are in `components`, Edit says the description is written there.
+4. **The screens of the flow** · built automatically: from the screen of each step, in the order of the flow. They are added on each step.
+5. **Each step** · all optional:
+   - **Title · the first line of the step description**.
+   - **What it does in this workflow · optional**. Empty, Read shows what its request says.
+   - **Its screen · optional**: **Add its screen**, then paste it, drop it or choose it. It is saved in `docs/images/`. With an image, **Change** and **Remove**.
+   - **Publish its real example** · no secrets (see below).
+   - **From its request «…»**, with **Open its Docs** (or **Open the contract**): what the request already says.
+
+![A step in Edit: its screen added, with its path in docs/images/ and the Change and Remove buttons](/media/en/workflow-docs-edit-step.webp)
+
+The parameters, responses and outputs are not written here: they come from the step and its request. What a request does not describe yet is in the **Missing in the requests** box: per request or contract, the parameters, fields and statuses it does not describe, with **Open its Docs** or **Open the contract**. It is described once, in the request, and it shows in the workflow, in the request's Docs and in the contract. What is missing does not count as pending for the workflow. See [Document a request](/requests/contract/).
+
+On the right there are two more boxes: **What is already known, without writing it** (the flow, the APIs, the steps, the outputs, what each value and each response is, what can go wrong and the real examples, with where each thing comes from) and **How the files look**, with the text as it stays in the Arazzo and in the Luvin file.
+
+### The real example of a step
+
+<Steps>
+
+1. Run the workflow against the real API.
+2. In **Edit**, on the step, turn on **Publish its real example**.
+
+</Steps>
+
+Luvin saves the last real run of that step: the date, the method and the URL, the status and the body of the response. Not the headers, the cookies or the authorization. Known secrets and fields with a secret's name are covered with `••••••` before it is written.
+
+- A run in **Simulation** does not count. Without a real run, it says «Run the workflow against the real API to get an example.»
+- A body over 32 KB is not saved: «The response is too long to publish (over 32 KB).»
+- Running again does not change the file. If there is a newer real run, Edit offers **Use the run …**.
+- Turning it off deletes the example from the file.
+
+## Where each thing is saved
+
+| What | Where |
+|---|---|
+| **What it is for** and **When not to use it** | The workflow's `description`, in the Arazzo. **When not to use it** goes after a `## When not to use it` heading |
+| A step's title and note | The step's `description`: the title is the first line, the note what follows |
+| The description of an input | The input's `description` in the workflow's `inputs` |
+| Screens and real examples | The `docs` block of `workflows/<name>.luvin.yaml`, per workflow and per step. The images, in `docs/images/` |
+
+The Arazzo keeps only text, in the fields the standard has for it: no images, no examples and no `x-` extensions. A file nobody edits is not written, and an edit changes only its field.
 
 ## Beside the canvas
 
-To the right of the tabs, **Alone** and **Beside the canvas** change how it shows. Luvin remembers your choice.
+To the right of the tabs, **Alone** and **Beside the canvas** change how Read shows. Luvin remembers your choice.
 
-**Beside the canvas** puts the workflow's canvas on the left and the reference on the right, without the index:
+**Beside the canvas** puts the workflow's canvas on the left and the steps on the right:
 
-- **Pick a step on the canvas:** the reference jumps to that step, opens it if it was collapsed and marks it in green.
-- **Touch a step in the reference:** it gets picked on the canvas, which brings it into view.
+- **Pick a step on the canvas:** Read jumps to that step, opens it if it was collapsed and marks it in green.
+- **Touch a step in Read:** it gets picked on the canvas, which brings it into view.
 
-![The canvas on the left with step 2 picked, and the reference on the right, on step 2 marked in green](/media/en/reference-beside.webp)
+![The canvas on the left with the run of the workflow, and on the right step 2 marked in green, with its parameters, «Succeeds if» and its outputs](/media/en/reference-beside.webp)
 
-It is the same selection as the step panel: if you go back to **Design**, that step is still picked, and the other way around. Beside the canvas, the step panel does not open, because the reference already shows the step.
+It is the same selection as the step panel: if you go back to **Design**, that step is still picked, and the other way around. Beside the canvas, the step panel does not open, because Read already shows the step. There is no **Edit** there either: **Write** and **Review in Edit** open the Docs tab in Edit.
 
 ## Next
 
 <CardGrid>
   <LinkCard title="Document workflows and requests" href="/document/overview/" />
-  <LinkCard title="The canvas" href="/design/canvas/" />
+  <LinkCard title="Document a request" href="/requests/contract/" />
+  <LinkCard title="Cases" href="/test/cases/" />
+  <LinkCard title="Images in documentation" href="/document/images/" />
 </CardGrid>

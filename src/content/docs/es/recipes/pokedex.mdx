@@ -1,0 +1,63 @@
+---
+title: Los archivos de la Pokédex y PayPal
+description: Descarga los workflows de la Pokédex y de PayPal que usan muchas páginas de esta documentación, e impórtalos en una colección.
+sidebar:
+  order: 2
+---
+
+import { Steps, LinkButton, LinkCard, CardGrid, Aside } from '@astrojs/starlight/components';
+
+Muchas páginas de esta documentación usan dos grupos de workflows. Descárgalos aquí e impórtalos para seguir los pasos en tu propio Luvin. Lo más rápido es la colección entera, en un archivo `.luvin.json`: trae los workflows, los contratos, el ambiente y la autorización. Si solo quieres los archivos, descarga el Arazzo y sus contratos uno por uno.
+
+## La Pokédex
+
+Cuatro workflows sobre la PokéAPI pública, que no necesita cuenta ni credenciales: **Pokemon card**, **Type explorer**, **Battle matchup** y **Register sighting**. **Register sighting** también tiene dos pasos de mensajería, que siempre se simulan.
+
+<LinkButton href="/examples/es/pokedex.luvin.json" variant="primary" icon="download" download>Descargar la colección</LinkButton>
+<LinkButton href="/recipes/pokedex/es/pokemon.arazzo.yaml" variant="secondary" icon="download" download>Descargar el Arazzo</LinkButton>
+<LinkButton href="/recipes/pokedex/es/pokeapi.openapi.yaml" variant="secondary" icon="download" download>Descargar el contrato OpenAPI</LinkButton>
+<LinkButton href="/recipes/pokedex/es/pokedex-events.asyncapi.yaml" variant="secondary" icon="download" download>Descargar el contrato AsyncAPI</LinkButton>
+
+## PayPal
+
+Tres workflows sobre el sandbox de PayPal: **Create order**, **Capture order** y **Order receipt**. Se ejecutan en **Simulación** sin credenciales. Contra el sandbox real necesitas el client ID y el secret de una app de sandbox. La colección ya trae la configuración de OAuth 2.0 y solo pide el secret; con los archivos sueltos, ponlos en la pestaña **Autorización** del workflow. Mira [Autorización de un workflow](/es/authorization/workflow/).
+
+<LinkButton href="/examples/es/paypal.luvin.json" variant="primary" icon="download" download>Descargar la colección</LinkButton>
+<LinkButton href="/recipes/paypal/es/paypal.arazzo.yaml" variant="secondary" icon="download" download>Descargar el Arazzo</LinkButton>
+<LinkButton href="/recipes/paypal/es/paypal-orders.openapi.yaml" variant="secondary" icon="download" download>Descargar el contrato OpenAPI</LinkButton>
+<LinkButton href="/recipes/paypal/es/paypal-events.asyncapi.yaml" variant="secondary" icon="download" download>Descargar el contrato AsyncAPI</LinkButton>
+
+## Ábrelos en Luvin
+
+Con la colección, necesitas un workspace abierto:
+
+<Steps>
+
+1. Descarga la colección con **Descargar la colección**.
+2. En **Inicio**, en **Acciones rápidas**, haz clic en **Importar colección (Luvin, Postman o Bruno)**, luego en **Elegir .luvin.json**, y elige el archivo.
+3. Lee el resumen y haz clic en **Importar**. Luvin abre su primer workflow.
+
+</Steps>
+
+Mira [Colecciones de ejemplo](/es/reference/examples/) para saber qué muestra cada workflow. Con los archivos sueltos:
+
+<Steps>
+
+1. Descarga los tres archivos de un grupo con sus botones.
+2. En Luvin, crea una colección con **Nueva colección** en el inicio del workspace, o abre una que ya tengas.
+3. En **Acciones rápidas**, haz clic en **Importar Arazzo o contratos** y elige juntos los tres archivos `.yaml` descargados.
+4. En la barra lateral, abre un workflow, por ejemplo **Pokemon card**.
+5. En la barra de ejecución, elige **API real** o **Simulación** y pulsa **Ejecutar**.
+
+</Steps>
+
+<Aside type="caution">
+La PokéAPI es una API pública. No ejecutes una prueba de rendimiento contra ella. Mira [Rendimiento](/es/runner/performance/).
+</Aside>
+
+## Relacionado
+
+<CardGrid>
+  <LinkCard title="Ejemplos que puedes ejecutar" href="/es/recipes/overview/" />
+  <LinkCard title="Ejecutar" href="/es/test/run/" />
+</CardGrid>

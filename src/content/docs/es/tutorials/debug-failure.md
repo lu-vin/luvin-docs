@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-Un caso terminó como **No pasó** y necesitas saber por qué: ¿tu workflow, tus datos o la API? Vas a provocar una falla a propósito en el ejemplo de la Pokédex y la seguirás desde el veredicto hasta el request exacto. Necesitas unos 20 minutos, Luvin abierto con el ejemplo de la Pokédex, conexión a internet y, para el paso 5, una terminal.
+Un caso terminó como **No pasó** y necesitas saber por qué: ¿tu workflow, tus datos o la API? Vas a provocar una falla a propósito en el ejemplo de la Pokédex y la seguirás desde el veredicto hasta el request exacto. Necesitas unos 20 minutos, Luvin abierto con el [ejemplo de la Pokédex](/es/recipes/pokedex/), conexión a internet y, para el paso 5, una terminal.
 
 ## 1. Provoca una falla
 

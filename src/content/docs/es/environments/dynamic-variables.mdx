@@ -57,14 +57,14 @@ Las dos se reemplazan en los mismos lugares y de la misma forma. La diferencia e
 - En la pestaña **Inputs** y en los datos de cada caso, en la pestaña **Casos**.
 - En el valor de un parámetro o de un campo del body de un paso, y en el YAML del Arazzo, entre comillas.
 - En los requests sueltos: URL, params, headers, body y autorización.
-- En las URLs base y las credenciales del ambiente.
+- En los valores de la pestaña **Variables** del ambiente, y en el **Valor** de las tarjetas de contrato de su pestaña **Autorización**.
 - Dentro del valor de una variable del ambiente: una variable `orderRef` con el valor `ORD-{{$randomInt}}` da una referencia nueva cada vez.
 
-Un fragmento real del ejemplo de PayPal, que envía una clave de idempotencia nueva en cada ejecución:
+Este parámetro de un paso envía una clave de idempotencia nueva en cada ejecución:
 
-```yaml title="paypal.arazzo.yaml"
+```yaml title="shop.arazzo.yaml"
 requestId:
-  name: PayPal-Request-Id
+  name: Idempotency-Key
   in: header
   value: '{{$randomUUID}}'
 ```
@@ -79,7 +79,7 @@ Cada aparición es nueva, así que dos pasos que escriben `{{$guid}}` envían do
 | Un input del workflow | Una vez por caso, antes del primer paso | Cada paso que lee `$inputs.nombre` |
 | El valor de una variable del ambiente | Cada vez que se usa la variable | Nadie: cada uso es nuevo |
 
-El ejemplo de la Pokédex usa un input: el input `correlationId` de **Register sighting** es `{{$guid}}`, y tanto el paso que publica como el paso que espera usan `$inputs.correlationId`.
+Por ejemplo, pon el input `correlationId` de un workflow en `{{$guid}}`. El paso que publica un evento y el paso que lo espera usan los dos `$inputs.correlationId`, así que ven el mismo valor.
 
 Para reutilizar un valor que devolvió la API, como el id del cliente que creó, usa los outputs del paso. Mira [Conectar datos entre pasos](/es/design/wire-data/).
 
